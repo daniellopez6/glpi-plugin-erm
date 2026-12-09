@@ -26,12 +26,15 @@ final class HelpContentTest extends TestCase
     {
         $es = HelpContent::load('es');
         $en = HelpContent::load('en');
+        $pt = HelpContent::load('pt');
         foreach (['roles', 'glossary', 'faq'] as $part) {
             $this->assertNotEmpty($es[$part], $part);
             $this->assertCount(count($es[$part]), $en[$part], $part);
+            $this->assertCount(count($es[$part]), $pt[$part], $part);
         }
         $this->assertSame(array_column($es['roles'], 'key'), array_column($en['roles'], 'key'));
-        foreach ([$es, $en] as $c) {
+        $this->assertSame(array_column($es['roles'], 'key'), array_column($pt['roles'], 'key'));
+        foreach ([$es, $en, $pt] as $c) {
             foreach ($c['roles'] as $r) {
                 $this->assertNotEmpty($r['tasks'], $r['key']);
                 foreach ($r['tasks'] as $t) {

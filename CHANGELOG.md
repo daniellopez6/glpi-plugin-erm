@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Portuguese (Brazil) translation: `locales/pt_BR.po`/`.mo` (from `tools/translations_pt.py`), help content and risk
+  library (`data/help/pt.json`, `data/risk-library/pt.json`), selected for any `pt_*` GLPI language.
 ### Planned
 - Notifications (review due, KRI alert, overdue actions) and PDF report for the Board.
 

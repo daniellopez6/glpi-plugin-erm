@@ -40,11 +40,13 @@ final class WizardTest extends TestCase
     {
         $es = RiskLibrary::load('es');
         $en = RiskLibrary::load('en');
+        $pt = RiskLibrary::load('pt');
         $this->assertGreaterThanOrEqual(20, count($es));
         $this->assertSame(array_keys($es), array_keys($en));
+        $this->assertSame(array_keys($es), array_keys($pt));
         // Categories must exist in the standard taxonomy (keys of Category::TAXONOMY, checked by name here)
         $roots = ['strategic', 'financial', 'operational', 'compliance', 'fraud', 'reputational', 'esg', 'ai'];
-        foreach ([$es, $en] as $lib) {
+        foreach ([$es, $en, $pt] as $lib) {
             foreach ($lib as $key => $t) {
                 foreach (['name', 'causes', 'consequences', 'controls', 'kris'] as $f) {
                     $this->assertNotSame('', trim($t[$f]), "$key.$f");
@@ -55,6 +57,7 @@ final class WizardTest extends TestCase
             }
         }
         $this->assertSame('es', RiskLibrary::languageFile('es_AR'));
+        $this->assertSame('pt', RiskLibrary::languageFile('pt_BR'));
         $this->assertSame('en', RiskLibrary::languageFile('fr_FR'));
     }
 }
