@@ -31,7 +31,7 @@ final class HelpContent
      */
     public static function load(string $lang): array
     {
-        $file = dirname(__DIR__) . '/data/help/' . ($lang === 'es' ? 'es' : 'en') . '.json';
+        $file = dirname(__DIR__) . '/data/help/' . (in_array($lang, RiskLibrary::LANGUAGES, true) ? $lang : 'en') . '.json';
         $data = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
         return [
             'roles'    => array_values((array) ($data['roles'] ?? [])),

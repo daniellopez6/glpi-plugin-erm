@@ -4,7 +4,7 @@
 Manage strategic, financial, operational, compliance, fraud, reputational and ESG risks next to your IT and
 ISMS data, with optional integration with [GLPI GRC Manager](https://github.com/parime/glpi-iso27001-management).
 
-> Status: **beta**. Available in English, Spanish (Argentina) and Spanish (Spain).
+> Status: **beta**. Available in English, Spanish (Argentina), Spanish (Spain) and Portuguese (Brazil).
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -89,7 +89,7 @@ The same checks run in GitHub Actions on every push and pull request.
 ### Translations
 
 Strings use the `erm` gettext domain. `tools/extract_locales.py` regenerates `locales/erm.pot`; translations live in
-`tools/translations_es.py` (Spanish) and are compiled to `locales/*.po` / `*.mo` by `tools/build_po.py`.
+`tools/translations_es.py` (Spanish) and `tools/translations_pt.py` (Portuguese, Brazil) and are compiled to `locales/*.po` / `*.mo` by `tools/build_po.py`.
 New languages are welcome: add a `.po` file based on `locales/erm.pot`.
 
 Contributions are welcome, see [CONTRIBUTING](CONTRIBUTING.md). Security issues: see [SECURITY](SECURITY.md).

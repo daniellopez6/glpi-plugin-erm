@@ -1,0 +1,280 @@
+{
+ "version": 1,
+ "templates": [
+  {
+   "key": "ransomware",
+   "category": "operational.technology",
+   "treatment": "mitigate",
+   "name": "Ransomware que paralisa a operação da central de atendimento",
+   "description": "Um ataque criptografa servidores e estações de trabalho e interrompe o atendimento e a cobrança.",
+   "causes": "Phishing contra atendentes; atualizações de segurança pendentes; acesso remoto sem MFA; backups acessíveis pela rede.",
+   "consequences": "Interrupção do serviço; descumprimento de SLA e multas; perda ou exposição de dados; custos de recuperação; dano à reputação.",
+   "controls": "EDR em todos os dispositivos; MFA no acesso remoto; backups imutáveis e testados; segmentação da rede; treinamento contra phishing.",
+   "kris": "% de dispositivos com EDR ativo; atualizações críticas pendentes há mais de 30 dias; resultado do último teste de restauração."
+  },
+  {
+   "key": "platform_outage",
+   "category": "operational.continuity",
+   "treatment": "mitigate",
+   "name": "Indisponibilidade prolongada da plataforma de telefonia ou omnicanal",
+   "description": "A plataforma da central de atendimento (voz, chat, mensagens) fica fora do ar por horas.",
+   "causes": "Fornecedor único, sem redundância; mudanças não testadas; falha de conectividade ou de energia.",
+   "consequences": "Chamadas e contatos perdidos; descumprimento de SLA com clientes; multas contratuais; reclamações.",
+   "controls": "Contrato com SLA e créditos; link e local alternativos; plano de continuidade testado; gestão de mudanças.",
+   "kris": "Disponibilidade mensal da plataforma; minutos de indisponibilidade; tempo de recuperação no último teste do plano."
+  },
+  {
+   "key": "data_leak",
+   "category": "operational.technology",
+   "treatment": "mitigate",
+   "name": "Vazamento de dados pessoais dos clientes dos nossos clientes",
+   "description": "Dados de devedores ou usuários finais (documentos, dívidas, gravações de chamadas) são expostos ou obtidos por terceiros.",
+   "causes": "Permissões de acesso excessivas; exportações sem controle; gravações sem criptografia; fornecedores sem controles.",
+   "consequences": "Violação da lei de proteção de dados; reclamações ao órgão regulador; perda de clientes financeiros; dano à reputação.",
+   "controls": "Acesso por perfil e revisão periódica; DLP; gravações criptografadas; cláusulas de confidencialidade; registro de acessos.",
+   "kris": "Acessos privilegiados revisados no trimestre; alertas de DLP; incidentes com dados pessoais."
+  },
+  {
+   "key": "cloud_provider",
+   "category": "operational.third_parties",
+   "treatment": "mitigate",
+   "name": "Falha ou saída de um fornecedor crítico de tecnologia",
+   "description": "Um fornecedor de nuvem, CRM ou telefonia interrompe o serviço ou muda as condições.",
+   "causes": "Dependência de um único fornecedor; contratos sem cláusulas de saída; falta de monitoramento de fornecedores.",
+   "consequences": "Interrupção do serviço; custos de migração urgente; descumprimentos com clientes.",
+   "controls": "Avaliação anual dos fornecedores críticos; cláusulas de continuidade e de saída; plano de saída; monitoramento de SLA.",
+   "kris": "Fornecedores críticos sem avaliação vigente; descumprimentos de SLA por fornecedores."
+  },
+  {
+   "key": "site_outage",
+   "category": "operational.continuity",
+   "treatment": "mitigate",
+   "name": "Indisponibilidade do local de operação",
+   "description": "O prédio fica inacessível ou sem energia ou conectividade (apagão, inundação, greve).",
+   "causes": "Local único; sem gerador nem link alternativo; dependência do trabalho presencial.",
+   "consequences": "Atendentes sem condições de trabalhar; queda do nível de serviço; multas.",
+   "controls": "Teletrabalho habilitado e testado; gerador e nobreak; links redundantes; plano de continuidade.",
+   "kris": "% de atendentes habilitados para teletrabalho; resultado do último simulado."
+  },
+  {
+   "key": "agent_turnover",
+   "category": "operational.people",
+   "treatment": "mitigate",
+   "name": "Alta rotatividade e absenteísmo de atendentes",
+   "description": "A rotatividade ou o absenteísmo superam o previsto e o quadro necessário não é preenchido.",
+   "causes": "Condições de trabalho; picos de demanda; treinamento insuficiente; mercado de trabalho competitivo.",
+   "consequences": "Queda do nível de serviço; descumprimento de SLA; custos de recrutamento e treinamento.",
+   "controls": "Planejamento da força de trabalho (WFM); plano de retenção; treinamento inicial e contínuo; banco de substitutos.",
+   "kris": "Rotatividade mensal de atendentes; absenteísmo; nível de serviço por campanha."
+  },
+  {
+   "key": "key_person",
+   "category": "operational.people",
+   "treatment": "mitigate",
+   "name": "Dependência de pessoas em funções-chave",
+   "description": "Conhecimento crítico (sistemas, clientes, processos) concentrado em poucas pessoas.",
+   "causes": "Falta de documentação; ausência de substitutos treinados; rotatividade na média gerência.",
+   "consequences": "Atrasos ou erros quando a pessoa se ausenta; perda de conhecimento.",
+   "controls": "Documentação dos processos; substitutos designados e treinados; rodízio de funções.",
+   "kris": "Processos críticos sem substituto designado."
+  },
+  {
+   "key": "wrong_information",
+   "category": "operational.processes",
+   "treatment": "mitigate",
+   "name": "Informação errada passada aos usuários finais",
+   "description": "Atendentes ou robôs informam valores, prazos ou condições errados.",
+   "causes": "Roteiros desatualizados; dados do cliente desatualizados; falta de controle de qualidade.",
+   "consequences": "Reclamações; retrabalho; sanções de defesa do consumidor; perda da confiança do cliente.",
+   "controls": "Monitoria de qualidade das interações; roteiros aprovados pelo cliente; dados consultados on-line no sistema do cliente.",
+   "kris": "% de interações com erro na monitoria de qualidade; reclamações por informação errada."
+  },
+  {
+   "key": "sla_breach",
+   "category": "operational.processes",
+   "treatment": "mitigate",
+   "name": "Descumprimento dos níveis de serviço contratados",
+   "description": "O nível de serviço, o tempo de atendimento ou a qualidade ficam abaixo do acordado com o cliente.",
+   "causes": "Previsão de demanda errada; quadro insuficiente; falhas de tecnologia.",
+   "consequences": "Multas; perda de contratos; desgaste da relação comercial.",
+   "controls": "Gestão de capacidade; alertas em tempo real; acompanhamento diário dos indicadores com o cliente.",
+   "kris": "Nível de serviço diário; multas do mês."
+  },
+  {
+   "key": "data_protection",
+   "category": "compliance.regulatory",
+   "treatment": "mitigate",
+   "name": "Descumprimento das normas de proteção de dados pessoais",
+   "description": "O tratamento de dados pessoais não cumpre a lei de proteção de dados aplicável nem as regras do órgão regulador.",
+   "causes": "Bases de dados não registradas; falta de consentimento ou de finalidade; direitos dos titulares não atendidos no prazo.",
+   "consequences": "Sanções do órgão regulador; reclamações de titulares; exigências de clientes financeiros.",
+   "controls": "Registro das operações de tratamento; procedimento de atendimento aos titulares; avaliação de fornecedores; treinamento.",
+   "kris": "Pedidos de titulares atendidos com atraso; bases de dados sem registro vigente."
+  },
+  {
+   "key": "collection_practices",
+   "category": "compliance.consumer",
+   "treatment": "mitigate",
+   "name": "Práticas de cobrança contrárias às normas de defesa do consumidor",
+   "description": "A cobrança usa práticas abusivas: horários, frequência, pressão ou exposição a terceiros.",
+   "causes": "Metas agressivas; falta de controle de roteiros e horários; automação sem limites.",
+   "consequences": "Reclamações e sanções; ações judiciais; perda do cliente financeiro; dano à reputação.",
+   "controls": "Código de cobrança; limites automáticos de horário e frequência; monitoria de chamadas; treinamento.",
+   "kris": "Reclamações sobre práticas de cobrança; contatos fora do horário detectados."
+  },
+  {
+   "key": "client_requirements",
+   "category": "compliance.litigation",
+   "treatment": "mitigate",
+   "name": "Descumprimento de requisitos contratuais e regulatórios dos clientes financeiros",
+   "description": "Não cumprimos os requisitos de segurança, continuidade ou auditoria que bancos e financeiras repassam aos seus fornecedores.",
+   "causes": "Requisitos não identificados; evidências dispersas; auditorias de clientes sem preparo.",
+   "consequences": "Apontamentos de auditoria; multas; rescisão ou não renovação do contrato.",
+   "controls": "Matriz de requisitos por cliente; evidências centralizadas; auditorias internas prévias; responsável pela conformidade em cada conta.",
+   "kris": "Apontamentos abertos de auditorias de clientes; requisitos sem evidência."
+  },
+  {
+   "key": "internal_fraud",
+   "category": "fraud.internal",
+   "treatment": "mitigate",
+   "name": "Uso indevido de dados ou fraude por atendentes",
+   "description": "Um atendente usa dados de clientes para fins pessoais ou de terceiros, ou desvia pagamentos.",
+   "causes": "Acesso amplo; falta de monitoramento; pressão financeira; falta de segregação de funções.",
+   "consequences": "Perdas; ações judiciais; quebra de confidencialidade; perda do cliente.",
+   "controls": "Privilégio mínimo; mascaramento de dados; gravação e monitoramento; controles de pagamento; canal de denúncias.",
+   "kris": "Alertas de acesso anômalo; denúncias recebidas."
+  },
+  {
+   "key": "social_engineering",
+   "category": "fraud.external",
+   "treatment": "mitigate",
+   "name": "Fraude por engenharia social ou falsidade ideológica por telefone",
+   "description": "Terceiros se passam por clientes ou usuários para obter dados ou alterar informações.",
+   "causes": "Validação de identidade fraca; atendentes sem treinamento; processos de exceção.",
+   "consequences": "Fraude contra usuários finais; reclamações de clientes; dano à reputação.",
+   "controls": "Validação de identidade com múltiplos fatores; roteiros antifraude; alertas de padrões; treinamento.",
+   "kris": "Tentativas de falsidade ideológica detectadas; casos de fraude confirmados."
+  },
+  {
+   "key": "social_media",
+   "category": "reputational",
+   "treatment": "mitigate",
+   "name": "Exposição pública por mau atendimento ou gravação vazada",
+   "description": "Um caso de mau atendimento ou uma gravação viraliza nas redes sociais ou na imprensa.",
+   "causes": "Tratamento inadequado; gravações vazadas; resposta tardia a reclamações.",
+   "consequences": "Dano à nossa marca e à do cliente; perda de contratos.",
+   "controls": "Monitoria de qualidade; protocolo de crise e de porta-voz; controle de acesso às gravações.",
+   "kris": "Menções negativas nas redes sociais; reclamações escaladas."
+  },
+  {
+   "key": "client_concentration",
+   "category": "financial.credit",
+   "treatment": "mitigate",
+   "name": "Concentração da receita em poucos clientes",
+   "description": "Uma parcela relevante da receita depende de um ou dois clientes.",
+   "causes": "Estratégia comercial concentrada; contratos de curto prazo.",
+   "consequences": "Queda brusca da receita se um cliente sair ou reduzir o volume; capacidade ociosa.",
+   "controls": "Diversificação comercial; contratos mais longos; acompanhamento da satisfação dos clientes-chave.",
+   "kris": "% da receita do principal cliente; índice de satisfação dos clientes-chave."
+  },
+  {
+   "key": "fx_costs",
+   "category": "financial.market",
+   "treatment": "mitigate",
+   "name": "Aumento de custos em moeda estrangeira",
+   "description": "Licenças, nuvem e serviços de IA em moeda estrangeira sobem com o câmbio e não são repassados aos preços.",
+   "causes": "Contratos com clientes em moeda local sem reajuste; custos de tecnologia em moeda estrangeira.",
+   "consequences": "Perda de margem; projetos adiados.",
+   "controls": "Cláusulas de reajuste nos contratos; proteção cambial (hedge); acompanhamento de custos por cliente.",
+   "kris": "Margem por cliente; custos em moeda estrangeira sobre a receita."
+  },
+  {
+   "key": "ai_disruption",
+   "category": "strategic.business",
+   "treatment": "mitigate",
+   "name": "Ruptura do negócio pela automação com IA",
+   "description": "Os clientes substituem o atendimento humano por agentes de IA próprios ou de concorrentes.",
+   "causes": "Adoção rápida da IA conversacional; proposta de valor baseada no volume de atendentes.",
+   "consequences": "Queda de volume e de receita; necessidade de requalificar a equipe.",
+   "controls": "Estratégia de serviços próprios de IA; requalificação de atendentes; acordos de inovação com clientes.",
+   "kris": "% da receita vinda de serviços de IA; volume humano x automatizado."
+  },
+  {
+   "key": "ai_hallucination",
+   "category": "ai.reliability",
+   "treatment": "mitigate",
+   "name": "Respostas erradas de um assistente de IA (alucinações)",
+   "description": "O chatbot ou o voicebot inventa informações, valores ou condições e os repassa ao usuário final.",
+   "causes": "Modelo generativo sem restrições; informação não obtida de fontes oficiais; falta de testes.",
+   "consequences": "Reclamações; danos aos usuários; sanções; perda da confiança do cliente.",
+   "controls": "Respostas baseadas apenas em dados do sistema do cliente (RAG); limites de assunto; transferência para humanos; testes e monitoramento das respostas.",
+   "kris": "% de respostas auditadas com erro; transferências para humanos por erro do robô."
+  },
+  {
+   "key": "ai_bias",
+   "category": "ai.bias",
+   "treatment": "mitigate",
+   "name": "Viés ou discriminação em modelos de IA",
+   "description": "Um modelo de pontuação, roteamento ou priorização trata pior alguns grupos de pessoas.",
+   "causes": "Dados de treinamento enviesados; variáveis indiretas (região, idade); falta de testes de equidade.",
+   "consequences": "Discriminação; reclamações e sanções; dano à reputação.",
+   "controls": "Testes de viés por segmento; revisão humana das decisões desfavoráveis; documentação dos modelos.",
+   "kris": "Diferenças de resultado entre segmentos; reclamações por tratamento desigual."
+  },
+  {
+   "key": "ai_data_leak",
+   "category": "ai.privacy",
+   "treatment": "mitigate",
+   "name": "Exposição de dados pessoais a fornecedores de IA",
+   "description": "Atendentes ou sistemas enviam dados de clientes a serviços externos de IA que os armazenam ou usam para treinamento.",
+   "causes": "Uso de ferramentas de IA não aprovadas; contratos sem cláusulas sobre dados; falta de anonimização.",
+   "consequences": "Violação da proteção de dados e dos contratos; perda de clientes.",
+   "controls": "Política de uso de IA; ferramentas aprovadas com contrato corporativo; anonimização; bloqueio de serviços não autorizados.",
+   "kris": "Uso de ferramentas de IA não autorizadas detectado; incidentes de dados relacionados a IA."
+  },
+  {
+   "key": "prompt_injection",
+   "category": "ai.misuse",
+   "treatment": "mitigate",
+   "name": "Manipulação de um assistente de IA (prompt injection)",
+   "description": "Um usuário manipula o robô para revelar dados, contornar controles ou agir fora do seu papel.",
+   "causes": "Robô com acesso amplo a dados ou ações; falta de salvaguardas (guardrails); testes de segurança insuficientes.",
+   "consequences": "Vazamento de dados; operações não autorizadas; dano à reputação.",
+   "controls": "Acesso mínimo para o robô; salvaguardas de entrada e saída; testes periódicos de segurança (red team); monitoramento.",
+   "kris": "Tentativas de manipulação detectadas; apontamentos abertos de testes de segurança."
+  },
+  {
+   "key": "ai_transparency",
+   "category": "ai.transparency",
+   "treatment": "mitigate",
+   "name": "Falta de transparência na interação com IA",
+   "description": "O usuário final não sabe que está falando com um sistema automatizado ou não consegue pedir para falar com uma pessoa.",
+   "causes": "Experiência projetada sem aviso; falta de opção de transferência.",
+   "consequences": "Descumprimento das obrigações de transparência (art. 50 do AI Act e requisitos dos clientes); reclamações.",
+   "controls": "Aviso no início de cada interação; opção de falar com uma pessoa; registro das interações.",
+   "kris": "% de interações com aviso de IA; pedidos para falar com um humano."
+  },
+  {
+   "key": "ai_provider",
+   "category": "ai.providers",
+   "treatment": "mitigate",
+   "name": "Dependência de um único fornecedor de modelos de IA",
+   "description": "Os serviços de IA dependem de um fornecedor ou modelo que pode mudar preço, condições ou qualidade.",
+   "causes": "Integração presa a um fornecedor; falta de alternativas testadas.",
+   "consequences": "Interrupção ou degradação do serviço; aumento de custos; mudanças no comportamento do modelo.",
+   "controls": "Camada de abstração para trocar de modelo; avaliação periódica de alternativas; testes de regressão das novas versões.",
+   "kris": "Custo por interação; incidentes do fornecedor de IA."
+  },
+  {
+   "key": "climate",
+   "category": "esg.climate",
+   "treatment": "mitigate",
+   "name": "Eventos climáticos extremos que afetam a operação",
+   "description": "Tempestades, inundações ou ondas de calor cortam a energia ou a conectividade ou impedem o acesso ao local.",
+   "causes": "Localização do local de operação; infraestrutura sem redundância.",
+   "consequences": "Interrupção do serviço; danos materiais; risco para a equipe.",
+   "controls": "Teletrabalho; energia de reserva; seguros; plano de emergência.",
+   "kris": "Horas de interrupção por eventos climáticos."
+  }
+ ]
+}
