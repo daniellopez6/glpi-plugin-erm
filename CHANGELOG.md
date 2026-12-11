@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Planned
 - Notifications (review due, KRI alert, overdue actions) and PDF report for the Board.
 
+## [2.3.3] - 2026-12-11
+### Changed
+- The plugin always has its own top-level menu, "Corporate risks (ERM)", even when GLPI GRC Manager is active; it no
+  longer shares GRC Manager's menu, so it is clear they are different profiles. Without GRC Manager the menu was
+  called "Corporate GRC"; it now uses the same name.
+
 ## [2.3.2] - 2026-11-22
 ### Fixed
 - Section titles of the risk, loss event, AI system and AI assessment forms were placed next to the previous field

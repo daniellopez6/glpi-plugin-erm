@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-22 06:13+0000\n"
+"POT-Creation-Date: 2026-12-11 22:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -110,7 +110,7 @@ msgid_plural "Treatment plan"
 msgstr[0] "Acción de tratamiento"
 msgstr[1] "Plan de tratamiento"
 
-#: src/Action.php:54 src/Action.php:88 src/Dashboard.php:69
+#: src/Action.php:54 src/Action.php:88 src/Dashboard.php:67
 msgid "Action plans"
 msgstr "Planes de acción"
 
@@ -738,41 +738,41 @@ msgstr "Riesgos de proveedores"
 msgid "Integrated risk map"
 msgstr "Mapa integral de riesgos"
 
-#: src/Dashboard.php:287
+#: src/Dashboard.php:285
 msgid "Define the economic impact criteria of the company"
 msgstr "Definir los criterios de impacto económico de la empresa"
 
-#: src/Dashboard.php:288
+#: src/Dashboard.php:286
 msgid "Review the risk appetite and tolerance of each category"
 msgstr "Revisar el apetito y la tolerancia de cada categoría"
 
-#: src/Dashboard.php:289
+#: src/Dashboard.php:287
 msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr "Asignar los perfiles ERM a las personas (dueños, comité, gestor)"
 
-#: src/Dashboard.php:290
+#: src/Dashboard.php:288
 #, python-format
 msgid "Register the first %d risks (wizard or library)"
 msgstr "Registrar los primeros %d riesgos (asistente o biblioteca)"
 
-#: src/Dashboard.php:291
+#: src/Dashboard.php:289
 #, python-format
 msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr "Evaluar el riesgo inherente y residual de al menos el 80% de los riesgos"
 
-#: src/Dashboard.php:292
+#: src/Dashboard.php:290
 msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr "Definir indicadores clave de riesgo (KRI) para los riesgos principales"
 
-#: src/Dashboard.php:293
+#: src/Dashboard.php:291
 msgid "Record the first risk review"
 msgstr "Registrar la primera revisión de un riesgo"
 
-#: src/Dashboard.php:294
+#: src/Dashboard.php:292
 msgid "Take the first quarterly snapshot and download the Board report"
 msgstr "Tomar la primera foto trimestral y descargar el informe de Directorio"
 
-#: src/Dashboard.php:295
+#: src/Dashboard.php:293
 msgid "Enable GLPI e-mail notifications so that people receive the alerts"
 msgstr "Activar las notificaciones por correo de GLPI para que las personas reciban los avisos"
 
@@ -780,73 +780,69 @@ msgstr "Activar las notificaciones por correo de GLPI para que las personas reci
 msgid "Corporate risks"
 msgstr "Riesgos corporativos"
 
-#: src/Dashboard.php:339 src/Dashboard.php:472
+#: src/Dashboard.php:337 src/Dashboard.php:470
 msgid "Uncategorized"
 msgstr "Sin categoría"
 
-#: src/Dashboard.php:462 src/Notifier.php:173
+#: src/Dashboard.php:460 src/Notifier.php:173
 #, python-format
 msgid "Residual level: %s"
 msgstr "Nivel residual: %s"
 
-#: src/Dashboard.php:466
+#: src/Dashboard.php:464
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr "Inherente: probabilidad %1$s × impacto %2$s"
 
-#: src/Dashboard.php:466
+#: src/Dashboard.php:464
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr "Residual: probabilidad %1$s × impacto %2$s"
 
-#: src/Dashboard.php:472
+#: src/Dashboard.php:470
 #, python-format
 msgid "Category: %s"
 msgstr "Categoría: %s"
 
-#: src/Dashboard.php:475 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
+#: src/Dashboard.php:473 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
 #: templates/risk_wizard.html.twig:22
 #, python-format
 msgid "Entity: %s"
 msgstr "Entidad: %s"
 
-#: src/Dashboard.php:479 src/Scale.php:257
+#: src/Dashboard.php:477 src/Scale.php:257
 msgid "Above tolerance"
 msgstr "Sobre la tolerancia"
 
-#: src/Dashboard.php:480 src/Scale.php:260
+#: src/Dashboard.php:478 src/Scale.php:260
 msgid "Above appetite"
 msgstr "Sobre el apetito"
 
-#: src/Dashboard.php:481 templates/dashboard.html.twig:162
+#: src/Dashboard.php:479 templates/dashboard.html.twig:162
 msgid "Outside appetite"
 msgstr "Fuera del apetito"
 
-#: src/Dashboard.php:485 templates/dashboard.html.twig:162
+#: src/Dashboard.php:483 templates/dashboard.html.twig:162
 msgid "With overdue actions"
 msgstr "Con acciones vencidas"
 
-#: src/Dashboard.php:488 templates/dashboard.html.twig:163
+#: src/Dashboard.php:486 templates/dashboard.html.twig:163
 msgid "With KRIs in alert"
 msgstr "Con KRI en alerta"
 
-#: src/Dashboard.php:491
+#: src/Dashboard.php:489
 msgid "Underestimated according to loss history"
 msgstr "Subestimados según el historial de pérdidas"
 
-#: src/Dashboard.php:494
+#: src/Dashboard.php:492
 msgid "Treatment not effective or without plan"
 msgstr "Tratamiento ineficaz o sin plan"
 
-#: src/Dashboard.php:497 templates/dashboard.html.twig:126
+#: src/Dashboard.php:495 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr "Con sugerencias de calidad"
 
-#: src/Dashboard.php:500
+#: src/Dashboard.php:498
 msgid "Acceptance expired or expiring"
 msgstr "Aceptación vencida o por vencer"
-
-#: src/Dashboard.php:59
-msgid "Corporate GRC"
-msgstr "GRC Corporativo"
 
 #: src/EntityConfig.php:275
 #, python-format

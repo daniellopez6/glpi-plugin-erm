@@ -41,7 +41,7 @@ use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
-define('PLUGIN_ERM_VERSION', '2.3.2');
+define('PLUGIN_ERM_VERSION', '2.3.3');
 define('PLUGIN_ERM_MIN_GLPI', '12.0.0');
 define('PLUGIN_ERM_MAX_GLPI', '12.99.99');
 
@@ -70,7 +70,7 @@ function plugin_init_erm(): void
     $CFG_GLPI['document_types'][] = Risk::class;
     $CFG_GLPI['document_types'][] = Event::class;
 
-    // Same menu sector as GRC Manager when active; otherwise its own top-level menu "Corporate risks (ERM)"
+    // Always its own top-level menu "Corporate risks (ERM)", never shared with GRC Manager
     $sector = plugin_erm_sector();
     // Remove the links to risks and loss events when a linked GLPI object is purged
     foreach (array_unique(array_merge(Risk_Item::getLinkableItemtypes(), Event_Item::getLinkableItemtypes())) as $itemtype) {
@@ -131,10 +131,10 @@ function plugin_erm_url(string $path, bool $full = true): string
 }
 
 /**
- * Menu sector of the plugin pages: GRC Manager's one when it is active, otherwise the plugin's own top-level menu
- * (titled and iconed after its first entry, the ERM dashboard).
+ * Menu sector of the plugin pages: always the plugin's own top-level menu, separate from GRC Manager's, so the
+ * two profiles (enterprise risks vs. ISMS/GRC) are clearly distinct.
  */
 function plugin_erm_sector(): string
 {
-    return Plugin::isPluginActive('grcmanager') ? 'grcmanager' : 'erm';
+    return 'erm';
 }

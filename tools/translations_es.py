@@ -601,7 +601,6 @@ ES = {
  'Too many people edited this assessment: create a new one.': 'Demasiadas personas editaron esta evaluación: creá una nueva.',
  'You cannot move this item to an entity you have no access to.': 'No podés mover este elemento a una entidad a la que no tenés acceso.',
  'You are not allowed to update this risk.': 'No tenés permiso para actualizar este riesgo.',
- 'Corporate GRC': 'GRC Corporativo',
  'With quality suggestions': 'Con sugerencias de calidad',
  'Set the next review date: every risk is reviewed at least once a year.': 'Fijá la fecha de la próxima revisión: todo riesgo se revisa al menos una vez al año.',
  'The review date has passed: review the risk and record the review.': 'La fecha de revisión ya pasó: revisá el riesgo y registrá la revisión.',

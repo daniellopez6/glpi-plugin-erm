@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-11-22 06:13+0000\n"
+"POT-Creation-Date: 2026-12-11 22:54+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -103,7 +103,7 @@ msgid_plural "Treatment plan"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Action.php:54 src/Action.php:88 src/Dashboard.php:69
+#: src/Action.php:54 src/Action.php:88 src/Dashboard.php:67
 msgid "Action plans"
 msgstr ""
 
@@ -703,39 +703,39 @@ msgstr ""
 msgid "Integrated risk map"
 msgstr ""
 
-#: src/Dashboard.php:287
+#: src/Dashboard.php:285
 msgid "Define the economic impact criteria of the company"
 msgstr ""
 
-#: src/Dashboard.php:288
+#: src/Dashboard.php:286
 msgid "Review the risk appetite and tolerance of each category"
 msgstr ""
 
-#: src/Dashboard.php:289
+#: src/Dashboard.php:287
 msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr ""
 
-#: src/Dashboard.php:290
+#: src/Dashboard.php:288
 msgid "Register the first %d risks (wizard or library)"
 msgstr ""
 
-#: src/Dashboard.php:291
+#: src/Dashboard.php:289
 msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr ""
 
-#: src/Dashboard.php:292
+#: src/Dashboard.php:290
 msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr ""
 
-#: src/Dashboard.php:293
+#: src/Dashboard.php:291
 msgid "Record the first risk review"
 msgstr ""
 
-#: src/Dashboard.php:294
+#: src/Dashboard.php:292
 msgid "Take the first quarterly snapshot and download the Board report"
 msgstr ""
 
-#: src/Dashboard.php:295
+#: src/Dashboard.php:293
 msgid "Enable GLPI e-mail notifications so that people receive the alerts"
 msgstr ""
 
@@ -743,68 +743,64 @@ msgstr ""
 msgid "Corporate risks"
 msgstr ""
 
-#: src/Dashboard.php:339 src/Dashboard.php:472
+#: src/Dashboard.php:337 src/Dashboard.php:470
 msgid "Uncategorized"
 msgstr ""
 
-#: src/Dashboard.php:462 src/Notifier.php:173
+#: src/Dashboard.php:460 src/Notifier.php:173
 msgid "Residual level: %s"
 msgstr ""
 
-#: src/Dashboard.php:466
+#: src/Dashboard.php:464
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:466
+#: src/Dashboard.php:464
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:472
+#: src/Dashboard.php:470
 msgid "Category: %s"
 msgstr ""
 
-#: src/Dashboard.php:475 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
+#: src/Dashboard.php:473 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
 msgid "Entity: %s"
 msgstr ""
 
-#: src/Dashboard.php:479 src/Scale.php:257
+#: src/Dashboard.php:477 src/Scale.php:257
 msgid "Above tolerance"
 msgstr ""
 
-#: src/Dashboard.php:480 src/Scale.php:260
+#: src/Dashboard.php:478 src/Scale.php:260
 msgid "Above appetite"
 msgstr ""
 
-#: src/Dashboard.php:481 templates/dashboard.html.twig:162
+#: src/Dashboard.php:479 templates/dashboard.html.twig:162
 msgid "Outside appetite"
 msgstr ""
 
-#: src/Dashboard.php:485 templates/dashboard.html.twig:162
+#: src/Dashboard.php:483 templates/dashboard.html.twig:162
 msgid "With overdue actions"
 msgstr ""
 
-#: src/Dashboard.php:488 templates/dashboard.html.twig:163
+#: src/Dashboard.php:486 templates/dashboard.html.twig:163
 msgid "With KRIs in alert"
 msgstr ""
 
-#: src/Dashboard.php:491
+#: src/Dashboard.php:489
 msgid "Underestimated according to loss history"
 msgstr ""
 
-#: src/Dashboard.php:494
+#: src/Dashboard.php:492
 msgid "Treatment not effective or without plan"
 msgstr ""
 
-#: src/Dashboard.php:497 templates/dashboard.html.twig:126
+#: src/Dashboard.php:495 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr ""
 
-#: src/Dashboard.php:500
+#: src/Dashboard.php:498
 msgid "Acceptance expired or expiring"
-msgstr ""
-
-#: src/Dashboard.php:59
-msgid "Corporate GRC"
 msgstr ""
 
 #: src/EntityConfig.php:275
