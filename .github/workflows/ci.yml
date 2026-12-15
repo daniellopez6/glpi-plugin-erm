@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout GLPI 12
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: glpi-project/glpi
           ref: 12.0.2
           path: glpi
       - name: Checkout plugin
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           path: glpi/plugins/erm
       - name: Setup PHP
