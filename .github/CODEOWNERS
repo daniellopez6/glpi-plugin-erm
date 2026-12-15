@@ -1,0 +1,9 @@
+# Every change is reviewed by the maintainer; the paths below are the ones that decide who can do what.
+*                         @daniellopez6
+/.github/                 @daniellopez6
+/hook.php                 @daniellopez6
+/setup.php                @daniellopez6
+/composer.json            @daniellopez6
+/src/Rights.php           @daniellopez6
+/src/Profile.php          @daniellopez6
+/src/Risk.php             @daniellopez6

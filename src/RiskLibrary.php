@@ -28,11 +28,15 @@ final class RiskLibrary
     /** Content languages available in data/ besides English. */
     public const LANGUAGES = ['es', 'pt'];
 
-    /** Language file for a GLPI language code (Spanish and Portuguese variants use "es" and "pt", the rest English). */
+    /** Language file for a GLPI language code (Spanish variants use "es", Brazilian Portuguese "pt", the rest English). */
     public static function languageFile(string $glpiLanguage): string
     {
-        $lang = substr(strtolower($glpiLanguage), 0, 2);
-        return in_array($lang, self::LANGUAGES, true) ? $lang : 'en';
+        $code = strtolower($glpiLanguage);
+        if (str_starts_with($code, 'es')) {
+            return 'es';
+        }
+        // Only Brazilian Portuguese has content and a catalogue; other pt_* locales stay in English like the interface
+        return $code === 'pt_br' ? 'pt' : 'en';
     }
 
     public static function path(string $lang): string

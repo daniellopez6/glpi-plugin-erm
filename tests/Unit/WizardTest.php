@@ -58,6 +58,7 @@ final class WizardTest extends TestCase
         }
         $this->assertSame('es', RiskLibrary::languageFile('es_AR'));
         $this->assertSame('pt', RiskLibrary::languageFile('pt_BR'));
+        $this->assertSame('en', RiskLibrary::languageFile('pt_PT'));
         $this->assertSame('en', RiskLibrary::languageFile('fr_FR'));
     }
 }

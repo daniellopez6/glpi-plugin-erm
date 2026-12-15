@@ -50,3 +50,6 @@ jobs:
           python3 tools/extract_locales.py
           python3 tools/build_po.py
           git diff --exit-code -I 'POT-Creation-Date' -I 'PO-Revision-Date' -- locales/*.po locales/*.pot
+      - name: Compiled catalogues (.mo) match their .po
+        working-directory: glpi/plugins/erm
+        run: python3 tools/check_mo.py
