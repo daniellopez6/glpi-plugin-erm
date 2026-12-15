@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "roles": [
+  {
+   "key": "manager",
+   "title": "Gestor de riscos (CRO)",
+   "who": "Quem conduz o processo de gestão de riscos.",
+   "tasks": [
+    {
+     "text": "Mantenha a taxonomia, o apetite a risco e os critérios de impacto de cada empresa",
+     "link": "categories"
+    },
+    {
+     "text": "Confira no painel os riscos fora do apetite, as sugestões de qualidade e a eficácia do tratamento",
+     "link": "dashboard"
+    },
+    {
+     "text": "Analise os relatos recebidos e transforme-os em eventos ou riscos",
+     "link": "concern"
+    },
+    {
+     "text": "Gere o retrato trimestral e apresente o relatório à alta administração",
+     "link": "report"
+    },
+    {
+     "text": "Mantenha a metodologia atualizada e divulgue-a",
+     "link": "methodology"
+    }
+   ],
+   "when": "Semanal: painel e relatos recebidos. Trimestral: retrato e relatório. Anual: apetite a risco e metodologia."
+  },
+  {
+   "key": "owner",
+   "title": "Proprietário do risco",
+   "who": "Gestores responsáveis por um processo e pelos riscos dele.",
+   "tasks": [
+    {
+     "text": "Cadastre os riscos da sua área com o assistente ou a biblioteca",
+     "link": "wizard"
+    },
+    {
+     "text": "Mantenha a avaliação atualizada e atenda às sugestões de qualidade",
+     "link": "myspace"
+    },
+    {
+     "text": "Defina o plano de tratamento: ações, responsáveis e prazos",
+     "link": "risks"
+    },
+    {
+     "text": "Registre os eventos de perda que ocorrerem na sua área",
+     "link": "events"
+    },
+    {
+     "text": "Revise cada risco pelo menos uma vez por ano e registre a revisão",
+     "link": "myspace"
+    }
+   ],
+   "when": "Quando chegar um alerta por e-mail e, no mínimo, uma vez por trimestre no Meu espaço ERM."
+  },
+  {
+   "key": "treatment",
+   "title": "Responsável por ação ou KRI",
+   "who": "Quem executa uma ação de tratamento ou mede um indicador.",
+   "tasks": [
+    {
+     "text": "Veja suas ações pendentes e atualize a situação delas",
+     "link": "myspace"
+    },
+    {
+     "text": "Registre o valor dos seus indicadores no prazo",
+     "link": "myspace"
+    },
+    {
+     "text": "Avise quando uma ação não for concluída no prazo",
+     "link": "actions"
+    }
+   ],
+   "when": "Quando uma ação for atribuída a você e quando chegar um lembrete."
+  },
+  {
+   "key": "committee",
+   "title": "Comitê de Riscos ou alta administração",
+   "who": "Quem define o apetite a risco e decide sobre os riscos mais importantes.",
+   "tasks": [
+    {
+     "text": "Aprove o apetite a risco e a tolerância de cada categoria",
+     "link": "categories"
+    },
+    {
+     "text": "Aceite formalmente os riscos que não serão tratados (nunca os seus próprios)",
+     "link": "risks"
+    },
+    {
+     "text": "Aprove as avaliações de impacto dos sistemas de IA",
+     "link": "ai"
+    },
+    {
+     "text": "Analise o relatório trimestral e o mapa integrado",
+     "link": "report"
+    }
+   ],
+   "when": "Em cada reunião do Comitê, com o relatório trimestral."
+  },
+  {
+   "key": "audit",
+   "title": "Auditoria interna",
+   "who": "Terceira linha: verifica se o processo funciona.",
+   "tasks": [
+    {
+     "text": "Consulte o registro de riscos, as revisões e o histórico de alterações",
+     "link": "risks"
+    },
+    {
+     "text": "Verifique as aceitações vigentes, a segregação de funções e as evidências",
+     "link": "dashboard"
+    },
+    {
+     "text": "Baixe a metodologia e o relatório trimestral como evidência",
+     "link": "methodology"
+    }
+   ],
+   "when": "Conforme o plano anual de auditoria."
+  },
+  {
+   "key": "ai",
+   "title": "Responsável por IA",
+   "who": "Quem mantém o inventário dos sistemas de IA e as avaliações deles.",
+   "tasks": [
+    {
+     "text": "Cadastre cada sistema de IA com a finalidade, os dados e a classe no AI Act",
+     "link": "ai"
+    },
+    {
+     "text": "Faça a avaliação de impacto e envie-a para aprovação",
+     "link": "ai"
+    },
+    {
+     "text": "Crie o risco corporativo quando o impacto for significativo",
+     "link": "ai"
+    }
+   ],
+   "when": "Antes de colocar um sistema de IA em produção e uma vez por ano."
+  },
+  {
+   "key": "staff",
+   "title": "Todos os colaboradores",
+   "who": "Qualquer pessoa da organização.",
+   "tasks": [
+    {
+     "text": "Relate algo que aconteceu, quase aconteceu ou pode acontecer",
+     "link": "concern"
+    },
+    {
+     "text": "Acompanhe a situação dos seus relatos em Meus relatos",
+     "link": "concern"
+    }
+   ],
+   "when": "Sempre que você perceber um risco ou um incidente. Quem relata de boa-fé nunca é punido."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Risco",
+   "definition": "Efeito da incerteza sobre os objetivos: algo que pode acontecer e afetaria a organização.",
+   "example": "Fraude com identidades roubadas na contratação digital."
+  },
+  {
+   "term": "Evento",
+   "definition": "O que pode acontecer, descrito em uma frase: o quê e sobre o quê.",
+   "example": "\"Queda do provedor de telefonia que interrompe o atendimento\" (e não \"Fornecedores\")."
+  },
+  {
+   "term": "Causa",
+   "definition": "Por que o evento pode acontecer.",
+   "example": "Fornecedor único, sem redundância."
+  },
+  {
+   "term": "Consequência",
+   "definition": "O que o evento provocaria se acontecesse.",
+   "example": "Multas por descumprimento do nível de serviço."
+  },
+  {
+   "term": "Probabilidade",
+   "definition": "Com que frequência pode acontecer em um ano (escala de 1 a 5).",
+   "example": "3 - Possível: uma vez a cada 2 a 4 anos."
+  },
+  {
+   "term": "Impacto",
+   "definition": "Quão grave seria: dinheiro, clientes, reguladores, reputação e pessoas (escala de 1 a 5).",
+   "example": "4 - Maior: sanção regulatória ou perda de um cliente importante."
+  },
+  {
+   "term": "Risco inerente",
+   "definition": "O risco se não houvesse nenhum controle.",
+   "example": "Sem validação de identidade, a fraude seria provável e grave."
+  },
+  {
+   "term": "Controle",
+   "definition": "O que reduz hoje a probabilidade ou o impacto: procedimentos, sistemas, aprovações, seguros.",
+   "example": "Validação biométrica na base nacional de identificação."
+  },
+  {
+   "term": "Risco residual",
+   "definition": "O risco considerando os controles que funcionam hoje. É comparado com o apetite a risco.",
+   "example": "Com a biometria, a fraude passa a ser improvável."
+  },
+  {
+   "term": "Risco-alvo",
+   "definition": "O nível que o plano de tratamento precisa alcançar.",
+   "example": "Baixar de Alto para Médio até junho."
+  },
+  {
+   "term": "Apetite a risco",
+   "definition": "Nível de risco que a organização está disposta a assumir em uma categoria para alcançar seus objetivos.",
+   "example": "Fraude: apetite Baixo."
+  },
+  {
+   "term": "Tolerância",
+   "definition": "Nível máximo admissível; acima dele, é preciso agir de imediato.",
+   "example": "Fraude: tolerância Média."
+  },
+  {
+   "term": "Tratamento",
+   "definition": "A decisão sobre o risco: mitigar, transferir, evitar ou aceitar.",
+   "example": "Mitigar com um plano de ação."
+  },
+  {
+   "term": "Aceitação formal",
+   "definition": "Decisão do Comitê de conviver com um risco, com justificativa e por prazo determinado; nunca é tomada pelo proprietário do risco.",
+   "example": "Aceito por 12 meses em razão da baixa exposição."
+  },
+  {
+   "term": "Indicador-chave de risco (KRI)",
+   "definition": "Número que avisa antes que o risco se concretize, com limites de alerta e crítico.",
+   "example": "Prazo médio de recebimento: alerta 60 dias, crítico 90."
+  },
+  {
+   "term": "Evento de perda",
+   "definition": "Algo que de fato aconteceu: perda, quase perda ou ganho inesperado. É a evidência do risco.",
+   "example": "Empréstimo concedido com documento falso: perda líquida de 18.000.000."
+  },
+  {
+   "term": "Quase perda",
+   "definition": "Evento que aconteceu, mas não causou perda.",
+   "example": "Ransomware bloqueado pelo antivírus."
+  },
+  {
+   "term": "Revisão",
+   "definition": "Verificação periódica do risco que guarda um retrato da avaliação como evidência.",
+   "example": "Revisão anual no Comitê."
+  },
+  {
+   "term": "Proprietário do risco",
+   "definition": "Pessoa responsável por gerenciar o risco, em geral o gestor do processo.",
+   "example": "O gestor de crédito, para o risco de inadimplência."
+  },
+  {
+   "term": "Perda anual esperada",
+   "definition": "Quanto se perderia em média por ano: frequência vezes perda média.",
+   "example": "1,3 evento por ano x 28 M = 37 M por ano."
+  },
+  {
+   "term": "Mapa de calor",
+   "definition": "Matriz de probabilidade por impacto que mostra onde os riscos se concentram.",
+   "example": "Os riscos críticos ficam no canto superior direito."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Não sei qual probabilidade escolher. O que faço?",
+   "a": "Escolha sua melhor estimativa e explique o motivo na descrição. Se já aconteceu nos últimos anos, é no mínimo Possível. Os eventos de perda e as revisões vão refiná-la."
+  },
+  {
+   "q": "Qual a diferença entre inerente e residual?",
+   "a": "Inerente é sem controles; residual é com os controles que funcionam hoje. A diferença mostra o que os controles alcançam."
+  },
+  {
+   "q": "Meu risco está fora do apetite a risco. Está errado?",
+   "a": "Não: significa que é preciso decidir. Mitigue-o com ações até o risco-alvo ou peça ao Comitê que o aceite formalmente, com justificativa."
+  },
+  {
+   "q": "Por que não posso aceitar meu próprio risco?",
+   "a": "Por segregação de funções: quem gerencia o risco não pode decidir sozinho conviver com ele. Quem aceita é o Comitê."
+  },
+  {
+   "q": "O que faço com as sugestões de qualidade?",
+   "a": "Leia-as no formulário do risco e complete o que falta. Elas não bloqueiam nada: ajudam a manter o registro de riscos consistente e auditável."
+  },
+  {
+   "q": "Com que frequência um risco deve ser revisado?",
+   "a": "Pelo menos uma vez por ano, e antes disso se for alto ou crítico, se ocorrer um evento ou se os controles mudarem."
+  },
+  {
+   "q": "Não recebo os alertas por e-mail.",
+   "a": "As notificações dependem da configuração de e-mail do GLPI. Fale com o administrador."
+  },
+  {
+   "q": "Onde vejo o que preciso fazer?",
+   "a": "No Meu espaço ERM: suas ações pendentes, seus indicadores e seus riscos com a próxima revisão."
+  }
+ ]
+}

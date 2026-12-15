@@ -25,10 +25,14 @@ final class RiskLibrary
 {
     public const FIELDS = ['key', 'category', 'treatment', 'name', 'description', 'causes', 'consequences', 'controls', 'kris'];
 
-    /** Language file for a GLPI language code (Spanish variants use "es", the rest English). */
+    /** Content languages available in data/ besides English. */
+    public const LANGUAGES = ['es', 'pt'];
+
+    /** Language file for a GLPI language code (Spanish and Portuguese variants use "es" and "pt", the rest English). */
     public static function languageFile(string $glpiLanguage): string
     {
-        return str_starts_with(strtolower($glpiLanguage), 'es') ? 'es' : 'en';
+        $lang = substr(strtolower($glpiLanguage), 0, 2);
+        return in_array($lang, self::LANGUAGES, true) ? $lang : 'en';
     }
 
     public static function path(string $lang): string
@@ -43,7 +47,7 @@ final class RiskLibrary
      */
     public static function load(string $lang): array
     {
-        $file = self::path($lang === 'es' ? 'es' : 'en');
+        $file = self::path(in_array($lang, self::LANGUAGES, true) ? $lang : 'en');
         $data = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
         $out = [];
         foreach ((array) ($data['templates'] ?? []) as $t) {
