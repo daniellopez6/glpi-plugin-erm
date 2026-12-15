@@ -5,8 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 ### Added
+- CI: `tools/check_mo.py` verifies that each compiled `.mo` catalogue matches its `.po`; Dependabot for GitHub Actions and Composer; `CODEOWNERS`.
 - Portuguese (Brazil) translation: `locales/pt_BR.po`/`.mo` (from `tools/translations_pt.py`), help content and risk
   library (`data/help/pt.json`, `data/risk-library/pt.json`), selected for any `pt_*` GLPI language.
+### Fixed
+- pt_BR catalogue regenerated for 2.3.3 and with the Portuguese plural rule (`n > 1`); other `pt_*` locales no longer get Portuguese help content without a catalogue.
 ### Planned
 - Notifications (review due, KRI alert, overdue actions) and PDF report for the Board.
 

@@ -43,6 +43,12 @@ jobs:
       - name: Static analysis (PHPStan)
         working-directory: glpi/plugins/erm
         run: php -d memory_limit=2G vendor/bin/phpstan analyse -c phpstan.neon --no-progress
+      - name: Committed catalogues (.mo) match their .po
+        working-directory: glpi/plugins/erm
+        # Must run before the regeneration step below, which overwrites the committed .mo files
+        run: |
+          pip install babel
+          python3 tools/check_mo.py
       - name: Locales are up to date
         working-directory: glpi/plugins/erm
         run: |

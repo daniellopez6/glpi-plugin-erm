@@ -22,6 +22,9 @@ def build(lang: str, table: dict, replace: list) -> None:
         catalog = pofile.read_po(fh)
     catalog.locale = lang
     catalog.language_team = lang
+    if lang.startswith("pt"):
+        # Portuguese: 0 is singular. Babel has no public setter for the plural rule.
+        catalog._num_plurals, catalog._plural_expr = 2, "(n > 1)"
     missing = []
     for msg in catalog:
         if not msg.id:
