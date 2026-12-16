@@ -160,7 +160,8 @@ class Review extends CommonDBChild
     public function prepareInputForAdd($input)
     {
         $risk = new Risk();
-        if (!$risk->getFromDB((int) ($input['plugin_erm_risks_id'] ?? 0))) {
+        // A risk that cannot be seen is reported as not existing
+        if (!$risk->getFromDB((int) ($input['plugin_erm_risks_id'] ?? 0)) || !$risk->canViewItem()) {
             Issues::error('invalid_risk', 'plugin_erm_risks_id', __('The item does not exist or you are not allowed to see it.', 'erm'));
             return false;
         }

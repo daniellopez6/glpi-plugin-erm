@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 22:55+0000\n"
+"POT-Creation-Date: 2026-12-16 23:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -479,22 +479,22 @@ msgstr "Fornecedor e implantador"
 msgid "The body of the request must be sent as application/json."
 msgstr "O corpo da requisição deve ser enviado como application/json."
 
-#: src/Api/ApiInput.php:138
+#: src/Api/ApiInput.php:139
 #, python-format
 msgid "The field \"%s\" cannot be written."
 msgstr "O campo \"%s\" não pode ser gravado."
 
-#: src/Api/ApiInput.php:154 src/Validator.php:78
+#: src/Api/ApiInput.php:155 src/Validator.php:78
 #, python-format
 msgid "The field \"%s\" is mandatory."
 msgstr "O campo \"%s\" é obrigatório."
 
-#: src/Api/ApiInput.php:59 src/Api/ApiInput.php:152 src/Validator.php:89
+#: src/Api/ApiInput.php:59 src/Api/ApiInput.php:153 src/Validator.php:89
 #, python-format
 msgid "Invalid value in \"%s\"."
 msgstr "Valor inválido em \"%s\"."
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:134
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135
 #, python-format
 msgid "Unknown field: %s"
 msgstr "Campo desconhecido: %s"
@@ -503,20 +503,20 @@ msgstr "Campo desconhecido: %s"
 msgid "The change was rejected."
 msgstr "A alteração foi rejeitada."
 
-#: src/Api/WriteController.php:101
+#: src/Api/WriteController.php:323
 msgid "The item does not exist or you cannot see it."
 msgstr "O item não existe ou você não pode vê-lo."
 
-#: src/Api/WriteController.php:137 src/Api/WriteController.php:145
+#: src/Api/WriteController.php:342 src/Api/WriteController.php:350
 #, python-format
 msgid "You are not allowed to change the field \"%s\"."
 msgstr "Você não tem permissão para alterar o campo \"%s\"."
 
-#: src/Api/WriteController.php:152 src/Risk.php:273
+#: src/Api/WriteController.php:357 src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr "Você não tem permissão para aceitar riscos: isso cabe ao Comitê de Riscos ou à alta administração."
 
-#: src/Api/WriteController.php:170
+#: src/Api/WriteController.php:375
 msgid "You do not have the right to make this change."
 msgstr "Você não tem o direito de fazer esta alteração."
 
@@ -1060,7 +1060,7 @@ msgstr[1] "Eventos de perda"
 msgid "Select an item to link."
 msgstr "Selecione um item para vincular."
 
-#: src/Event_Item.php:112 src/Review.php:164 src/Risk_Item.php:115
+#: src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr "O item não existe ou você não tem permissão para vê-lo."
 
@@ -1916,19 +1916,19 @@ msgstr "Relatório para a alta administração"
 msgid "Today"
 msgstr "Hoje"
 
-#: src/Review.php:168 src/Risk_Item.php:106
+#: src/Review.php:169 src/Risk_Item.php:106
 msgid "You are not allowed to update this risk."
 msgstr "Você não tem permissão para atualizar este risco."
 
-#: src/Review.php:179
+#: src/Review.php:180
 msgid "Describe the conclusion of the review."
 msgstr "Descreva a conclusão da revisão."
 
-#: src/Review.php:205
+#: src/Review.php:206
 msgid "A recorded review cannot be modified."
 msgstr "Uma revisão registrada não pode ser modificada."
 
-#: src/Review.php:219
+#: src/Review.php:220
 #, python-format
 msgid "Review recorded: %s"
 msgstr "Revisão registrada: %s"

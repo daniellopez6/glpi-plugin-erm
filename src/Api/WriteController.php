@@ -23,7 +23,11 @@ use Glpi\Api\HL\Route;
 use Glpi\Api\HL\RouteVersion;
 use Glpi\Http\Request;
 use Glpi\Http\Response;
+use GlpiPlugin\Erm\Action;
+use GlpiPlugin\Erm\Indicator;
+use GlpiPlugin\Erm\IndicatorValue;
 use GlpiPlugin\Erm\Issues;
+use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\Risk;
 
@@ -98,7 +102,7 @@ final class WriteController extends AbstractController
         $id = (int) $request->getAttribute('id');
         $risk = new Risk();
         if ($id <= 0 || !$risk->getFromDB($id) || !$risk->can($id, READ)) {
-            return self::refuse($dryRun, ApiInput::error('not_found', null, __('The item does not exist or you cannot see it.', 'erm')));
+            return self::refuse($dryRun, self::notFound());
         }
         ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
         ['input' => $input, 'errors' => $invalid] = ApiInput::map($body, Schemas::risk(), $risk->fields);
@@ -116,6 +120,207 @@ final class WriteController extends AbstractController
             // An empty change is not saved at all
             return $input === [] || $risk->update(['id' => $id] + $input) ? $id : false;
         }), 200);
+    }
+
+    #[Route(path: '/Action', methods: ['POST'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Create a treatment action of a risk, sent as "risk". It belongs to the entity of its risk. With dry_run it is validated and nothing is stored',
+        parameters: [
+            new Doc\Parameter(name: '_', schema: new Doc\SchemaReference('ERMAction'), location: Doc\Parameter::LOCATION_BODY),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function createAction(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        if (!Action::canCreate()) {
+            return self::refuse($dryRun, self::forbidden());
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        // The risk is the parent: the first thing asked, and a risk that cannot be seen is a risk that does not exist
+        $riskId = ApiInput::id($body['risk'] ?? null);
+        unset($body['risk']);
+        $risk = new Risk();
+        if ($riskId !== null && $riskId > 0 && (!$risk->getFromDB($riskId) || !$risk->can($riskId, READ))) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        if ($riskId === null || $riskId <= 0) {
+            $errors[] = ApiInput::invalid('risk');
+        }
+        $schema = self::actionSchema();
+        ['input' => $input, 'errors' => $invalid] = ApiInput::map($body, $schema, [], (int) ($risk->fields['entities_id'] ?? 0));
+        if ($errors || $invalid) {
+            return self::refuse($dryRun, ...$errors, ...$invalid);
+        }
+        $input['plugin_erm_risks_id'] = $riskId;
+
+        return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($input): int|false {
+            $action = new Action();
+            $checked = $input;
+            if (!$action->can(-1, CREATE, $checked)) {
+                return self::record(self::forbidden());
+            }
+            return $action->add($input);
+        }), 201);
+    }
+
+    #[Route(path: '/Action/{id}', methods: ['PATCH'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Change the fields sent of a treatment action. Its risk and entity cannot be changed. With dry_run it is validated and nothing is stored',
+        parameters: [
+            new Doc\Parameter(name: '_', schema: new Doc\SchemaReference('ERMAction'), location: Doc\Parameter::LOCATION_BODY),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function updateAction(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        if (!Action::canView() || !Action::canUpdate()) {
+            return self::refuse($dryRun, self::forbidden());
+        }
+        $id = (int) $request->getAttribute('id');
+        $action = new Action();
+        if ($id <= 0 || !$action->getFromDB($id) || !self::canSeeRisk((int) $action->fields['plugin_erm_risks_id']) || !$action->can($id, READ)) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        $schema = self::actionSchema();
+        ['input' => $input, 'errors' => $invalid] = ApiInput::map($body, $schema, $action->fields);
+        if ($errors || $invalid) {
+            return self::refuse($dryRun, ...$errors, ...$invalid);
+        }
+
+        return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($action, $id, $input): int|false {
+            if (!$action->can($id, UPDATE)) {
+                return self::record(self::forbidden());
+            }
+            // An empty change is not saved at all
+            return $input === [] || $action->update(['id' => $id] + $input) ? $id : false;
+        }), 200);
+    }
+
+    #[Route(path: '/Indicator/{id}/Value', methods: ['POST'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Record a measurement of a key risk indicator. With dry_run it is validated and nothing is stored',
+        parameters: [
+            new Doc\Parameter(name: '_', schema: new Doc\SchemaReference('ERMIndicatorValue'), location: Doc\Parameter::LOCATION_BODY),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function createValue(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        if (!IndicatorValue::canView() || !IndicatorValue::canCreate()) {
+            return self::refuse($dryRun, self::forbidden());
+        }
+        $id = (int) $request->getAttribute('id');
+        $indicator = new Indicator();
+        if ($id <= 0 || !$indicator->getFromDB($id) || !self::canSeeRisk((int) $indicator->fields['plugin_erm_risks_id']) || !$indicator->can($id, READ)) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        $schema = self::writable(Schemas::indicatorValue(), ['value_date', 'value', 'comment'], ['plugin_erm_indicators_id']);
+        ['input' => $input, 'errors' => $invalid] = ApiInput::map($body, $schema);
+        if ($errors || $invalid) {
+            return self::refuse($dryRun, ...$errors, ...$invalid);
+        }
+        $input['plugin_erm_indicators_id'] = $id;
+
+        return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($input): int|false {
+            $value = new IndicatorValue();
+            $checked = $input;
+            if (!$value->can(-1, CREATE, $checked)) {
+                return self::record(self::forbidden());
+            }
+            return $value->add($input);
+        }), 201);
+    }
+
+    #[Route(path: '/Risk/{id}/Review', methods: ['POST'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Record a review of a risk. It is a snapshot of the risk and sets its last and next review dates. With dry_run it is validated and nothing is stored',
+        parameters: [
+            new Doc\Parameter(name: '_', schema: new Doc\SchemaReference('ERMReview'), location: Doc\Parameter::LOCATION_BODY),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function createReview(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        if (!Review::canView()) {
+            return self::refuse($dryRun, self::forbidden());
+        }
+        $id = (int) $request->getAttribute('id');
+        if ($id <= 0 || !self::canSeeRisk($id)) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        $schema = self::writable(Schemas::review(), ['review_date', 'next_review_date', 'conclusion', 'participants', 'comment'], ['plugin_erm_risks_id']);
+        ['input' => $input, 'errors' => $invalid] = ApiInput::map($body, $schema);
+        if ($errors || $invalid) {
+            return self::refuse($dryRun, ...$errors, ...$invalid);
+        }
+        $input['plugin_erm_risks_id'] = $id;
+
+        // The model asks whether the risk can be reviewed (and answers invalid_risk for one that cannot be seen)
+        return ApiWriter::response(ApiWriter::run($dryRun, static fn(): int|false => (new Review())->add($input)), 201);
+    }
+
+    /**
+     * The schema of what a route writes: what is not listed is refused as read only, and what is removed as unknown.
+     *
+     * @param array<string,mixed> $schema
+     * @param list<string> $allowed
+     * @param list<string> $unknown properties that are not part of the input at all
+     * @return array<string,mixed>
+     */
+    private static function writable(array $schema, array $allowed, array $unknown = []): array
+    {
+        foreach ($unknown as $name) {
+            unset($schema['properties'][$name]);
+        }
+        foreach ($schema['properties'] as $name => $property) {
+            if (!in_array($name, $allowed, true)) {
+                $schema['properties'][$name]['readOnly'] = true;
+            }
+        }
+        return $schema;
+    }
+
+    /** @return array<string,mixed> */
+    private static function actionSchema(): array
+    {
+        $writable = ['name', 'owner', 'due_date', 'status', 'completion_date', 'cost', 'comment'];
+        // The risk is sent as "risk" when an action is created, and the entity is the one of the risk
+        return self::writable(Schemas::action(), $writable, ['entity', 'plugin_erm_risks_id']);
+    }
+
+    private static function canSeeRisk(int $id): bool
+    {
+        $risk = new Risk();
+        return $id > 0 && $risk->getFromDB($id) && $risk->can($id, READ);
+    }
+
+    /** @return array{code:string, field:null, message:string} */
+    private static function notFound(): array
+    {
+        return ['code' => 'not_found', 'field' => null, 'message' => __('The item does not exist or you cannot see it.', 'erm')];
     }
 
     /**

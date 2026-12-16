@@ -118,14 +118,15 @@ final class ApiInput
      * @param array<array-key,mixed> $body
      * @param array<string,mixed> $schema schema of the resource; `enum`, `minimum`, `maximum` and `maxLength` apply
      * @param array<string,mixed> $existing stored columns of the item being updated; empty for a new one
+     * @param ?int $entity entity the related records are offered for, when it is not the one of the body or session
      * @return array{input: array<string,mixed>, errors: list<array{code:string, field:?string, message:string}>}
      */
-    public static function map(array $body, array $schema, array $existing = []): array
+    public static function map(array $body, array $schema, array $existing = [], ?int $entity = null): array
     {
         $input = [];
         $errors = [];
         $isNew = $existing === [];
-        $entity = self::id($isNew ? ($body['entity'] ?? $_SESSION['glpiactive_entity'] ?? 0) : $existing['entities_id']);
+        $entity ??= self::id($isNew ? ($body['entity'] ?? $_SESSION['glpiactive_entity'] ?? 0) : $existing['entities_id']);
         foreach ($body as $field => $value) {
             $field = (string) $field;
             $property = $schema['properties'][$field] ?? null;
@@ -190,7 +191,7 @@ final class ApiInput
     }
 
     /** A non negative integer, also as text of digits */
-    private static function id(mixed $value): ?int
+    public static function id(mixed $value): ?int
     {
         if (is_int($value)) {
             return $value >= 0 ? $value : null;
