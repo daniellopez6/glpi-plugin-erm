@@ -237,7 +237,7 @@ class Event extends CommonDBTM
             return null;
         }
         $source = getItemForItemtype($itemtype);
-        if (!$source || !$source->getFromDB($itemsId) || !$source->canViewItem()) {
+        if (!$source || !$source->can($itemsId, READ)) {
             return null;
         }
         $this->fields['entities_id'] = $source->fields['entities_id'];

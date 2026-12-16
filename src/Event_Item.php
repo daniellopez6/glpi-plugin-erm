@@ -108,7 +108,7 @@ class Event_Item extends CommonDBTM
             return false;
         }
         $target = getItemForItemtype($itemtype);
-        if (!$target || !$target->getFromDB($itemsId) || !$target->canViewItem()) {
+        if (!$target || !$target->can($itemsId, READ)) {
             Session::addMessageAfterRedirect(__('The item does not exist or you are not allowed to see it.', 'erm'), false, ERROR);
             return false;
         }
@@ -164,7 +164,7 @@ class Event_Item extends CommonDBTM
         $rows = [];
         foreach ($DB->request(['FROM' => self::getTable(), 'WHERE' => ['plugin_erm_events_id' => $event->getID()], 'ORDER' => ['itemtype', 'items_id']]) as $r) {
             $obj = getItemForItemtype($r['itemtype']);
-            if (!$obj || !$obj->getFromDB($r['items_id']) || !$obj->canViewItem()) {
+            if (!$obj || !$obj->can((int) $r['items_id'], READ)) {
                 continue;
             }
             $rows[] = ['id' => $r['id'], 'type' => $obj::getTypeName(1), 'icon' => $obj::getIcon(), 'link' => $obj->getLink(),

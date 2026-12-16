@@ -270,7 +270,7 @@ class AiAssessment extends CommonDBChild
         }
         $system = new AiSystem();
         // The system is only shown when the user may see it (its name must not leak across entities)
-        $systemVisible = $system->getFromDB((int) $this->fields['plugin_erm_aisystems_id']) && $system->canViewItem();
+        $systemVisible = $system->can((int) $this->fields['plugin_erm_aisystems_id'], READ);
         $status = (string) ($this->fields['status'] ?? 'draft');
         $isAuthor = in_array((int) Session::getLoginUserID(), self::editorsOf($this->fields), true);
         TemplateRenderer::getInstance()->display('@erm/aiassessment_form.html.twig', [
