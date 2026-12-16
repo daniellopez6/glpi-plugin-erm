@@ -821,5 +821,7 @@ ES = {
  'ERM review policy changed for category "%1$s", level %2$s': 'Se modificó la política de revisión ERM de la categoría "%1$s", nivel %2$s',
  'ERM days for events to bring a review forward changed': 'Se modificaron los días de eventos que adelantan una revisión ERM',
  'Next review brought forward to %s: %s': 'Próxima revisión adelantada al %s: %s',
+ 'level increased': 'el nivel aumentó',
+ 'loss event linked': 'se vinculó un evento de pérdida',
  'General': 'General',
 }

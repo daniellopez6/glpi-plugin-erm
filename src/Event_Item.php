@@ -126,6 +126,29 @@ class Event_Item extends CommonDBTM
         $target = getItemForItemtype($this->fields['itemtype']);
         $label = $target && $target->getFromDB($this->fields['items_id']) ? $target->getNameID() : '';
         \Log::history((int) $this->fields['plugin_erm_events_id'], Event::class, [0, '', sprintf(__('Linked with %s', 'erm'), $label)], '', \Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        if ($this->fields['itemtype'] === Risk::class) {
+            $this->bringReviewForward((int) $this->fields['plugin_erm_events_id'], (int) $this->fields['items_id']);
+        }
+    }
+
+    /** A recent loss or near miss linked to a risk brings its next review forward (never later). */
+    private function bringReviewForward(int $eventId, int $riskId): void
+    {
+        $event = new Event();
+        $risk = new Risk();
+        if (!$event->getFromDB($eventId) || !$risk->getFromDB($riskId)) {
+            return;
+        }
+        $occurrence = $event->fields['occurrence_date'] === null ? null : substr((string) $event->fields['occurrence_date'], 0, 10);
+        $lastReview = $risk->fields['last_review_date'] === null ? null : substr((string) $risk->fields['last_review_date'], 0, 10);
+        if (!ReviewPolicy::eventAdvances((string) $event->fields['event_type'], $occurrence, $lastReview)) {
+            return;
+        }
+        ReviewPolicyConfig::bringForward(
+            $riskId,
+            ReviewPolicy::addDays(date('Y-m-d'), ReviewPolicyConfig::eventDays((int) $risk->fields['entities_id'])),
+            __('loss event linked', 'erm')
+        );
     }
 
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)

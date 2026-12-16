@@ -166,6 +166,13 @@ class Risk extends CommonDBTM
             return false;
         }
         $input = $this->applyAcceptance($input, ['status' => '', 'users_id' => 0, 'treatment' => '']);
+        if ($input !== false && in_array($input['review_date'] ?? 'NULL', ['NULL', '', null], true)) {
+            // A new risk without a review date gets one from the review policy (none while it has no level)
+            $due = ReviewPolicyConfig::dueDateFor($input + ['entities_id' => $entityId], date('Y-m-d'));
+            if ($due !== null) {
+                $input['review_date'] = $due;
+            }
+        }
         return $input;
     }
 
@@ -343,6 +350,14 @@ class Risk extends CommonDBTM
         global $DB;
         if (in_array('users_id', $this->updates, true)) {
             Notifier::ownerAssigned($this);
+        }
+        // A worse level brings the next review forward (never later); no browser session needed
+        $before = array_merge($this->fields, $this->oldvalues);
+        if (ReviewPolicy::isWorse(DrillFilter::level($before), DrillFilter::level($this->fields))) {
+            $due = ReviewPolicyConfig::dueDateFor($this->fields, date('Y-m-d'));
+            if ($due !== null) {
+                ReviewPolicyConfig::bringForward($this->getID(), $due, __('level increased', 'erm'));
+            }
         }
         // Keep the entity of the treatment actions aligned with their risk
         if (array_intersect($this->updates, ['entities_id', 'is_recursive'])) {
