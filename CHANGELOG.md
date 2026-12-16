@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- CI: integration job on a real GLPI 12 + MySQL. 18 tests (`tests/Integration`) cover acceptance revocation, segregation of
+  duties, who can trash/purge what, the AI risk-creation rule, alert cleanup on purge, tampered values and the role
+  profiles; then the plugin is uninstalled (checking that no table, history, note, document link, preference, right,
+  notification or cron task is left behind) and reinstalled. Run against 2.3.2 the suite fails (12 of 18), against 2.4.0 it passes.
 
 ## [2.4.0] - 2026-12-16
 ### Added
