@@ -825,4 +825,9 @@ ES = {
  'level increased': 'el nivel aumentó',
  'loss event linked': 'se vinculó un evento de pérdida',
  'General': 'General',
+ 'Reviews up to date': 'Revisiones al día',
+ 'See risks without a current review date': 'Ver riesgos sin fecha de revisión vigente',
+ 'Active risks with a current review date': 'Riesgos activos con fecha de revisión vigente',
+ 'Reviews in the last 12 months done on time': 'Revisiones de los últimos 12 meses hechas a tiempo',
+ 'Without a current review date': 'Sin fecha de revisión vigente',
 }

@@ -131,6 +131,16 @@
       </div>
    </div>
 
+   {% set rc = review_compliance %}
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-calendar-check me-2"></i>{{ __('Reviews up to date', 'erm') }}</h3>
+         {% if rc.current < rc.active %}<div class="card-actions"><a href="{{ drill_url }}&reviews=1">{{ __('See risks without a current review date', 'erm') }}</a></div>{% endif %}</div>
+      <div class="card-body row text-center g-2">
+         <div class="col"><a href="{{ drill_url }}&reviews=1" class="text-reset text-decoration-none"><div class="h2 m-0 {{ rc.current < rc.active ? 'text-warning' : '' }}">{{ rc.current }} / {{ rc.active }}</div><div class="small text-muted">{{ __('Active risks with a current review date', 'erm') }}</div></a></div>
+         <div class="col"><div class="h2 m-0 {{ rc.onTime < rc.reviewed ? 'text-warning' : '' }}">{{ rc.onTime }} / {{ rc.reviewed }}</div><div class="small text-muted">{{ __('Reviews in the last 12 months done on time', 'erm') }}</div></div>
+      </div>
+   </div>
+
    {% if events %}
    <div class="card mb-3 {{ underestimated|length ? 'border-danger' : '' }}">
       <div class="card-header">

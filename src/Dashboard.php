@@ -182,6 +182,41 @@ class Dashboard extends CommonGLPI
     }
 
     /**
+     * Review compliance of the given active risks: current review dates and reviews done on time in the last 12 months.
+     *
+     * @param list<array<string,mixed>> $risks rows of Risk::activeRisks()
+     * @return array{active:int, current:int, reviewed:int, onTime:int}
+     */
+    public static function reviewCompliance(array $risks): array
+    {
+        global $DB;
+        $ids = array_map('intval', array_column($risks, 'id'));
+        $reviews = [];
+        if ($ids) {
+            // All reviews, not only the last 12 months: the previous review gives the date in force for the next one
+            foreach ($DB->request(['FROM' => Review::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $ids]]) as $row) {
+                $reviews[] = $row;
+            }
+        }
+        return ReviewCompliance::summary($risks, $reviews, date('Y-m-d'));
+    }
+
+    /**
+     * Active risks without a current review date.
+     *
+     * @param list<array<string,mixed>> $risks
+     * @return list<int>
+     */
+    public static function reviewsNotCurrent(array $risks): array
+    {
+        $today = date('Y-m-d');
+        return array_values(array_map('intval', array_column(array_filter(
+            $risks,
+            static fn($r) => !ReviewCompliance::isCurrent($r['review_date'] ?? null, $today)
+        ), 'id')));
+    }
+
+    /**
      * Accepted risks whose acceptance expired or expires within 30 days.
      *
      * @param list<array<string,mixed>> $risks
@@ -403,6 +438,7 @@ class Dashboard extends CommonGLPI
            'treatment_counts' => array_count_values(self::treatments($risks)),
            'acceptances_to_renew' => count(self::acceptancesToRenew($risks)),
            'quality_count' => count(self::qualityIssues($risks)),
+           'review_compliance' => self::reviewCompliance($risks),
            'portfolio_ale' => Scale::money(self::portfolioAle($risks)),
            'ai'          => self::aiGovernance(),
            'ai_url'      => AiSystem::getSearchURL(),
@@ -449,6 +485,7 @@ class Dashboard extends CommonGLPI
             'treatment' => array_keys(array_filter(self::treatments($risks), fn($t) => in_array($t, ['ineffective', 'no_plan'], true))),
             'acceptance' => self::acceptancesToRenew($risks),
             'quality'    => self::qualityIssues($risks),
+            'reviews'    => self::reviewsNotCurrent($risks),
         ];
         if (isset($filters['history']) && Event::canView()) {
             $idSets['history'] = array_keys(array_filter(Event::historyOf($risks), fn($h) => $h['underestimated']));
@@ -494,6 +531,9 @@ class Dashboard extends CommonGLPI
         }
         if (isset($filters['quality'])) {
             $chips[] = __('With quality suggestions', 'erm');
+        }
+        if (isset($filters['reviews'])) {
+            $chips[] = __('Without a current review date', 'erm');
         }
         if (isset($filters['acceptance'])) {
             $chips[] = __('Acceptance expired or expiring', 'erm');

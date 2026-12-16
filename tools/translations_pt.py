@@ -904,4 +904,9 @@ PT = {
  'level increased': 'o nível aumentou',
  'loss event linked': 'um evento de perda foi vinculado',
  'General': 'Geral',
+ 'Reviews up to date': 'Revisões em dia',
+ 'See risks without a current review date': 'Ver riscos sem data de revisão vigente',
+ 'Active risks with a current review date': 'Riscos ativos com data de revisão vigente',
+ 'Reviews in the last 12 months done on time': 'Revisões dos últimos 12 meses feitas no prazo',
+ 'Without a current review date': 'Sem data de revisão vigente',
 }
