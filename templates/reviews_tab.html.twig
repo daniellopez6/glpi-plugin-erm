@@ -72,7 +72,7 @@
          <div class="col-md-3"><label class="form-label">{{ __('Conclusion', 'erm') }}</label>
             <select name="conclusion" class="form-select">{% for k, v in conclusions %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
          <div class="col-md-4"><label class="form-label">{{ __('Participants', 'erm') }}</label><input type="text" name="participants" class="form-control" placeholder="{{ __('Who was consulted (workshop, committee...)', 'erm') }}"></div>
-         <div class="col-md-3"><label class="form-label">{{ __('Next review', 'erm') }}</label><input type="date" name="next_review_date" value="{{ next_default }}" class="form-control"></div>
+         <div class="col-md-3"><label class="form-label">{{ __('Next review', 'erm') }}</label><input type="date" name="next_review_date" value="{{ next_default }}" class="form-control">{% if review_explain %}<div class="form-text">{{ review_explain }}</div>{% endif %}</div>
          <div class="col-md-10"><label class="form-label">{{ __('Comments and rationale', 'erm') }}</label><textarea name="comment" rows="2" class="form-control" required></textarea></div>
          <div class="col-md-2"><button type="submit" name="add" class="btn btn-primary w-100"><i class="ti ti-check"></i> {{ __('Record review', 'erm') }}</button></div>
       </form>

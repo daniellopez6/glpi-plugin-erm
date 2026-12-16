@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 05:27+0000\n"
+"POT-Creation-Date: 2026-12-16 05:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -919,7 +919,7 @@ msgstr "Se modificó el apetito de riesgo ERM de la categoría \"%s\""
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr "La cantidad de días para los eventos debe ser un número entero entre %1$d y %2$d."
 
-#: src/EntityConfig.php:430 src/ReviewPolicyConfig.php:173
+#: src/EntityConfig.php:430 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
 msgid "General"
 msgstr "General"
 
@@ -1855,11 +1855,11 @@ msgstr "Informe de Directorio"
 msgid "Today"
 msgstr "Hoy"
 
-#: src/Review.php:173
+#: src/Review.php:174
 msgid "Describe the conclusion of the review."
 msgstr "Describe la conclusión de la revisión."
 
-#: src/Review.php:212
+#: src/Review.php:213
 #, python-format
 msgid "Review recorded: %s"
 msgstr "Revisión registrada: %s"
@@ -1886,24 +1886,36 @@ msgstr "Escalado al Comité de riesgos"
 msgid "Proposed for closure"
 msgstr "Propuesto para cierre"
 
-#: src/ReviewPolicyConfig.php:172
+#: src/ReviewPolicyConfig.php:119
+msgid "%1$s + %2$s: every %3$d month (starter value)"
+msgid_plural "%1$s + %2$s: every %3$d months (starter value)"
+msgstr[0] "%1$s + %2$s: cada %3$d mes (valor inicial)"
+msgstr[1] "%1$s + %2$s: cada %3$d meses (valor inicial)"
+
+#: src/ReviewPolicyConfig.php:126
+msgid "%1$s + %2$s: every %3$d month (policy of entity %4$s)"
+msgid_plural "%1$s + %2$s: every %3$d months (policy of entity %4$s)"
+msgstr[0] "%1$s + %2$s: cada %3$d mes (política de la entidad %4$s)"
+msgstr[1] "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"
+
+#: src/ReviewPolicyConfig.php:231
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr "Se modificó la política de revisión ERM de la categoría \"%1$s\", nivel %2$s"
 
-#: src/ReviewPolicyConfig.php:189
+#: src/ReviewPolicyConfig.php:248
 msgid "ERM days for events to bring a review forward changed"
 msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
 
-#: src/ReviewPolicyConfig.php:222
+#: src/ReviewPolicyConfig.php:281
 #, python-format
 msgid "Next review brought forward to %s: %s"
 msgstr "Próxima revisión adelantada al %s: %s"
 
-#: src/ReviewPolicyConfig.php:333
+#: src/ReviewPolicyConfig.php:392
 msgid "review policy applied to the risks beyond it"
 msgstr "política de revisión aplicada a los riesgos que la superaban"
 
-#: src/ReviewPolicyConfig.php:356
+#: src/ReviewPolicyConfig.php:415
 msgid "General (categories without their own value)"
 msgstr "General (categorías sin valor propio)"
 
@@ -2001,7 +2013,7 @@ msgid "Trend"
 msgstr "Tendencia"
 
 #: src/Risk.php:423 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
-#: templates/risk_form.html.twig:114 templates/risk_list.html.twig:30
+#: templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr "Próxima revisión"
 
@@ -2065,16 +2077,16 @@ msgstr "Todavía no hay acciones: agrégalas en el plan de tratamiento."
 msgid "Open the treatment plan"
 msgstr "Abrir el plan de tratamiento"
 
-#: src/Risk.php:565
+#: src/Risk.php:566
 msgid "%1$s from %2$s"
 msgstr "%1$s desde %2$s"
 
-#: src/Risk.php:568
+#: src/Risk.php:569
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Criterios económicos de tu empresa: %s."
 
-#: src/Risk.php:569
+#: src/Risk.php:570
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."
@@ -3784,11 +3796,11 @@ msgstr "Aceptación válida hasta"
 msgid "Set by the Risk Committee when accepting (12 months by default). Extending it records a new acceptance."
 msgstr "La fija el Comité de riesgos al aceptar (12 meses por defecto). Extenderla registra una nueva aceptación."
 
-#: templates/risk_form.html.twig:114
+#: templates/risk_form.html.twig:116
 msgid "At least once a year, and sooner for high or critical risks."
 msgstr "Al menos una vez al año, y antes para los riesgos altos o críticos."
 
-#: templates/risk_form.html.twig:115
+#: templates/risk_form.html.twig:117
 msgid "Last review"
 msgstr "Última revisión"
 

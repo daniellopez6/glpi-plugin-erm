@@ -58,6 +58,17 @@ final class ReviewPolicyConfig
      */
     public static function monthsFor(array $risk): ?int
     {
+        return self::lookup($risk)['months'] ?? null;
+    }
+
+    /**
+     * Single resolution shared by monthsFor() and explain(): level, root key, months and the saved cell they came from.
+     *
+     * @param array<string,mixed> $risk
+     * @return array{level:string, root_key:string, months:int, source:array{category_id:int, entity_id:int}|null}|null null without a level
+     */
+    private static function lookup(array $risk): ?array
+    {
         $level = DrillFilter::level($risk);
         if ($level === '') {
             return null;
@@ -65,13 +76,61 @@ final class ReviewPolicyConfig
         $categoryId = (int) ($risk['plugin_erm_categories_id'] ?? 0);
         // Category 0 holds the general overrides and is the last resort before the starter matrix
         $categoryChain = array_merge(EntityConfig::categoryChain($categoryId), [0]);
-        return ReviewPolicy::resolve(
+        $rootKey = Category::rootKeyOf($categoryId);
+        $found = ReviewPolicy::resolveWithSource(
             $level,
             $categoryChain,
-            Category::rootKeyOf($categoryId),
+            $rootKey,
             EntityConfig::entityChain((int) ($risk['entities_id'] ?? 0)),
             self::overrides()
         );
+        return ['level' => $level, 'root_key' => $rootKey] + $found;
+    }
+
+    /**
+     * Why a risk has the review interval it has, for the screen and for an API: structured data first, then a sentence.
+     * `source.type` is 'entity' (a saved cell, with its entity and category; category 0 = general) or 'default'
+     * (starter values, ids 0). Without a level: null months and empty text. `text` is PLAIN text (names are not
+     * escaped here): the template prints it with Twig, which escapes it once.
+     *
+     * @param array<string,mixed> $risk
+     * @return array{level:string, root_key:string, months:?int, source:array{type:string, entity_id:int, category_id:int}, text:string}
+     */
+    public static function explain(array $risk): array
+    {
+        $found = self::lookup($risk);
+        if ($found === null) {
+            return ['level' => '', 'root_key' => '', 'months' => null,
+                'source' => ['type' => 'default', 'entity_id' => 0, 'category_id' => 0], 'text' => ''];
+        }
+        $src = $found['source'];
+        $source = $src === null
+            ? ['type' => 'default', 'entity_id' => 0, 'category_id' => 0]
+            : ['type' => 'entity', 'entity_id' => $src['entity_id'], 'category_id' => $src['category_id']];
+
+        // Type shown: the root category of the risk, or "General" for a risk without category
+        $chain = EntityConfig::categoryChain((int) ($risk['plugin_erm_categories_id'] ?? 0));
+        $type = $chain === [] ? __('General', 'erm') : (EntityConfig::categories()[end($chain)]['name'] ?? __('General', 'erm'));
+        $levelName = Scale::levels()[$found['level']] ?? $found['level'];
+        $months = $found['months'];
+
+        if ($src === null) {
+            $text = sprintf(
+                _n('%1$s + %2$s: every %3$d month (starter value)', '%1$s + %2$s: every %3$d months (starter value)', $months, 'erm'),
+                $levelName,
+                $type,
+                $months
+            );
+        } else {
+            $text = sprintf(
+                _n('%1$s + %2$s: every %3$d month (policy of entity %4$s)', '%1$s + %2$s: every %3$d months (policy of entity %4$s)', $months, 'erm'),
+                $levelName,
+                $type,
+                $months,
+                \Dropdown::getDropdownName('glpi_entities', $src['entity_id'])
+            );
+        }
+        return ['level' => $found['level'], 'root_key' => $found['root_key'], 'months' => $months, 'source' => $source, 'text' => $text];
     }
 
     /**

@@ -529,6 +529,7 @@ class Risk extends CommonDBTM
            'acceptance_only' => !$this->isNewItem() && $this->canUpdateItem() && !$this->canEditAssessment(),
            'acceptance'    => $acceptance,
            'plan_summary'  => $plan,
+           'review_explain' => $this->isNewItem() ? '' : ReviewPolicyConfig::explain($this->fields)['text'],
            'effectiveness' => Scale::effectiveness(),
            'velocities'    => Scale::velocities(),
            'trends'        => Scale::trends(),

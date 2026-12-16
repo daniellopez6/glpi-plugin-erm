@@ -115,15 +115,34 @@ final class ReviewPolicy
         array $entityChain,
         array $overrides
     ): int {
+        return self::resolveWithSource($level, $categoryChain, $rootKey, $entityChain, $overrides)['months'];
+    }
+
+    /**
+     * Same lookup as resolve(), also reporting where the value came from: the category and entity of the saved cell,
+     * or null for the starter matrix.
+     *
+     * @param array<int, int>                         $categoryChain Category ids, closest first
+     * @param array<int, int>                         $entityChain   Entity ids, closest first
+     * @param array<int, array<int, array<string, int>>> $overrides  [categoryId][entityId][level] = months
+     * @return array{months:int, source:array{category_id:int, entity_id:int}|null}
+     */
+    public static function resolveWithSource(
+        string $level,
+        array $categoryChain,
+        string $rootKey,
+        array $entityChain,
+        array $overrides
+    ): array {
         foreach ($categoryChain as $categoryId) {
             foreach ($entityChain as $entityId) {
                 $months = self::validMonths($overrides[$categoryId][$entityId][$level] ?? null);
                 if ($months !== null) {
-                    return $months;
+                    return ['months' => $months, 'source' => ['category_id' => (int) $categoryId, 'entity_id' => (int) $entityId]];
                 }
             }
         }
-        return self::defaultMonths($rootKey, $level);
+        return ['months' => self::defaultMonths($rootKey, $level), 'source' => null];
     }
 
     /**

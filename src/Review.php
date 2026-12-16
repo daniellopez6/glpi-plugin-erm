@@ -113,6 +113,7 @@ class Review extends CommonDBChild
             'action'      => plugin_erm_url('front/review.form.php'),
             'today'       => date('Y-m-d'),
             'next_default' => self::suggestedNextDate($item),
+            'review_explain' => ReviewPolicyConfig::explain($item->fields)['text'],
         ]);
         return true;
     }

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 05:27+0000\n"
+"POT-Creation-Date: 2026-12-16 05:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -871,7 +871,7 @@ msgstr ""
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/EntityConfig.php:430 src/ReviewPolicyConfig.php:173
+#: src/EntityConfig.php:430 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
 msgid "General"
 msgstr ""
 
@@ -1689,11 +1689,11 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: src/Review.php:173
+#: src/Review.php:174
 msgid "Describe the conclusion of the review."
 msgstr ""
 
-#: src/Review.php:212
+#: src/Review.php:213
 msgid "Review recorded: %s"
 msgstr ""
 
@@ -1719,23 +1719,35 @@ msgstr ""
 msgid "Proposed for closure"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:172
+#: src/ReviewPolicyConfig.php:119
+msgid "%1$s + %2$s: every %3$d month (starter value)"
+msgid_plural "%1$s + %2$s: every %3$d months (starter value)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ReviewPolicyConfig.php:126
+msgid "%1$s + %2$s: every %3$d month (policy of entity %4$s)"
+msgid_plural "%1$s + %2$s: every %3$d months (policy of entity %4$s)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ReviewPolicyConfig.php:231
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:189
+#: src/ReviewPolicyConfig.php:248
 msgid "ERM days for events to bring a review forward changed"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:222
+#: src/ReviewPolicyConfig.php:281
 msgid "Next review brought forward to %s: %s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:333
+#: src/ReviewPolicyConfig.php:392
 msgid "review policy applied to the risks beyond it"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:356
+#: src/ReviewPolicyConfig.php:415
 msgid "General (categories without their own value)"
 msgstr ""
 
@@ -1825,7 +1837,7 @@ msgstr ""
 msgid "Trend"
 msgstr ""
 
-#: src/Risk.php:423 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:114 templates/risk_list.html.twig:30
+#: src/Risk.php:423 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr ""
 
@@ -1885,15 +1897,15 @@ msgstr ""
 msgid "Open the treatment plan"
 msgstr ""
 
-#: src/Risk.php:565
+#: src/Risk.php:566
 msgid "%1$s from %2$s"
 msgstr ""
 
-#: src/Risk.php:568
+#: src/Risk.php:569
 msgid "Economic criteria of your company: %s."
 msgstr ""
 
-#: src/Risk.php:569
+#: src/Risk.php:570
 msgid "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a public incident can be \"Major\" even with a small loss."
 msgstr ""
 
@@ -3391,11 +3403,11 @@ msgstr ""
 msgid "Set by the Risk Committee when accepting (12 months by default). Extending it records a new acceptance."
 msgstr ""
 
-#: templates/risk_form.html.twig:114
+#: templates/risk_form.html.twig:116
 msgid "At least once a year, and sooner for high or critical risks."
 msgstr ""
 
-#: templates/risk_form.html.twig:115
+#: templates/risk_form.html.twig:117
 msgid "Last review"
 msgstr ""
 
