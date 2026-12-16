@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:53+0000\n"
+"POT-Creation-Date: 2026-12-16 01:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -949,7 +949,7 @@ msgstr "El elemento ya está vinculado."
 msgid "Linked with %s"
 msgstr "Vínculo con %s"
 
-#: src/Event_Item.php:150
+#: src/Event_Item.php:150 tests/Integration/ReviewPolicyTriggersTest.php:265
 msgid "loss event linked"
 msgstr "se vinculó un evento de pérdida"
 
@@ -1787,11 +1787,11 @@ msgstr "Informe de Directorio"
 msgid "Today"
 msgstr "Hoy"
 
-#: src/Review.php:167
+#: src/Review.php:173
 msgid "Describe the conclusion of the review."
 msgstr "Describí la conclusión de la revisión."
 
-#: src/Review.php:196
+#: src/Review.php:212
 #, python-format
 msgid "Review recorded: %s"
 msgstr "Revisión registrada: %s"
@@ -1882,7 +1882,7 @@ msgstr "El código %s ya se usa en esta entidad."
 msgid "A mitigated or transferred risk cannot be closed without a treatment plan."
 msgstr "No se puede cerrar un riesgo mitigado o transferido sin plan de tratamiento."
 
-#: src/Risk.php:359
+#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:273
 msgid "level increased"
 msgstr "el nivel aumentó"
 
