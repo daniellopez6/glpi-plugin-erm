@@ -183,9 +183,13 @@ class Risk extends CommonDBTM
         $treatment   = $input['treatment'] ?? $current['treatment'] ?? '';
         $owner       = (int) ($input['users_id'] ?? $current['users_id'] ?? 0);
         // Segregation of duties: nobody the risk is "own" for (owner, responsible group, responsibles of its actions
-        // and KRIs) can accept it, evaluated on the values after this update.
+        // and KRIs) can accept it, neither before nor after this update (handing the risk over in the same request
+        // that accepts it does not clear the actor).
         $ownFields = ['id' => $current['id'] ?? 0, 'users_id' => $owner, 'groups_id' => $input['groups_id'] ?? $current['groups_id'] ?? 0];
-        $actorIsOwn = static fn(): bool => in_array((int) Session::getLoginUserID(), Rights::ownersOf($ownFields), true);
+        $actorIsOwn = static function () use ($ownFields, $current): bool {
+            $actor = (int) Session::getLoginUserID();
+            return in_array($actor, Rights::ownersOf($ownFields), true) || in_array($actor, Rights::ownersOf($current), true);
+        };
 
        // Acceptance fields are never taken from the request.
         unset($input['users_id_acceptance'], $input['date_acceptance']);
