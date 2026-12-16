@@ -169,7 +169,8 @@ class Risk_Item extends CommonDBTM
             $rows = [];
             foreach ($DB->request(['FROM' => self::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $item->getID()], 'ORDER' => ['itemtype', 'items_id']]) as $r) {
                 $obj = getItemForItemtype($r['itemtype']);
-                if (!$obj || !$obj->getFromDB($r['items_id'])) {
+                // Only objects the viewer may see: the name of an object of another entity must not leak
+                if (!$obj || !$obj->getFromDB($r['items_id']) || !$obj->canViewItem()) {
                     continue;
                 }
                 $rows[] = ['id' => $r['id'], 'type' => $obj::getTypeName(1), 'link' => $obj->getLink(), 'comment' => $r['comment'],

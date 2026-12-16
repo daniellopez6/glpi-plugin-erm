@@ -87,6 +87,17 @@ class Risk extends CommonDBTM
         return $this->canEditAssessment() || (Rights::canAccept() && $this->canViewItem());
     }
 
+    /** Trashing and purging need the same visibility as reading: "see own" must not delete what it cannot see. */
+    public function canDeleteItem(): bool
+    {
+        return parent::canDeleteItem() && $this->canViewItem();
+    }
+
+    public function canPurgeItem(): bool
+    {
+        return parent::canPurgeItem() && $this->canViewItem();
+    }
+
     public function defineTabs($options = [])
     {
         $tabs = [];
@@ -490,7 +501,7 @@ class Risk extends CommonDBTM
            'impact_help'    => self::impactHelp((int) ($this->fields['entities_id'] ?? ($_SESSION['glpiactive_entity'] ?? 0))),
            'acceptance_state' => AcceptanceState::state((string) ($this->fields['status'] ?? ''), $this->fields['acceptance_valid_until'] ?? null, date('Y-m-d')),
            'controls'       => $this->isNewItem() ? null : (ControlFeed::summaryByRisk([$this->getID()])[$this->getID()] ?? null),
-           'grc_controls'   => ControlFeed::available(),
+           'grc_controls'   => ControlFeed::available() && ControlFeed::viewerCanRead(),
         ]);
         return true;
     }
