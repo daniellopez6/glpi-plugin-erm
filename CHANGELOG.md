@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [2.4.0] - 2026-12-16
 ### Added
 - CI: `tools/check_mo.py` verifies that each compiled `.mo` catalogue matches its `.po`; Dependabot for GitHub Actions and Composer; `CODEOWNERS`.
 - Portuguese (Brazil) translation: `locales/pt_BR.po`/`.mo` (from `tools/translations_pt.py`), help content and risk
