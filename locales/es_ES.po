@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 23:06+0000\n"
+"POT-Creation-Date: 2026-12-16 23:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -100,7 +100,7 @@ msgstr "Se cumplió una acción de tratamiento de tu riesgo"
 msgid "A treatment action has been assigned to you"
 msgstr "Se te asignó una acción de tratamiento"
 
-#: setup.php:104
+#: setup.php:105
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestión de Riesgos Corporativos"
 
@@ -494,7 +494,7 @@ msgstr "El campo \"%s\" es obligatorio."
 msgid "Invalid value in \"%s\"."
 msgstr "Valor inválido en \"%s\"."
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/PolicyController.php:110 src/Api/PolicyController.php:177
 #, python-format
 msgid "Unknown field: %s"
 msgstr "Campo desconocido: %s"
@@ -502,6 +502,35 @@ msgstr "Campo desconocido: %s"
 #: src/Api/ApiWriter.php:50
 msgid "The change was rejected."
 msgstr "El cambio fue rechazado."
+
+#: src/Api/PolicyController.php:149
+msgid "The review policy starting point does not exist."
+msgstr "El punto de partida de la política de revisión no existe."
+
+#: src/Api/PolicyController.php:242 src/EntityConfig.php:484 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:282
+msgid "General"
+msgstr "General"
+
+#: src/Api/PolicyController.php:244 src/EntityConfig.php:474
+msgid "The number of days for events must be a whole number from %1$d to %2$d."
+msgstr "La cantidad de días para los eventos debe ser un número entero entre %1$d y %2$d."
+
+#: src/Api/PolicyController.php:245 src/Api/PolicyController.php:261 src/Api/WriteController.php:375
+msgid "You do not have the right to make this change."
+msgstr "No tiene derecho para hacer este cambio."
+
+#: src/Api/PolicyController.php:246 src/EntityConfig.php:481
+#, python-format
+msgid "Unknown risk category \"%s\"."
+msgstr "Categoría de riesgo desconocida \"%s\"."
+
+#: src/Api/PolicyController.php:247 src/EntityConfig.php:487
+msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
+msgstr "Nivel de riesgo desconocido \"%1$s\" (categoría \"%2$s\")."
+
+#: src/Api/PolicyController.php:249 src/EntityConfig.php:493
+msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
 
 #: src/Api/WriteController.php:323
 msgid "The item does not exist or you cannot see it."
@@ -515,10 +544,6 @@ msgstr "No tiene permiso para cambiar el campo \"%s\"."
 #: src/Api/WriteController.php:357 src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr "No tienes permiso para aceptar riesgos: lo hace el Comité de riesgos o el Directorio."
-
-#: src/Api/WriteController.php:375
-msgid "You do not have the right to make this change."
-msgstr "No tiene derecho para hacer este cambio."
 
 #: src/ApiSettings.php:53 src/EntityConfig.php:363 src/EntityConfig.php:477
 msgid "You are not allowed to change the ERM settings of this entity."
@@ -972,30 +997,9 @@ msgstr "Los importes mínimos deben crecer con el nivel de impacto."
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr "Se modificó el apetito de riesgo ERM de la categoría \"%s\""
 
-#: src/EntityConfig.php:474
-msgid "The number of days for events must be a whole number from %1$d to %2$d."
-msgstr "La cantidad de días para los eventos debe ser un número entero entre %1$d y %2$d."
-
-#: src/EntityConfig.php:481
-#, python-format
-msgid "Unknown risk category \"%s\"."
-msgstr "Categoría de riesgo desconocida \"%s\"."
-
-#: src/EntityConfig.php:484 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:282
-msgid "General"
-msgstr "General"
-
-#: src/EntityConfig.php:487
-msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
-msgstr "Nivel de riesgo desconocido \"%1$s\" (categoría \"%2$s\")."
-
 #: src/EntityConfig.php:49
 msgid "ERM settings"
 msgstr "Configuración ERM"
-
-#: src/EntityConfig.php:493
-msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
-msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
 
 #: src/Event.php:116
 msgid "The occurrence date is required."

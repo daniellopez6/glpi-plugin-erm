@@ -954,6 +954,7 @@ PT = {
  "Any program or AI agent using a user with the right to accept risks will be able to accept them.": "Qualquer programa ou agente de IA que use um usuário com permissão para aceitar riscos poderá aceitá-los.",
  "Risk acceptance through the API": "Aceitação de riscos pela API",
  "Acceptance revoked automatically (change made via API)": "Aceitação revogada automaticamente (alteração feita pela API)",
+ 'The review policy starting point does not exist.': 'O ponto de partida da política de revisão não existe.',
  'Unknown risk category "%s".': 'Categoria de risco desconhecida "%s".',
  'Unknown risk level "%1$s" (category "%2$s").': 'Nível de risco desconhecido "%1$s" (categoria "%2$s").',
  'The body of the request must be sent as application/json.': 'O corpo da requisição deve ser enviado como application/json.',

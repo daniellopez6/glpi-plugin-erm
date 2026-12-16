@@ -92,8 +92,10 @@ final class ApiChildWriteTest extends ApiTestCase
     private function footprint(): array
     {
         $out = [];
-        foreach ([Action::getTable(), IndicatorValue::getTable(), Review::getTable(), Risk::getTable(), 'glpi_logs',
-            'glpi_queuednotifications', 'glpi_queuedwebhooks'] as $table) {
+        foreach (
+            [Action::getTable(), IndicatorValue::getTable(), Review::getTable(), Risk::getTable(), 'glpi_logs',
+            'glpi_queuednotifications', 'glpi_queuedwebhooks'] as $table
+        ) {
             $out[$table] = countElementsInTable($table);
         }
         return $out;
@@ -122,9 +124,12 @@ final class ApiChildWriteTest extends ApiTestCase
         $this->assertSame([true, false, [], []], [$response['body']['ok'], $response['body']['dryRun'],
             $response['body']['errors'], $response['body']['warnings']]);
         $row = $this->stored(Action::getTable(), $response['body']['id']);
-        $this->assertSame([$set['risk'], 'Patch it', $manager, '2027-05-01', '120.50', 'planned', 0],
+        $this->assertSame(
+            [$set['risk'], 'Patch it', $manager, '2027-05-01', '120.50', 'planned', 0],
             [(int) $row['plugin_erm_risks_id'], $row['name'], (int) $row['users_id'], $row['due_date'], $row['cost'],
-                $row['status'], (int) $row['entities_id']]);
+            $row['status'],
+            (int) $row['entities_id']]
+        );
     }
 
     public function testActionRequiresARiskAndAName(): void
@@ -303,10 +308,12 @@ final class ApiChildWriteTest extends ApiTestCase
         // Audit sees the register and the treatment plans, but cannot write them
         $this->loginAs($this->createUser('audit'));
         $before = $this->footprint();
-        foreach ([['POST', '/ERM/Action', ['risk' => $set['risk'], 'name' => 'x']],
+        foreach (
+            [['POST', '/ERM/Action', ['risk' => $set['risk'], 'name' => 'x']],
             ['PATCH', '/ERM/Action/' . $set['action'], ['name' => 'x']],
             ['POST', '/ERM/Indicator/' . $set['kri'] . '/Value', ['value' => 1]],
-            ['POST', '/ERM/Risk/' . $set['risk'] . '/Review', ['comment' => 'x']]] as [$method, $path, $body]) {
+            ['POST', '/ERM/Risk/' . $set['risk'] . '/Review', ['comment' => 'x']]] as [$method, $path, $body]
+        ) {
             $response = $this->call($method, $path, $body);
             $this->assertStatus(403, $response);
             $this->assertSame([['not_allowed', null]], $this->codes($response), $path);
@@ -330,12 +337,17 @@ final class ApiChildWriteTest extends ApiTestCase
     {
         $set = $this->set();
         $this->manager();
-        $response = $this->call('POST', '/ERM/Indicator/' . $set['kri'] . '/Value',
-            ['value' => '12.5', 'value_date' => '2027-01-15', 'comment' => 'monthly']);
+        $response = $this->call(
+            'POST',
+            '/ERM/Indicator/' . $set['kri'] . '/Value',
+            ['value' => '12.5', 'value_date' => '2027-01-15', 'comment' => 'monthly']
+        );
         $this->assertStatus(201, $response);
         $row = $this->stored(IndicatorValue::getTable(), $response['body']['id']);
-        $this->assertSame([$set['kri'], '12.50', '2027-01-15', 'monthly'],
-            [(int) $row['plugin_erm_indicators_id'], $row['value'], $row['value_date'], $row['comment']]);
+        $this->assertSame(
+            [$set['kri'], '12.50', '2027-01-15', 'monthly'],
+            [(int) $row['plugin_erm_indicators_id'], $row['value'], $row['value_date'], $row['comment']]
+        );
         // Number and no date: measured today
         $response = $this->call('POST', '/ERM/Indicator/' . $set['kri'] . '/Value', ['value' => 3]);
         $this->assertStatus(201, $response);
@@ -410,9 +422,13 @@ final class ApiChildWriteTest extends ApiTestCase
             'review_date' => '2027-01-10', 'next_review_date' => '2027-07-10', 'conclusion' => 'updated', 'participants' => 'A, B']);
         $this->assertStatus(201, $response);
         $row = $this->stored(Review::getTable(), $response['body']['id']);
-        $this->assertSame([$set['risk'], 'Looks right', '2027-01-10', '2027-07-10', 'updated', 'A, B', $manager],
+        $this->assertSame(
+            [$set['risk'], 'Looks right', '2027-01-10', '2027-07-10', 'updated', 'A, B', $manager],
             [(int) $row['plugin_erm_risks_id'], $row['comment'], $row['review_date'], $row['next_review_date'],
-                $row['conclusion'], $row['participants'], (int) $row['users_id']]);
+            $row['conclusion'],
+            $row['participants'],
+            (int) $row['users_id']]
+        );
         $risk = $this->stored(Risk::getTable(), $set['risk']);
         $this->assertSame(['2027-01-10', '2027-07-10'], [$risk['last_review_date'], $risk['review_date']]);
     }
@@ -434,8 +450,11 @@ final class ApiChildWriteTest extends ApiTestCase
         $this->manager();
         $risk = $this->stored(Risk::getTable(), $set['risk']);
         $before = $this->footprint();
-        $response = $this->call('POST', '/ERM/Risk/' . $set['risk'] . '/Review',
-            ['comment' => 'Simulated', 'review_date' => '2027-01-10', 'next_review_date' => '2027-07-10', 'dry_run' => true]);
+        $response = $this->call(
+            'POST',
+            '/ERM/Risk/' . $set['risk'] . '/Review',
+            ['comment' => 'Simulated', 'review_date' => '2027-01-10', 'next_review_date' => '2027-07-10', 'dry_run' => true]
+        );
         $this->assertStatus(200, $response);
         $this->assertSame([true, true, null], [$response['body']['ok'], $response['body']['dryRun'], $response['body']['id']]);
         $this->assertSame($before, $this->footprint());
