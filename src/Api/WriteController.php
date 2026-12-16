@@ -64,7 +64,8 @@ final class WriteController extends AbstractController
         if ($errors || $invalid) {
             return self::refuse($dryRun, ...$errors, ...$invalid);
         }
-        $input += ['entities_id' => (int) ($_SESSION['glpiactive_entity'] ?? 0)];
+        // Never wider than asked: without is_recursive the risk is not shared with the child entities
+        $input += ['entities_id' => (int) ($_SESSION['glpiactive_entity'] ?? 0), 'is_recursive' => 0];
 
         return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($input): int|false {
             $risk = new Risk();
@@ -138,7 +139,9 @@ final class WriteController extends AbstractController
             }
         }
         // The "child entities" switch
-        if ($changes('is_recursive') && (!$risk->canRecurs() || (!$isNew && !$input['is_recursive'] && !$risk->canUnrecurs()))) {
+        // Not sharing with child entities is always allowed on a new risk
+        $recursive = $isNew ? !empty($input['is_recursive']) : $changes('is_recursive');
+        if ($recursive && (!$risk->canRecurs() || (!$isNew && !$input['is_recursive'] && !$risk->canUnrecurs()))) {
             $allowed = self::record(ApiInput::error('not_allowed', 'is_recursive', sprintf(__('You are not allowed to change the field "%s".', 'erm'), 'is_recursive')));
         }
         // The validity of an acceptance is only kept on an accepted risk, and only its holder of the right sets it

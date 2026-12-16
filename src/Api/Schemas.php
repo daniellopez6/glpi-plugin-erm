@@ -57,7 +57,7 @@ final class Schemas
             'name' => self::shortString(255),
             'description' => self::string(),
             'entity' => self::entity(),
-            'is_recursive' => self::boolean(),
+            'is_recursive' => self::boolean() + ['description' => 'Shared with the child entities. Defaults to false when a risk is created.'],
             'is_deleted' => self::boolean(true),
             'category' => self::categoryReference(),
             'owner' => self::owner(),

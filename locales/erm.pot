@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 22:24+0000\n"
+"POT-Creation-Date: 2026-12-16 22:55+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -475,19 +475,19 @@ msgstr ""
 msgid "The change was rejected."
 msgstr ""
 
-#: src/Api/WriteController.php:100
+#: src/Api/WriteController.php:101
 msgid "The item does not exist or you cannot see it."
 msgstr ""
 
-#: src/Api/WriteController.php:136 src/Api/WriteController.php:142
+#: src/Api/WriteController.php:137 src/Api/WriteController.php:145
 msgid "You are not allowed to change the field \"%s\"."
 msgstr ""
 
-#: src/Api/WriteController.php:149 src/Risk.php:273
+#: src/Api/WriteController.php:152 src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr ""
 
-#: src/Api/WriteController.php:167
+#: src/Api/WriteController.php:170
 msgid "You do not have the right to make this change."
 msgstr ""
 

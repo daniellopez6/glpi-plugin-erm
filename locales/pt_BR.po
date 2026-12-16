@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 22:24+0000\n"
+"POT-Creation-Date: 2026-12-16 22:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -503,20 +503,20 @@ msgstr "Campo desconhecido: %s"
 msgid "The change was rejected."
 msgstr "A alteração foi rejeitada."
 
-#: src/Api/WriteController.php:100
+#: src/Api/WriteController.php:101
 msgid "The item does not exist or you cannot see it."
 msgstr "O item não existe ou você não pode vê-lo."
 
-#: src/Api/WriteController.php:136 src/Api/WriteController.php:142
+#: src/Api/WriteController.php:137 src/Api/WriteController.php:145
 #, python-format
 msgid "You are not allowed to change the field \"%s\"."
 msgstr "Você não tem permissão para alterar o campo \"%s\"."
 
-#: src/Api/WriteController.php:149 src/Risk.php:273
+#: src/Api/WriteController.php:152 src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr "Você não tem permissão para aceitar riscos: isso cabe ao Comitê de Riscos ou à alta administração."
 
-#: src/Api/WriteController.php:167
+#: src/Api/WriteController.php:170
 msgid "You do not have the right to make this change."
 msgstr "Você não tem o direito de fazer esta alteração."
 

@@ -132,6 +132,33 @@ final class ApiRiskWriteTest extends ApiTestCase
         $this->assertSame(ReviewPolicyConfig::dueDateFor($risk, date('Y-m-d')), $risk['review_date']);
     }
 
+    public function testNewRiskIsNotSharedUnlessAsked(): void
+    {
+        $this->manager();
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'Default']);
+        $this->assertStatus(201, $response);
+        $this->assertSame(0, (int) $this->stored($response['body']['id'])['is_recursive']);
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'Off', 'is_recursive' => false]);
+        $this->assertSame(0, (int) $this->stored($response['body']['id'])['is_recursive']);
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'On', 'is_recursive' => true]);
+        $this->assertStatus(201, $response);
+        $this->assertSame(1, (int) $this->stored($response['body']['id'])['is_recursive']);
+    }
+
+    public function testNotSharingIsAlwaysAllowedOnCreate(): void
+    {
+        global $DB;
+        $this->loginAsSuperAdmin();
+        $child = (int) (new \Entity())->add(['name' => 'it-child-2', 'entities_id' => 0]);
+        $user = $this->createUser('manager');
+        $DB->update('glpi_profiles_users', ['entities_id' => $child, 'is_recursive' => 0], ['users_id' => $user]);
+        $this->loginAs($user);
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'Plain', 'entity' => $child, 'is_recursive' => false]);
+        $this->assertStatus(201, $response);
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'Plain', 'entity' => $child]);
+        $this->assertStatus(201, $response);
+    }
+
     public function testCreateWithoutEntityUsesTheActiveOne(): void
     {
         $this->manager();
@@ -259,7 +286,6 @@ final class ApiRiskWriteTest extends ApiTestCase
     public static function refusedReferences(): array
     {
         return [
-            'unknown entity'   => [['entity' => 999999], 422, ['invalid_value', 'entity']],
             'unknown category' => [['category' => 999999], 422, ['invalid_value', 'category']],
             'unknown owner'    => [['owner' => 999999], 422, ['invalid_value', 'owner']],
             'unknown group'    => [['group' => 999999], 422, ['invalid_value', 'group']],
@@ -300,6 +326,10 @@ final class ApiRiskWriteTest extends ApiTestCase
         $before = $this->footprint();
 
         $response = $this->call('POST', '/ERM/Risk', ['name' => 'Elsewhere', 'entity' => 0]);
+        $this->assertStatus(403, $response);
+        $this->assertSame([['not_allowed', null]], $this->codes($response));
+        // A missing entity is answered like an unreachable one
+        $response = $this->call('POST', '/ERM/Risk', ['name' => 'Elsewhere', 'entity' => 999999]);
         $this->assertStatus(403, $response);
         $this->assertSame([['not_allowed', null]], $this->codes($response));
         $response = $this->call('POST', '/ERM/Risk', ['name' => 'Shared', 'entity' => $child, 'is_recursive' => true]);

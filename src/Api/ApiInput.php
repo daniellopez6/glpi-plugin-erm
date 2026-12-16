@@ -265,8 +265,8 @@ final class ApiInput
     {
         global $DB;
         if ($field === 'entity') {
-            $id = self::id($value);
-            return $id !== null && countElementsInTable('glpi_entities', ['id' => $id]) > 0 ? $id : null;
+            // Existence is not checked here: the access check answers the same for a missing and an unreachable entity
+            return self::id($value);
         }
         $id = $value === null ? 0 : self::id($value);
         if ($id === null) {
