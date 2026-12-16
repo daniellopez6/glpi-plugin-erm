@@ -10,17 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout GLPI 12
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: glpi-project/glpi
           ref: 12.0.2
           path: glpi
       - name: Checkout plugin
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: glpi/plugins/erm
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.2'
           extensions: intl, mbstring, gd, ldap, zip, bz2, curl, sodium
@@ -47,12 +47,12 @@ jobs:
         working-directory: glpi/plugins/erm
         # Must run before the regeneration step below, which overwrites the committed .mo files
         run: |
-          pip install babel
+          pip install --only-binary :all: babel==2.17.0
           python3 tools/check_mo.py
       - name: Locales are up to date
         working-directory: glpi/plugins/erm
         run: |
-          pip install babel
+          pip install --only-binary :all: babel==2.17.0
           python3 tools/extract_locales.py
           python3 tools/build_po.py
           git diff --exit-code -I 'POT-Creation-Date' -I 'PO-Revision-Date' -- locales/*.po locales/*.pot
