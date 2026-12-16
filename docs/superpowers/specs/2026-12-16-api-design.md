@@ -45,7 +45,7 @@ evaluaciones), reportes de empleados, fotos, PDF, biblioteca de riesgos; servido
 | `GET /Action`, `/Action/{id}`; `POST /Action`, `PATCH /Action/{id}` | Acciones |
 | `GET /Indicator`, `/Indicator/{id}`; `GET`/`POST /Indicator/{id}/Value` | KRI y mediciones |
 | `GET /Event`, `/Event/{id}`; `GET /Category` | Solo lectura |
-| `GET /ReviewCompliance` | Revisiones hechas, a tiempo e ids atrasados |
+| `GET /ReviewCompliance` | Revisiones hechas y a tiempo; `lateReviewIds` (alguna revisión hecha tarde en los últimos 12 meses) y `notCurrentIds` (fecha vencida o sin fecha). Entidades activas, o una con `entity` |
 | `GET`/`PUT /Entity/{id}/ReviewPolicy` | Matriz (propia, efectiva y origen) y días por evento |
 | `GET /ReviewPolicy/Preset/{name}` | Valores de un punto de partida (no guarda) |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Adelantar revisiones; simulación por defecto |
@@ -58,9 +58,12 @@ aceptación) son de solo lectura.
 - "Solo lo propio": filtro de filas `x-rights-conditions.read` en los esquemas de riesgo, acción, KRI, medición y
   revisión, basado en `Rights::visibleRisksSubQuery()`. Sin él, la búsqueda genérica mostraría todo (no aplica
   `addDefaultWhere`). Como GraphQL usa los mismos esquemas, se prueba que el filtro valga también ahí.
-- Toda escritura sobre un hijo (acción, medición, revisión) exige además **ver el riesgo padre**. Es más estricto que
-  la pantalla para acciones y mediciones (criterio propio).
-- La configuración de política exige `plugin_erm_config` y acceso a la entidad.
+- Toda escritura sobre un hijo (acción, medición, revisión) exige además **ver el riesgo padre**, como en pantalla.
+  La capa común llama a `can()` antes de `add()`/`update()`.
+- La política exige `plugin_erm_config` y acceso a la entidad. Hoy esos controles están en `front/reviewpolicy.form.php`
+  y `EntityConfig::saveFromForm`, no en `saveMatrix`/`applyBringForward`: pasan a la capa común.
+- Ninguna respuesta incluye ids de riesgos que el usuario no ve (los `skippedIds` de adelantar revisiones se filtran;
+  queda el total).
 
 ### Aceptación: solo en pantalla, por una persona
 La regla vive en `Risk::applyAcceptance`, no en el controlador: si la petición viene de una API (`isAPI()`: alto
@@ -79,11 +82,14 @@ cambios en lo aceptado sigue funcionando y se informa como advertencia `acceptan
 visible. `code` es estable y está documentado; `message` sigue el idioma pedido.
 
 ### Capa común
-- Las reglas siguen en `prepareInputForAdd/Update`. Cada rechazo o aviso pasa por un colector que guarda
-  código y campo, además del mensaje de sesión que usa la pantalla. No se duplican reglas.
+- Las reglas de las entidades siguen en `prepareInputForAdd/Update`; las de política, en `ReviewPolicyConfig`. Cada
+  rechazo o aviso pasa por un colector que guarda código y campo, además del mensaje de sesión que usa la pantalla.
+  Los rechazos hoy silenciosos (por ejemplo en `Review`) reciben código. No se duplican reglas.
 - Los controladores solo traducen petición ↔ servicio. Campos desconocidos o de solo lectura se rechazan
   (`unknown_field`, `read_only_field`) en lugar de ignorarse. Los valores fuera de lista (estado, tratamiento,
-  velocidad, etc.) se rechazan por API (`invalid_value`); la pantalla mantiene su comportamiento actual.
+  velocidad, etc.) se rechazan (`invalid_value`). Estas validaciones estrictas valen **solo en las rutas `/ERM`**; la
+  pantalla y la API vieja mantienen su comportamiento (criterio propio: no romper integraciones). En la API vieja el
+  único cambio es el bloqueo de aceptación y la validación de `event_review_days`.
 - **Simulación** (`dry_run=true`): se ejecuta la operación real dentro de una transacción y se deshace, así pasa
   por las mismas reglas. Hay que limpiar cachés estáticas y probar que no quedan datos, historial ni
   notificaciones en cola. Puede consumir identificadores autoincrementales (criterio propio).
@@ -96,7 +102,8 @@ visible. `code` es estable y está documentado; `message` sigue el idioma pedido
 ## Pruebas
 Integración contra GLPI real, llamando al enrutador de la API: por cada ruta, permisos (sin derecho, solo lo propio,
 otra entidad), regla rechazada con su código, simulación sin rastro; aceptación bloqueada por las tres API y
-permitida en pantalla; OpenAPI incluye las rutas. Unidad para el colector y la validación de entrada.
+permitida en pantalla; OpenAPI incluye las rutas. `isAPI()` mira la ruta de la petición: las pruebas de aceptación
+deben simularla (`REQUEST_URI`) o ir por HTTP real, o darían un falso verde. Unidad para el colector y la validación de entrada.
 
 ## Documentación
 Guía de API (es, en, pt_BR): autenticación OAuth, cómo crear una cuenta de servicio sin derecho de aceptar, rutas,
