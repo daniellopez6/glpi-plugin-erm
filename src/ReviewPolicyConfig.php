@@ -207,6 +207,11 @@ final class ReviewPolicyConfig
             return false;
         }
         $candidate = substr($candidate, 0, 10);
+        // Written straight to the table: only a real calendar date in Y-m-d is accepted
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $candidate);
+        if ($parsed === false || $parsed->format('Y-m-d') !== $candidate) {
+            return false;
+        }
         $current = $row['review_date'] === null ? null : substr((string) $row['review_date'], 0, 10);
         $new = ReviewPolicy::bringForward($current, $candidate);
         if ($new === null) {

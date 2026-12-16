@@ -200,6 +200,17 @@ final class ReviewPolicyConfigTest extends IntegrationTestCase
         $this->assertFalse(ReviewPolicyConfig::bringForward(999999999, '2027-03-01', 'missing risk'));
     }
 
+    public function testBringForwardRejectsInvalidCandidates(): void
+    {
+        $id = $this->riskWithReview('2027-06-30');
+        $before = $this->historyCount(Risk::class, $id);
+        foreach (['', '0', 'abc', '2027-02-30'] as $bad) {
+            $this->assertFalse(ReviewPolicyConfig::bringForward($id, $bad, 'bad'), "candidate '$bad'");
+        }
+        $this->assertSame('2027-06-30', $this->reviewDate($id));
+        $this->assertSame($before, $this->historyCount(Risk::class, $id));
+    }
+
     public function testBringForwardLogsHistory(): void
     {
         global $DB;
