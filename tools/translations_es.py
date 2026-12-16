@@ -809,4 +809,5 @@ ES = {
  'No actions yet: add them in the treatment plan.': 'Todavía no hay acciones: agregalas en el plan de tratamiento.',
  'Open the treatment plan': 'Abrir el plan de tratamiento',
  'Who does what': 'Quién hace qué',
+ "%d linked control(s) failed their last test": "%d control(es) vinculado(s) fallaron su última prueba",
 }

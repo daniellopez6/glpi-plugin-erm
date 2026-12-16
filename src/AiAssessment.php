@@ -269,14 +269,15 @@ class AiAssessment extends CommonDBChild
             $this->fields['next_assessment_date'] = date('Y-m-d', strtotime('+12 months'));
         }
         $system = new AiSystem();
-        $system->getFromDB((int) $this->fields['plugin_erm_aisystems_id']);
+        // The system is only shown when the user may see it (its name must not leak across entities)
+        $systemVisible = $system->getFromDB((int) $this->fields['plugin_erm_aisystems_id']) && $system->canViewItem();
         $status = (string) ($this->fields['status'] ?? 'draft');
         $isAuthor = in_array((int) Session::getLoginUserID(), self::editorsOf($this->fields), true);
         TemplateRenderer::getInstance()->display('@erm/aiassessment_form.html.twig', [
             'item'         => $this,
             'params'       => $options + ['canedit' => !in_array($status, ['approved', 'submitted'], true)
                 && Session::haveRight(Rights::AI, $this->isNewItem() ? CREATE : UPDATE)],
-            'system'       => $system->isNewItem() ? null : $system,
+            'system'       => $systemVisible ? $system : null,
             'dimensions'   => AiImpact::dimensions(),
             'scores'       => AiImpact::scores(),
             'levels'       => ['' => '-'] + Scale::levels(),

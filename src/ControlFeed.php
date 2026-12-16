@@ -18,6 +18,7 @@
 namespace GlpiPlugin\Erm;
 
 use Plugin;
+use Session;
 
 /**
  * Effectiveness of the GLPI GRC Manager controls that protect a corporate risk: controls linked directly to the
@@ -27,6 +28,7 @@ final class ControlFeed
 {
     public const GRC_CONTROL = 'GlpiPlugin\\Grcmanager\\Control';
 
+    /** GRC Manager is installed with the tables this feed reads (says nothing about who may see its data). */
     public static function available(): bool
     {
         global $DB;
@@ -34,17 +36,53 @@ final class ControlFeed
             && $DB->tableExists('glpi_plugin_grcmanager_controls_risks');
     }
 
+    /** The current user holds the GRC Manager read right, as Consolidated::grcAvailable() requires. */
+    public static function viewerCanRead(): bool
+    {
+        return Session::haveRight('plugin_grcmanager', READ);
+    }
+
+    /** The current user may see this GRC Manager control (entity and rights of GRC Manager itself). */
+    private static function canViewControl(int $id): bool
+    {
+        $control = getItemForItemtype(self::GRC_CONTROL);
+        return $control && $control->getFromDB($id) && $control->canViewItem();
+    }
+
+    /**
+     * Keep only the controls that are in $visible; risks left without controls disappear.
+     *
+     * @param array<int, array<int, bool>> $controls risk id => [control id => true]
+     * @param list<int> $visible
+     * @return array<int, array<int, bool>>
+     */
+    public static function restrictToVisible(array $controls, array $visible): array
+    {
+        $allowed = array_flip($visible);
+        $out = [];
+        foreach ($controls as $riskId => $set) {
+            $kept = array_intersect_key($set, $allowed);
+            if ($kept) {
+                $out[$riskId] = $kept;
+            }
+        }
+        return $out;
+    }
+
     /**
      * Controls of each risk with their last test.
      *
      * @param list<int> $riskIds
+     * @param bool $asViewer true (default) shows only what the current user may see in GRC Manager (right and
+     *                       visibility of each control); false is for system code without a user (cron alerts)
+     *                       and must never feed anything shown to a person.
      * @return array<int, list<array{id:int, code:string, result:?string, test_date:?string}>>
      */
-    public static function controlsByRisk(array $riskIds): array
+    public static function controlsByRisk(array $riskIds, bool $asViewer = true): array
     {
         global $DB;
         $out = [];
-        if (!$riskIds || !self::available()) {
+        if (!$riskIds || !self::available() || ($asViewer && !self::viewerCanRead())) {
             return $out;
         }
         $controls = [];
@@ -63,6 +101,10 @@ final class ControlFeed
             $controls[(int) $row['plugin_erm_risks_id']][(int) $row['plugin_grcmanager_controls_id']] = true;
         }
         $ids = array_keys(array_replace(...array_values($controls ?: [[]])));
+        if ($asViewer) {
+            $ids = array_values(array_filter($ids, fn($id) => self::canViewControl((int) $id)));
+            $controls = self::restrictToVisible($controls, $ids);
+        }
         if (!$ids) {
             return $out;
         }
@@ -91,12 +133,13 @@ final class ControlFeed
 
     /**
      * @param list<int> $riskIds
+     * @param bool $asViewer see controlsByRisk()
      * @return array<int, array<string,mixed>> ControlEval summary per risk, with the failing controls
      */
-    public static function summaryByRisk(array $riskIds): array
+    public static function summaryByRisk(array $riskIds, bool $asViewer = true): array
     {
         $out = [];
-        foreach (self::controlsByRisk($riskIds) as $riskId => $controls) {
+        foreach (self::controlsByRisk($riskIds, $asViewer) as $riskId => $controls) {
             $out[$riskId] = ControlEval::summarize(array_column($controls, 'result')) + [
                 'failing_codes' => array_column(array_filter($controls, fn($c) => $c['result'] === 'ineffective'), 'code'),
                 'partial_codes' => array_column(array_filter($controls, fn($c) => $c['result'] === 'partial'), 'code'),

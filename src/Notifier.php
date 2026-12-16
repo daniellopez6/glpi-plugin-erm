@@ -191,9 +191,10 @@ class Notifier extends CommonGLPI
             }
         }
         // ISMS controls protecting the risk that failed their last test (GRC Manager)
-        foreach (ControlFeed::summaryByRisk(array_keys($byId)) as $id => $c) {
+        // (cron has no user, so the mail only carries a count: control codes need the GRC Manager right of the reader)
+        foreach (ControlFeed::summaryByRisk(array_keys($byId), false) as $id => $c) {
             if ($c['ineffective'] > 0) {
-                $add($id, 'control_failed', implode(', ', $c['failing_codes']), null, (int) $byId[$id]['users_id'], Risk::class, $id);
+                $add($id, 'control_failed', sprintf(__('%d linked control(s) failed their last test', 'erm'), $c['ineffective']), null, (int) $byId[$id]['users_id'], Risk::class, $id);
             }
         }
         // Treatment completed without reaching the target

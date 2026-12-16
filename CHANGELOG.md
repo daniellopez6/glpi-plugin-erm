@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - CI: `tools/check_mo.py` verifies that each compiled `.mo` catalogue matches its `.po`; Dependabot for GitHub Actions and Composer; `CODEOWNERS`.
 - Portuguese (Brazil) translation: `locales/pt_BR.po`/`.mo` (from `tools/translations_pt.py`), help content and risk
   library (`data/help/pt.json`, `data/risk-library/pt.json`), selected for any `pt_*` GLPI language.
+### Security
+Fixes for the external security review (issue #1), access control and cross-entity disclosure:
+- Linked GRC Manager control codes and test results are shown only to users with the GRC Manager read right and
+  only for controls they can see; the daily alert e-mails carry a count, not control codes (finding 1).
+- The new AI assessment form no longer shows the name of an AI system the user cannot see (finding 2).
+- Trashing and purging a risk requires being able to see it, so "See own" cannot delete risks it cannot see (finding 7).
+- The "Related items" tab of a risk lists only objects the viewer can see (finding 8).
 ### Fixed
 - pt_BR catalogue regenerated for 2.3.3 and with the Portuguese plural rule (`n > 1`); other `pt_*` locales no longer get Portuguese help content without a catalogue.
 ### Planned

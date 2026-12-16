@@ -888,4 +888,5 @@ PT = {
  'Indicators that usually warn about this risk: %s': 'Indicadores que costumam alertar sobre este risco: %s',
  'When should it be reviewed?': 'Quando deve ser revisado?',
  'Register the risk': 'Registrar o risco',
+ "%d linked control(s) failed their last test": "%d controle(s) vinculado(s) falharam no último teste",
 }
