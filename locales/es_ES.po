@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 00:37+0000\n"
+"POT-Creation-Date: 2026-12-16 01:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -68,23 +68,23 @@ msgstr "Biblioteca de riesgos"
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr "Riesgo registrado. Revisa las sugerencias de la ficha para completarlo."
 
-#: hook.php:392 src/Category.php:224
+#: hook.php:406 src/Category.php:224
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr "Riesgos de los sistemas de IA de la organización (ISO/IEC 42001, AI Act)."
 
-#: hook.php:568 hook.php:569 src/NotificationTargetRisk.php:129 src/Notifier.php:32
+#: hook.php:592 hook.php:593 src/NotificationTargetRisk.php:129 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr "Alertas de riesgos corporativos"
 
-#: hook.php:573 hook.php:574 src/NotificationTargetRisk.php:43
+#: hook.php:597 hook.php:598 src/NotificationTargetRisk.php:43
 msgid "A corporate risk has been assigned to you"
 msgstr "Se te asignó un riesgo corporativo"
 
-#: hook.php:578 hook.php:579 src/NotificationTargetRisk.php:45
+#: hook.php:602 hook.php:603 src/NotificationTargetRisk.php:45
 msgid "A treatment action of your risk has been completed"
 msgstr "Se cumplió una acción de tratamiento de tu riesgo"
 
-#: hook.php:583 hook.php:584 src/NotificationTargetRisk.php:44
+#: hook.php:607 hook.php:608 src/NotificationTargetRisk.php:44
 msgid "A treatment action has been assigned to you"
 msgstr "Se te asignó una acción de tratamiento"
 
@@ -1813,6 +1813,23 @@ msgstr "Escalado al Comité de riesgos"
 #: src/Review.php:63
 msgid "Proposed for closure"
 msgstr "Propuesto para cierre"
+
+#: src/ReviewPolicyConfig.php:172
+msgid "ERM review policy changed for category \"%1$s\", level %2$s"
+msgstr "Se modificó la política de revisión ERM de la categoría \"%1$s\", nivel %2$s"
+
+#: src/ReviewPolicyConfig.php:173
+msgid "General"
+msgstr "General"
+
+#: src/ReviewPolicyConfig.php:189
+msgid "ERM days for events to bring a review forward changed"
+msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
+
+#: src/ReviewPolicyConfig.php:217
+#, python-format
+msgid "Next review brought forward to %s: %s"
+msgstr "Próxima revisión adelantada al %s: %s"
 
 #: src/Rights.php:200
 msgid "You cannot move this item to an entity you have no access to."

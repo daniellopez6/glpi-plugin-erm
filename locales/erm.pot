@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 00:37+0000\n"
+"POT-Creation-Date: 2026-12-16 01:48+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -61,23 +61,23 @@ msgstr ""
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr ""
 
-#: hook.php:392 src/Category.php:224
+#: hook.php:406 src/Category.php:224
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr ""
 
-#: hook.php:568 hook.php:569 src/NotificationTargetRisk.php:129 src/Notifier.php:32
+#: hook.php:592 hook.php:593 src/NotificationTargetRisk.php:129 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr ""
 
-#: hook.php:573 hook.php:574 src/NotificationTargetRisk.php:43
+#: hook.php:597 hook.php:598 src/NotificationTargetRisk.php:43
 msgid "A corporate risk has been assigned to you"
 msgstr ""
 
-#: hook.php:578 hook.php:579 src/NotificationTargetRisk.php:45
+#: hook.php:602 hook.php:603 src/NotificationTargetRisk.php:45
 msgid "A treatment action of your risk has been completed"
 msgstr ""
 
-#: hook.php:583 hook.php:584 src/NotificationTargetRisk.php:44
+#: hook.php:607 hook.php:608 src/NotificationTargetRisk.php:44
 msgid "A treatment action has been assigned to you"
 msgstr ""
 
@@ -1653,6 +1653,22 @@ msgstr ""
 
 #: src/Review.php:63
 msgid "Proposed for closure"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:172
+msgid "ERM review policy changed for category \"%1$s\", level %2$s"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:173
+msgid "General"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:189
+msgid "ERM days for events to bring a review forward changed"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:217
+msgid "Next review brought forward to %s: %s"
 msgstr ""
 
 #: src/Rights.php:200

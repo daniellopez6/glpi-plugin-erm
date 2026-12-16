@@ -897,4 +897,8 @@ PT = {
  'A risk can only be created from an approved assessment with a medium or higher overall impact.': 'Só é possível criar um risco a partir de uma avaliação aprovada com impacto global médio ou superior.',
  'ERM risk appetite changed for category "%s"': 'O apetite a risco ERM da categoria "%s" foi alterado',
  'Report reviewed: %s': 'Relato revisado: %s',
+ 'ERM review policy changed for category "%1$s", level %2$s': 'Política de revisão ERM da categoria "%1$s", nível %2$s, alterada',
+ 'ERM days for events to bring a review forward changed': 'Dias de eventos que antecipam uma revisão ERM alterados',
+ 'Next review brought forward to %s: %s': 'Próxima revisão antecipada para %s: %s',
+ 'General': 'Geral',
 }

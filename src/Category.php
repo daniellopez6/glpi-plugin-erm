@@ -237,6 +237,18 @@ class Category extends CommonTreeDropdown
         }
     }
 
+    /** Internal key of the root category of a category ('' when it has none or the category does not exist). */
+    public static function rootKeyOf(int $categoryId): string
+    {
+        $chain = EntityConfig::categoryChain($categoryId);
+        if ($chain === []) {
+            return '';
+        }
+        global $DB;
+        $row = $DB->request(['SELECT' => 'erm_key', 'FROM' => self::getTable(), 'WHERE' => ['id' => end($chain)], 'LIMIT' => 1])->current();
+        return (string) ($row['erm_key'] ?? '');
+    }
+
     /** Id of the category with an internal key (0 when missing). */
     public static function idByKey(string $key): int
     {

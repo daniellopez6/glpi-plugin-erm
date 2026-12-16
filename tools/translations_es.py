@@ -818,4 +818,8 @@ ES = {
  "A risk can only be created from an approved assessment with a medium or higher overall impact.": "Sólo se puede crear un riesgo a partir de una evaluación aprobada con impacto global medio o superior.",
  "ERM risk appetite changed for category \"%s\"": "Se modificó el apetito de riesgo ERM de la categoría \"%s\"",
  "Report reviewed: %s": "Reporte revisado: %s",
+ 'ERM review policy changed for category "%1$s", level %2$s': 'Se modificó la política de revisión ERM de la categoría "%1$s", nivel %2$s',
+ 'ERM days for events to bring a review forward changed': 'Se modificaron los días de eventos que adelantan una revisión ERM',
+ 'Next review brought forward to %s: %s': 'Próxima revisión adelantada al %s: %s',
+ 'General': 'General',
 }
