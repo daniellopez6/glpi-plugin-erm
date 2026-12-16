@@ -3,12 +3,12 @@
 # reinstalls it. Expects GLPI_DIR and the DB_* variables set by .github/workflows/ci.yml.
 set -euo pipefail
 
-mysql_q() { mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASSWORD" -N "$DB_NAME" -e "$1"; }
+mysql_q() { MYSQL_PWD="$DB_PASSWORD" mysql -h "$DB_HOST" -u "$DB_USER" -N "$DB_NAME" -e "$1"; }
 console() { php "$GLPI_DIR/bin/console" "$@" --no-interaction; }
 expect_zero() {
   local what="$1" sql="$2" n
   n="$(mysql_q "$sql")"
-  if [ "$n" != "0" ]; then echo "FAIL: $what left $n row(s) after uninstall"; exit 1; fi
+  if [[ "$n" != "0" ]]; then echo "FAIL: $what left $n row(s) after uninstall"; exit 1; fi
   echo "ok: $what"
 }
 
@@ -34,7 +34,7 @@ expect_zero "cron tasks"           "SELECT COUNT(*) FROM glpi_crontasks WHERE it
 
 # The role profiles are kept on purpose (they may have users)
 kept="$(mysql_q "SELECT COUNT(*) FROM glpi_profiles WHERE comment LIKE '%[erm:%'")"
-if [ "$kept" != "6" ]; then echo "FAIL: expected the 6 role profiles to be kept, found $kept"; exit 1; fi
+if [[ "$kept" != "6" ]]; then echo "FAIL: expected the 6 role profiles to be kept, found $kept"; exit 1; fi
 echo "ok: role profiles kept"
 
 console plugin:install erm

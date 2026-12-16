@@ -64,26 +64,32 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: glpi_ci
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: glpi
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pglpi_ci"
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=10s --health-timeout=5s --health-retries=10
     env:
       GLPI_DIR: ${{ github.workspace }}/glpi
       DB_HOST: 127.0.0.1
-      DB_USER: root
-      DB_PASSWORD: glpi_ci
+      DB_USER: glpi
       DB_NAME: glpi
     steps:
-      - name: Checkout GLPI 12
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: glpi-project/glpi
-          ref: 12.0.2
-          path: glpi
+      - name: Create the database user (random password, never written to the repository)
+        run: |
+          DB_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$DB_PASSWORD"
+          echo "DB_PASSWORD=$DB_PASSWORD" >> "$GITHUB_ENV"
+          mysql -h "$DB_HOST" -u root -e "CREATE USER '$DB_USER'@'%' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'%';"
+      - name: Download GLPI 12.0.2 (official release package, pinned by hash)
+        # The package ships the vendor and front-end libraries that a git checkout lacks
+        run: |
+          curl -sSfL -o glpi.tgz https://github.com/glpi-project/glpi/releases/download/12.0.2/glpi-12.0.2.tgz
+          echo "028d9d275cf747600bbbefe072fd0724c1d4e7eee18378e696fea60a73d50359  glpi.tgz" | sha256sum -c -
+          mkdir glpi
+          tar xzf glpi.tgz -C glpi --strip-components=1
       - name: Checkout plugin
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,9 +100,6 @@ jobs:
           php-version: '8.2'
           extensions: intl, mbstring, gd, ldap, zip, bz2, curl, sodium, mysqli, exif, fileinfo, xml, simplexml, dom, ctype
           tools: composer:v2
-      - name: Install GLPI dependencies
-        working-directory: glpi
-        run: composer install --no-dev --no-interaction --no-progress --ignore-platform-reqs
       - name: Install GLPI
         working-directory: glpi
         run: >-
