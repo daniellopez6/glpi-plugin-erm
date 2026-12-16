@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 05:40+0000\n"
+"POT-Creation-Date: 2026-12-16 05:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -3150,6 +3150,16 @@ msgstr "Paso 2: ajustar los meses entre revisiones"
 #: templates/entity_config.html.twig:89
 msgid "Days for events to bring a review forward"
 msgstr "Días para que un evento adelante una revisión"
+
+#: templates/entity_config.html.twig:93
+msgid ""
+"When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is"
+" brought forward to at most today plus this number of days (never later than the current date). Leave empty to "
+"inherit."
+msgstr ""
+"Cuando se vincula a un riesgo una pérdida o casi pérdida ocurrida en la fecha de la última revisión del riesgo o "
+"después, su próxima revisión se adelanta como máximo a hoy más esta cantidad de días (nunca se atrasa). Vacío hereda "
+"el valor."
 
 #: templates/entity_config.html.twig:98
 msgid "Risk appetite of this entity"

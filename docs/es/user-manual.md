@@ -252,7 +252,7 @@ Reglas que conviene conocer:
   pusiste a mano), no se toca. Alargar un plazo sólo ocurre al registrar una revisión.
 - **Un nivel que mejora no cambia nada.** Tampoco una ganancia inesperada: sólo cuentan las **pérdidas** y las
   **casi pérdidas**.
-- **El evento tiene que haber ocurrido en la fecha de la última revisión o después** del riesgo (o el riesgo no haberse revisado nunca): un
+- **El evento tiene que haber ocurrido en la fecha de la última revisión o después de ella** (o el riesgo no haberse revisado nunca): un
   evento anterior ya pudo ser considerado en esa revisión, así que cargar historia antigua no mueve fechas. Un evento
   sin fecha de ocurrencia cuenta como reciente. Se aplica en cada vínculo, también cuando el riesgo se vincula al crear
   el evento.
