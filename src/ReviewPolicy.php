@@ -1,0 +1,180 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * ERM - Enterprise Risk Management plugin for GLPI
+ * Copyright (C) 2026 daniellopez6
+ * https://github.com/daniellopez6/glpi-plugin-erm
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Erm;
+
+use DateTimeImmutable;
+
+/**
+ * Review policy rules: how often a risk must be reviewed, by level and risk type.
+ * Pure logic (no GLPI, no database) so it can be unit tested.
+ */
+final class ReviewPolicy
+{
+    /** Risk levels, from least to most severe. */
+    public const LEVELS = ['low', 'medium', 'high', 'critical'];
+
+    public const MIN_MONTHS = 1;
+    public const MAX_MONTHS = 36;
+
+    /** Default window, in days, for events that bring a review forward. */
+    public const DEFAULT_EVENT_DAYS = 30;
+
+    private const MIN_DAYS = 1;
+    private const MAX_DAYS = 365;
+
+    /** Event types that bring a review forward. */
+    private const ADVANCING_EVENTS = ['loss', 'near_miss'];
+
+    /** Starter matrix: root category key => level => months between reviews. '*' covers any other root. */
+    public const DEFAULTS = [
+        'financial'   => ['low' => 12, 'medium' => 6,  'high' => 3, 'critical' => 3],
+        'operational' => ['low' => 12, 'medium' => 12, 'high' => 6, 'critical' => 3],
+        'compliance'  => ['low' => 12, 'medium' => 6,  'high' => 3, 'critical' => 3],
+        'fraud'       => ['low' => 12, 'medium' => 6,  'high' => 3, 'critical' => 3],
+        '*'           => ['low' => 12, 'medium' => 12, 'high' => 6, 'critical' => 6],
+    ];
+
+    /**
+     * Starter months for a root category key and level; unknown roots use the '*' row.
+     */
+    public static function defaultMonths(string $rootKey, string $level): int
+    {
+        $row = self::DEFAULTS[$rootKey] ?? self::DEFAULTS['*'];
+        return $row[$level] ?? self::DEFAULTS['*']['low'];
+    }
+
+    /**
+     * Months between reviews for a level. The closest category wins, and inside it the closest entity;
+     * with no override the starter matrix applies.
+     *
+     * @param array<int, int>                         $categoryChain Category ids, closest first
+     * @param array<int, int>                         $entityChain   Entity ids, closest first
+     * @param array<int, array<int, array<string, int>>> $overrides  [categoryId][entityId][level] = months
+     */
+    public static function resolve(
+        string $level,
+        array $categoryChain,
+        string $rootKey,
+        array $entityChain,
+        array $overrides
+    ): int {
+        foreach ($categoryChain as $categoryId) {
+            foreach ($entityChain as $entityId) {
+                $months = self::validMonths($overrides[$categoryId][$entityId][$level] ?? null);
+                if ($months !== null) {
+                    return $months;
+                }
+            }
+        }
+        return self::defaultMonths($rootKey, $level);
+    }
+
+    /**
+     * Date after adding months, keeping the day of month clamped to the end of the target month (31/01 + 1 = 28/02).
+     */
+    public static function nextDate(string $from, int $months): string
+    {
+        $start = new DateTimeImmutable($from);
+        $target = $start->modify('first day of +' . $months . ' month');
+        $day = min((int) $start->format('j'), (int) $target->format('t'));
+        return $target->setDate((int) $target->format('Y'), (int) $target->format('n'), $day)->format('Y-m-d');
+    }
+
+    public static function addDays(string $from, int $days): string
+    {
+        return (new DateTimeImmutable($from))->modify('+' . $days . ' days')->format('Y-m-d');
+    }
+
+    /**
+     * The candidate date when it is earlier than the current one (or there is none); null when nothing changes.
+     */
+    public static function bringForward(?string $current, string $candidate): ?string
+    {
+        if ($current === null || $current === '' || $candidate < $current) {
+            return $candidate;
+        }
+        return null;
+    }
+
+    /**
+     * True when the level moved to a more severe one.
+     */
+    public static function isWorse(string $before, string $after): bool
+    {
+        $from = array_search($before, self::LEVELS, true);
+        $to = array_search($after, self::LEVELS, true);
+        return $from !== false && $to !== false && $to > $from;
+    }
+
+    /**
+     * True when an event should bring the review forward: a loss or near miss that happened on or after the
+     * last review. An event without occurrence date, or a risk never reviewed, counts as recent.
+     */
+    public static function eventAdvances(string $eventType, ?string $occurrence, ?string $lastReview): bool
+    {
+        if (!in_array($eventType, self::ADVANCING_EVENTS, true)) {
+            return false;
+        }
+        if ($occurrence === null || $occurrence === '' || $lastReview === null || $lastReview === '') {
+            return true;
+        }
+        return $occurrence >= $lastReview;
+    }
+
+    /**
+     * True when a review date is later than today plus the given months. No date is never beyond.
+     */
+    public static function isBeyond(?string $reviewDate, string $today, int $months): bool
+    {
+        if ($reviewDate === null || $reviewDate === '') {
+            return false;
+        }
+        return $reviewDate > self::nextDate($today, $months);
+    }
+
+    /**
+     * Months as an integer within range, or null (arrays, decimals, text and out of range are invalid).
+     */
+    public static function validMonths(mixed $value): ?int
+    {
+        return self::boundedInt($value, self::MIN_MONTHS, self::MAX_MONTHS);
+    }
+
+    /**
+     * Days as an integer within range, or null.
+     */
+    public static function validDays(mixed $value): ?int
+    {
+        return self::boundedInt($value, self::MIN_DAYS, self::MAX_DAYS);
+    }
+
+    private static function boundedInt(mixed $value, int $min, int $max): ?int
+    {
+        if (is_string($value)) {
+            $value = trim($value);
+            if (preg_match('/^\d+$/', $value) !== 1) {
+                return null;
+            }
+            $value = (int) $value;
+        }
+        if (!is_int($value) || $value < $min || $value > $max) {
+            return null;
+        }
+        return $value;
+    }
+}
