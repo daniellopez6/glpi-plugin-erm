@@ -1,6 +1,6 @@
 # Guía de administración - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.3.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.5.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalación
 
@@ -34,16 +34,24 @@ Versión del plugin: 2.3.x · GLPI 12.0.x · PHP 8.2+
 
 **Administración → Perfiles → (perfil) → pestaña "Riesgos corporativos (ERM)"**.
 
-![Matriz de permisos](screenshots/profile-rights.png)
+![Matriz de permisos](../screenshots/profile-rights.png)
 
 | Fila | Columnas | Efecto |
 |---|---|---|
 | **Registro de riesgos corporativos** (`plugin_erm`) | Ver todos · Ver propios · Actualizar · Actualizar propios · Crear · Papelera · Purgar · Leer/Actualizar notas | "Propios" limita la lista, el tablero, los selectores y el acceso directo a los riesgos donde el usuario es dueño, pertenece al área responsable o tiene una acción o KRI asignado. |
 | **Tratamiento y seguimiento** (`plugin_erm_treatment`) | Crear · Actualizar · Purgar | Acciones, indicadores y mediciones de los riesgos que el usuario puede ver. El registro "Planes de acción" respeta la misma visibilidad: con "Ver propios", sólo las acciones de sus riesgos o asignadas al usuario. |
-| **Categorías, apetito y tolerancia** (`plugin_erm_config`) | Ver todos · Actualizar · Crear · Papelera · Purgar | Taxonomía y apetito. La taxonomía se puede **consultar** también con permiso de lectura del registro. |
+| **Categorías, apetito y tolerancia** (`plugin_erm_config`) | Ver todos · Actualizar · Crear · Papelera · Purgar | Taxonomía y apetito. La taxonomía se puede **consultar** también con permiso de lectura del registro. Con **Actualizar** también se configura por entidad el apetito, los criterios de impacto y la **política de revisión** (ver 4.1). |
 | **Eventos de pérdida e incidentes** (`plugin_erm_event`) | Ver todos · Actualizar · Crear · Papelera · Purgar · Leer/Actualizar notas | Registrar eventos, vincularlos con riesgos y tickets. Para que la mesa de ayuda pueda reportar eventos alcanza con "Ver todos + Crear". |
 | **Sistemas de IA y evaluaciones de impacto** (`plugin_erm_ai`) | Ver · Actualizar · Crear · Papelera · Purgar · Notas · **Aprobar evaluaciones** | Inventario de IA y evaluaciones de impacto. "Aprobar" permite aprobar o rechazar evaluaciones enviadas, nunca las propias. |
-| **Aceptación formal de riesgos** (`plugin_erm_accept`) | Aceptar riesgos | Aceptar o revocar una aceptación. Nunca sobre un riesgo propio. Con sólo este permiso, el usuario edita decisión, estado, justificación y fechas de revisión. |
+| **Aceptación formal de riesgos** (`plugin_erm_accept`) | Aceptar riesgos | Aceptar o revocar una aceptación. Nunca sobre un riesgo propio: el dueño, los integrantes del grupo responsable y los responsables de acciones o KRI del riesgo tampoco pueden aceptarlo. Con sólo este permiso, el usuario edita decisión, estado, justificación y fechas de revisión. Una aceptación se **revoca sola** si después cambia lo aceptado (ver más abajo). |
+
+**Aceptación y segregación de funciones.** Quien tiene el permiso "Aceptar riesgos" no puede aceptar un riesgo al que
+está vinculado: lo excluyen ser el **dueño**, pertenecer al **grupo responsable** o ser **responsable de una acción o
+de un KRI** del riesgo. Se verifica con los valores que quedan después de guardar, y la lista de posibles aceptantes ya
+los excluye. Además, la aceptación **se revoca sola cuando cambia lo aceptado**: evaluación (inherente, residual u
+objetivo), impacto económico, decisión de tratamiento, dueño o grupo responsable. El riesgo vuelve a "Evaluado" y el
+Comité debe aceptarlo de nuevo; cambiar fechas de revisión o la justificación no la revoca. Las cuentas de servicio y
+los agentes que escriben por la API no deben recibir el permiso de aceptar.
 
 Sin ningún permiso, el usuario no ve el menú, el tablero, el registro ni la pestaña "Riesgos corporativos" en
 otros objetos.
@@ -99,21 +107,101 @@ tolerancia") se configura por empresa:
 - **Apetito y tolerancia por categoría**: ajustan los valores por defecto de la taxonomía para esa empresa, con su
   propia declaración de apetito. Lo que se deja en "Heredado" toma el valor de la entidad superior o el de la
   categoría. La columna "Vigente" muestra el resultado.
-![Configuración ERM de la entidad](screenshots/entity-config.png)
+![Configuración ERM de la entidad](../screenshots/entity-config.png)
 
 - **Criterios de impacto económico**: pérdida neta mínima de cada nivel de impacto (Menor, Moderado, Mayor,
   Catastrófico) en la moneda de la organización. Dan una vara común a la evaluación y permiten sugerir el impacto
   desde el historial de pérdidas. Vacíos = se heredan de la entidad superior. Los montos deben crecer con el nivel.
 
-![Criterios de impacto](screenshots/impact-criteria.png)
+![Criterios de impacto](../screenshots/impact-criteria.png)
 
+- **Política de revisión**: cada cuánto se revisa cada tipo de riesgo según su nivel (ver 4.1).
 - **Categorías propias**: una empresa puede tener subcategorías propias creándolas en su entidad (por ejemplo,
   "Habilitaciones sanitarias" para una clínica).
 
 Cuando un usuario ve varias entidades a la vez, el tablero agrega la tabla **Riesgos por entidad** (riesgos por
 nivel, fuera del apetito, acciones vencidas, KRI en alerta y exposición), con acceso al registro filtrado.
 
-![Riesgos por entidad](screenshots/dashboard-entities.png)
+![Riesgos por entidad](../screenshots/dashboard-entities.png)
+
+### 4.1 Política de revisión
+
+La sección **Política de revisión** de la pestaña "Riesgos corporativos (ERM)" de la entidad define cada cuánto debe
+revisarse un riesgo según su nivel y su tipo. De ella salen la fecha de próxima revisión de los riesgos nuevos, la
+propuesta al registrar una revisión y los plazos que adelantan los disparadores (el detalle desde el punto de vista de
+quien usa la herramienta está en el [capítulo 9 del manual](user-manual.md#9-revisiones-del-riesgo)).
+
+**La matriz.** Una fila por cada **categoría raíz** de la taxonomía (Estratégico, Financiero, Operacional,
+Cumplimiento y legal, Fraude, Reputacional, ESG y climático, Inteligencia artificial y las raíces que la organización
+haya creado) más una fila **General (categorías sin valor propio)**, y una columna por nivel (Bajo, Medio, Alto,
+Crítico). Cada celda son los **meses entre revisiones**: un número entero de 1 a 36. Bajo cada celda se ve el **valor
+vigente** y su **origen**:
+
+| Origen | Significa |
+|---|---|
+| **Esta entidad** | La entidad guardó ese valor. |
+| **Heredado** | Lo guardó una entidad superior. |
+| **Valor inicial** | Nadie lo configuró: rige el valor que trae el plugin. |
+
+Una celda vacía hereda; el valor vigente aparece como sugerencia en gris dentro de la celda. Los valores iniciales son
+(meses para Bajo / Medio / Alto / Crítico): Financiero 12/6/3/3; Operacional 12/12/6/3; Cumplimiento y Fraude
+12/6/3/3; Estratégico, Reputacional, ESG, IA y cualquier otra raíz 12/12/6/6. Un valor fuera de 1 a 36, con decimales o
+que no sea un número se rechaza con un mensaje y no se guarda nada. Al guardar, cada cambio queda en el historial de la
+entidad.
+
+**Herencia.** Para cada riesgo se busca el valor en este orden: primero la **categoría más cercana** del riesgo (la suya
+y después sus categorías superiores hasta la raíz) y, dentro de cada una, la **entidad más cercana** (la del riesgo y
+después sus entidades superiores); si no hay ningún valor guardado, el **valor inicial** de la categoría raíz y, para
+raíces sin valores propios, el de la fila General. La política que se aplica a un riesgo es siempre la de la cadena de
+entidades **del propio riesgo**. La pantalla edita sólo las categorías raíz.
+
+**Días para eventos.** El campo **Días para que un evento adelante una revisión** (1 a 365; 30 si está vacío y nadie
+superior lo definió) fija el plazo al que se lleva la próxima revisión cuando se vincula una pérdida o casi pérdida al
+riesgo (hoy más esos días, si es más cercano que la fecha actual). Vacío hereda.
+
+**El asistente de tres pasos.** Pensado para configurar la política en pocos minutos:
+
+1. **Paso 1: elegir un punto de partida.** Tres botones que sólo completan la tabla de abajo (no guardan nada hasta que
+   se presiona **Guardar**):
+   - **Estándar (valores iniciales)**: los valores iniciales de la tabla anterior.
+   - **Exigente (la mitad del tiempo)**: la mitad de cada valor inicial, con mínimo de 1 mes (por ejemplo, Financiero
+     alto pasa de 3 a 1 mes).
+   - **Anual (todo una vez al año)**: 12 meses en todas las celdas.
+2. **Paso 2: ajustar los meses entre revisiones.** Editar las celdas que hagan falta y **Guardar**. Al guardar con un
+   punto de partida cargado se escriben **todas las celdas** (también las del Estándar), así la política de la entidad
+   queda registrada y no cambia si una versión futura del plugin cambia los valores iniciales. Las celdas que se dejan
+   vacías heredan.
+3. **Paso 3: fechas de revisión más allá de la política.** Con una política guardada, la vista previa indica cuántos
+   riesgos activos (no cerrados ni eliminados, de la entidad y de sus subentidades) tienen hoy la próxima revisión más
+   lejos de lo que permite la política que les corresponde. Sin política guardada la sección dice que primero hay que
+   guardarla. El botón **Adelantar esas fechas** no cambia nada todavía: abre una **confirmación** que informa, antes
+   de aplicar (simulación previa), cuántas fechas se adelantarían y cuántos riesgos quedarían como están porque la
+   persona no puede actualizarlos. **Confirmar y adelantar** las aplica y **Cancelar** descarta la operación.
+
+Qué hace "Adelantar esas fechas":
+
+- Lleva la fecha de cada riesgo a **hoy más los meses de su política**; nunca alarga una fecha.
+- Aplica a cada riesgo la política que le corresponde (la de su propia cadena de entidades) y deja una línea en el
+  historial de cada riesgo movido.
+- Mueve sólo los riesgos que la persona **puede actualizar**; los demás se omiten y el mensaje final informa cuántos
+  fueron ("Fechas de revisión adelantadas: N. Riesgos que quedaron como estaban: M").
+- La vista previa cuenta los riesgos que se moverían sin mirar los permisos de quien la pide: si entre ellos hay riesgos
+  que esa persona no puede actualizar, la confirmación los informa como omitidos. Los riesgos sin nivel o sin fecha no se tocan.
+
+**Derechos necesarios.** Guardar la política y ejecutar el adelanto exigen el derecho **Categorías, apetito y
+tolerancia** (`plugin_erm_config`) con **Actualizar** y acceso a la entidad. Para mover la fecha de un riesgo, además, la
+persona debe poder **actualizar ese riesgo**. Quien sólo tiene lectura ve la matriz, pero los campos y botones están
+deshabilitados u ocultos (el botón **Adelantar esas fechas** no se muestra).
+
+**Aviso de calidad y lista de arranque.** Una vez que la entidad (o una superior) guardó una política, los riesgos con
+la revisión más lejos de lo permitido reciben la sugerencia "fecha de revisión más allá de la política"; antes no hay
+regla y por lo tanto no hay aviso. Además, el tablero suma a la tarjeta **Primeros pasos** el paso **Definir la política
+de revisión: cada cuánto se revisa cada tipo de riesgo**, que lleva a esta pestaña y se marca como hecho cuando hay al
+menos una celda guardada en la entidad o en una superior. El resultado se mide en la tarjeta **Revisiones al día** del
+tablero.
+
+**Al actualizar el plugin** no se modifica ninguna fecha de revisión existente: los cambios automáticos sólo adelantan
+y dejan una línea en el historial del riesgo.
 
 ## 5. Notificaciones por correo
 
@@ -149,10 +237,10 @@ tienen el permiso de crear eventos de pérdida o riesgos.
 
 ## 7. Integración con GLPI GRC Manager (opcional)
 
-ERM es **independiente**: se instala y funciona sin GRC Manager, con su propio menú **GRC Corporativo**.
+ERM es **independiente**: se instala y funciona sin GRC Manager, con su propio menú **Riesgos corporativos (ERM)**.
 Si GRC Manager está activo:
 
-- las entradas de ERM se ubican dentro del menú "GRC y cumplimiento";
+- ERM mantiene su propio menú de primer nivel, separado del de GRC Manager;
 - los riesgos corporativos se pueden vincular con riesgos, procesos de negocio, controles, objetivos, obligaciones y
   riesgos de proveedores del SGSI;
 - el **mapa integral** y el **informe de Directorio** suman los riesgos del SGSI y de proveedores, sólo lectura y
@@ -171,7 +259,9 @@ la primera vez que corre en cada trimestre.
 
 Los objetos están disponibles en la API v1 de GLPI con los nombres de clase completos (codificados en la URL):
 `GlpiPlugin\Erm\Risk`, `Category`, `Action`, `Indicator`, `IndicatorValue`, `Risk_Item`. La API respeta los mismos
-permisos y validaciones que la interfaz. Ejemplo:
+permisos y validaciones que la interfaz, y las reglas de revisión (fecha inicial, adelanto por nivel o por evento)
+se aplican igual cuando el cambio llega por la API. Las cuentas de servicio no deben recibir el permiso de aceptar
+riesgos: la aceptación es una decisión humana del Comité. Ejemplo:
 
 ```
 GET /api.php/v1/GlpiPlugin%5CErm%5CRisk?range=0-49
@@ -179,13 +269,13 @@ GET /api.php/v1/GlpiPlugin%5CErm%5CRisk?range=0-49
 
 ## 9. Biblioteca de riesgos y ayuda
 
-Las plantillas del asistente están en `data/risk-library/es.json` (español) y `en.json` (resto de los idiomas). Cada
+Las plantillas del asistente están en `data/risk-library/es.json` (español), `pt.json` (portugués de Brasil) y `en.json` (resto de los idiomas). Cada
 plantilla tiene una clave, la clave de su categoría (por ejemplo `operational.technology` o `ai.reliability`), la
 decisión de tratamiento sugerida, el nombre, la descripción, las causas, las consecuencias, los controles y los KRI.
 Se pueden editar o ampliar para la realidad de la organización (conviene versionar los cambios, porque una
 actualización del plugin reemplaza estos archivos).
 
-La ayuda (guías por rol, glosario y preguntas frecuentes) está en `data/help/es.json` y `en.json`, con el mismo
+La ayuda (guías por rol, glosario y preguntas frecuentes) está en `data/help/es.json`, `pt.json` y `en.json`, con el mismo
 criterio: se puede adaptar a la organización. Los enlaces de cada tarea usan claves fijas (`dashboard`, `myspace`,
 `wizard`, `library`, `risks`, `actions`, `events`, `concern`, `ai`, `consolidated`, `report`, `categories`,
 `methodology`).
@@ -207,7 +297,7 @@ conservarlos, borrá esos perfiles desde **Administración → Perfiles**.
 
 ## 11. Idiomas
 
-El plugin está en inglés, español de Argentina (`es_AR`) y español de España (`es_ES`); se muestra en el idioma
+El plugin está en inglés, español de Argentina (`es_AR`), español de España (`es_ES`) y portugués de Brasil (`pt_BR`); se muestra en el idioma
 de cada usuario. Para agregar un idioma, crear un `.po` a partir de `locales/erm.pot` y compilarlo a `.mo`.
 
 ## 12. Solución de problemas
@@ -218,4 +308,6 @@ de cada usuario. Para agregar un idioma, crear un `.po` a partir de `locales/erm
 | Cambios de pantalla no se ven después de actualizar | Ejecutar `php bin/console cache:clear` (plantillas compiladas). |
 | "No tenés permiso para realizar esta acción" | Revisar la matriz del perfil y la entidad del usuario; con "Ver propios" sólo se accede a riesgos propios. |
 | No llegan los correos | Revisar que las notificaciones y el correo estén activos, el SMTP, la cola (Administración → Cola de notificaciones), que el usuario tenga correo y perfil en la entidad del riesgo, y que el cron de GLPI corra. |
-| Un usuario del Comité no puede aceptar | Necesita el permiso "Aceptar riesgos", la decisión debe ser "Aceptar" y no puede ser el dueño del riesgo. |
+| Un usuario del Comité no puede aceptar | Necesita el permiso "Aceptar riesgos", la decisión debe ser "Aceptar" y no puede ser el dueño del riesgo, integrar su grupo responsable ni ser responsable de una de sus acciones o KRI. |
+| Un riesgo aceptado volvió a "Evaluado" | Se cambió algo de lo aceptado (evaluación, impacto económico, tratamiento, dueño o grupo responsable): la aceptación se revoca sola y hay que aceptarlo de nuevo. |
+| No puedo guardar la política de revisión ni adelantar las fechas | Hace falta el derecho "Categorías, apetito y tolerancia" con Actualizar y acceso a la entidad. Cada valor debe ser un entero de 1 a 36 (días para eventos: 1 a 365). Los riesgos que no podés actualizar se omiten en el adelanto. |

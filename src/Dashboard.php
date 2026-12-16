@@ -174,9 +174,65 @@ class Dashboard extends CommonGLPI
             }
         }
         $today = date('Y-m-d');
+        $flagged = array_filter($risks, static function ($r) use ($actions, $today): bool {
+            $policyMonths = ReviewPolicyConfig::hasPolicy((int) ($r['entities_id'] ?? 0)) ? ReviewPolicyConfig::monthsFor($r) : null;
+            return MethodChecks::check($r, $actions[(int) $r['id']] ?? 0, $r['appetite'][0] ?? '', $today, $policyMonths) !== [];
+        });
+        return array_values(array_map('intval', array_column($flagged, 'id')));
+    }
+
+    /**
+     * Review compliance of the given active risks: current review dates and reviews done on time in the last 12 months.
+     *
+     * @param list<array<string,mixed>> $risks rows of Risk::activeRisks()
+     * @return array{active:int, current:int, reviewed:int, onTime:int}
+     */
+    public static function reviewCompliance(array $risks): array
+    {
+        return ReviewCompliance::summary($risks, self::reviewsOf($risks), date('Y-m-d'));
+    }
+
+    /**
+     * Active risks with a late review in the last 12 months.
+     *
+     * @param list<array<string,mixed>> $risks
+     * @return list<int>
+     */
+    public static function reviewsLate(array $risks): array
+    {
+        return ReviewCompliance::lateRiskIds(self::reviewsOf($risks), date('Y-m-d'));
+    }
+
+    /**
+     * @param list<array<string,mixed>> $risks
+     * @return list<array<string,mixed>>
+     */
+    private static function reviewsOf(array $risks): array
+    {
+        global $DB;
+        $ids = array_map('intval', array_column($risks, 'id'));
+        $reviews = [];
+        if ($ids) {
+            // All reviews, not only the last 12 months: the previous review gives the date in force for the next one
+            foreach ($DB->request(['FROM' => Review::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $ids]]) as $row) {
+                $reviews[] = $row;
+            }
+        }
+        return $reviews;
+    }
+
+    /**
+     * Active risks without a current review date.
+     *
+     * @param list<array<string,mixed>> $risks
+     * @return list<int>
+     */
+    public static function reviewsNotCurrent(array $risks): array
+    {
+        $today = date('Y-m-d');
         return array_values(array_map('intval', array_column(array_filter(
             $risks,
-            fn($r) => MethodChecks::check($r, $actions[(int) $r['id']] ?? 0, $r['appetite'][0] ?? '', $today) !== []
+            static fn($r) => !ReviewCompliance::isCurrent($r['review_date'] ?? null, $today)
         ), 'id')));
     }
 
@@ -273,6 +329,7 @@ class Dashboard extends CommonGLPI
             'impact_criteria'        => (bool) array_filter(EntityConfig::impactThresholds($entityId), fn($v) => $v !== null),
             'root_categories'        => count($roots),
             'appetite_categories'    => $withAppetite,
+            'review_policy'          => ReviewPolicyConfig::hasPolicy($entityId),
             'role_profiles_assigned' => $assignedRoles >= 2,
             'risks'                  => count($risks),
             'assessed_risks'         => count(array_filter($risks, fn($r) => (int) $r['inherent_score'] > 0 && (int) $r['residual_score'] > 0)),
@@ -284,6 +341,7 @@ class Dashboard extends CommonGLPI
         $labels = [
             'impact_criteria' => [__('Define the economic impact criteria of the company', 'erm'), \Entity::getFormURLWithID($entityId) . '&forcetab=' . rawurlencode(EntityConfig::class . '$1')],
             'appetite'        => [__('Review the risk appetite and tolerance of each category', 'erm'), Category::getSearchURL()],
+            'review_policy'   => [__('Set the review policy: how often each type of risk is reviewed', 'erm'), \Entity::getFormURLWithID($entityId) . '&forcetab=' . rawurlencode(EntityConfig::class . '$1')],
             'profiles'        => [__('Assign the ERM profiles to the people (owners, committee, manager)', 'erm'), \User::getSearchURL()],
             'risks'           => [sprintf(__('Register the first %d risks (wizard or library)', 'erm'), Onboarding::MIN_RISKS), RiskWizard::getLibraryURL()],
             'assessed'        => [__('Assess the inherent and residual risk of at least 80% of the risks', 'erm'), self::drillURL(['quality' => 1])],
@@ -402,6 +460,7 @@ class Dashboard extends CommonGLPI
            'treatment_counts' => array_count_values(self::treatments($risks)),
            'acceptances_to_renew' => count(self::acceptancesToRenew($risks)),
            'quality_count' => count(self::qualityIssues($risks)),
+           'review_compliance' => self::reviewCompliance($risks),
            'portfolio_ale' => Scale::money(self::portfolioAle($risks)),
            'ai'          => self::aiGovernance(),
            'ai_url'      => AiSystem::getSearchURL(),
@@ -448,6 +507,8 @@ class Dashboard extends CommonGLPI
             'treatment' => array_keys(array_filter(self::treatments($risks), fn($t) => in_array($t, ['ineffective', 'no_plan'], true))),
             'acceptance' => self::acceptancesToRenew($risks),
             'quality'    => self::qualityIssues($risks),
+            'reviews'    => self::reviewsNotCurrent($risks),
+            'late'       => self::reviewsLate($risks),
         ];
         if (isset($filters['history']) && Event::canView()) {
             $idSets['history'] = array_keys(array_filter(Event::historyOf($risks), fn($h) => $h['underestimated']));
@@ -493,6 +554,12 @@ class Dashboard extends CommonGLPI
         }
         if (isset($filters['quality'])) {
             $chips[] = __('With quality suggestions', 'erm');
+        }
+        if (isset($filters['reviews'])) {
+            $chips[] = __('Without a current review date', 'erm');
+        }
+        if (isset($filters['late'])) {
+            $chips[] = __('With a late review in the last 12 months', 'erm');
         }
         if (isset($filters['acceptance'])) {
             $chips[] = __('Acceptance expired or expiring', 'erm');

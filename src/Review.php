@@ -112,9 +112,16 @@ class Review extends CommonDBChild
             'can_review'  => self::canReview($item),
             'action'      => plugin_erm_url('front/review.form.php'),
             'today'       => date('Y-m-d'),
-            'next_default' => date('Y-m-d', strtotime('+12 months')),
+            'next_default' => self::suggestedNextDate($item),
+            'review_explain' => ReviewPolicyConfig::explain($item->fields)['text'],
         ]);
         return true;
+    }
+
+    /** Next review date suggested today: from the policy, or today + 12 months for a risk without a level. */
+    public static function suggestedNextDate(Risk $risk): string
+    {
+        return ReviewPolicyConfig::dueDateFor($risk->fields, date('Y-m-d')) ?? date('Y-m-d', strtotime('+12 months'));
     }
 
     /**
@@ -169,6 +176,16 @@ class Review extends CommonDBChild
         }
         if (!Validator::inSet($input['conclusion'] ?? '', self::conclusions())) {
             $input['conclusion'] = 'unchanged';
+        }
+        // Due date in force when the review is recorded (a later trigger may have moved it)
+        $due = $risk->fields['review_date'] ?? null;
+        $input['due_date'] = empty($due) ? null : substr((string) $due, 0, 10);
+        // Without a manual next date the policy sets it, counted from the date of the review
+        if (empty($input['next_review_date']) || $input['next_review_date'] === 'NULL') {
+            $next = ReviewPolicyConfig::dueDateFor($risk->fields, $input['review_date']);
+            if ($next !== null) {
+                $input['next_review_date'] = $next;
+            }
         }
         foreach (self::SNAPSHOT as $field) {
             $input[$field] = $risk->fields[$field];

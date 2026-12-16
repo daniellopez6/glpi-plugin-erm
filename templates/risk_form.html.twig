@@ -111,6 +111,8 @@
          'helper': (astate[acceptance_state][1] ? astate[acceptance_state][1] ~ '. ' : '') ~ __('Set by the Risk Committee when accepting (12 months by default). Extending it records a new acceptance.', 'erm')
       }) }}
    {% endif %}
-   {{ fields.dateField('review_date', item.fields['review_date'], __('Next review', 'erm'), {'helper': __('At least once a year, and sooner for high or critical risks.', 'erm')}) }}
+   {# The explanation is plain text: the block below escapes it once, so the field receives safe markup #}
+   {% set review_explain_html %}{% if review_explain %}<div class="form-text ms-2 align-self-center">{{ review_explain }}</div>{% endif %}{% endset %}
+   {{ fields.dateField('review_date', item.fields['review_date'], __('Next review', 'erm'), {'helper': __('At least once a year, and sooner for high or critical risks.', 'erm'), 'add_field_html': review_explain_html, 'inline_add_field_html': true}) }}
    {{ fields.dateField('last_review_date', item.fields['last_review_date'], __('Last review', 'erm')) }}
 {% endblock %}

@@ -41,7 +41,7 @@ use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
-define('PLUGIN_ERM_VERSION', '2.4.0');
+define('PLUGIN_ERM_VERSION', '2.5.0');
 define('PLUGIN_ERM_MIN_GLPI', '12.0.0');
 define('PLUGIN_ERM_MAX_GLPI', '12.99.99');
 
@@ -77,6 +77,11 @@ function plugin_init_erm(): void
         if (!str_starts_with($itemtype, 'GlpiPlugin\\Erm\\')) {
             $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['erm'][$itemtype] = 'plugin_erm_item_purge';
         }
+    }
+
+    // The entity tree is cached for the request (EntityConfig::entityChain)
+    foreach ([Hooks::ITEM_ADD, Hooks::ITEM_UPDATE, Hooks::ITEM_PURGE] as $hook) {
+        $PLUGIN_HOOKS[$hook]['erm'][\Entity::class] = [EntityConfig::class, 'resetCache'];
     }
 
     // Simplified interface: report a risk or an incident

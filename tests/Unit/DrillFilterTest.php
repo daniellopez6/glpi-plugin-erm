@@ -101,6 +101,12 @@ final class DrillFilterTest extends TestCase
         $this->assertSame([3], $this->ids(DrillFilter::apply($this->risks(), ['acceptance' => 1], ['acceptance' => [3]])));
     }
 
+    public function testLateReviews(): void
+    {
+        $this->assertSame(['late' => 1], DrillFilter::fromQuery(['late' => '1']));
+        $this->assertSame([2], $this->ids(DrillFilter::apply($this->risks(), ['late' => 1], ['late' => [2]])));
+    }
+
     public function testOverdueAndKri(): void
     {
         $this->assertSame([3], $this->ids(DrillFilter::apply($this->risks(), ['overdue' => 1], ['overdue' => [3], 'kri' => [1]])));

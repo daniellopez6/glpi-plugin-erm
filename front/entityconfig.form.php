@@ -26,6 +26,7 @@ if (!isset($_POST['update']) || $entityId < 0) {
 if (!Session::haveRight(Rights::CONFIG, UPDATE) || !Session::haveAccessToEntity($entityId)) {
     throw new AccessDeniedHttpException();
 }
-EntityConfig::saveFromForm($entityId, $_POST);
-Session::addMessageAfterRedirect(__('ERM settings saved.', 'erm'));
+if (EntityConfig::saveFromForm($entityId, $_POST)) {
+    Session::addMessageAfterRedirect(__('ERM settings saved.', 'erm'));
+}
 Html::back();

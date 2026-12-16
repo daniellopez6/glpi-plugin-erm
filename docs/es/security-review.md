@@ -2,7 +2,7 @@
 
 Autorrevisión de 2.0.2 (22/11/2026) y revisión externa de 2.3.2 hecha por el equipo del catálogo de GLPI
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), con sus correcciones en 2.4.0. Última
-actualización: 16/12/2026. Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
+actualización: 16/12/2026 (derechos de la política de revisión, 2.5.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
 
 ## Método
 
@@ -61,6 +61,24 @@ Además se aplicaron todas las notas de calidad del informe (textos sin traducir
 arreglo, reconocimiento de Super-Admin por derecho y no por nombre, limpieza de alertas al purgar, reglas de negocio
 repetidas en el servidor, historial de apetito y de revisión de reportes, comentarios en inglés).
 
+## Derechos de la política de revisión (2.5.0)
+
+La política de revisión (matriz de meses por tipo de riesgo y nivel, días para eventos y adelanto en bloque de fechas) no
+agrega un derecho nuevo: usa los existentes.
+
+| Operación | Quién puede hacerla |
+|---|---|
+| Ver la política y su vista previa | Quien ve la configuración de la entidad (pestaña "Riesgos corporativos (ERM)"). |
+| **Guardar la política** (matriz y días para eventos) | Derecho **Categorías, apetito y tolerancia** (`plugin_erm_config`) con **Actualizar** y acceso a la entidad. Se controla en el servidor, no sólo en la pantalla. Cada celda se valida (entero de 1 a 36; días de 1 a 365) y, si alguna es inválida, no se guarda nada. Cada cambio queda en el historial de la entidad. |
+| **Adelantar fechas en bloque** ("Adelantar esas fechas") | El mismo derecho de configuración **y** poder actualizar cada riesgo. Los riesgos que la persona no puede actualizar se omiten y se informa cuántos; los cerrados y eliminados quedan fuera. Pide confirmación, tiene simulación previa, sólo adelanta y deja una línea de historial por riesgo. |
+| Adelantos automáticos (nivel que empeora, evento vinculado) | Los hace el sistema al guardar el riesgo o vincular el evento; no requieren ningún derecho extra de quien dispara el cambio, sólo adelantan (nunca alargan) y quedan en el historial. |
+
+**Operación por API y cuentas de servicio.** Las reglas de revisión viven en el propio objeto (riesgo, evento, revisión),
+así que se cumplen igual cuando el cambio llega por la API de GLPI. Las cuentas de servicio y los agentes de IA que cargan
+riesgos o eventos por API **no deben recibir el derecho "Aceptar riesgos"**: la aceptación formal es una decisión humana
+del Comité y la segregación de funciones depende de eso (ver los hallazgos 5 y 6 de la revisión externa). Las
+estadísticas de "Revisiones al día" respetan la visibilidad del usuario, igual que el resto del tablero.
+
 ## Controles automáticos
 
 Cada cambio entra por pull request y la rama principal está protegida: no se publica nada con la integración continua
@@ -78,4 +96,4 @@ secretos y dependencias.
 - **Historial**: GLPI registra los cambios, pero su historial no es inmutable a nivel de base de datos; si se
   requiere, enviar los registros a un SIEM.
 
-Para reportar una vulnerabilidad, ver [SECURITY.md](../SECURITY.md).
+Para reportar una vulnerabilidad, ver [SECURITY.md](../../SECURITY.md).

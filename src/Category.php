@@ -102,6 +102,25 @@ class Category extends CommonTreeDropdown
         return parent::getSpecificValueToSelect($field, $name, $values, $options);
     }
 
+    // The categories are cached for the request (EntityConfig): every change made through GLPI clears it
+    public function post_addItem()
+    {
+        EntityConfig::resetCache();
+        parent::post_addItem();
+    }
+
+    public function post_updateItem($history = true)
+    {
+        EntityConfig::resetCache();
+        parent::post_updateItem($history);
+    }
+
+    public function post_purgeItem()
+    {
+        EntityConfig::resetCache();
+        parent::post_purgeItem();
+    }
+
     /**
      * Effective appetite and tolerance of a category for an entity: entity overrides (inherited from parent
      * entities) take precedence over the category defaults; missing values are inherited from parent categories.
@@ -237,6 +256,13 @@ class Category extends CommonTreeDropdown
         }
     }
 
+    /** Internal key of the root category of a category ('' when it has none or the category does not exist). */
+    public static function rootKeyOf(int $categoryId): string
+    {
+        $chain = EntityConfig::categoryChain($categoryId);
+        return $chain === [] ? '' : (EntityConfig::categories()[end($chain)]['key'] ?? '');
+    }
+
     /** Id of the category with an internal key (0 when missing). */
     public static function idByKey(string $key): int
     {
@@ -270,6 +296,8 @@ class Category extends CommonTreeDropdown
                 $n++;
             }
         }
+        // Written straight to the table: the cached categories are stale
+        EntityConfig::resetCache();
         return $n;
     }
 

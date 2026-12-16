@@ -172,6 +172,7 @@ function plugin_erm_install(): bool
             `impact_3` decimal(20,2) DEFAULT NULL,
             `impact_4` decimal(20,2) DEFAULT NULL,
             `impact_5` decimal(20,2) DEFAULT NULL,
+            `event_review_days` smallint DEFAULT NULL,
             `date_creation` timestamp NULL DEFAULT NULL,
             `date_mod` timestamp NULL DEFAULT NULL,
             PRIMARY KEY (`id`),
@@ -243,10 +244,23 @@ function plugin_erm_install(): bool
             `status` varchar(16) NOT NULL DEFAULT '',
             `treatment` varchar(16) NOT NULL DEFAULT '',
             `next_review_date` date DEFAULT NULL,
+            `due_date` date DEFAULT NULL,
             `date_creation` timestamp NULL DEFAULT NULL,
             PRIMARY KEY (`id`),
             KEY `plugin_erm_risks_id` (`plugin_erm_risks_id`),
             KEY `review_date` (`review_date`)",
+        // Review policy matrix: months between reviews per entity, category (0 = general) and level.
+        // No is_recursive on purpose: inheritance walks the entity chain.
+        'glpi_plugin_erm_reviewpolicies' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$sign} NOT NULL DEFAULT '0',
+            `plugin_erm_categories_id` int {$sign} NOT NULL DEFAULT '0',
+            `level` varchar(16) NOT NULL DEFAULT '',
+            `months` smallint NOT NULL DEFAULT '0',
+            `date_mod` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`entities_id`,`plugin_erm_categories_id`,`level`),
+            KEY `plugin_erm_categories_id` (`plugin_erm_categories_id`)",
         'glpi_plugin_erm_alerts' => "
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
             `itemtype` varchar(255) NOT NULL DEFAULT '',
@@ -447,7 +461,17 @@ function plugin_erm_install(): bool
             $migration->addField('glpi_plugin_erm_entityconfigs', "impact_{$lvl}", 'decimal(20,2) DEFAULT NULL');
         }
     }
+    // Review policy: days to bring a risk's review forward after a linked event (null = default 30)
+    if (!$DB->fieldExists('glpi_plugin_erm_entityconfigs', 'event_review_days')) {
+        $migration->addField('glpi_plugin_erm_entityconfigs', 'event_review_days', 'smallint DEFAULT NULL');
+    }
     $migration->migrationOneTable('glpi_plugin_erm_entityconfigs');
+
+    // Review policy: due date a review was scheduled against
+    if (!$DB->fieldExists('glpi_plugin_erm_reviews', 'due_date')) {
+        $migration->addField('glpi_plugin_erm_reviews', 'due_date', 'date DEFAULT NULL', ['after' => 'next_review_date']);
+    }
+    $migration->migrationOneTable('glpi_plugin_erm_reviews');
 
     // Rights (1.1.0): register, treatment, configuration and acceptance. Only missing rights are created;
     // values already set by an administrator are never overwritten.
@@ -629,7 +653,7 @@ function plugin_erm_uninstall(): bool
               'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
-              'glpi_plugin_erm_concerns'] as $table
+              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies'] as $table
     ) {
         $DB->dropTable($table, true);
     }

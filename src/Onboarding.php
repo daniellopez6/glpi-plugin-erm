@@ -29,7 +29,7 @@ final class Onboarding
     public const MIN_ASSESSED = 0.8;
 
     /**
-     * @param array<string,int|bool> $facts impact_criteria, appetite_categories, root_categories, role_profiles_assigned,
+     * @param array<string,int|bool> $facts impact_criteria, appetite_categories, root_categories, role_profiles_assigned, review_policy,
      *                                     risks, assessed_risks, kris, reviews, snapshots, notifications
      * @return list<array{key:string, done:bool}>
      */
@@ -40,6 +40,7 @@ final class Onboarding
             'impact_criteria' => !empty($facts['impact_criteria']),
             'appetite'        => (int) ($facts['root_categories'] ?? 0) > 0
                 && (int) ($facts['appetite_categories'] ?? 0) >= (int) $facts['root_categories'],
+            'review_policy'   => !empty($facts['review_policy']),
             'profiles'        => !empty($facts['role_profiles_assigned']),
             'risks'           => $risks >= self::MIN_RISKS,
             'assessed'        => $risks > 0 && (int) ($facts['assessed_risks'] ?? 0) >= (int) ceil($risks * self::MIN_ASSESSED),

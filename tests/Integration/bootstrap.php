@@ -22,5 +22,7 @@ chdir($glpiRoot);
 require $glpiRoot . '/vendor/autoload.php';
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
+// PHPUnit includes this file inside a function: GLPI services (TemplateRenderer) read the kernel from the global scope
+global $kernel;
 $kernel = new Glpi\Kernel\Kernel('production');
 $kernel->boot();

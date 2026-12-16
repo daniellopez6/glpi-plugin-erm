@@ -25,14 +25,14 @@ final class OnboardingTest extends TestCase
     public function testEmptyInstallation(): void
     {
         $steps = Onboarding::steps([]);
-        $this->assertCount(9, $steps);
+        $this->assertCount(10, $steps);
         $this->assertSame(0, Onboarding::progress($steps));
     }
 
     public function testCompleteInstallation(): void
     {
         $steps = Onboarding::steps(['impact_criteria' => true, 'appetite_categories' => 8, 'root_categories' => 8,
-            'role_profiles_assigned' => true, 'risks' => 10, 'assessed_risks' => 8, 'kris' => 3, 'reviews' => 1, 'snapshots' => 1,
+            'role_profiles_assigned' => true, 'review_policy' => true, 'risks' => 10, 'assessed_risks' => 8, 'kris' => 3, 'reviews' => 1, 'snapshots' => 1,
             'notifications' => true]);
         $this->assertSame(100, Onboarding::progress($steps));
     }
@@ -43,6 +43,15 @@ final class OnboardingTest extends TestCase
         $this->assertTrue($steps['risks']);
         $this->assertFalse($steps['assessed']);
         $this->assertFalse($steps['appetite']);
-        $this->assertFalse(Onboarding::steps(['risks' => 4])[3]['done']);
+        $this->assertFalse(array_column(Onboarding::steps(['risks' => 4]), 'done', 'key')['risks']);
+    }
+
+    public function testOnboardingHasReviewPolicyStep(): void
+    {
+        $keys = array_column(Onboarding::steps([]), 'key');
+        $this->assertContains('review_policy', $keys);
+        $this->assertFalse(array_column(Onboarding::steps([]), 'done', 'key')['review_policy']);
+        $this->assertFalse(array_column(Onboarding::steps(['review_policy' => false]), 'done', 'key')['review_policy']);
+        $this->assertTrue(array_column(Onboarding::steps(['review_policy' => true]), 'done', 'key')['review_policy']);
     }
 }

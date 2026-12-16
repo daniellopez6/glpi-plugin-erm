@@ -13,6 +13,8 @@
  # -------------------------------------------------------------------------
  #}
 <form method="post" action="{{ action }}">
+   {# Enter in a field submits through the first submit control: it must be Save, not a starting point button #}
+   {% if can_edit %}<button type="submit" name="update" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ __('Save', 'erm') }}</button>{% endif %}
    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
    <input type="hidden" name="entities_id" value="{{ entity_id }}">
    <div class="card mb-3">
@@ -40,6 +42,55 @@
                <input type="text" inputmode="decimal" name="impact[{{ t.level }}]" value="{{ t.value is not null ? t.value : '' }}" placeholder="{{ t.effective }}" class="form-control" {{ can_edit ? '' : 'disabled' }}>
             </div>
             {% endfor %}
+         </div>
+      </div>
+   </div>
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-calendar-repeat me-2"></i>{{ __('Review policy', 'erm') }}</h3></div>
+      <div class="card-body text-muted small pb-0">
+         {{ __('How often each type of risk must be reviewed, by risk level. Leave a cell empty to inherit the value of the parent entity or the starter value. The review date of each risk is set from these months.', 'erm') }}
+      </div>
+      <div class="card-body">
+         <div class="fw-bold mb-1">{{ __('Step 1: choose a starting point', 'erm') }}</div>
+         <div class="text-muted small mb-2">{{ __('A starting point only fills the table below; nothing changes until you press Save.', 'erm') }}</div>
+         {% if policy.pending %}
+            <div class="alert alert-info py-2">{{ __('Starting point loaded in the table: %s. Adjust it if needed and press Save.', 'erm')|format(policy.pending) }}</div>
+         {% endif %}
+         <div class="btn-list mb-3">
+            {% for key, label in policy.presets %}
+               <button type="submit" name="preset" value="{{ key }}" formaction="{{ policy.action }}" formnovalidate class="btn btn-outline-secondary" {{ can_edit ? '' : 'disabled' }}>{{ label }}</button>
+            {% endfor %}
+         </div>
+         <div class="fw-bold mb-1">{{ __('Step 2: adjust the months between reviews', 'erm') }}</div>
+      </div>
+      <div class="table-responsive">
+         <table class="table card-table table-vcenter">
+            <thead><tr>
+               <th>{{ __('Category', 'erm') }}</th>
+               {% for lk in policy.level_keys %}<th>{{ policy.levels[lk] }}</th>{% endfor %}
+            </tr></thead>
+            <tbody>
+            {% for r in policy.rows %}
+               <tr>
+                  <td><b>{{ r.name }}</b></td>
+                  {% for c in r.cells %}
+                     <td>
+                        <input type="number" min="1" max="36" step="1" id="policy_{{ r.id }}_{{ c.level }}" name="policy[{{ r.id }}][{{ c.level }}]" value="{{ c.input }}" placeholder="{{ c.effective }}" class="form-control form-control-sm" style="max-width: 6rem" {{ can_edit ? '' : 'disabled' }}>
+                        <label for="policy_{{ r.id }}_{{ c.level }}" class="small text-muted d-block"><span class="visually-hidden">{{ r.name }}, {{ policy.levels[c.level] }}: </span>{{ c.effective }} - {{ policy.origins[c.origin] }}</label>
+                     </td>
+                  {% endfor %}
+               </tr>
+            {% endfor %}
+            </tbody>
+         </table>
+      </div>
+      <div class="card-body row g-2 align-items-end">
+         <div class="col-md-3">
+            <label class="form-label" for="erm_event_review_days">{{ __('Days for events to bring a review forward', 'erm') }}</label>
+            <input type="number" min="1" max="365" step="1" id="erm_event_review_days" name="event_review_days" value="{{ policy.event_days }}" placeholder="{{ policy.event_days_eff }}" class="form-control" {{ can_edit ? '' : 'disabled' }}>
+         </div>
+         <div class="col-md-9 text-muted small">
+            {{ __('When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is brought forward to at most today plus this number of days (never later than the review date the risk already has). Leave empty to inherit.', 'erm') }}
          </div>
       </div>
    </div>
@@ -84,3 +135,32 @@
       {% endif %}
    </div>
 </form>
+<div class="card mt-3">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-calendar-event me-2"></i>{{ __('Step 3: review dates beyond the policy', 'erm') }}</h3></div>
+   <div class="card-body">
+      {% if not policy.has_policy %}
+         <div class="text-muted">{{ __('Save a review policy first: the preview compares the review dates of the active risks with it.', 'erm') }}</div>
+      {% elseif policy.preview_count == 0 %}
+         <div class="text-muted">{{ __('No active risk has a review date beyond this policy.', 'erm') }}</div>
+      {% else %}
+         <div class="mb-2">{{ __('%d active risks have a review date beyond this policy.', 'erm')|format(policy.preview_count) }}</div>
+         <div class="text-muted small mb-2">{{ __('Bringing the dates forward moves each of them to today plus the months of its policy. Dates are never moved later, and each change is recorded in the history of the risk.', 'erm') }}</div>
+         {% if can_edit and not policy.confirm %}
+            <form method="post" action="{{ policy.action }}">
+               <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+               <input type="hidden" name="entities_id" value="{{ entity_id }}">
+               <button type="submit" name="action" value="bring_review" class="btn btn-outline-primary"><i class="ti ti-calendar-up"></i> {{ __('Bring those dates forward', 'erm') }}</button>
+            </form>
+         {% endif %}
+      {% endif %}
+      {% if policy.confirm %}
+         <form method="post" action="{{ policy.action }}" class="alert alert-warning mt-2 mb-0">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="entities_id" value="{{ entity_id }}">
+            <div class="mb-2">{{ __('Please confirm: %1$d review dates would be brought forward and %2$d risks would be left as they are because you cannot update them.', 'erm')|format(policy.confirm.moved, policy.confirm.skipped) }}</div>
+            <button type="submit" name="action" value="bring_confirm" class="btn btn-primary">{{ __('Confirm and bring forward', 'erm') }}</button>
+            <button type="submit" name="action" value="bring_cancel" class="btn btn-outline-secondary">{{ __('Cancel', 'erm') }}</button>
+         </form>
+      {% endif %}
+   </div>
+</div>

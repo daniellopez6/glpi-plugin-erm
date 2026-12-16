@@ -56,6 +56,9 @@ jobs:
           python3 tools/extract_locales.py
           python3 tools/build_po.py
           git diff --exit-code -I 'POT-Creation-Date' -I 'PO-Revision-Date' -- locales/*.po locales/*.pot
+      - name: Documentation exists in every language
+        working-directory: glpi/plugins/erm
+        run: python3 tools/check_docs.py
 
   integration:
     # Real GLPI 12 + MySQL: installs the plugin, runs the access-control tests, then uninstalls and reinstalls it

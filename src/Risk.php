@@ -166,6 +166,13 @@ class Risk extends CommonDBTM
             return false;
         }
         $input = $this->applyAcceptance($input, ['status' => '', 'users_id' => 0, 'treatment' => '']);
+        if ($input !== false && in_array($input['review_date'] ?? 'NULL', ['NULL', '', null], true)) {
+            // A new risk without a review date gets one from the review policy (none while it has no level)
+            $due = ReviewPolicyConfig::dueDateFor($input + ['entities_id' => $entityId], date('Y-m-d'));
+            if ($due !== null) {
+                $input['review_date'] = $due;
+            }
+        }
         return $input;
     }
 
@@ -344,6 +351,20 @@ class Risk extends CommonDBTM
         if (in_array('users_id', $this->updates, true)) {
             Notifier::ownerAssigned($this);
         }
+        // A worse level brings the next review forward (never later); no browser session needed
+        $before = array_merge($this->fields, $this->oldvalues);
+        $levelBefore = DrillFilter::level($before);
+        $levelAfter = DrillFilter::level($this->fields);
+        $reason = ReviewPolicy::isWorse($levelBefore, $levelAfter) ? __('level increased', 'erm')
+            : (ReviewPolicy::isFirstLevel($levelBefore, $levelAfter) ? __('first evaluation', 'erm') : null);
+        if ($reason !== null) {
+            $due = ReviewPolicyConfig::dueDateFor($this->fields, date('Y-m-d'));
+            if ($due !== null) {
+                // The history also says which rule gave the date
+                $reason .= ': ' . ReviewPolicyConfig::explain($this->fields)['text'];
+                ReviewPolicyConfig::bringForward($this->getID(), $due, $reason);
+            }
+        }
         // Keep the entity of the treatment actions aligned with their risk
         if (array_intersect($this->updates, ['entities_id', 'is_recursive'])) {
             $DB->update(Action::getTable(), [
@@ -514,6 +535,7 @@ class Risk extends CommonDBTM
            'acceptance_only' => !$this->isNewItem() && $this->canUpdateItem() && !$this->canEditAssessment(),
            'acceptance'    => $acceptance,
            'plan_summary'  => $plan,
+           'review_explain' => $this->isNewItem() ? '' : ReviewPolicyConfig::explain($this->fields)['text'],
            'effectiveness' => Scale::effectiveness(),
            'velocities'    => Scale::velocities(),
            'trends'        => Scale::trends(),
@@ -525,7 +547,8 @@ class Risk extends CommonDBTM
                $this->fields,
                countElementsInTable(Action::getTable(), ['plugin_erm_risks_id' => $this->getID()]),
                $pos[0],
-               date('Y-m-d')
+               date('Y-m-d'),
+               ReviewPolicyConfig::hasPolicy((int) ($this->fields['entities_id'] ?? 0)) ? ReviewPolicyConfig::monthsFor($this->fields) : null
            )))),
            'wizard_url'     => RiskWizard::getWizardURL(),
            'library_url'    => RiskWizard::getLibraryURL(),
