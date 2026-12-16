@@ -18,6 +18,7 @@
 namespace GlpiPlugin\Erm;
 
 use Log;
+use Session;
 
 /**
  * Review policy data access: stored matrix overrides, entity inheritance and bring-forward of review dates.
@@ -171,45 +172,94 @@ final class ReviewPolicyConfig
         return ReviewPolicy::DEFAULT_EVENT_DAYS;
     }
 
+    /** Whether the current user may configure the review policy of an entity. */
+    public static function canConfigure(int $entityId): bool
+    {
+        return Session::haveRight(Rights::CONFIG, UPDATE) && Session::haveAccessToEntity($entityId);
+    }
+
+    /** Calls with no user are internal and pass. */
+    private static function writeAllowed(int $entityId): bool
+    {
+        return Session::getLoginUserID() === false || self::canConfigure($entityId);
+    }
+
     /**
-     * Saves the cells of an entity. Everything is rejected when any value is invalid.
+     * Saves the cells of an entity. Everything is rejected when any value is invalid, and the writes are atomic.
+     * Error codes: not_allowed, unknown_category (cell = category), unknown_level, invalid_months (cell =
+     * category.level) and invalid_days.
      *
-     * @param array<int|string, mixed> $cells     [categoryId][level] => months; empty value = inherit
+     * @param array<int|string, mixed> $cells     [categoryId][level] => months; 0 = general; empty value = inherit
      * @param int|null                 $eventDays null = inherit
+     * @param bool                     $keepDays  leave the event days as they are, whatever $eventDays says
      * @return array{ok:bool, changed:int, errors:list<array{code:string, cell:?string}>}
      */
-    public static function saveMatrix(int $entityId, array $cells, ?int $eventDays): array
+    public static function saveMatrix(int $entityId, array $cells, ?int $eventDays, bool $keepDays = false): array
     {
         global $DB;
+        if (!self::writeAllowed($entityId)) {
+            return ['ok' => false, 'changed' => 0, 'errors' => [['code' => 'not_allowed', 'cell' => null]]];
+        }
         $errors = [];
         $wanted = []; // categoryId => level => ?int
+        $categories = EntityConfig::categories();
         foreach ($cells as $categoryId => $levels) {
+            // A key that is not an integer would otherwise be cast to 0, the general row
+            if ($categoryId !== 0 && (!is_int($categoryId) || !isset($categories[$categoryId]))) {
+                $errors[] = ['code' => 'unknown_category', 'cell' => (string) $categoryId];
+                continue;
+            }
             if (!is_array($levels)) {
                 continue;
             }
             foreach ($levels as $level => $value) {
                 if (!in_array($level, ReviewPolicy::LEVELS, true)) {
+                    $errors[] = ['code' => 'unknown_level', 'cell' => $categoryId . '.' . $level];
                     continue;
                 }
                 if ($value === null || $value === '') {
-                    $wanted[(int) $categoryId][$level] = null;
+                    $wanted[$categoryId][$level] = null;
                     continue;
                 }
                 $months = ReviewPolicy::validMonths($value);
                 if ($months === null) {
-                    $errors[] = ['code' => 'invalid_months', 'cell' => (int) $categoryId . '.' . $level];
+                    $errors[] = ['code' => 'invalid_months', 'cell' => $categoryId . '.' . $level];
                     continue;
                 }
-                $wanted[(int) $categoryId][$level] = $months;
+                $wanted[$categoryId][$level] = $months;
             }
         }
-        if ($eventDays !== null && ReviewPolicy::validDays($eventDays) === null) {
+        if (!$keepDays && $eventDays !== null && ReviewPolicy::validDays($eventDays) === null) {
             $errors[] = ['code' => 'invalid_days', 'cell' => null];
         }
         if ($errors !== []) {
             return ['ok' => false, 'changed' => 0, 'errors' => $errors];
         }
 
+        $DB->beginTransaction();
+        try {
+            $changed = self::writeCells($entityId, $wanted);
+            if (!$keepDays) {
+                $changed += self::writeEventDays($entityId, $eventDays);
+            }
+            $DB->commit();
+        } catch (\Throwable $e) {
+            $DB->rollBack();
+            throw $e;
+        } finally {
+            self::resetCache();
+            EntityConfig::resetCache();
+        }
+        return ['ok' => true, 'changed' => $changed, 'errors' => []];
+    }
+
+    /**
+     * @param array<int, array<string, ?int>> $wanted validated cells
+     * @return int cells changed
+     */
+    private static function writeCells(int $entityId, array $wanted): int
+    {
+        global $DB;
         $changed = 0;
         $names = EntityConfig::categories();
         foreach ($wanted as $categoryId => $levels) {
@@ -234,23 +284,26 @@ final class ReviewPolicyConfig
                 )], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
             }
         }
+        return $changed;
+    }
 
+    /** @return int 1 when the days changed */
+    private static function writeEventDays(int $entityId, ?int $eventDays): int
+    {
+        global $DB;
         $config = new EntityConfig();
         $found = $config->getFromDBByCrit(['entities_id' => $entityId]);
         $current = $found && $config->fields['event_review_days'] !== null ? (int) $config->fields['event_review_days'] : null;
-        if ($current !== $eventDays) {
-            if ($found) {
-                $DB->update(EntityConfig::getTable(), ['event_review_days' => $eventDays], ['id' => $config->getID()]);
-            } else {
-                $config->add(['entities_id' => $entityId, 'event_review_days' => $eventDays]);
-            }
-            $changed++;
-            Log::history($entityId, \Entity::class, [0, '', __('ERM days for events to bring a review forward changed', 'erm')], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        if ($current === $eventDays) {
+            return 0;
         }
-
-        self::resetCache();
-        EntityConfig::resetCache();
-        return ['ok' => true, 'changed' => $changed, 'errors' => []];
+        if ($found) {
+            $DB->update(EntityConfig::getTable(), ['event_review_days' => $eventDays], ['id' => $config->getID()]);
+        } elseif (!$config->add(['entities_id' => $entityId, 'event_review_days' => $eventDays])) {
+            throw new \RuntimeException('The review policy of the entity could not be saved.');
+        }
+        Log::history($entityId, \Entity::class, [0, '', __('ERM days for events to bring a review forward changed', 'erm')], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        return 1;
     }
 
     /**
@@ -367,19 +420,30 @@ final class ReviewPolicyConfig
     /**
      * Brings the review date of every risk in the preview forward to today plus its policy months. Only dry run by
      * default: it then reports what it would do. Real mode moves the risks the current user can update and reports
-     * the rest as skipped; it never moves a date later and leaves one history line per moved risk.
+     * the rest as skipped; it never moves a date later and leaves one history line per moved risk. Real mode needs
+     * the configuration right (error not_allowed). `skipped` counts every skipped risk, `skippedIds` only lists the
+     * ones the user can see.
      *
-     * @return array{dryRun:bool, moved:int, skipped:int, ids:list<int>, skippedIds:list<int>}
+     * @return array{ok:bool, dryRun:bool, moved:int, skipped:int, ids:list<int>, skippedIds:list<int>,
+     *               errors:list<array{code:string, cell:?string}>}
      */
     public static function applyBringForward(int $entityId, bool $dryRun = true): array
     {
+        if (!$dryRun && !self::writeAllowed($entityId)) {
+            return ['ok' => false, 'dryRun' => false, 'moved' => 0, 'skipped' => 0, 'ids' => [], 'skippedIds' => [],
+                'errors' => [['code' => 'not_allowed', 'cell' => null]]];
+        }
         $today = date('Y-m-d');
         $ids = [];
+        $skipped = 0;
         $skippedIds = [];
         foreach (self::beyondRows($entityId) as $row) {
             $risk = new Risk();
             if (!$risk->getFromDB($row['id']) || !$risk->can($row['id'], UPDATE)) {
-                $skippedIds[] = $row['id'];
+                $skipped++;
+                if ($risk->can($row['id'], READ)) {
+                    $skippedIds[] = $row['id'];
+                }
                 continue;
             }
             if ($dryRun) {
@@ -394,10 +458,13 @@ final class ReviewPolicyConfig
             if ($moved) {
                 $ids[] = $row['id'];
             } else {
+                // The user can update it, so it is visible
+                $skipped++;
                 $skippedIds[] = $row['id'];
             }
         }
-        return ['dryRun' => $dryRun, 'moved' => count($ids), 'skipped' => count($skippedIds), 'ids' => $ids, 'skippedIds' => $skippedIds];
+        return ['ok' => true, 'dryRun' => $dryRun, 'moved' => count($ids), 'skipped' => $skipped, 'ids' => $ids,
+            'skippedIds' => $skippedIds, 'errors' => []];
     }
 
     /**

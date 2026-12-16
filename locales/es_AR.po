@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 21:53+0000\n"
+"POT-Creation-Date: 2026-12-16 21:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -59,11 +59,11 @@ msgstr "Foto de %1$s tomada (%2$d riesgos)."
 msgid "Review recorded."
 msgstr "Revisión registrada."
 
-#: front/reviewpolicy.form.php:40
+#: front/reviewpolicy.form.php:39
 msgid "Unknown starting point."
 msgstr "Punto de partida desconocido."
 
-#: front/reviewpolicy.form.php:49
+#: front/reviewpolicy.form.php:48
 msgid ""
 "Review dates brought forward: %1$d. Risks left as they were (you cannot update them or they were already up to date):"
 " %2$d."
@@ -475,15 +475,15 @@ msgstr "Proveedor (desarrolla o comercializa)"
 msgid "Provider and deployer"
 msgstr "Proveedor y responsable del despliegue"
 
-#: src/ApiSettings.php:53 src/EntityConfig.php:333
+#: src/ApiSettings.php:53 src/EntityConfig.php:363 src/EntityConfig.php:477
 msgid "You are not allowed to change the ERM settings of this entity."
 msgstr "No se permite cambiar la configuración ERM de esta entidad."
 
-#: src/ApiSettings.php:62 tests/Integration/ApiAcceptanceTest.php:287
+#: src/ApiSettings.php:62 tests/Integration/ApiAcceptanceTest.php:290
 msgid "Accepting risks through the API was allowed"
 msgstr "Se permitió aceptar riesgos por API"
 
-#: src/ApiSettings.php:63 tests/Integration/ApiAcceptanceTest.php:288
+#: src/ApiSettings.php:63 tests/Integration/ApiAcceptanceTest.php:291
 msgid "Accepting risks through the API was forbidden"
 msgstr "Se prohibió aceptar riesgos por API"
 
@@ -754,7 +754,7 @@ msgstr "Tomado en cuenta"
 msgid "Closed without action"
 msgstr "Cerrado sin acción"
 
-#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:67 src/Profile.php:36
+#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:97 src/Profile.php:36
 #: templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr "Riesgos corporativos (ERM)"
@@ -889,59 +889,68 @@ msgstr "Con una revisión fuera de plazo en los últimos 12 meses"
 msgid "Acceptance expired or expiring"
 msgstr "Aceptación vencida o por vencer"
 
-#: src/EntityConfig.php:151
+#: src/EntityConfig.php:181
 msgid "This entity"
 msgstr "Esta entidad"
 
-#: src/EntityConfig.php:151 templates/entity_config.html.twig:131
+#: src/EntityConfig.php:181 templates/entity_config.html.twig:131
 msgid "Inherited"
 msgstr "Heredado"
 
-#: src/EntityConfig.php:151
+#: src/EntityConfig.php:181
 msgid "Starter value"
 msgstr "Valor inicial"
 
-#: src/EntityConfig.php:167
+#: src/EntityConfig.php:197
 msgid "Standard (starter values)"
 msgstr "Estándar (valores iniciales)"
 
-#: src/EntityConfig.php:168
+#: src/EntityConfig.php:198
 msgid "Demanding (half the time)"
 msgstr "Exigente (la mitad del tiempo)"
 
-#: src/EntityConfig.php:169
+#: src/EntityConfig.php:199
 msgid "Annual (everything once a year)"
 msgstr "Anual (todo una vez al año)"
 
-#: src/EntityConfig.php:344
+#: src/EntityConfig.php:374
 #, python-format
 msgid "Invalid amount for impact \"%s\"."
 msgstr "Importe inválido para el impacto \"%s\"."
 
-#: src/EntityConfig.php:349
+#: src/EntityConfig.php:379
 msgid "The minimum amounts must increase with the impact level."
 msgstr "Los importes mínimos deben crecer con el nivel de impacto."
 
-#: src/EntityConfig.php:387
+#: src/EntityConfig.php:417
 #, python-format
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr "Se modificó el apetito de riesgo ERM de la categoría \"%s\""
 
-#: src/EntityConfig.php:444
+#: src/EntityConfig.php:474
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr "La cantidad de días para los eventos debe ser un número entero entre %1$d y %2$d."
 
-#: src/EntityConfig.php:447 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
+#: src/EntityConfig.php:481
+#, python-format
+msgid "Unknown risk category \"%s\"."
+msgstr "Categoría de riesgo desconocida \"%s\"."
+
+#: src/EntityConfig.php:484 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:282
 msgid "General"
 msgstr "General"
 
-#: src/EntityConfig.php:450
-msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
-msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
+#: src/EntityConfig.php:487
+msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
+msgstr "Nivel de riesgo desconocido \"%1$s\" (categoría \"%2$s\")."
 
 #: src/EntityConfig.php:49
 msgid "ERM settings"
 msgstr "Configuración ERM"
+
+#: src/EntityConfig.php:493
+msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
 
 #: src/Event.php:116
 msgid "The occurrence date is required."
@@ -1909,36 +1918,36 @@ msgstr "Escalado al Comité de riesgos"
 msgid "Proposed for closure"
 msgstr "Propuesto para cierre"
 
-#: src/ReviewPolicyConfig.php:119
+#: src/ReviewPolicyConfig.php:120
 msgid "%1$s + %2$s: every %3$d month (starter value)"
 msgid_plural "%1$s + %2$s: every %3$d months (starter value)"
 msgstr[0] "%1$s + %2$s: cada %3$d mes (valor inicial)"
 msgstr[1] "%1$s + %2$s: cada %3$d meses (valor inicial)"
 
-#: src/ReviewPolicyConfig.php:126
+#: src/ReviewPolicyConfig.php:127
 msgid "%1$s + %2$s: every %3$d month (policy of entity %4$s)"
 msgid_plural "%1$s + %2$s: every %3$d months (policy of entity %4$s)"
 msgstr[0] "%1$s + %2$s: cada %3$d mes (política de la entidad %4$s)"
 msgstr[1] "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"
 
-#: src/ReviewPolicyConfig.php:231
+#: src/ReviewPolicyConfig.php:281
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr "Se modificó la política de revisión ERM de la categoría \"%1$s\", nivel %2$s"
 
-#: src/ReviewPolicyConfig.php:248
+#: src/ReviewPolicyConfig.php:306
 msgid "ERM days for events to bring a review forward changed"
 msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
 
-#: src/ReviewPolicyConfig.php:281
+#: src/ReviewPolicyConfig.php:335
 #, python-format
 msgid "Next review brought forward to %s: %s"
 msgstr "Próxima revisión adelantada al %s: %s"
 
-#: src/ReviewPolicyConfig.php:392
+#: src/ReviewPolicyConfig.php:457
 msgid "review policy applied to the risks beyond it"
 msgstr "política de revisión aplicada a los riesgos que la superaban"
 
-#: src/ReviewPolicyConfig.php:415
+#: src/ReviewPolicyConfig.php:483
 msgid "General (categories without their own value)"
 msgstr "General (categorías sin valor propio)"
 

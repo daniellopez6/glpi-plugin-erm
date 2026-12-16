@@ -54,10 +54,40 @@ class EntityConfig extends CommonDBTM
         return Session::haveRight(self::$rightname, READ);
     }
 
+    public function prepareInputForAdd($input)
+    {
+        return self::checkEventDays($input);
+    }
+
     /** The settings of an entity stay attached to it. */
     public function prepareInputForUpdate($input)
     {
         unset($input['entities_id']);
+        return self::checkEventDays($input);
+    }
+
+    /**
+     * Keeps the event days in range whoever writes them; empty means inherit.
+     *
+     * @param array<string,mixed> $input
+     * @return array<string,mixed>|false
+     */
+    private static function checkEventDays(array $input): array|false
+    {
+        if (!array_key_exists('event_review_days', $input)) {
+            return $input;
+        }
+        $raw = $input['event_review_days'];
+        if ($raw === null || $raw === '' || $raw === 'NULL') {
+            $input['event_review_days'] = 'NULL';
+            return $input;
+        }
+        $days = ReviewPolicy::validDays($raw);
+        if ($days === null) {
+            Issues::error('invalid_days', 'event_review_days', self::policyErrorText(['code' => 'invalid_days', 'cell' => null]));
+            return false;
+        }
+        $input['event_review_days'] = $days;
         return $input;
     }
 
@@ -443,9 +473,22 @@ class EntityConfig extends CommonDBTM
         if ($error['code'] === 'invalid_days') {
             return sprintf(__('The number of days for events must be a whole number from %1$d to %2$d.', 'erm'), 1, 365);
         }
+        if ($error['code'] === 'not_allowed') {
+            return __('You are not allowed to change the ERM settings of this entity.', 'erm');
+        }
+        // Screen messages are shown as HTML: names and keys are free text, so escape what is interpolated
+        if ($error['code'] === 'unknown_category') {
+            return sprintf(__('Unknown risk category "%s".', 'erm'), htmlescape((string) $error['cell']));
+        }
         [$categoryId, $level] = array_pad(explode('.', (string) $error['cell'], 2), 2, '');
         $name = (int) $categoryId === 0 ? __('General', 'erm') : (self::categories()[(int) $categoryId]['name'] ?? $categoryId);
-        // Screen messages are shown as HTML: the category name is free text, so escape what is interpolated
+        if ($error['code'] === 'unknown_level') {
+            return sprintf(
+                __('Unknown risk level "%1$s" (category "%2$s").', 'erm'),
+                htmlescape($level),
+                htmlescape((string) $name)
+            );
+        }
         return sprintf(
             __('The months between reviews must be a whole number from %1$d to %2$d (category "%3$s", level %4$s).', 'erm'),
             ReviewPolicy::MIN_MONTHS,

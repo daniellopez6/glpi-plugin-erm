@@ -875,4 +875,6 @@ ES = {
  "Any program or AI agent using a user with the right to accept risks will be able to accept them.": "Cualquier programa o agente de IA que use un usuario con permiso para aceptar riesgos podrá aceptarlos.",
  "Risk acceptance through the API": "Aceptación de riesgos por API",
  "Acceptance revoked automatically (change made via API)": "Aceptación revocada automáticamente (cambio hecho por API)",
+ 'Unknown risk category "%s".': 'Categoría de riesgo desconocida "%s".',
+ 'Unknown risk level "%1$s" (category "%2$s").': 'Nivel de riesgo desconocido "%1$s" (categoría "%2$s").',
 }

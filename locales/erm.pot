@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 21:53+0000\n"
+"POT-Creation-Date: 2026-12-16 21:57+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -53,11 +53,11 @@ msgstr ""
 msgid "Review recorded."
 msgstr ""
 
-#: front/reviewpolicy.form.php:40
+#: front/reviewpolicy.form.php:39
 msgid "Unknown starting point."
 msgstr ""
 
-#: front/reviewpolicy.form.php:49
+#: front/reviewpolicy.form.php:48
 msgid "Review dates brought forward: %1$d. Risks left as they were (you cannot update them or they were already up to date): %2$d."
 msgstr ""
 
@@ -451,15 +451,15 @@ msgstr ""
 msgid "Provider and deployer"
 msgstr ""
 
-#: src/ApiSettings.php:53 src/EntityConfig.php:333
+#: src/ApiSettings.php:53 src/EntityConfig.php:363 src/EntityConfig.php:477
 msgid "You are not allowed to change the ERM settings of this entity."
 msgstr ""
 
-#: src/ApiSettings.php:62 tests/Integration/ApiAcceptanceTest.php:287
+#: src/ApiSettings.php:62 tests/Integration/ApiAcceptanceTest.php:290
 msgid "Accepting risks through the API was allowed"
 msgstr ""
 
-#: src/ApiSettings.php:63 tests/Integration/ApiAcceptanceTest.php:288
+#: src/ApiSettings.php:63 tests/Integration/ApiAcceptanceTest.php:291
 msgid "Accepting risks through the API was forbidden"
 msgstr ""
 
@@ -715,7 +715,7 @@ msgstr ""
 msgid "Closed without action"
 msgstr ""
 
-#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:67 src/Profile.php:36 templates/profile_rights.html.twig:20
+#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:97 src/Profile.php:36 templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr ""
 
@@ -843,56 +843,64 @@ msgstr ""
 msgid "Acceptance expired or expiring"
 msgstr ""
 
-#: src/EntityConfig.php:151
+#: src/EntityConfig.php:181
 msgid "This entity"
 msgstr ""
 
-#: src/EntityConfig.php:151 templates/entity_config.html.twig:131
+#: src/EntityConfig.php:181 templates/entity_config.html.twig:131
 msgid "Inherited"
 msgstr ""
 
-#: src/EntityConfig.php:151
+#: src/EntityConfig.php:181
 msgid "Starter value"
 msgstr ""
 
-#: src/EntityConfig.php:167
+#: src/EntityConfig.php:197
 msgid "Standard (starter values)"
 msgstr ""
 
-#: src/EntityConfig.php:168
+#: src/EntityConfig.php:198
 msgid "Demanding (half the time)"
 msgstr ""
 
-#: src/EntityConfig.php:169
+#: src/EntityConfig.php:199
 msgid "Annual (everything once a year)"
 msgstr ""
 
-#: src/EntityConfig.php:344
+#: src/EntityConfig.php:374
 msgid "Invalid amount for impact \"%s\"."
 msgstr ""
 
-#: src/EntityConfig.php:349
+#: src/EntityConfig.php:379
 msgid "The minimum amounts must increase with the impact level."
 msgstr ""
 
-#: src/EntityConfig.php:387
+#: src/EntityConfig.php:417
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr ""
 
-#: src/EntityConfig.php:444
+#: src/EntityConfig.php:474
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/EntityConfig.php:447 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
+#: src/EntityConfig.php:481
+msgid "Unknown risk category \"%s\"."
+msgstr ""
+
+#: src/EntityConfig.php:484 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:282
 msgid "General"
 msgstr ""
 
-#: src/EntityConfig.php:450
-msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+#: src/EntityConfig.php:487
+msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
 msgstr ""
 
 #: src/EntityConfig.php:49
 msgid "ERM settings"
+msgstr ""
+
+#: src/EntityConfig.php:493
+msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
 #: src/Event.php:116
@@ -1741,35 +1749,35 @@ msgstr ""
 msgid "Proposed for closure"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:119
+#: src/ReviewPolicyConfig.php:120
 msgid "%1$s + %2$s: every %3$d month (starter value)"
 msgid_plural "%1$s + %2$s: every %3$d months (starter value)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ReviewPolicyConfig.php:126
+#: src/ReviewPolicyConfig.php:127
 msgid "%1$s + %2$s: every %3$d month (policy of entity %4$s)"
 msgid_plural "%1$s + %2$s: every %3$d months (policy of entity %4$s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ReviewPolicyConfig.php:231
+#: src/ReviewPolicyConfig.php:281
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:248
+#: src/ReviewPolicyConfig.php:306
 msgid "ERM days for events to bring a review forward changed"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:281
+#: src/ReviewPolicyConfig.php:335
 msgid "Next review brought forward to %s: %s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:392
+#: src/ReviewPolicyConfig.php:457
 msgid "review policy applied to the risks beyond it"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:415
+#: src/ReviewPolicyConfig.php:483
 msgid "General (categories without their own value)"
 msgstr ""
 

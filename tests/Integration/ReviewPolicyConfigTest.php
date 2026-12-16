@@ -17,7 +17,11 @@
 
 namespace GlpiPlugin\Erm\Tests\Integration;
 
+use Glpi\Plugin\Hooks;
 use GlpiPlugin\Erm\Category;
+use GlpiPlugin\Erm\EntityConfig;
+use GlpiPlugin\Erm\Issues;
+use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\ReviewPolicyConfig;
 use GlpiPlugin\Erm\Risk;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,6 +33,8 @@ final class ReviewPolicyConfigTest extends IntegrationTestCase
     {
         parent::setUp();
         ReviewPolicyConfig::resetCache();
+        EntityConfig::resetCache();
+        Issues::reset();
     }
 
     protected function tearDown(): void
@@ -235,5 +241,164 @@ final class ReviewPolicyConfigTest extends IntegrationTestCase
         ReviewPolicyConfig::saveMatrix($parent, [Category::idByKey('fraud') => ['low' => 12]], null);
         $this->assertTrue(ReviewPolicyConfig::hasPolicy($parent));
         $this->assertTrue(ReviewPolicyConfig::hasPolicy($child));
+    }
+
+    private function cells(int $entityId): int
+    {
+        return countElementsInTable('glpi_plugin_erm_reviewpolicies', ['entities_id' => $entityId]);
+    }
+
+    /** @return array<string, array{int|string, string, string, string}> */
+    public static function unknownKeys(): array
+    {
+        return [
+            'level'                => [0, 'urgent', 'unknown_level', '0.urgent'],
+            'category'             => [999999, 'low', 'unknown_category', '999999'],
+            'text as category'     => ['abc', 'low', 'unknown_category', 'abc'],
+            'negative as category' => [-1, 'low', 'unknown_category', '-1'],
+        ];
+    }
+
+    #[DataProvider('unknownKeys')]
+    public function testUnknownLevelOrCategorySavesNothing(int|string $category, string $level, string $code, string $cell): void
+    {
+        $entity = $this->entity('unknown', 0);
+        $valid = Category::idByKey('financial');
+
+        $res = ReviewPolicyConfig::saveMatrix($entity, [$valid => ['low' => 4], $category => [$level => 3]], 10);
+
+        $this->assertSame(['ok' => false, 'changed' => 0, 'errors' => [['code' => $code, 'cell' => $cell]]], $res);
+        $this->assertSame(0, $this->cells($entity));
+        $this->assertSame(30, ReviewPolicyConfig::eventDays($entity));
+    }
+
+    public function testExistingCategoryThatIsNotARootIsAccepted(): void
+    {
+        $entity = $this->entity('leaf', 0);
+        $leaf = (new Category())->add(['name' => 'Leaf ' . bin2hex(random_bytes(3)),
+            'plugin_erm_categories_id' => Category::idByKey('financial'), 'entities_id' => 0, 'is_recursive' => 1]);
+        $this->assertGreaterThan(0, $leaf);
+
+        $res = ReviewPolicyConfig::saveMatrix($entity, [(int) $leaf => ['low' => 4]], null);
+
+        $this->assertSame(['ok' => true, 'changed' => 1, 'errors' => []], $res);
+    }
+
+    public function testAFailureHalfwayUndoesEverything(): void
+    {
+        global $PLUGIN_HOOKS;
+        $entity = $this->entity('atomic', 0);
+        $history = $this->historyCount('Entity', $entity);
+        $previous = $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['erm'] ?? null;
+        // The event days are written after the cells: make that last write fail
+        $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['erm'] = [EntityConfig::class => static function (EntityConfig $item): void {
+            $item->input = false;
+        }];
+        try {
+            ReviewPolicyConfig::saveMatrix($entity, [Category::idByKey('financial') => ['low' => 4]], 10);
+            $this->fail('the failed write must be reported');
+        } catch (\RuntimeException) {
+            $this->assertSame(0, $this->cells($entity));
+            $this->assertSame($history, $this->historyCount('Entity', $entity));
+            $this->assertFalse(ReviewPolicyConfig::hasPolicy($entity));
+        } finally {
+            $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['erm'] = $previous;
+        }
+    }
+
+    public function testKeepDaysLeavesTheDaysAsTheyAre(): void
+    {
+        $entity = $this->entity('keep', 0);
+        ReviewPolicyConfig::saveMatrix($entity, [], 45);
+
+        $res = ReviewPolicyConfig::saveMatrix($entity, [Category::idByKey('financial') => ['low' => 4]], null, true);
+
+        $this->assertSame(['ok' => true, 'changed' => 1, 'errors' => []], $res);
+        $this->assertSame(45, ReviewPolicyConfig::eventDays($entity));
+    }
+
+    public function testSavingAndApplyingNeedTheConfigurationRight(): void
+    {
+        $entity = $this->entity('rights', 0);
+        $cat = Category::idByKey('financial');
+        $this->loginAs($this->createUser('audit'));
+
+        $this->assertFalse(ReviewPolicyConfig::canConfigure($entity));
+        $this->assertSame(
+            ['ok' => false, 'changed' => 0, 'errors' => [['code' => 'not_allowed', 'cell' => null]]],
+            ReviewPolicyConfig::saveMatrix($entity, [$cat => ['low' => 4]], 10)
+        );
+        $this->assertSame(0, $this->cells($entity));
+        $this->assertSame(
+            ['ok' => false, 'dryRun' => false, 'moved' => 0, 'skipped' => 0, 'ids' => [], 'skippedIds' => [],
+                'errors' => [['code' => 'not_allowed', 'cell' => null]]],
+            ReviewPolicyConfig::applyBringForward($entity, false)
+        );
+        $this->assertTrue(ReviewPolicyConfig::applyBringForward($entity)['ok'], 'a dry run changes nothing');
+    }
+
+    public function testConfiguringNeedsAccessToTheEntity(): void
+    {
+        global $DB;
+        $own = $this->entity('own', 0);
+        $other = $this->entity('other', 0);
+        $manager = $this->createUser('manager');
+        $DB->update('glpi_profiles_users', ['entities_id' => $own, 'is_recursive' => 0], ['users_id' => $manager]);
+        $this->loginAs($manager);
+
+        $this->assertTrue(ReviewPolicyConfig::canConfigure($own));
+        $this->assertFalse(ReviewPolicyConfig::canConfigure($other));
+        $res = ReviewPolicyConfig::saveMatrix($other, [Category::idByKey('financial') => ['low' => 4]], null);
+        $this->assertSame([['code' => 'not_allowed', 'cell' => null]], $res['errors']);
+        $this->assertSame(0, $this->cells($other));
+    }
+
+    public function testFormReportsAnUnknownLevelWithTheNameEscaped(): void
+    {
+        $entity = $this->entity('form', 0);
+        $this->messages();
+
+        EntityConfig::saveFromForm($entity, ['policy' => [Category::idByKey('financial') => ['<b>x</b>' => '3']]]);
+
+        $messages = $_SESSION['MESSAGE_AFTER_REDIRECT'][ERROR] ?? [];
+        $this->assertCount(1, $messages);
+        $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $messages[0]);
+        $this->assertSame(0, $this->cells($entity));
+    }
+
+    /** @return array<string, array{mixed}> */
+    public static function invalidDays(): array
+    {
+        return ['too big' => [999], 'zero' => [0], 'text' => ['abc']];
+    }
+
+    #[DataProvider('invalidDays')]
+    public function testEntityConfigRejectsDaysOutOfRange(mixed $bad): void
+    {
+        $entity = $this->entity('range', 0);
+        $config = new EntityConfig();
+
+        $this->assertFalse($config->add(['entities_id' => $entity, 'event_review_days' => $bad]));
+        $this->assertSame(0, countElementsInTable(EntityConfig::getTable(), ['entities_id' => $entity]));
+
+        $id = $config->add(['entities_id' => $entity, 'event_review_days' => 10]);
+        $this->assertGreaterThan(0, $id);
+        Issues::reset();
+        $this->assertFalse($config->update(['id' => $id, 'event_review_days' => $bad]));
+        $this->assertSame('invalid_days', Issues::drain()['errors'][0]['code'] ?? null);
+        $this->assertSame(10, ReviewPolicyConfig::eventDays($entity));
+    }
+
+    public function testEntityConfigEmptyDaysMeanInherit(): void
+    {
+        $entity = $this->entity('inherit', 0);
+        $config = new EntityConfig();
+        $id = $config->add(['entities_id' => $entity, 'event_review_days' => '']);
+        $this->assertGreaterThan(0, $id);
+        foreach (['', null, 'NULL'] as $empty) {
+            $this->assertTrue($config->update(['id' => $id, 'event_review_days' => 10]));
+            $this->assertTrue($config->update(['id' => $id, 'event_review_days' => $empty]));
+            $this->assertSame(1, countElementsInTable(EntityConfig::getTable(), ['id' => $id, 'event_review_days' => null]));
+        }
     }
 }
