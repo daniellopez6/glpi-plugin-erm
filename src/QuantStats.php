@@ -65,6 +65,7 @@ final class QuantStats
         if ($frequency <= 0 || !$losses || $years < 100) {
             return null;
         }
+        // Monte Carlo, not cryptography: the fixed seed makes results reproducible (hence NOSONAR below)
         mt_srand($seed);
         $n = count($losses);
         $limit = exp(-$frequency);
@@ -76,12 +77,12 @@ final class QuantStats
             $p = 1.0;
             do {
                 $k++;
-                $p *= mt_rand() / mt_getrandmax();
+                $p *= mt_rand() / mt_getrandmax(); // NOSONAR simulation
             } while ($p > $limit);
             $events = $k - 1;
             $total = 0.0;
             for ($e = 0; $e < $events; $e++) {
-                $total += $losses[mt_rand(0, $n - 1)];
+                $total += $losses[mt_rand(0, $n - 1)]; // NOSONAR simulation
             }
             $withLoss += $events > 0 ? 1 : 0;
             $totals[] = $total;
