@@ -238,6 +238,7 @@ PT = {
  'Invalid measurement date.': 'Data de medição inválida.',
  'Set the next review date: every risk is reviewed at least once a year.': 'Defina a data da próxima revisão: todo risco é revisado pelo menos uma vez por ano.',
  'The review date has passed: review the risk and record the review.': 'A data de revisão já passou: revise o risco e registre a revisão.',
+ 'The review date is further away than the review policy for this level allows: bring the date forward or review the risk now.': 'A data de revisão está mais distante do que a política de revisão permite para este nível: antecipe a data ou revise o risco agora.',
  'Describe the risk as an event, not as a topic: what could happen and to what. Example: "Failure of the core banking provider that stops collections for more than a day" instead of "Providers".': 'Descreva o risco como um evento, não como um tema: o que pode acontecer e com o quê. Exemplo: "Falha do fornecedor do sistema bancário central que interrompe a arrecadação por mais de um dia" em vez de "Fornecedores".',
  'Add the causes: why could it happen? Causes show which controls are needed.': 'Acrescente as causas: por que isso pode acontecer? As causas mostram quais controles são necessários.',
  'Add the consequences: what would happen to customers, money, reputation or compliance? They justify the impact.': 'Acrescente as consequências: o que aconteceria com clientes, recursos, reputação ou conformidade? Elas justificam o impacto.',

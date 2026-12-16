@@ -174,10 +174,11 @@ class Dashboard extends CommonGLPI
             }
         }
         $today = date('Y-m-d');
-        return array_values(array_map('intval', array_column(array_filter(
-            $risks,
-            fn($r) => MethodChecks::check($r, $actions[(int) $r['id']] ?? 0, $r['appetite'][0] ?? '', $today) !== []
-        ), 'id')));
+        $flagged = array_filter($risks, static function ($r) use ($actions, $today): bool {
+            $policyMonths = ReviewPolicyConfig::hasPolicy((int) ($r['entities_id'] ?? 0)) ? ReviewPolicyConfig::monthsFor($r) : null;
+            return MethodChecks::check($r, $actions[(int) $r['id']] ?? 0, $r['appetite'][0] ?? '', $today, $policyMonths) !== [];
+        });
+        return array_values(array_map('intval', array_column($flagged, 'id')));
     }
 
     /**

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:58+0000\n"
+"POT-Creation-Date: 2026-12-16 02:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -745,41 +745,41 @@ msgstr "Riscos de fornecedores"
 msgid "Integrated risk map"
 msgstr "Mapa integrado de riscos"
 
-#: src/Dashboard.php:285
+#: src/Dashboard.php:286
 msgid "Define the economic impact criteria of the company"
 msgstr "Defina os critérios de impacto econômico da empresa"
 
-#: src/Dashboard.php:286
+#: src/Dashboard.php:287
 msgid "Review the risk appetite and tolerance of each category"
 msgstr "Revise o apetite a risco e a tolerância de cada categoria"
 
-#: src/Dashboard.php:287
+#: src/Dashboard.php:288
 msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr "Atribua os perfis do ERM às pessoas (proprietários, comitê, gestor)"
 
-#: src/Dashboard.php:288
+#: src/Dashboard.php:289
 #, python-format
 msgid "Register the first %d risks (wizard or library)"
 msgstr "Registre os primeiros %d riscos (assistente ou biblioteca)"
 
-#: src/Dashboard.php:289
+#: src/Dashboard.php:290
 #, python-format
 msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr "Avalie o risco inerente e o residual de pelo menos 80% dos riscos"
 
-#: src/Dashboard.php:290
+#: src/Dashboard.php:291
 msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr "Defina indicadores-chave de risco (KRIs) para os principais riscos"
 
-#: src/Dashboard.php:291
+#: src/Dashboard.php:292
 msgid "Record the first risk review"
 msgstr "Registre a primeira revisão de risco"
 
-#: src/Dashboard.php:292
+#: src/Dashboard.php:293
 msgid "Take the first quarterly snapshot and download the Board report"
 msgstr "Faça o primeiro retrato trimestral e baixe o relatório para a alta administração"
 
-#: src/Dashboard.php:293
+#: src/Dashboard.php:294
 msgid "Enable GLPI e-mail notifications so that people receive the alerts"
 msgstr "Ative as notificações por e-mail do GLPI para que as pessoas recebam os alertas"
 
@@ -787,67 +787,67 @@ msgstr "Ative as notificações por e-mail do GLPI para que as pessoas recebam o
 msgid "Corporate risks"
 msgstr "Riscos corporativos"
 
-#: src/Dashboard.php:337 src/Dashboard.php:470
+#: src/Dashboard.php:338 src/Dashboard.php:471
 msgid "Uncategorized"
 msgstr "Sem categoria"
 
-#: src/Dashboard.php:460 src/Notifier.php:173
+#: src/Dashboard.php:461 src/Notifier.php:173
 #, python-format
 msgid "Residual level: %s"
 msgstr "Nível residual: %s"
 
-#: src/Dashboard.php:464
+#: src/Dashboard.php:465
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr "Inerente: probabilidade %1$s × impacto %2$s"
 
-#: src/Dashboard.php:464
+#: src/Dashboard.php:465
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr "Residual: probabilidade %1$s × impacto %2$s"
 
-#: src/Dashboard.php:470
+#: src/Dashboard.php:471
 #, python-format
 msgid "Category: %s"
 msgstr "Categoria: %s"
 
-#: src/Dashboard.php:473 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
+#: src/Dashboard.php:474 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
 #: templates/risk_wizard.html.twig:22
 #, python-format
 msgid "Entity: %s"
 msgstr "Entidade: %s"
 
-#: src/Dashboard.php:477 src/Scale.php:252
+#: src/Dashboard.php:478 src/Scale.php:252
 msgid "Above tolerance"
 msgstr "Acima da tolerância"
 
-#: src/Dashboard.php:478 src/Scale.php:255
+#: src/Dashboard.php:479 src/Scale.php:255
 msgid "Above appetite"
 msgstr "Acima do apetite"
 
-#: src/Dashboard.php:479 templates/dashboard.html.twig:162
+#: src/Dashboard.php:480 templates/dashboard.html.twig:162
 msgid "Outside appetite"
 msgstr "Fora do apetite"
 
-#: src/Dashboard.php:483 templates/dashboard.html.twig:162
+#: src/Dashboard.php:484 templates/dashboard.html.twig:162
 msgid "With overdue actions"
 msgstr "Com ações atrasadas"
 
-#: src/Dashboard.php:486 templates/dashboard.html.twig:163
+#: src/Dashboard.php:487 templates/dashboard.html.twig:163
 msgid "With KRIs in alert"
 msgstr "Com KRIs em alerta"
 
-#: src/Dashboard.php:489
+#: src/Dashboard.php:490
 msgid "Underestimated according to loss history"
 msgstr "Subestimado segundo o histórico de perdas"
 
-#: src/Dashboard.php:492
+#: src/Dashboard.php:493
 msgid "Treatment not effective or without plan"
 msgstr "Tratamento sem eficácia ou sem plano"
 
-#: src/Dashboard.php:495 templates/dashboard.html.twig:126
+#: src/Dashboard.php:496 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr "Com sugestões de qualidade"
 
-#: src/Dashboard.php:498
+#: src/Dashboard.php:499
 msgid "Acceptance expired or expiring"
 msgstr "Aceitação vencida ou a vencer"
 
@@ -1029,44 +1029,10 @@ msgid "Invalid measurement date."
 msgstr "Data de medição inválida."
 
 #: src/MethodChecks.php:100
-msgid "Set the next review date: every risk is reviewed at least once a year."
-msgstr "Defina a data da próxima revisão: todo risco é revisado pelo menos uma vez por ano."
-
-#: src/MethodChecks.php:101
-msgid "The review date has passed: review the risk and record the review."
-msgstr "A data de revisão já passou: revise o risco e registre a revisão."
-
-#: src/MethodChecks.php:89
-msgid ""
-"Describe the risk as an event, not as a topic: what could happen and to what. Example: \"Failure of the core banking "
-"provider that stops collections for more than a day\" instead of \"Providers\"."
-msgstr ""
-"Descreva o risco como um evento, não como um tema: o que pode acontecer e com o quê. Exemplo: \"Falha do fornecedor "
-"do sistema bancário central que interrompe a arrecadação por mais de um dia\" em vez de \"Fornecedores\"."
-
-#: src/MethodChecks.php:90
-msgid "Add the causes: why could it happen? Causes show which controls are needed."
-msgstr "Acrescente as causas: por que isso pode acontecer? As causas mostram quais controles são necessários."
-
-#: src/MethodChecks.php:91
-msgid "Add the consequences: what would happen to customers, money, reputation or compliance? They justify the impact."
-msgstr ""
-"Acrescente as consequências: o que aconteceria com clientes, recursos, reputação ou conformidade? Elas justificam o "
-"impacto."
-
-#: src/MethodChecks.php:92
-msgid "Assign a risk owner: the person accountable for managing it (usually the manager of the process)."
-msgstr "Atribua um proprietário do risco: a pessoa responsável por geri-lo (geralmente o gestor do processo)."
-
-#: src/MethodChecks.php:93
-msgid "Assess the inherent risk (probability and impact without controls) so that it appears in the heat map."
-msgstr "Avalie o risco inerente (probabilidade e impacto sem controles) para que ele apareça no mapa de calor."
-
-#: src/MethodChecks.php:94
 msgid "The residual risk is higher than the inherent one: controls cannot increase a risk. Review both assessments."
 msgstr "O risco residual é maior que o inerente: controles não podem aumentar um risco. Revise as duas avaliações."
 
-#: src/MethodChecks.php:95
+#: src/MethodChecks.php:101
 msgid ""
 "The residual risk is lower than the inherent one but no existing control is described: explain which controls reduce "
 "it."
@@ -1074,11 +1040,11 @@ msgstr ""
 "O risco residual é menor que o inerente, mas nenhum controle existente foi descrito: explique quais controles o "
 "reduzem."
 
-#: src/MethodChecks.php:96
+#: src/MethodChecks.php:102
 msgid "The target is worse than the current residual risk: the target is the level the treatment has to reach."
 msgstr "O alvo é pior que o risco residual atual: o alvo é o nível que o tratamento precisa alcançar."
 
-#: src/MethodChecks.php:97
+#: src/MethodChecks.php:103
 msgid ""
 "The decision is to mitigate or transfer but there is no action in the treatment plan: add at least one action with a "
 "responsible and a due date."
@@ -1086,7 +1052,7 @@ msgstr ""
 "A decisão é mitigar ou transferir, mas não há nenhuma ação no plano de tratamento: acrescente pelo menos uma ação com"
 " responsável e prazo."
 
-#: src/MethodChecks.php:98
+#: src/MethodChecks.php:104
 msgid ""
 "A risk is only accepted with a justification: explain why it is reasonable to accept it (cost, low exposure, "
 "temporary situation...)."
@@ -1094,13 +1060,55 @@ msgstr ""
 "Um risco só é aceito com justificativa: explique por que é razoável aceitá-lo (custo, baixa exposição, situação "
 "temporária...)."
 
-#: src/MethodChecks.php:99
+#: src/MethodChecks.php:105
 msgid ""
 "The residual risk is outside the appetite and there is no treatment decision: decide whether to mitigate, transfer, "
 "avoid or formally accept it."
 msgstr ""
 "O risco residual está fora do apetite e não há decisão de tratamento: decida se vai mitigar, transferir, evitar ou "
 "aceitar formalmente o risco."
+
+#: src/MethodChecks.php:106
+msgid "Set the next review date: every risk is reviewed at least once a year."
+msgstr "Defina a data da próxima revisão: todo risco é revisado pelo menos uma vez por ano."
+
+#: src/MethodChecks.php:107
+msgid "The review date has passed: review the risk and record the review."
+msgstr "A data de revisão já passou: revise o risco e registre a revisão."
+
+#: src/MethodChecks.php:108
+msgid ""
+"The review date is further away than the review policy for this level allows: bring the date forward or review the "
+"risk now."
+msgstr ""
+"A data de revisão está mais distante do que a política de revisão permite para este nível: antecipe a data ou revise "
+"o risco agora."
+
+#: src/MethodChecks.php:95
+msgid ""
+"Describe the risk as an event, not as a topic: what could happen and to what. Example: \"Failure of the core banking "
+"provider that stops collections for more than a day\" instead of \"Providers\"."
+msgstr ""
+"Descreva o risco como um evento, não como um tema: o que pode acontecer e com o quê. Exemplo: \"Falha do fornecedor "
+"do sistema bancário central que interrompe a arrecadação por mais de um dia\" em vez de \"Fornecedores\"."
+
+#: src/MethodChecks.php:96
+msgid "Add the causes: why could it happen? Causes show which controls are needed."
+msgstr "Acrescente as causas: por que isso pode acontecer? As causas mostram quais controles são necessários."
+
+#: src/MethodChecks.php:97
+msgid "Add the consequences: what would happen to customers, money, reputation or compliance? They justify the impact."
+msgstr ""
+"Acrescente as consequências: o que aconteceria com clientes, recursos, reputação ou conformidade? Elas justificam o "
+"impacto."
+
+#: src/MethodChecks.php:98
+msgid "Assign a risk owner: the person accountable for managing it (usually the manager of the process)."
+msgstr "Atribua um proprietário do risco: a pessoa responsável por geri-lo (geralmente o gestor do processo)."
+
+#: src/MethodChecks.php:99
+msgid "Assess the inherent risk (probability and impact without controls) so that it appears in the heat map."
+msgstr "Avalie o risco inerente (probabilidade e impacto sem controles) para que ele apareça no mapa de calor."
 
 #: src/Methodology.php:106
 msgid "Level = probability x impact: %1$s 1-4, %2$s 5-9, %3$s 10-16, %4$s 20-25."
@@ -1987,16 +1995,16 @@ msgstr "Ainda não há ações: adicione-as no plano de tratamento."
 msgid "Open the treatment plan"
 msgstr "Abrir o plano de tratamento"
 
-#: src/Risk.php:564
+#: src/Risk.php:565
 msgid "%1$s from %2$s"
 msgstr "%1$s de %2$s"
 
-#: src/Risk.php:567
+#: src/Risk.php:568
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Critérios econômicos da sua organização: %s."
 
-#: src/Risk.php:568
+#: src/Risk.php:569
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."

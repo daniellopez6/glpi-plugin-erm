@@ -30,9 +30,11 @@ final class MethodChecks
      * @param array<string,mixed> $risk     fields of the risk
      * @param int                 $actions  number of treatment actions
      * @param string              $position appetite position (Scale::appetitePosition()[0])
+     * @param int|null            $policyMonths months the review policy allows for this risk; null = no policy saved
+     *                                          (the beyond-policy warning is then never raised)
      * @return list<string> codes of the issues found (see messages())
      */
-    public static function check(array $risk, int $actions, string $position, string $today): array
+    public static function check(array $risk, int $actions, string $position, string $today, ?int $policyMonths = null): array
     {
         $issues = [];
         $name = trim((string) ($risk['name'] ?? ''));
@@ -79,6 +81,10 @@ final class MethodChecks
         } elseif ($review < $today) {
             $issues[] = 'review_overdue';
         }
+        // The review date may carry a time; the policy compares plain dates
+        if ($policyMonths !== null && $review !== '' && ReviewPolicy::isBeyond(substr($review, 0, 10), $today, $policyMonths)) {
+            $issues[] = 'review_beyond_policy';
+        }
         return $issues;
     }
 
@@ -99,6 +105,7 @@ final class MethodChecks
             'outside_without_treatment' => __('The residual risk is outside the appetite and there is no treatment decision: decide whether to mitigate, transfer, avoid or formally accept it.', 'erm'),
             'no_review_date'  => __('Set the next review date: every risk is reviewed at least once a year.', 'erm'),
             'review_overdue'  => __('The review date has passed: review the risk and record the review.', 'erm'),
+            'review_beyond_policy' => __('The review date is further away than the review policy for this level allows: bring the date forward or review the risk now.', 'erm'),
         ];
     }
 }

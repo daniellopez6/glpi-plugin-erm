@@ -63,8 +63,28 @@ final class MethodChecksTest extends TestCase
         $this->assertSame(['accept_without_justification', 'review_overdue'], MethodChecks::check($r, 0, 'within', '2026-11-22'));
     }
 
+    public function testBeyondPolicyIsReportedOnlyWhenAPolicyMonthsIsGiven(): void
+    {
+        $r = $this->goodRisk();
+        $r['review_date'] = '2027-06-30'; // more than 3 months after 2026-11-22
+        $this->assertSame([], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22'));
+        $this->assertSame([], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22', null));
+        $this->assertSame(['review_beyond_policy'], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22', 3));
+    }
+
+    public function testWithinPolicyIsNotReported(): void
+    {
+        $r = $this->goodRisk();
+        $r['review_date'] = '2027-02-22'; // exactly today + 3 months
+        $this->assertSame([], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22', 3));
+        $r['review_date'] = '2027-02-23';
+        $this->assertSame(['review_beyond_policy'], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22', 3));
+        $r['review_date'] = '';
+        $this->assertSame(['no_review_date'], MethodChecks::check($r, 2, 'above_appetite', '2026-11-22', 3));
+    }
+
     public function testEveryIssueHasAMessage(): void
     {
-        $this->assertCount(13, MethodChecks::messages());
+        $this->assertCount(14, MethodChecks::messages());
     }
 }

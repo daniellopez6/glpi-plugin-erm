@@ -540,7 +540,8 @@ class Risk extends CommonDBTM
                $this->fields,
                countElementsInTable(Action::getTable(), ['plugin_erm_risks_id' => $this->getID()]),
                $pos[0],
-               date('Y-m-d')
+               date('Y-m-d'),
+               ReviewPolicyConfig::hasPolicy((int) ($this->fields['entities_id'] ?? 0)) ? ReviewPolicyConfig::monthsFor($this->fields) : null
            )))),
            'wizard_url'     => RiskWizard::getWizardURL(),
            'library_url'    => RiskWizard::getLibraryURL(),

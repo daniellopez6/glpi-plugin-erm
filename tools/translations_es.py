@@ -604,6 +604,7 @@ ES = {
  'With quality suggestions': 'Con sugerencias de calidad',
  'Set the next review date: every risk is reviewed at least once a year.': 'Fijá la fecha de la próxima revisión: todo riesgo se revisa al menos una vez al año.',
  'The review date has passed: review the risk and record the review.': 'La fecha de revisión ya pasó: revisá el riesgo y registrá la revisión.',
+ 'The review date is further away than the review policy for this level allows: bring the date forward or review the risk now.': 'La fecha de revisión está más lejos de lo que permite la política de revisión para este nivel: adelantá la fecha o revisá el riesgo ahora.',
  'Describe the risk as an event, not as a topic: what could happen and to what. Example: "Failure of the core banking provider that stops collections for more than a day" instead of "Providers".': 'Describí el riesgo como un evento, no como un tema: qué podría pasar y a qué. Ejemplo: "Falla del proveedor del core que detiene la cobranza más de un día" en lugar de "Proveedores".',
  'Add the causes: why could it happen? Causes show which controls are needed.': 'Agregá las causas: ¿por qué podría pasar? Las causas muestran qué controles hacen falta.',
  'Add the consequences: what would happen to customers, money, reputation or compliance? They justify the impact.': 'Agregá las consecuencias: ¿qué pasaría con los clientes, el dinero, la reputación o el cumplimiento? Justifican el impacto.',
