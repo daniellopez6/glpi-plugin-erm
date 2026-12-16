@@ -3,7 +3,7 @@
 # reinstalls it. Expects GLPI_DIR and the DB_* variables set by .github/workflows/ci.yml.
 set -euo pipefail
 
-mysql_q() { MYSQL_PWD="$DB_PASSWORD" mysql -h "$DB_HOST" -u "$DB_USER" -N "$DB_NAME" -e "$1"; }
+mysql_q() { MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -u "$DB_USER" -N "$DB_NAME" -e "$1"; }
 console() { php "$GLPI_DIR/bin/console" "$@" --no-interaction; }
 expect_zero() {
   local what="$1" sql="$2" n

@@ -77,16 +77,16 @@ jobs:
       DB_USER: glpi
       DB_NAME: glpi
     steps:
-      - name: Create the database user (random password, never written to the repository)
+      - name: Create the database user (random secret, never written to the repository)
         run: |
-          DB_PASSWORD="$(openssl rand -hex 16)"
-          echo "::add-mask::$DB_PASSWORD"
-          echo "DB_PASSWORD=$DB_PASSWORD" >> "$GITHUB_ENV"
-          mysql -h "$DB_HOST" -u root -e "CREATE USER '$DB_USER'@'%' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'%';"
+          DB_PASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$DB_PASS"
+          echo "DB_PASS=$DB_PASS" >> "$GITHUB_ENV"
+          mysql -h "$DB_HOST" -u root -e "CREATE USER '$DB_USER'@'%' IDENTIFIED BY '$DB_PASS'; GRANT ALL ON $DB_NAME.* TO '$DB_USER'@'%';"
       - name: Download GLPI 12.0.2 (official release package, pinned by hash)
         # The package ships the vendor and front-end libraries that a git checkout lacks
         run: |
-          curl -sSfL -o glpi.tgz https://github.com/glpi-project/glpi/releases/download/12.0.2/glpi-12.0.2.tgz
+          curl -sSfL --proto '=https' --tlsv1.2 -o glpi.tgz https://github.com/glpi-project/glpi/releases/download/12.0.2/glpi-12.0.2.tgz
           echo "028d9d275cf747600bbbefe072fd0724c1d4e7eee18378e696fea60a73d50359  glpi.tgz" | sha256sum -c -
           mkdir glpi
           tar xzf glpi.tgz -C glpi --strip-components=1
@@ -97,14 +97,14 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: intl, mbstring, gd, ldap, zip, bz2, curl, sodium, mysqli, exif, fileinfo, xml, simplexml, dom, ctype
           tools: composer:v2
       - name: Install GLPI
         working-directory: glpi
         run: >-
           php bin/console database:install --no-interaction --force --default-language=en_GB
-          --db-host="$DB_HOST" --db-name="$DB_NAME" --db-user="$DB_USER" --db-password="$DB_PASSWORD"
+          --db-host="$DB_HOST" --db-name="$DB_NAME" --db-user="$DB_USER" --db-password="$DB_PASS"
       - name: Install plugin dev tools
         working-directory: glpi/plugins/erm
         run: composer install --no-interaction --no-progress
