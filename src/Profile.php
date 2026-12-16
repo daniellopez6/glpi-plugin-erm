@@ -166,16 +166,26 @@ class Profile extends CommonGLPI
     }
 
     /**
-     * Creates the missing role profiles.
+     * Creates the missing role profiles. Uninstalling keeps the profiles (they may have users) but deletes their
+     * plugin rights, so a profile found without any plugin right row gets the role's default rights back. Profiles
+     * whose rows exist (even with rights set to 0 by an administrator) are never touched.
      *
-     * @return list<string> names of the created profiles
+     * @return list<string> names of the created or restored profiles
      */
     public static function createRoleProfiles(): array
     {
+        global $DB;
         $created = [];
         foreach (self::roleProfiles() as $key => $def) {
             $marker = self::marker($key);
-            if (countElementsInTable(GlpiProfile::getTable(), ['comment' => ['LIKE', '%' . $marker . '%']]) > 0) {
+            $existing = $DB->request(['SELECT' => 'id', 'FROM' => GlpiProfile::getTable(),
+                                      'WHERE' => ['comment' => ['LIKE', '%' . $marker . '%']], 'LIMIT' => 1])->current();
+            if ($existing) {
+                $profileId = (int) $existing['id'];
+                if (countElementsInTable(ProfileRight::getTable(), ['profiles_id' => $profileId, 'name' => Rights::all()]) === 0) {
+                    ProfileRight::updateProfileRights($profileId, $def['rights']);
+                    $created[] = $def['name'];
+                }
                 continue;
             }
             $profile = new GlpiProfile();

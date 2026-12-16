@@ -414,8 +414,13 @@ function plugin_erm_install(): bool
         $migration->addField('glpi_plugin_erm_risks', 'acceptance_valid_until', 'date DEFAULT NULL', ['after' => 'date_acceptance']);
         $migration->migrationOneTable('glpi_plugin_erm_risks');
         // Existing acceptances get the default validity from their acceptance date
-        $DB->doQuery("UPDATE `glpi_plugin_erm_risks` SET `acceptance_valid_until` = DATE_ADD(DATE(`date_acceptance`), INTERVAL "
-            . AcceptanceState::VALIDITY_MONTHS . " MONTH) WHERE `status` = 'accepted' AND `date_acceptance` IS NOT NULL");
+        $DB->update(
+            'glpi_plugin_erm_risks',
+            ['acceptance_valid_until' => new QueryExpression(
+                'DATE_ADD(DATE(' . $DB->quoteName('date_acceptance') . '), INTERVAL ' . (int) AcceptanceState::VALIDITY_MONTHS . ' MONTH)'
+            )],
+            ['status' => 'accepted', 'NOT' => ['date_acceptance' => null]]
+        );
     }
     foreach (['source' => "varchar(16) NOT NULL DEFAULT 'manual'", 'savedsearches_id' => "int {$sign} NOT NULL DEFAULT '0'"] as $field => $def) {
         if (!$DB->fieldExists('glpi_plugin_erm_indicators', $field)) {
@@ -629,11 +634,18 @@ function plugin_erm_uninstall(): bool
         $DB->dropTable($table, true);
     }
     ProfileRight::deleteProfileRights(Rights::all());
-    foreach (['GlpiPlugin\\Erm\\Risk', 'GlpiPlugin\\Erm\\Category', 'GlpiPlugin\\Erm\\Action', 'GlpiPlugin\\Erm\\Event', 'GlpiPlugin\\Erm\\AiSystem'] as $itemtype) {
+    // Rows kept by GLPI core for the plugin items: an id reused after a reinstall must not inherit them
+    foreach (
+        ['Risk', 'Category', 'Action', 'Event', 'AiSystem', 'Indicator', 'AiAssessment', 'Review', 'Concern'] as $class
+    ) {
+        $itemtype = 'GlpiPlugin\\Erm\\' . $class;
         $DB->delete('glpi_displaypreferences', ['itemtype' => $itemtype]);
         $DB->delete('glpi_documents_items', ['itemtype' => $itemtype]);
         $DB->delete('glpi_logs', ['itemtype' => $itemtype]);
+        $DB->delete('glpi_notepads', ['itemtype' => $itemtype]);
     }
+    // The role profiles (Profile::createRoleProfiles) are kept on purpose: they may have users, and a reinstall
+    // gives them their default rights back.
     return true;
 }
 

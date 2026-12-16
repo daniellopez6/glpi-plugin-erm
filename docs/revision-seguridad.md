@@ -46,7 +46,7 @@ Versión revisada: 2.0.2 · Fecha: 22/11/2026 · Alcance: todo el código del pl
   como base y revisar periódicamente quién tiene "Aprobar evaluaciones", "Aceptar riesgos" y "Configuración".
 - **API REST**: habilitarla sólo si se usa, con clientes API restringidos por IP y tokens personales.
 - **Notificaciones**: los correos incluyen el nombre de los riesgos; usar un servidor SMTP con TLS.
-- **Desinstalación**: borra todos los datos del plugin; hacer un backup antes.
+- **Desinstalación**: borra las tablas del plugin y las filas que GLPI guarda de sus elementos (notas, historial, documentos vinculados, preferencias, permisos y notificaciones); conserva a propósito los perfiles de rol «ERM - …» (ver la guía de administración); hacer un backup antes.
 - **Historial**: GLPI registra los cambios, pero su historial no es inmutable a nivel de base de datos; si se
   requiere, enviar los registros a un SIEM.
 
