@@ -17,7 +17,7 @@ evaluaciones), reportes de empleados, fotos, PDF, biblioteca de riesgos; servido
 
 ## Anti-objetivos
 - Que alguien vea por la API algo que no ve en pantalla ("solo lo propio", entidades).
-- Que un riesgo se acepte por cualquier API.
+- Que un riesgo se acepte por API sin que alguien lo haya habilitado en pantalla.
 - Que las reglas queden duplicadas entre pantalla y API.
 - Que una simulación deje datos, historial o notificaciones.
 
@@ -65,12 +65,20 @@ aceptación) son de solo lectura.
 - Ninguna respuesta incluye ids de riesgos que el usuario no ve (los `skippedIds` de adelantar revisiones se filtran;
   queda el total).
 
-### Aceptación: solo en pantalla, por una persona
-La regla vive en `Risk::applyAcceptance`, no en el controlador: si la petición viene de una API (`isAPI()`: alto
-nivel, GraphQL o la API vieja `apirest.php`), se rechaza poner o sacar `status = accepted` y cambiar
-`acceptance_valid_until`, sin importar los derechos. Código `acceptance_not_allowed`. La revocación automática por
-cambios en lo aceptado sigue funcionando y se informa como advertencia `acceptance_revoked`.
-**Cambia el comportamiento actual de la API vieja** y va en el CHANGELOG.
+### Aceptación por API: configurable, desactivada por defecto
+Opción global "Permitir aceptar riesgos por API". **Desactivada** al instalar y al actualizar.
+
+- **Desactivada:** la regla vive en `Risk::applyAcceptance`: si la petición viene de una API (`isAPI()`: alto nivel,
+  GraphQL o la API vieja `apirest.php`), se rechaza poner o sacar `status = accepted` y cambiar
+  `acceptance_valid_until`, sin importar los derechos (`acceptance_not_allowed`). **Cambia el comportamiento actual de
+  la API vieja** y va en el CHANGELOG.
+- **Activada:** se puede aceptar, revocar y extender por API con las mismas reglas que en pantalla: derecho de aceptar,
+  segregación de funciones y tratamiento "Aceptar". El historial del riesgo indica que se hizo por API.
+- La revocación automática por cambios en lo aceptado vale en ambos casos (advertencia `acceptance_revoked`).
+- La opción se cambia **solo en pantalla**, con `plugin_erm_config`, desde la pestaña ERM de la entidad raíz, y el
+  cambio queda en el historial. Ninguna API puede modificarla, tampoco por la configuración general de GLPI.
+- La pantalla advierte que, activada, cualquier programa o agente de IA que use un usuario con derecho de aceptar
+  podrá aceptar riesgos. La guía recomienda no dar ese derecho a cuentas de servicio.
 
 ### Formato de respuesta de las escrituras
 ```
@@ -101,8 +109,8 @@ visible. `code` es estable y está documentado; `message` sigue el idioma pedido
 
 ## Pruebas
 Integración contra GLPI real, llamando al enrutador de la API: por cada ruta, permisos (sin derecho, solo lo propio,
-otra entidad), regla rechazada con su código, simulación sin rastro; aceptación bloqueada por las tres API y
-permitida en pantalla; OpenAPI incluye las rutas. `isAPI()` mira la ruta de la petición: las pruebas de aceptación
+otra entidad), regla rechazada con su código, simulación sin rastro; con la opción desactivada, aceptación bloqueada por las tres API y
+permitida en pantalla; activada, aceptada por API con las mismas reglas; la opción no se cambia por API; OpenAPI incluye las rutas. `isAPI()` mira la ruta de la petición: las pruebas de aceptación
 deben simularla (`REQUEST_URI`) o ir por HTTP real, o darían un falso verde. Unidad para el colector y la validación de entrada.
 
 ## Documentación
