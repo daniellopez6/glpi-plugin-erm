@@ -114,5 +114,5 @@ política de revisão** de **Primeiros passos**.
 
 - Registrar cada sistema de IA (propósito, dados, fornecedor, classe no AI Act) em **Sistemas de IA**.
 - Preencher a avaliação de impacto e enviá-la para aprovação; quem aprova não pode tê-la escrito nem editado.
-- Se o impacto é significativo, **Criar risco** a partir da avaliação.
+- Se o impacto é significativo, **Criar risco corporativo** a partir da avaliação.
 - Repetir a avaliação uma vez por ano ou quando o sistema muda.

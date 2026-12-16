@@ -106,7 +106,7 @@ tolerância") configura-se por empresa:
   cada entidade. Vazio = herda o da entidade superior (por padrão `RC`). O código é único dentro da entidade.
 - **Apetite e tolerância por categoria**: ajustam os valores padrão da taxonomia para essa empresa, com a sua
   própria declaração de apetite. O que se deixa em "Herdado" assume o valor da entidade superior ou o da
-  categoria. A coluna "Vigente" mostra o resultado.
+  categoria. A coluna "Efetivo" mostra o resultado.
 ![Configuração ERM da entidade](../screenshots/entity-config.png)
 
 - **Critérios de impacto econômico**: perda líquida mínima de cada nível de impacto (Menor, Moderado, Maior,

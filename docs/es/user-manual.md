@@ -162,7 +162,7 @@ frecuencia (acción automática ermkri) o con **Medir ahora**.
 Aceptar un riesgo es una decisión de la Dirección o del Comité de riesgos:
 
 1. El dueño propone la decisión **Aceptar** con su justificación.
-2. Un usuario con el permiso **Aceptación de riesgos** abre el riesgo, deja la decisión "Aceptar", cambia el
+2. Un usuario con el permiso **Aceptar riesgos** abre el riesgo, deja la decisión "Aceptar", cambia el
    estado a **Aceptado** y guarda.
 3. El sistema registra automáticamente **quién y cuándo** aceptó.
 
