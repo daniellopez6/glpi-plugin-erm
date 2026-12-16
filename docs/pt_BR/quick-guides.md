@@ -1,6 +1,6 @@
 # Guias rápidos por papel - ERM
 
-Versão do plugin: 2.5.x · GLPI 12
+Versão do plugin: 2.6.x · GLPI 12
 
 Uma página por papel: o que fazer, onde e com que frequência. O mesmo conteúdo está dentro da ferramenta em
 **Riscos corporativos (ERM) > Ajuda e glossário** (ou **Guia do meu papel** em "Meu espaço ERM"). O detalhe de cada tela está no

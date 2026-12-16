@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 23:21+0000\n"
+"POT-Creation-Date: 2026-12-16 23:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -508,11 +508,11 @@ msgstr "A alteração foi rejeitada."
 msgid "The review policy starting point does not exist."
 msgstr "O ponto de partida da política de revisão não existe."
 
-#: src/Api/PolicyController.php:256 src/EntityConfig.php:510 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
+#: src/Api/PolicyController.php:256 src/EntityConfig.php:512 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
 msgid "General"
 msgstr "Geral"
 
-#: src/Api/PolicyController.php:258 src/EntityConfig.php:500
+#: src/Api/PolicyController.php:258 src/EntityConfig.php:502
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr "A quantidade de dias para os eventos deve ser um número inteiro entre %1$d e %2$d."
 
@@ -520,16 +520,16 @@ msgstr "A quantidade de dias para os eventos deve ser um número inteiro entre %
 msgid "You do not have the right to make this change."
 msgstr "Você não tem o direito de fazer esta alteração."
 
-#: src/Api/PolicyController.php:260 src/EntityConfig.php:507
+#: src/Api/PolicyController.php:260 src/EntityConfig.php:509
 #, python-format
 msgid "Unknown risk category \"%s\"."
 msgstr "Categoria de risco desconhecida \"%s\"."
 
-#: src/Api/PolicyController.php:261 src/EntityConfig.php:513
+#: src/Api/PolicyController.php:261 src/EntityConfig.php:515
 msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
 msgstr "Nível de risco desconhecido \"%1$s\" (categoria \"%2$s\")."
 
-#: src/Api/PolicyController.php:263 src/EntityConfig.php:519
+#: src/Api/PolicyController.php:263 src/EntityConfig.php:521
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr "Os meses entre revisões devem ser um número inteiro entre %1$d e %2$d (categoria \"%3$s\", nível %4$s)."
 
@@ -546,7 +546,7 @@ msgstr "Você não tem permissão para alterar o campo \"%s\"."
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr "Você não tem permissão para aceitar riscos: isso cabe ao Comitê de Riscos ou à alta administração."
 
-#: src/ApiSettings.php:53 src/EntityConfig.php:389 src/EntityConfig.php:503
+#: src/ApiSettings.php:53 src/EntityConfig.php:391 src/EntityConfig.php:505
 msgid "You are not allowed to change the ERM settings of this entity."
 msgstr "Não é permitido alterar a configuração ERM desta entidade."
 
@@ -982,16 +982,16 @@ msgstr "Exigente (metade do tempo)"
 msgid "Annual (everything once a year)"
 msgstr "Anual (tudo uma vez por ano)"
 
-#: src/EntityConfig.php:400
+#: src/EntityConfig.php:402
 #, python-format
 msgid "Invalid amount for impact \"%s\"."
 msgstr "Valor inválido para o impacto \"%s\"."
 
-#: src/EntityConfig.php:405
+#: src/EntityConfig.php:407
 msgid "The minimum amounts must increase with the impact level."
 msgstr "Os valores mínimos devem crescer com o nível de impacto."
 
-#: src/EntityConfig.php:443
+#: src/EntityConfig.php:445
 #, python-format
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr "O apetite a risco ERM da categoria \"%s\" foi alterado"

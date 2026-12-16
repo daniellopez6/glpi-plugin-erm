@@ -1,6 +1,6 @@
 # Quick guides by role - ERM
 
-Plugin version: 2.5.x · GLPI 12
+Plugin version: 2.6.x · GLPI 12
 
 One page per role: what to do, where and how often. The same content is inside the tool in
 **Corporate risks (ERM) > Help and glossary** (or **Guide for my role** in "My ERM workspace"). The detail of each

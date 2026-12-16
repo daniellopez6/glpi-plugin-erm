@@ -1,6 +1,6 @@
 # Guia de administração - ERM (Gestão de Riscos Corporativos)
 
-Versão do plugin: 2.5.x · GLPI 12.0.x · PHP 8.2+
+Versão do plugin: 2.6.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalação
 
@@ -256,6 +256,14 @@ A ação automática **ermsnapshot** (diária, entre 2 e 5 horas) gera o retrato
 na primeira vez que roda em cada trimestre.
 
 ## 8. API REST
+
+Desde a 2.6.0 o plugin também publica seus dados e operações na **API de alto nível** do GLPI (prefixo `/ERM`,
+OAuth 2, OpenAPI), com simulação e códigos de erro: veja o [guia da API](api-guide.md). **Aceitar riscos por qualquer API
+do GLPI, a antiga incluída, está bloqueado por padrão**: só é permitido se alguém ativar na tela "Permitir aceitar riscos
+pela API", na aba ERM da entidade raiz (exige o direito de configuração; cada mudança fica no histórico da entidade).
+Além disso, a API antiga agora valida a faixa de `event_review_days` (1 a 365).
+
+Sobre a API antiga:
 
 Os objetos estão disponíveis na API v1 do GLPI com os nomes de classe completos (codificados na URL):
 `GlpiPlugin\Erm\Risk`, `Category`, `Action`, `Indicator`, `IndicatorValue`, `Risk_Item`. A API respeita as mesmas

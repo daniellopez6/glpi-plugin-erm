@@ -1,6 +1,6 @@
 # Guías rápidas por rol - ERM
 
-Versión del plugin: 2.5.x · GLPI 12
+Versión del plugin: 2.6.x · GLPI 12
 
 Una página por rol: qué hacer, dónde y cada cuánto. Lo mismo está dentro de la herramienta en
 **Riesgos corporativos (ERM) > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en

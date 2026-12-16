@@ -2,7 +2,7 @@
 
 Self-review of 2.0.2 (2026-11-22) and external review of 2.3.2 carried out by the GLPI catalog team
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), with its fixes in 2.4.0. Last updated:
-2026-12-16 (review policy rights, 2.5.0). Scope: all of the plugin's code (`setup.php`, `hook.php`, `src/`, `front/`,
+2026-12-16 (high-level API, 2.6.0). Scope: all of the plugin's code (`setup.php`, `hook.php`, `src/`, `front/`,
 `templates/`).
 
 ## Method
@@ -78,6 +78,26 @@ so they are enforced equally when the change arrives through GLPI's API. Service
 or events through the API **must not be given the "Accept risks" right**: formal acceptance is a human decision of the
 Committee and segregation of duties depends on it (see findings 5 and 6 of the external review). The "Reviews up to
 date" statistics respect the user's visibility, like the rest of the dashboard.
+
+## High-level API (2.6.0)
+
+The plugin adds routes under `/ERM` to GLPI's high-level API (see the [API guide](api-guide.md)). What was checked:
+
+- **Same rights as the screen.** Reads go through the schemas' row conditions ("see own" and entities, also in
+  GraphQL); a record that cannot be seen is answered like one that does not exist, and no response carries ids of risks
+  the user cannot see (lists of risks moved or skipped by "bring forward" are filtered; only totals remain).
+- **Risk acceptance through an API is off by default.** Any request that comes in through the legacy API, the
+  high-level API or GraphQL is refused when it puts or takes away the status "Accepted" or changes its validity, unless
+  the option "Allow accepting risks through the API" has been turned on. The option is stored in a table of its own, can
+  only be changed on screen with the configuration right on the root entity, and every change is logged; no API can write
+  it. This **changes the behaviour of the legacy API**, which could accept before. The request path is normalised before
+  it is compared.
+- **Writes** are validated strictly (unknown and read-only fields, values out of list, related records that the screen
+  would not offer) and can be simulated: the real operation runs in a transaction that is rolled back.
+- Fixed on the way: the categories of other entities were shown in the review policy screen and in its messages; now
+  only those the entity can use are.
+- Remaining recommendation: do not give service or AI accounts the "Accept risks" right, and know that the Risk
+  Committee profile can turn the option on.
 
 ## Automated controls
 
