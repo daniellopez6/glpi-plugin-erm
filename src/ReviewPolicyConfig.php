@@ -225,4 +225,162 @@ final class ReviewPolicyConfig
         )], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
         return true;
     }
+
+    /**
+     * Cells of a wizard starting point for every root category of the installation plus the general row (id 0):
+     * [categoryId][level] => months. Roots without an internal key take the general values.
+     *
+     * @return array<int, array<string, int>>
+     * @throws \InvalidArgumentException for an unknown preset name
+     */
+    public static function presetCells(string $name): array
+    {
+        $roots = [];
+        foreach (EntityConfig::categories() as $id => $cat) {
+            if ($cat['parent'] === 0) {
+                $roots[$id] = Category::rootKeyOf($id);
+            }
+        }
+        $preset = ReviewPolicy::preset($name, array_values(array_filter($roots, fn($k) => $k !== '')));
+        $cells = [0 => $preset['*']];
+        foreach ($roots as $id => $key) {
+            $cells[$id] = $preset[$key === '' ? '*' : $key];
+        }
+        return $cells;
+    }
+
+    /**
+     * Active risks (not closed, not deleted) of the entity and its sub-entities with a review date beyond the policy
+     * that applies to them, as id and months. Nothing while the entities have no saved policy (the starter matrix
+     * is only a suggestion), and nothing for risks without a level or without a review date.
+     *
+     * @return list<array{id:int, months:int}>
+     */
+    private static function beyondRows(int $entityId): array
+    {
+        global $DB;
+        $entities = array_values(array_map('intval', getSonsOf('glpi_entities', $entityId)));
+        if ($entities === []) {
+            return [];
+        }
+        $today = date('Y-m-d');
+        $hasPolicy = [];
+        $months = [];
+        $out = [];
+        $iter = $DB->request([
+            'FROM'  => Risk::getTable(),
+            'WHERE' => ['is_deleted' => 0, 'NOT' => ['status' => 'closed'], 'entities_id' => $entities],
+            'ORDER' => 'id',
+        ]);
+        foreach ($iter as $row) {
+            if ($row['review_date'] === null) {
+                continue;
+            }
+            $eid = (int) $row['entities_id'];
+            $hasPolicy[$eid] ??= self::hasPolicy($eid);
+            if (!$hasPolicy[$eid]) {
+                continue;
+            }
+            $level = DrillFilter::level($row);
+            if ($level === '') {
+                continue;
+            }
+            $key = (int) $row['plugin_erm_categories_id'] . '|' . $eid . '|' . $level;
+            $months[$key] ??= self::monthsFor($row);
+            if ($months[$key] !== null && ReviewPolicy::isBeyond(substr((string) $row['review_date'], 0, 10), $today, $months[$key])) {
+                $out[] = ['id' => (int) $row['id'], 'months' => $months[$key]];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Active risks of the entity and its sub-entities whose review date is beyond their policy.
+     *
+     * @return array{count:int, ids:list<int>}
+     */
+    public static function previewBeyond(int $entityId): array
+    {
+        $ids = array_column(self::beyondRows($entityId), 'id');
+        return ['count' => count($ids), 'ids' => $ids];
+    }
+
+    /**
+     * Brings the review date of every risk in the preview forward to today plus its policy months. Only dry run by
+     * default: it then reports what it would do. Real mode moves the risks the current user can update and reports
+     * the rest as skipped; it never moves a date later and leaves one history line per moved risk.
+     *
+     * @return array{dryRun:bool, moved:int, skipped:int, ids:list<int>, skippedIds:list<int>}
+     */
+    public static function applyBringForward(int $entityId, bool $dryRun = true): array
+    {
+        $today = date('Y-m-d');
+        $ids = [];
+        $skippedIds = [];
+        foreach (self::beyondRows($entityId) as $row) {
+            $risk = new Risk();
+            if (!$risk->getFromDB($row['id']) || !$risk->can($row['id'], UPDATE)) {
+                $skippedIds[] = $row['id'];
+                continue;
+            }
+            if ($dryRun) {
+                $ids[] = $row['id'];
+                continue;
+            }
+            $moved = self::bringForward(
+                $row['id'],
+                ReviewPolicy::nextDate($today, $row['months']),
+                __('review policy applied to the risks beyond it', 'erm')
+            );
+            if ($moved) {
+                $ids[] = $row['id'];
+            } else {
+                $skippedIds[] = $row['id'];
+            }
+        }
+        return ['dryRun' => $dryRun, 'moved' => count($ids), 'skipped' => count($skippedIds), 'ids' => $ids, 'skippedIds' => $skippedIds];
+    }
+
+    /**
+     * Matrix of an entity for the screen: a row per root category plus the general row, a cell per level with the saved
+     * value of the entity, the effective value and where it comes from ('own', 'inherited' or 'starter').
+     * With a pending wizard starting point the inputs show its values instead of the saved ones.
+     *
+     * @param array<int, array<string, int>>|null $pending Cells of a starting point ([categoryId][level] => months)
+     * @return list<array{id:int, name:string, cells:list<array{level:string, input:string, effective:int, origin:string}>}>
+     */
+    public static function matrixView(int $entityId, ?array $pending = null): array
+    {
+        $entityChain = EntityConfig::entityChain($entityId);
+        $overrides = self::overrides();
+        $roots = [0 => ['name' => __('General (categories without their own value)', 'erm'), 'key' => '*']];
+        foreach (EntityConfig::categories() as $id => $cat) {
+            if ($cat['parent'] === 0) {
+                $roots[$id] = ['name' => $cat['name'], 'key' => Category::rootKeyOf($id) ?: '*'];
+            }
+        }
+        $rows = [];
+        foreach ($roots as $id => $root) {
+            $chain = $id === 0 ? [0] : [$id, 0];
+            $cells = [];
+            foreach (ReviewPolicy::LEVELS as $level) {
+                $effective = ReviewPolicy::defaultMonths($root['key'], $level);
+                $origin = 'starter';
+                foreach ($chain as $categoryId) {
+                    foreach ($entityChain as $eid) {
+                        if (ReviewPolicy::validMonths($overrides[$categoryId][$eid][$level] ?? null) !== null) {
+                            $effective = $overrides[$categoryId][$eid][$level];
+                            $origin = $eid === $entityId ? 'own' : 'inherited';
+                            break 2;
+                        }
+                    }
+                }
+                $own = $overrides[$id][$entityId][$level] ?? null;
+                $input = $pending !== null ? (string) ($pending[$id][$level] ?? '') : ($own === null ? '' : (string) $own);
+                $cells[] = ['level' => $level, 'input' => $input, 'effective' => $effective, 'origin' => $origin];
+            }
+            $rows[] = ['id' => $id, 'name' => $root['name'], 'cells' => $cells];
+        }
+        return $rows;
+    }
 }

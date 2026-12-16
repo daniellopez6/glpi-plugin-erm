@@ -49,6 +49,48 @@ final class ReviewPolicy
         '*'           => ['low' => 12, 'medium' => 12, 'high' => 6, 'critical' => 6],
     ];
 
+    /** Wizard starting points, in the order they are offered. */
+    public const PRESET_NAMES = ['standard', 'demanding', 'annual'];
+
+    /**
+     * Wizard starting points: root category key => level => months. 'standard' is the starter matrix, 'demanding'
+     * halves each starter value (minimum 1, integer division) and 'annual' reviews everything once a year.
+     */
+    public const PRESETS = [
+        'standard' => self::DEFAULTS,
+        'demanding' => [
+            'financial'   => ['low' => 6, 'medium' => 3, 'high' => 1, 'critical' => 1],
+            'operational' => ['low' => 6, 'medium' => 6, 'high' => 3, 'critical' => 1],
+            'compliance'  => ['low' => 6, 'medium' => 3, 'high' => 1, 'critical' => 1],
+            'fraud'       => ['low' => 6, 'medium' => 3, 'high' => 1, 'critical' => 1],
+            '*'           => ['low' => 6, 'medium' => 6, 'high' => 3, 'critical' => 3],
+        ],
+        'annual' => [
+            '*' => ['low' => 12, 'medium' => 12, 'high' => 12, 'critical' => 12],
+        ],
+    ];
+
+    /**
+     * A wizard starting point as root category key => level => months, with a row for the general key '*' and one for
+     * each given root key (roots without their own values take the '*' row).
+     *
+     * @param list<string> $rootKeys Root category keys of the installation
+     * @return array<string, array<string, int>>
+     * @throws \InvalidArgumentException for an unknown preset name
+     */
+    public static function preset(string $name, array $rootKeys = []): array
+    {
+        if (!isset(self::PRESETS[$name])) {
+            throw new \InvalidArgumentException('Unknown review policy preset: ' . $name);
+        }
+        $base = self::PRESETS[$name];
+        $out = [];
+        foreach (array_unique(array_merge(array_keys($base), $rootKeys, ['*'])) as $key) {
+            $out[$key] = $base[$key] ?? $base['*'];
+        }
+        return $out;
+    }
+
     /**
      * Starter months for a root category key and level; unknown roots use the '*' row.
      */

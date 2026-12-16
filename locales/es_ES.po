@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 05:14+0000\n"
+"POT-Creation-Date: 2026-12-16 05:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -58,6 +58,18 @@ msgstr "Foto de %1$s tomada (%2$d riesgos)."
 #: front/review.form.php:28
 msgid "Review recorded."
 msgstr "Revisión registrada."
+
+#: front/reviewpolicy.form.php:40
+msgid "Unknown starting point."
+msgstr "Punto de partida desconocido."
+
+#: front/reviewpolicy.form.php:49
+msgid ""
+"Review dates brought forward: %1$d. Risks left as they were (you cannot update them or they were already up to date):"
+" %2$d."
+msgstr ""
+"Fechas de revisión adelantadas: %1$d. Riesgos que quedaron como estaban (no se pueden actualizar o ya estaban al "
+"día): %2$d."
 
 #: front/risklibrary.php:25 templates/dashboard.html.twig:84 templates/risk_form.html.twig:35
 #: templates/risk_library.html.twig:17
@@ -649,7 +661,7 @@ msgstr "Apetito de riesgo (nivel residual máximo deseado)"
 msgid "Risk tolerance (maximum acceptable residual level)"
 msgstr "Tolerancia (nivel residual máximo admisible)"
 
-#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:56
+#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:105
 msgid "Appetite statement"
 msgstr "Declaración de apetito"
 
@@ -657,11 +669,11 @@ msgstr "Declaración de apetito"
 msgid "Inherited from parent category"
 msgstr "Hereda de la categoría superior"
 
-#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:55
+#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:104
 msgid "Appetite"
 msgstr "Apetito"
 
-#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:55
+#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:104
 msgid "Tolerance"
 msgstr "Tolerancia"
 
@@ -747,129 +759,173 @@ msgstr "Riesgos de proveedores"
 msgid "Integrated risk map"
 msgstr "Mapa integral de riesgos"
 
-#: src/Dashboard.php:321
+#: src/Dashboard.php:322
 msgid "Define the economic impact criteria of the company"
 msgstr "Definir los criterios de impacto económico de la empresa"
 
-#: src/Dashboard.php:322
+#: src/Dashboard.php:323
 msgid "Review the risk appetite and tolerance of each category"
 msgstr "Revisar el apetito y la tolerancia de cada categoría"
 
-#: src/Dashboard.php:323
+#: src/Dashboard.php:324
+msgid "Set the review policy: how often each type of risk is reviewed"
+msgstr "Definir la política de revisión: cada cuánto se revisa cada tipo de riesgo"
+
+#: src/Dashboard.php:325
 msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr "Asignar los perfiles ERM a las personas (dueños, comité, gestor)"
 
-#: src/Dashboard.php:324
+#: src/Dashboard.php:326
 #, python-format
 msgid "Register the first %d risks (wizard or library)"
 msgstr "Registrar los primeros %d riesgos (asistente o biblioteca)"
 
-#: src/Dashboard.php:325
+#: src/Dashboard.php:327
 #, python-format
 msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr "Evaluar el riesgo inherente y residual de al menos el 80% de los riesgos"
 
-#: src/Dashboard.php:326
+#: src/Dashboard.php:328
 msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr "Definir indicadores clave de riesgo (KRI) para los riesgos principales"
 
-#: src/Dashboard.php:327
+#: src/Dashboard.php:329
 msgid "Record the first risk review"
 msgstr "Registrar la primera revisión de un riesgo"
-
-#: src/Dashboard.php:328
-msgid "Take the first quarterly snapshot and download the Board report"
-msgstr "Tomar la primera foto trimestral y descargar el informe de Directorio"
-
-#: src/Dashboard.php:329
-msgid "Enable GLPI e-mail notifications so that people receive the alerts"
-msgstr "Activar las notificaciones por correo de GLPI para que las personas reciban los avisos"
 
 #: src/Dashboard.php:33 src/Risk_Item.php:154
 msgid "Corporate risks"
 msgstr "Riesgos corporativos"
 
-#: src/Dashboard.php:373 src/Dashboard.php:508
+#: src/Dashboard.php:330
+msgid "Take the first quarterly snapshot and download the Board report"
+msgstr "Tomar la primera foto trimestral y descargar el informe de Directorio"
+
+#: src/Dashboard.php:331
+msgid "Enable GLPI e-mail notifications so that people receive the alerts"
+msgstr "Activar las notificaciones por correo de GLPI para que las personas reciban los avisos"
+
+#: src/Dashboard.php:375 src/Dashboard.php:510
 msgid "Uncategorized"
 msgstr "Sin categoría"
 
-#: src/Dashboard.php:498 src/Notifier.php:173
+#: src/Dashboard.php:500 src/Notifier.php:173
 #, python-format
 msgid "Residual level: %s"
 msgstr "Nivel residual: %s"
 
-#: src/Dashboard.php:502
+#: src/Dashboard.php:504
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr "Inherente: probabilidad %1$s × impacto %2$s"
 
-#: src/Dashboard.php:502
+#: src/Dashboard.php:504
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr "Residual: probabilidad %1$s × impacto %2$s"
 
-#: src/Dashboard.php:508
+#: src/Dashboard.php:510
 #, python-format
 msgid "Category: %s"
 msgstr "Categoría: %s"
 
-#: src/Dashboard.php:511 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
+#: src/Dashboard.php:513 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
 #: templates/risk_wizard.html.twig:22
 #, python-format
 msgid "Entity: %s"
 msgstr "Entidad: %s"
 
-#: src/Dashboard.php:515 src/Scale.php:252
+#: src/Dashboard.php:517 src/Scale.php:252
 msgid "Above tolerance"
 msgstr "Sobre la tolerancia"
 
-#: src/Dashboard.php:516 src/Scale.php:255
+#: src/Dashboard.php:518 src/Scale.php:255
 msgid "Above appetite"
 msgstr "Sobre el apetito"
 
-#: src/Dashboard.php:517 templates/dashboard.html.twig:172
+#: src/Dashboard.php:519 templates/dashboard.html.twig:172
 msgid "Outside appetite"
 msgstr "Fuera del apetito"
 
-#: src/Dashboard.php:521 templates/dashboard.html.twig:172
+#: src/Dashboard.php:523 templates/dashboard.html.twig:172
 msgid "With overdue actions"
 msgstr "Con acciones vencidas"
 
-#: src/Dashboard.php:524 templates/dashboard.html.twig:173
+#: src/Dashboard.php:526 templates/dashboard.html.twig:173
 msgid "With KRIs in alert"
 msgstr "Con KRI en alerta"
 
-#: src/Dashboard.php:527
+#: src/Dashboard.php:529
 msgid "Underestimated according to loss history"
 msgstr "Subestimados según el historial de pérdidas"
 
-#: src/Dashboard.php:530
+#: src/Dashboard.php:532
 msgid "Treatment not effective or without plan"
 msgstr "Tratamiento ineficaz o sin plan"
 
-#: src/Dashboard.php:533 templates/dashboard.html.twig:126
+#: src/Dashboard.php:535 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr "Con sugerencias de calidad"
 
-#: src/Dashboard.php:536
+#: src/Dashboard.php:538
 msgid "Without a current review date"
 msgstr "Sin fecha de revisión vigente"
 
-#: src/Dashboard.php:539
+#: src/Dashboard.php:541
 msgid "Acceptance expired or expiring"
 msgstr "Aceptación vencida o por vencer"
 
-#: src/EntityConfig.php:275
+#: src/EntityConfig.php:147
+msgid "This entity"
+msgstr "Esta entidad"
+
+#: src/EntityConfig.php:147 templates/entity_config.html.twig:116
+msgid "Inherited"
+msgstr "Heredado"
+
+#: src/EntityConfig.php:147
+msgid "Starter value"
+msgstr "Valor inicial"
+
+#: src/EntityConfig.php:163
+msgid "Standard (starter values)"
+msgstr "Estándar (valores iniciales)"
+
+#: src/EntityConfig.php:164
+msgid "Demanding (half the time)"
+msgstr "Exigente (la mitad del tiempo)"
+
+#: src/EntityConfig.php:165
+msgid "Annual (everything once a year)"
+msgstr "Anual (todo una vez al año)"
+
+#: src/EntityConfig.php:323
+msgid "You are not allowed to change the ERM settings of this entity."
+msgstr "No se permite cambiar la configuración ERM de esta entidad."
+
+#: src/EntityConfig.php:334
 #, python-format
 msgid "Invalid amount for impact \"%s\"."
 msgstr "Importe inválido para el impacto \"%s\"."
 
-#: src/EntityConfig.php:280
+#: src/EntityConfig.php:339
 msgid "The minimum amounts must increase with the impact level."
 msgstr "Los importes mínimos deben crecer con el nivel de impacto."
 
-#: src/EntityConfig.php:306
+#: src/EntityConfig.php:370
 #, python-format
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr "Se modificó el apetito de riesgo ERM de la categoría \"%s\""
+
+#: src/EntityConfig.php:426
+msgid "The number of days for events must be a whole number from %1$d to %2$d."
+msgstr "La cantidad de días para los eventos debe ser un número entero entre %1$d y %2$d."
+
+#: src/EntityConfig.php:429 src/ReviewPolicyConfig.php:173
+msgid "General"
+msgstr "General"
+
+#: src/EntityConfig.php:431
+msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
 
 #: src/EntityConfig.php:46
 msgid "ERM settings"
@@ -913,8 +969,8 @@ msgid "Net loss"
 msgstr "Pérdida neta"
 
 #: src/Event.php:178 src/Methodology.php:110 src/Risk.php:410 templates/dashboard.html.twig:221
-#: templates/entity_config.html.twig:54 templates/event_form.html.twig:32 templates/myspace.html.twig:96
-#: templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: templates/entity_config.html.twig:67 templates/entity_config.html.twig:103 templates/event_form.html.twig:32
+#: templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr "Categoría"
 
@@ -1834,10 +1890,6 @@ msgstr "Propuesto para cierre"
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr "Se modificó la política de revisión ERM de la categoría \"%1$s\", nivel %2$s"
 
-#: src/ReviewPolicyConfig.php:173
-msgid "General"
-msgstr "General"
-
 #: src/ReviewPolicyConfig.php:189
 msgid "ERM days for events to bring a review forward changed"
 msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
@@ -1846,6 +1898,14 @@ msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
 #, python-format
 msgid "Next review brought forward to %s: %s"
 msgstr "Próxima revisión adelantada al %s: %s"
+
+#: src/ReviewPolicyConfig.php:333
+msgid "review policy applied to the risks beyond it"
+msgstr "política de revisión aplicada a los riesgos que la superaban"
+
+#: src/ReviewPolicyConfig.php:356
+msgid "General (categories without their own value)"
+msgstr "General (categorías sin valor propio)"
 
 #: src/Rights.php:200
 msgid "You cannot move this item to an entity you have no access to."
@@ -2363,7 +2423,7 @@ msgstr "Objetivo"
 msgid "%1$d of %2$d actions closed"
 msgstr "%1$d de %2$d acciones cerradas"
 
-#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:82 templates/myspace.html.twig:56
+#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:131 templates/myspace.html.twig:56
 msgid "Save"
 msgstr "Guardar"
 
@@ -2941,6 +3001,61 @@ msgstr "Suma de la pérdida esperada anual de cada riesgo según su evaluación"
 msgid "Expected annual loss"
 msgstr "Pérdida esperada anual"
 
+#: templates/entity_config.html.twig:103
+msgid "Default"
+msgstr "Por defecto"
+
+#: templates/entity_config.html.twig:105
+msgid "Effective"
+msgstr "Vigente"
+
+#: templates/entity_config.html.twig:137
+msgid "Step 3: review dates beyond the policy"
+msgstr "Paso 3: fechas de revisión más allá de la política"
+
+#: templates/entity_config.html.twig:140
+msgid "Save a review policy first: the preview compares the review dates of the active risks with it."
+msgstr ""
+"Primero hay que guardar una política de revisión: la vista previa compara con ella las fechas de revisión de los "
+"riesgos activos."
+
+#: templates/entity_config.html.twig:142
+msgid "No active risk has a review date beyond this policy."
+msgstr "Ningún riesgo activo tiene una fecha de revisión más allá de esta política."
+
+#: templates/entity_config.html.twig:144
+#, python-format
+msgid "%d active risks have a review date beyond this policy."
+msgstr "%d riesgos activos tienen una fecha de revisión más allá de esta política."
+
+#: templates/entity_config.html.twig:145
+msgid ""
+"Bringing the dates forward moves each of them to today plus the months of its policy. Dates are never moved later, "
+"and each change is recorded in the history of the risk."
+msgstr ""
+"Adelantar las fechas lleva cada una a hoy más los meses de su política. Nunca se atrasa una fecha, y cada cambio "
+"queda registrado en el historial del riesgo."
+
+#: templates/entity_config.html.twig:150
+msgid "Bring those dates forward"
+msgstr "Adelantar esas fechas"
+
+#: templates/entity_config.html.twig:158
+msgid ""
+"Please confirm: %1$d review dates would be brought forward and %2$d risks would be left as they are because you "
+"cannot update them."
+msgstr ""
+"Se pide confirmar: se adelantarían %1$d fechas de revisión y %2$d riesgos quedarían como están porque no se pueden "
+"actualizar."
+
+#: templates/entity_config.html.twig:159
+msgid "Confirm and bring forward"
+msgstr "Confirmar y adelantar"
+
+#: templates/entity_config.html.twig:160
+msgid "Cancel"
+msgstr "Cancelar"
+
 #: templates/entity_config.html.twig:19
 msgid "Risk numbering"
 msgstr "Numeración de riesgos"
@@ -2979,28 +3094,57 @@ msgid "from"
 msgstr "desde"
 
 #: templates/entity_config.html.twig:47
+msgid "Review policy"
+msgstr "Política de revisión"
+
+#: templates/entity_config.html.twig:49
+msgid ""
+"How often each type of risk must be reviewed, by risk level. Leave a cell empty to inherit the value of the parent "
+"entity or the starter value. The review date of each risk is set from these months."
+msgstr ""
+"Cada cuánto debe revisarse cada tipo de riesgo, según su nivel. Una celda vacía hereda el valor de la entidad "
+"superior o el valor inicial. La fecha de revisión de cada riesgo se calcula con estos meses."
+
+#: templates/entity_config.html.twig:52
+msgid "Step 1: choose a starting point"
+msgstr "Paso 1: elegir un punto de partida"
+
+#: templates/entity_config.html.twig:53
+msgid "A starting point only fills the table below; nothing changes until you press Save."
+msgstr "Un punto de partida solo completa la tabla de abajo; nada cambia hasta guardar."
+
+#: templates/entity_config.html.twig:55
+#, python-format
+msgid "Starting point loaded in the table: %s. Adjust it if needed and press Save."
+msgstr "Punto de partida cargado en la tabla: %s. Se puede ajustar y luego guardar."
+
+#: templates/entity_config.html.twig:62
+msgid "Step 2: adjust the months between reviews"
+msgstr "Paso 2: ajustar los meses entre revisiones"
+
+#: templates/entity_config.html.twig:87
+msgid "Days for events to bring a review forward"
+msgstr "Días para que un evento adelante una revisión"
+
+#: templates/entity_config.html.twig:91
+msgid ""
+"A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. "
+"Leave empty to inherit."
+msgstr ""
+"Una pérdida o casi pérdida vinculada a un riesgo adelanta su próxima revisión si ocurrió dentro de esta cantidad de "
+"días. Vacío hereda el valor."
+
+#: templates/entity_config.html.twig:96
 msgid "Risk appetite of this entity"
 msgstr "Apetito de riesgo de esta entidad"
 
-#: templates/entity_config.html.twig:49
+#: templates/entity_config.html.twig:98
 msgid ""
 "Override the appetite and tolerance of each category for this entity (and its sub-entities). Empty values are "
 "inherited from the parent entity or from the category defaults."
 msgstr ""
 "Ajusta el apetito y la tolerancia de cada categoría para esta entidad (y sus sub-entidades). Los valores vacíos se "
 "heredan de la entidad superior o de los valores por defecto de la categoría."
-
-#: templates/entity_config.html.twig:54
-msgid "Default"
-msgstr "Por defecto"
-
-#: templates/entity_config.html.twig:56
-msgid "Effective"
-msgstr "Vigente"
-
-#: templates/entity_config.html.twig:67
-msgid "Inherited"
-msgstr "Heredado"
 
 #: templates/event_form.html.twig:21
 #, python-format

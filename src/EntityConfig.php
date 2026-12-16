@@ -99,6 +99,7 @@ class EntityConfig extends CommonDBTM
                              'effective' => $effective[$lvl] !== null ? Scale::money($effective[$lvl]) : ''];
         }
         TemplateRenderer::getInstance()->display('@erm/entity_config.html.twig', [
+            'policy'     => self::policyScreen($entityId),
             'thresholds' => $thresholds,
             'inherited_thresholds' => !array_filter($own, fn($v) => $v !== null) && array_filter($effective, fn($v) => $v !== null),
             'entity_id'  => $entityId,
@@ -110,6 +111,59 @@ class EntityConfig extends CommonDBTM
             'action'     => plugin_erm_url('front/entityconfig.form.php'),
         ]);
         return true;
+    }
+
+    /**
+     * Everything the review policy section needs, ready to show (the template holds no logic). One-shot screen
+     * state set by front/reviewpolicy.form.php (a chosen starting point, a bring-forward waiting for confirmation)
+     * is read and cleared here.
+     *
+     * @return array<string,mixed>
+     */
+    private static function policyScreen(int $entityId): array
+    {
+        $state = $_SESSION['erm_review_policy_ui'][$entityId] ?? [];
+        unset($_SESSION['erm_review_policy_ui'][$entityId]);
+
+        $presetLabels = self::presetLabels();
+        $pendingName = (string) ($state['preset'] ?? '');
+        $pending = null;
+        if (isset($presetLabels[$pendingName])) {
+            $pending = ReviewPolicyConfig::presetCells($pendingName);
+        }
+        $config = new self();
+        $ownDays = $config->getFromDBByCrit(['entities_id' => $entityId]) && $config->fields['event_review_days'] !== null
+            ? (string) (int) $config->fields['event_review_days'] : '';
+        $preview = ReviewPolicyConfig::previewBeyond($entityId);
+        $confirm = null;
+        if (!empty($state['confirm']) && $preview['count'] > 0) {
+            $dry = ReviewPolicyConfig::applyBringForward($entityId);
+            $confirm = ['moved' => $dry['moved'], 'skipped' => $dry['skipped']];
+        }
+        return [
+            'rows'          => ReviewPolicyConfig::matrixView($entityId, $pending),
+            'levels'        => Scale::levels(),
+            'level_keys'    => ReviewPolicy::LEVELS,
+            'origins'       => ['own' => __('This entity', 'erm'), 'inherited' => __('Inherited', 'erm'), 'starter' => __('Starter value', 'erm')],
+            'presets'       => $presetLabels,
+            'pending'       => $pending !== null ? $presetLabels[$pendingName] : '',
+            'event_days'    => $ownDays,
+            'event_days_eff' => ReviewPolicyConfig::eventDays($entityId),
+            'has_policy'    => ReviewPolicyConfig::hasPolicy($entityId),
+            'preview_count' => $preview['count'],
+            'confirm'       => $confirm,
+            'action'        => plugin_erm_url('front/reviewpolicy.form.php'),
+        ];
+    }
+
+    /** @return array<string,string> wizard starting point key => label */
+    public static function presetLabels(): array
+    {
+        return [
+            'standard'  => __('Standard (starter values)', 'erm'),
+            'demanding' => __('Demanding (half the time)', 'erm'),
+            'annual'    => __('Annual (everything once a year)', 'erm'),
+        ];
     }
 
     /**
@@ -264,6 +318,11 @@ class EntityConfig extends CommonDBTM
     public static function saveFromForm(int $entityId, array $post): void
     {
         global $DB;
+        // The screens check this too; the check here protects every other caller
+        if (!Session::haveRight(self::$rightname, UPDATE) || !Session::haveAccessToEntity($entityId)) {
+            Session::addMessageAfterRedirect(__('You are not allowed to change the ERM settings of this entity.', 'erm'), false, ERROR);
+            return;
+        }
         $prefix = trim((string) ($post['code_prefix'] ?? ''));
         $prefix = $prefix === '' ? '' : Numbering::normalizePrefix($prefix);
         $values = ['code_prefix' => $prefix];
@@ -283,6 +342,11 @@ class EntityConfig extends CommonDBTM
                 $previous = (float) $amount;
             }
             $values["impact_{$lvl}"] = $amount;
+        }
+        if (isset($post['policy']) || array_key_exists('event_review_days', $post)) {
+            if (!self::savePolicyFromForm($entityId, $post)) {
+                return;
+            }
         }
         $config = new self();
         if ($config->getFromDBByCrit(['entities_id' => $entityId])) {
@@ -314,5 +378,61 @@ class EntityConfig extends CommonDBTM
             }
         }
         self::resetCache();
+    }
+
+    /**
+     * Saves the review policy part of the form. Anything invalid is reported and nothing is saved.
+     *
+     * @param array<string,mixed> $post
+     * @return bool false when the values were rejected
+     */
+    private static function savePolicyFromForm(int $entityId, array $post): bool
+    {
+        $cells = [];
+        foreach ((array) ($post['policy'] ?? []) as $categoryId => $levels) {
+            // Only the general row (0) and existing categories
+            if ((int) $categoryId === 0 || isset(self::categories()[(int) $categoryId])) {
+                $cells[(int) $categoryId] = $levels;
+            }
+        }
+        $rawDays = $post['event_review_days'] ?? '';
+        $errors = [];
+        $days = null;
+        if (is_string($rawDays) && trim($rawDays) === '') {
+            $days = null;
+        } elseif (ReviewPolicy::validDays($rawDays) !== null) {
+            $days = ReviewPolicy::validDays($rawDays);
+        } else {
+            $errors[] = ['code' => 'invalid_days', 'cell' => null];
+        }
+        if ($errors === []) {
+            $result = ReviewPolicyConfig::saveMatrix($entityId, $cells, $days);
+            $errors = $result['errors'];
+        }
+        foreach ($errors as $error) {
+            Session::addMessageAfterRedirect(self::policyErrorText($error), false, ERROR);
+        }
+        return $errors === [];
+    }
+
+    /**
+     * Text for an error code of the review policy.
+     *
+     * @param array{code:string, cell:?string} $error
+     */
+    private static function policyErrorText(array $error): string
+    {
+        if ($error['code'] === 'invalid_days') {
+            return sprintf(__('The number of days for events must be a whole number from %1$d to %2$d.', 'erm'), 1, 365);
+        }
+        [$categoryId, $level] = array_pad(explode('.', (string) $error['cell'], 2), 2, '');
+        $name = (int) $categoryId === 0 ? __('General', 'erm') : (self::categories()[(int) $categoryId]['name'] ?? $categoryId);
+        return sprintf(
+            __('The months between reviews must be a whole number from %1$d to %2$d (category "%3$s", level %4$s).', 'erm'),
+            ReviewPolicy::MIN_MONTHS,
+            ReviewPolicy::MAX_MONTHS,
+            $name,
+            Scale::levels()[$level] ?? $level
+        );
     }
 }

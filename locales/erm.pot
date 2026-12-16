@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 05:14+0000\n"
+"POT-Creation-Date: 2026-12-16 05:23+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -51,6 +51,14 @@ msgstr ""
 
 #: front/review.form.php:28
 msgid "Review recorded."
+msgstr ""
+
+#: front/reviewpolicy.form.php:40
+msgid "Unknown starting point."
+msgstr ""
+
+#: front/reviewpolicy.form.php:49
+msgid "Review dates brought forward: %1$d. Risks left as they were (you cannot update them or they were already up to date): %2$d."
 msgstr ""
 
 #: front/risklibrary.php:25 templates/dashboard.html.twig:84 templates/risk_form.html.twig:35 templates/risk_library.html.twig:17
@@ -617,7 +625,7 @@ msgstr ""
 msgid "Risk tolerance (maximum acceptable residual level)"
 msgstr ""
 
-#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:56
+#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:105
 msgid "Appetite statement"
 msgstr ""
 
@@ -625,11 +633,11 @@ msgstr ""
 msgid "Inherited from parent category"
 msgstr ""
 
-#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:55
+#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:104
 msgid "Appetite"
 msgstr ""
 
-#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:55
+#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:104
 msgid "Tolerance"
 msgstr ""
 
@@ -711,120 +719,164 @@ msgstr ""
 msgid "Integrated risk map"
 msgstr ""
 
-#: src/Dashboard.php:321
+#: src/Dashboard.php:322
 msgid "Define the economic impact criteria of the company"
 msgstr ""
 
-#: src/Dashboard.php:322
+#: src/Dashboard.php:323
 msgid "Review the risk appetite and tolerance of each category"
 msgstr ""
 
-#: src/Dashboard.php:323
-msgid "Assign the ERM profiles to the people (owners, committee, manager)"
-msgstr ""
-
 #: src/Dashboard.php:324
-msgid "Register the first %d risks (wizard or library)"
+msgid "Set the review policy: how often each type of risk is reviewed"
 msgstr ""
 
 #: src/Dashboard.php:325
-msgid "Assess the inherent and residual risk of at least 80% of the risks"
+msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr ""
 
 #: src/Dashboard.php:326
-msgid "Define key risk indicators (KRIs) for the main risks"
+msgid "Register the first %d risks (wizard or library)"
 msgstr ""
 
 #: src/Dashboard.php:327
-msgid "Record the first risk review"
+msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr ""
 
 #: src/Dashboard.php:328
-msgid "Take the first quarterly snapshot and download the Board report"
+msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr ""
 
 #: src/Dashboard.php:329
-msgid "Enable GLPI e-mail notifications so that people receive the alerts"
+msgid "Record the first risk review"
 msgstr ""
 
 #: src/Dashboard.php:33 src/Risk_Item.php:154
 msgid "Corporate risks"
 msgstr ""
 
-#: src/Dashboard.php:373 src/Dashboard.php:508
+#: src/Dashboard.php:330
+msgid "Take the first quarterly snapshot and download the Board report"
+msgstr ""
+
+#: src/Dashboard.php:331
+msgid "Enable GLPI e-mail notifications so that people receive the alerts"
+msgstr ""
+
+#: src/Dashboard.php:375 src/Dashboard.php:510
 msgid "Uncategorized"
 msgstr ""
 
-#: src/Dashboard.php:498 src/Notifier.php:173
+#: src/Dashboard.php:500 src/Notifier.php:173
 msgid "Residual level: %s"
 msgstr ""
 
-#: src/Dashboard.php:502
+#: src/Dashboard.php:504
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:502
+#: src/Dashboard.php:504
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:508
+#: src/Dashboard.php:510
 msgid "Category: %s"
 msgstr ""
 
-#: src/Dashboard.php:511 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
+#: src/Dashboard.php:513 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
 msgid "Entity: %s"
 msgstr ""
 
-#: src/Dashboard.php:515 src/Scale.php:252
+#: src/Dashboard.php:517 src/Scale.php:252
 msgid "Above tolerance"
 msgstr ""
 
-#: src/Dashboard.php:516 src/Scale.php:255
+#: src/Dashboard.php:518 src/Scale.php:255
 msgid "Above appetite"
 msgstr ""
 
-#: src/Dashboard.php:517 templates/dashboard.html.twig:172
+#: src/Dashboard.php:519 templates/dashboard.html.twig:172
 msgid "Outside appetite"
 msgstr ""
 
-#: src/Dashboard.php:521 templates/dashboard.html.twig:172
+#: src/Dashboard.php:523 templates/dashboard.html.twig:172
 msgid "With overdue actions"
 msgstr ""
 
-#: src/Dashboard.php:524 templates/dashboard.html.twig:173
+#: src/Dashboard.php:526 templates/dashboard.html.twig:173
 msgid "With KRIs in alert"
 msgstr ""
 
-#: src/Dashboard.php:527
+#: src/Dashboard.php:529
 msgid "Underestimated according to loss history"
 msgstr ""
 
-#: src/Dashboard.php:530
+#: src/Dashboard.php:532
 msgid "Treatment not effective or without plan"
 msgstr ""
 
-#: src/Dashboard.php:533 templates/dashboard.html.twig:126
+#: src/Dashboard.php:535 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr ""
 
-#: src/Dashboard.php:536
+#: src/Dashboard.php:538
 msgid "Without a current review date"
 msgstr ""
 
-#: src/Dashboard.php:539
+#: src/Dashboard.php:541
 msgid "Acceptance expired or expiring"
 msgstr ""
 
-#: src/EntityConfig.php:275
+#: src/EntityConfig.php:147
+msgid "This entity"
+msgstr ""
+
+#: src/EntityConfig.php:147 templates/entity_config.html.twig:116
+msgid "Inherited"
+msgstr ""
+
+#: src/EntityConfig.php:147
+msgid "Starter value"
+msgstr ""
+
+#: src/EntityConfig.php:163
+msgid "Standard (starter values)"
+msgstr ""
+
+#: src/EntityConfig.php:164
+msgid "Demanding (half the time)"
+msgstr ""
+
+#: src/EntityConfig.php:165
+msgid "Annual (everything once a year)"
+msgstr ""
+
+#: src/EntityConfig.php:323
+msgid "You are not allowed to change the ERM settings of this entity."
+msgstr ""
+
+#: src/EntityConfig.php:334
 msgid "Invalid amount for impact \"%s\"."
 msgstr ""
 
-#: src/EntityConfig.php:280
+#: src/EntityConfig.php:339
 msgid "The minimum amounts must increase with the impact level."
 msgstr ""
 
-#: src/EntityConfig.php:306
+#: src/EntityConfig.php:370
 msgid "ERM risk appetite changed for category \"%s\""
+msgstr ""
+
+#: src/EntityConfig.php:426
+msgid "The number of days for events must be a whole number from %1$d to %2$d."
+msgstr ""
+
+#: src/EntityConfig.php:429 src/ReviewPolicyConfig.php:173
+msgid "General"
+msgstr ""
+
+#: src/EntityConfig.php:431
+msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
 #: src/EntityConfig.php:46
@@ -867,7 +919,7 @@ msgstr ""
 msgid "Net loss"
 msgstr ""
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:410 templates/dashboard.html.twig:221 templates/entity_config.html.twig:54 templates/event_form.html.twig:32 templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:410 templates/dashboard.html.twig:221 templates/entity_config.html.twig:67 templates/entity_config.html.twig:103 templates/event_form.html.twig:32 templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr ""
 
@@ -1671,16 +1723,20 @@ msgstr ""
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:173
-msgid "General"
-msgstr ""
-
 #: src/ReviewPolicyConfig.php:189
 msgid "ERM days for events to bring a review forward changed"
 msgstr ""
 
 #: src/ReviewPolicyConfig.php:222
 msgid "Next review brought forward to %s: %s"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:333
+msgid "review policy applied to the risks beyond it"
+msgstr ""
+
+#: src/ReviewPolicyConfig.php:356
+msgid "General (categories without their own value)"
 msgstr ""
 
 #: src/Rights.php:200
@@ -2171,7 +2227,7 @@ msgstr ""
 msgid "%1$d of %2$d actions closed"
 msgstr ""
 
-#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:82 templates/myspace.html.twig:56
+#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:131 templates/myspace.html.twig:56
 msgid "Save"
 msgstr ""
 
@@ -2687,6 +2743,50 @@ msgstr ""
 msgid "Expected annual loss"
 msgstr ""
 
+#: templates/entity_config.html.twig:103
+msgid "Default"
+msgstr ""
+
+#: templates/entity_config.html.twig:105
+msgid "Effective"
+msgstr ""
+
+#: templates/entity_config.html.twig:137
+msgid "Step 3: review dates beyond the policy"
+msgstr ""
+
+#: templates/entity_config.html.twig:140
+msgid "Save a review policy first: the preview compares the review dates of the active risks with it."
+msgstr ""
+
+#: templates/entity_config.html.twig:142
+msgid "No active risk has a review date beyond this policy."
+msgstr ""
+
+#: templates/entity_config.html.twig:144
+msgid "%d active risks have a review date beyond this policy."
+msgstr ""
+
+#: templates/entity_config.html.twig:145
+msgid "Bringing the dates forward moves each of them to today plus the months of its policy. Dates are never moved later, and each change is recorded in the history of the risk."
+msgstr ""
+
+#: templates/entity_config.html.twig:150
+msgid "Bring those dates forward"
+msgstr ""
+
+#: templates/entity_config.html.twig:158
+msgid "Please confirm: %1$d review dates would be brought forward and %2$d risks would be left as they are because you cannot update them."
+msgstr ""
+
+#: templates/entity_config.html.twig:159
+msgid "Confirm and bring forward"
+msgstr ""
+
+#: templates/entity_config.html.twig:160
+msgid "Cancel"
+msgstr ""
+
 #: templates/entity_config.html.twig:19
 msgid "Risk numbering"
 msgstr ""
@@ -2716,23 +2816,43 @@ msgid "from"
 msgstr ""
 
 #: templates/entity_config.html.twig:47
-msgid "Risk appetite of this entity"
+msgid "Review policy"
 msgstr ""
 
 #: templates/entity_config.html.twig:49
+msgid "How often each type of risk must be reviewed, by risk level. Leave a cell empty to inherit the value of the parent entity or the starter value. The review date of each risk is set from these months."
+msgstr ""
+
+#: templates/entity_config.html.twig:52
+msgid "Step 1: choose a starting point"
+msgstr ""
+
+#: templates/entity_config.html.twig:53
+msgid "A starting point only fills the table below; nothing changes until you press Save."
+msgstr ""
+
+#: templates/entity_config.html.twig:55
+msgid "Starting point loaded in the table: %s. Adjust it if needed and press Save."
+msgstr ""
+
+#: templates/entity_config.html.twig:62
+msgid "Step 2: adjust the months between reviews"
+msgstr ""
+
+#: templates/entity_config.html.twig:87
+msgid "Days for events to bring a review forward"
+msgstr ""
+
+#: templates/entity_config.html.twig:91
+msgid "A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. Leave empty to inherit."
+msgstr ""
+
+#: templates/entity_config.html.twig:96
+msgid "Risk appetite of this entity"
+msgstr ""
+
+#: templates/entity_config.html.twig:98
 msgid "Override the appetite and tolerance of each category for this entity (and its sub-entities). Empty values are inherited from the parent entity or from the category defaults."
-msgstr ""
-
-#: templates/entity_config.html.twig:54
-msgid "Default"
-msgstr ""
-
-#: templates/entity_config.html.twig:56
-msgid "Effective"
-msgstr ""
-
-#: templates/entity_config.html.twig:67
-msgid "Inherited"
 msgstr ""
 
 #: templates/event_form.html.twig:21

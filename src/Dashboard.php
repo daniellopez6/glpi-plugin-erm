@@ -309,6 +309,7 @@ class Dashboard extends CommonGLPI
             'impact_criteria'        => (bool) array_filter(EntityConfig::impactThresholds($entityId), fn($v) => $v !== null),
             'root_categories'        => count($roots),
             'appetite_categories'    => $withAppetite,
+            'review_policy'          => ReviewPolicyConfig::hasPolicy($entityId),
             'role_profiles_assigned' => $assignedRoles >= 2,
             'risks'                  => count($risks),
             'assessed_risks'         => count(array_filter($risks, fn($r) => (int) $r['inherent_score'] > 0 && (int) $r['residual_score'] > 0)),
@@ -320,6 +321,7 @@ class Dashboard extends CommonGLPI
         $labels = [
             'impact_criteria' => [__('Define the economic impact criteria of the company', 'erm'), \Entity::getFormURLWithID($entityId) . '&forcetab=' . rawurlencode(EntityConfig::class . '$1')],
             'appetite'        => [__('Review the risk appetite and tolerance of each category', 'erm'), Category::getSearchURL()],
+            'review_policy'   => [__('Set the review policy: how often each type of risk is reviewed', 'erm'), \Entity::getFormURLWithID($entityId) . '&forcetab=' . rawurlencode(EntityConfig::class . '$1')],
             'profiles'        => [__('Assign the ERM profiles to the people (owners, committee, manager)', 'erm'), \User::getSearchURL()],
             'risks'           => [sprintf(__('Register the first %d risks (wizard or library)', 'erm'), Onboarding::MIN_RISKS), RiskWizard::getLibraryURL()],
             'assessed'        => [__('Assess the inherent and residual risk of at least 80% of the risks', 'erm'), self::drillURL(['quality' => 1])],
