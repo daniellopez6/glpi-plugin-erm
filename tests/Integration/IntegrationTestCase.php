@@ -1,0 +1,113 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * ERM - Enterprise Risk Management plugin for GLPI
+ * Copyright (C) 2026 daniellopez6
+ * https://github.com/daniellopez6/glpi-plugin-erm
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Erm\Tests\Integration;
+
+use GlpiPlugin\Erm\Profile as ErmProfile;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Base class: every test runs in a transaction that is rolled back, with users created on the fly and a real GLPI
+ * session (profile rights, groups, entities) so that the access rules are exercised end to end.
+ */
+abstract class IntegrationTestCase extends TestCase
+{
+    private int $seq = 0;
+
+    protected function setUp(): void
+    {
+        global $DB;
+        $DB->beginTransaction();
+        $_SESSION = [];
+    }
+
+    protected function tearDown(): void
+    {
+        global $DB;
+        $DB->rollBack();
+        $_SESSION = [];
+    }
+
+    /** Profile id of an ERM role profile (manager, owner, treatment, committee, audit, ai). */
+    protected function roleProfile(string $key): int
+    {
+        global $DB;
+        $row = $DB->request(['SELECT' => 'id', 'FROM' => 'glpi_profiles',
+            'WHERE' => ['comment' => ['LIKE', '%' . ErmProfile::marker($key) . '%']], 'LIMIT' => 1])->current();
+        $this->assertNotNull($row, "role profile $key exists after installation");
+        return (int) $row['id'];
+    }
+
+    /** Creates a user with a profile on the root entity (recursive) and returns its id. */
+    protected function createUser(string $role): int
+    {
+        global $DB;
+        $name = 'it-' . $role . '-' . (++$this->seq) . '-' . bin2hex(random_bytes(3));
+        $DB->insert('glpi_users', ['name' => $name, 'is_active' => 1, 'authtype' => 1]);
+        $uid = (int) $DB->insertId();
+        $DB->insert('glpi_profiles_users', ['users_id' => $uid, 'profiles_id' => $this->roleProfile($role),
+            'entities_id' => 0, 'is_recursive' => 1, 'is_dynamic' => 0]);
+        return $uid;
+    }
+
+    protected function createGroup(array $memberIds): int
+    {
+        global $DB;
+        $DB->insert('glpi_groups', ['name' => 'it-group-' . (++$this->seq), 'entities_id' => 0, 'is_recursive' => 1]);
+        $gid = (int) $DB->insertId();
+        foreach ($memberIds as $uid) {
+            $DB->insert('glpi_groups_users', ['users_id' => $uid, 'groups_id' => $gid]);
+        }
+        return $gid;
+    }
+
+    /** Logs in with the first profile of the user (or the given one), the way a login does. */
+    protected function loginAs(int $uid, ?int $profileId = null): void
+    {
+        $user = new \User();
+        $user->getFromDB($uid);
+        $_SESSION = [];
+        $_SESSION['glpiID'] = $uid;
+        $_SESSION['glpiname'] = $user->fields['name'];
+        $_SESSION['glpiactive'] = 1;
+        $_SESSION['glpi_use_mode'] = \Session::NORMAL_MODE;
+        $_SESSION['glpilanguage'] = 'en_GB';
+        \Session::initEntityProfiles($uid);
+        \Session::changeProfile($profileId ?? (int) array_key_first($_SESSION['glpiprofiles']));
+        \Session::loadGroups();
+    }
+
+    /** The default administrator of a GLPI installation (user "glpi", profile Super-Admin). */
+    protected function loginAsSuperAdmin(): void
+    {
+        $this->loginAs(2, 4);
+    }
+
+    protected function categoryId(): int
+    {
+        global $DB;
+        return (int) $DB->request(['SELECT' => 'id', 'FROM' => 'glpi_plugin_erm_categories', 'LIMIT' => 1])->current()['id'];
+    }
+
+    /** Messages queued for the user since the last call (errors and warnings of a rejected change). */
+    protected function messages(): string
+    {
+        $m = json_encode($_SESSION['MESSAGE_AFTER_REDIRECT'] ?? []);
+        $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
+        return (string) $m;
+    }
+}
