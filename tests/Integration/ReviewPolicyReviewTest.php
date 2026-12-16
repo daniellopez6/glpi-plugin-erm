@@ -74,6 +74,13 @@ final class ReviewPolicyReviewTest extends IntegrationTestCase
         return $id;
     }
 
+    private function loadRisk(int $riskId): Risk
+    {
+        $risk = new Risk();
+        $this->assertTrue($risk->getFromDB($riskId));
+        return $risk;
+    }
+
     private function day(?string $value): ?string
     {
         return $value === null ? null : substr((string) $value, 0, 10);
@@ -108,6 +115,9 @@ final class ReviewPolicyReviewTest extends IntegrationTestCase
         $id = $this->review($riskId, ['review_date' => '2030-01-31']);
         $this->assertSame('2030-04-30', $this->day($this->row(Review::getTable(), $id)['next_review_date']));
         $this->assertSame('2030-04-30', $this->day($this->row(Risk::getTable(), $riskId)['review_date']));
+
+        // The default shown on the form comes from the same policy (financial + high = 3 months from today)
+        $this->assertSame(ReviewPolicy::nextDate(date('Y-m-d'), 3), Review::suggestedNextDate($this->loadRisk($riskId)));
     }
 
     public function testEmptyNextDateUsesThePolicyInsteadOfKeepingTheOldOne(): void
@@ -134,6 +144,6 @@ final class ReviewPolicyReviewTest extends IntegrationTestCase
         // No level: nothing is computed and the risk keeps its date
         $this->assertNull($this->row(Review::getTable(), $id)['next_review_date']);
         $this->assertSame('2040-01-01', $this->day($this->row(Risk::getTable(), $riskId)['review_date']));
-        $this->assertSame(date('Y-m-d', strtotime('+12 months')), Review::suggestedNextDate(new Risk()));
+        $this->assertSame(date('Y-m-d', strtotime('+12 months')), Review::suggestedNextDate($this->loadRisk($riskId)));
     }
 }
