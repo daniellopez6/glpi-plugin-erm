@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 21:37+0000\n"
+"POT-Creation-Date: 2026-12-16 21:53+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -69,23 +69,23 @@ msgstr ""
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr ""
 
-#: hook.php:406 src/Category.php:243
+#: hook.php:413 src/Category.php:243
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr ""
 
-#: hook.php:592 hook.php:593 src/NotificationTargetRisk.php:129 src/Notifier.php:32
+#: hook.php:599 hook.php:600 src/NotificationTargetRisk.php:129 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr ""
 
-#: hook.php:597 hook.php:598 src/NotificationTargetRisk.php:43
+#: hook.php:604 hook.php:605 src/NotificationTargetRisk.php:43
 msgid "A corporate risk has been assigned to you"
 msgstr ""
 
-#: hook.php:602 hook.php:603 src/NotificationTargetRisk.php:45
+#: hook.php:609 hook.php:610 src/NotificationTargetRisk.php:45
 msgid "A treatment action of your risk has been completed"
 msgstr ""
 
-#: hook.php:607 hook.php:608 src/NotificationTargetRisk.php:44
+#: hook.php:614 hook.php:615 src/NotificationTargetRisk.php:44
 msgid "A treatment action has been assigned to you"
 msgstr ""
 
@@ -127,11 +127,11 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
-#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:424 templates/action_form.html.twig:26 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
+#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:468 templates/action_form.html.twig:26 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
 msgid "Status"
 msgstr ""
 
-#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:413 templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41 templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
+#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457 templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41 templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr ""
 
@@ -451,6 +451,18 @@ msgstr ""
 msgid "Provider and deployer"
 msgstr ""
 
+#: src/ApiSettings.php:53 src/EntityConfig.php:333
+msgid "You are not allowed to change the ERM settings of this entity."
+msgstr ""
+
+#: src/ApiSettings.php:62 tests/Integration/ApiAcceptanceTest.php:287
+msgid "Accepting risks through the API was allowed"
+msgstr ""
+
+#: src/ApiSettings.php:63 tests/Integration/ApiAcceptanceTest.php:288
+msgid "Accepting risks through the API was forbidden"
+msgstr ""
+
 #: src/Category.php:146
 msgid "Strategic"
 msgstr ""
@@ -625,7 +637,7 @@ msgstr ""
 msgid "Risk tolerance (maximum acceptable residual level)"
 msgstr ""
 
-#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:107
+#: src/Category.php:61 src/Category.php:79 src/Methodology.php:112 templates/entity_config.html.twig:120
 msgid "Appetite statement"
 msgstr ""
 
@@ -633,11 +645,11 @@ msgstr ""
 msgid "Inherited from parent category"
 msgstr ""
 
-#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:106
+#: src/Category.php:77 src/Methodology.php:111 templates/entity_config.html.twig:119
 msgid "Appetite"
 msgstr ""
 
-#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:106
+#: src/Category.php:78 src/Methodology.php:111 templates/entity_config.html.twig:119
 msgid "Tolerance"
 msgstr ""
 
@@ -831,55 +843,51 @@ msgstr ""
 msgid "Acceptance expired or expiring"
 msgstr ""
 
-#: src/EntityConfig.php:150
+#: src/EntityConfig.php:151
 msgid "This entity"
 msgstr ""
 
-#: src/EntityConfig.php:150 templates/entity_config.html.twig:118
+#: src/EntityConfig.php:151 templates/entity_config.html.twig:131
 msgid "Inherited"
 msgstr ""
 
-#: src/EntityConfig.php:150
+#: src/EntityConfig.php:151
 msgid "Starter value"
 msgstr ""
 
-#: src/EntityConfig.php:166
+#: src/EntityConfig.php:167
 msgid "Standard (starter values)"
 msgstr ""
 
-#: src/EntityConfig.php:167
+#: src/EntityConfig.php:168
 msgid "Demanding (half the time)"
 msgstr ""
 
-#: src/EntityConfig.php:168
+#: src/EntityConfig.php:169
 msgid "Annual (everything once a year)"
 msgstr ""
 
-#: src/EntityConfig.php:332
-msgid "You are not allowed to change the ERM settings of this entity."
-msgstr ""
-
-#: src/EntityConfig.php:343
+#: src/EntityConfig.php:344
 msgid "Invalid amount for impact \"%s\"."
 msgstr ""
 
-#: src/EntityConfig.php:348
+#: src/EntityConfig.php:349
 msgid "The minimum amounts must increase with the impact level."
 msgstr ""
 
-#: src/EntityConfig.php:379
+#: src/EntityConfig.php:387
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr ""
 
-#: src/EntityConfig.php:436
+#: src/EntityConfig.php:444
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/EntityConfig.php:439 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
+#: src/EntityConfig.php:447 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
 msgid "General"
 msgstr ""
 
-#: src/EntityConfig.php:442
+#: src/EntityConfig.php:450
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
@@ -923,7 +931,7 @@ msgstr ""
 msgid "Net loss"
 msgstr ""
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:416 templates/dashboard.html.twig:221 templates/entity_config.html.twig:69 templates/entity_config.html.twig:105 templates/event_form.html.twig:32 templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:460 templates/dashboard.html.twig:221 templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/event_form.html.twig:32 templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr ""
 
@@ -935,7 +943,7 @@ msgstr ""
 msgid "Root cause"
 msgstr ""
 
-#: src/Event.php:181 src/Risk.php:431
+#: src/Event.php:181 src/Risk.php:475
 msgid "Description"
 msgstr ""
 
@@ -1259,11 +1267,11 @@ msgstr ""
 msgid "My ERM workspace"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:415 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/items_tab.html.twig:23 templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
+#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:459 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/items_tab.html.twig:23 templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:162 src/Risk.php:420 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:162 src/Risk.php:464 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr ""
 
@@ -1359,7 +1367,7 @@ msgstr ""
 msgid "Linked ISMS control failed its last test"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:243 src/Risk.php:417 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
+#: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:243 src/Risk.php:461 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
 msgid "Risk owner"
 msgstr ""
 
@@ -1511,7 +1519,7 @@ msgstr ""
 msgid "Delete permanently"
 msgstr ""
 
-#: src/Profile.php:59 src/Risk.php:48
+#: src/Profile.php:59 src/Risk.php:50
 msgid "Corporate risk register"
 msgstr ""
 
@@ -1769,161 +1777,181 @@ msgstr ""
 msgid "You cannot move this item to an entity you have no access to."
 msgstr ""
 
-#: src/Risk.php:155
+#: src/Risk.php:157
 msgid "The risk must have a name."
 msgstr ""
 
-#: src/Risk.php:213
+#: src/Risk.php:220
+msgid "Accepting risks through the API is not allowed: it has to be done on screen."
+msgstr ""
+
+#: src/Risk.php:232
 msgid "The acceptance must be valid until a future date."
 msgstr ""
 
-#: src/Risk.php:228
+#: src/Risk.php:248
 msgid "The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again."
 msgstr ""
 
-#: src/Risk.php:237 src/Risk.php:262
+#: src/Risk.php:257 src/Risk.php:282
 msgid "The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties)."
 msgstr ""
 
-#: src/Risk.php:253
+#: src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr ""
 
-#: src/Risk.php:254
+#: src/Risk.php:274
 msgid "You are not allowed to revoke the acceptance of a risk."
 msgstr ""
 
-#: src/Risk.php:258
+#: src/Risk.php:278
 msgid "To accept the risk, the treatment decision must be \"Accept\"."
 msgstr ""
 
-#: src/Risk.php:302
+#: src/Risk.php:322
 msgid "The code %s is already used in this entity."
 msgstr ""
 
-#: src/Risk.php:336
+#: src/Risk.php:356
 msgid "A mitigated or transferred risk cannot be closed without a treatment plan."
 msgstr ""
 
-#: src/Risk.php:358 tests/Integration/ReviewPolicyTriggersTest.php:273 tests/Integration/ReviewPolicyTriggersTest.php:278
+#: src/Risk.php:382 tests/Integration/ReviewPolicyTriggersTest.php:273 tests/Integration/ReviewPolicyTriggersTest.php:278
 msgid "level increased"
 msgstr ""
 
-#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:302 tests/Integration/ReviewPolicyTriggersTest.php:310
+#: src/Risk.php:383 tests/Integration/ReviewPolicyTriggersTest.php:302 tests/Integration/ReviewPolicyTriggersTest.php:310
 msgid "first evaluation"
 msgstr ""
 
-#: src/Risk.php:38
+#: src/Risk.php:40
 msgid "Corporate risk"
 msgid_plural "Corporate risks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Risk.php:418
+#: src/Risk.php:414 tests/Integration/ApiAcceptanceTest.php:207
+msgid "Risk accepted via API"
+msgstr ""
+
+#: src/Risk.php:415
+msgid "Acceptance extended via API"
+msgstr ""
+
+#: src/Risk.php:416 tests/Integration/ApiAcceptanceTest.php:176
+msgid "Acceptance revoked automatically (change made via API)"
+msgstr ""
+
+#: src/Risk.php:417 tests/Integration/ApiAcceptanceTest.php:177 tests/Integration/ApiAcceptanceTest.php:186
+msgid "Acceptance revoked via API"
+msgstr ""
+
+#: src/Risk.php:462
 msgid "Group"
 msgstr ""
 
-#: src/Risk.php:419 templates/risk_form.html.twig:61
+#: src/Risk.php:463 templates/risk_form.html.twig:61
 msgid "Inherent level"
 msgstr ""
 
-#: src/Risk.php:421
+#: src/Risk.php:465
 msgid "Inherent score"
 msgstr ""
 
-#: src/Risk.php:422
+#: src/Risk.php:466
 msgid "Residual score"
 msgstr ""
 
-#: src/Risk.php:423 templates/aiassessment_form.html.twig:42
+#: src/Risk.php:467 templates/aiassessment_form.html.twig:42
 msgid "Treatment"
 msgstr ""
 
-#: src/Risk.php:425 templates/risk_form.html.twig:64
+#: src/Risk.php:469 templates/risk_form.html.twig:64
 msgid "Maximum economic impact"
 msgstr ""
 
-#: src/Risk.php:426 templates/risk_form.html.twig:63
+#: src/Risk.php:470 templates/risk_form.html.twig:63
 msgid "Minimum economic impact"
 msgstr ""
 
-#: src/Risk.php:427 templates/risk_form.html.twig:62
+#: src/Risk.php:471 templates/risk_form.html.twig:62
 msgid "Velocity"
 msgstr ""
 
-#: src/Risk.php:428 templates/risk_form.html.twig:79
+#: src/Risk.php:472 templates/risk_form.html.twig:79
 msgid "Trend"
 msgstr ""
 
-#: src/Risk.php:429 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
+#: src/Risk.php:473 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr ""
 
-#: src/Risk.php:430 templates/risk_form.html.twig:68
+#: src/Risk.php:474 templates/risk_form.html.twig:68
 msgid "Control effectiveness"
 msgstr ""
 
-#: src/Risk.php:472
+#: src/Risk.php:516
 msgid "valid until %s"
 msgstr ""
 
-#: src/Risk.php:474
+#: src/Risk.php:518
 msgid "Accepted by %1$s on %2$s"
 msgstr ""
 
-#: src/Risk.php:480
+#: src/Risk.php:524
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr ""
 
-#: src/Risk.php:483
+#: src/Risk.php:527
 msgid "Pending"
 msgstr ""
 
-#: src/Risk.php:485
+#: src/Risk.php:529
 msgid "It must be accepted by the Risk Committee or the Board. Can accept it: %s."
 msgstr ""
 
-#: src/Risk.php:486
+#: src/Risk.php:530
 msgid "It must be accepted by the Risk Committee or the Board, but nobody has the \"Accept risks\" right in this entity."
 msgstr ""
 
-#: src/Risk.php:495
+#: src/Risk.php:539
 msgid "Accountable for the treatment: %s (risk owner)"
 msgstr ""
 
-#: src/Risk.php:496
+#: src/Risk.php:540
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr ""
 
-#: src/Risk.php:505 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:549 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr ""
 
-#: src/Risk.php:506
+#: src/Risk.php:550
 msgid "no responsible"
 msgstr ""
 
-#: src/Risk.php:507
+#: src/Risk.php:551
 msgid "due %s"
 msgstr ""
 
-#: src/Risk.php:512
+#: src/Risk.php:556
 msgid "No actions yet: add them in the treatment plan."
 msgstr ""
 
-#: src/Risk.php:513
+#: src/Risk.php:557
 msgid "Open the treatment plan"
 msgstr ""
 
-#: src/Risk.php:572
+#: src/Risk.php:616
 msgid "%1$s from %2$s"
 msgstr ""
 
-#: src/Risk.php:575
+#: src/Risk.php:619
 msgid "Economic criteria of your company: %s."
 msgstr ""
 
-#: src/Risk.php:576
+#: src/Risk.php:620
 msgid "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a public incident can be \"Major\" even with a small loss."
 msgstr ""
 
@@ -2253,7 +2281,7 @@ msgstr ""
 msgid "%1$d of %2$d actions closed"
 msgstr ""
 
-#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:133 templates/myspace.html.twig:56
+#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146 templates/myspace.html.twig:56
 msgid "Save"
 msgstr ""
 
@@ -2769,51 +2797,63 @@ msgstr ""
 msgid "Expected annual loss"
 msgstr ""
 
-#: templates/entity_config.html.twig:100
+#: templates/entity_config.html.twig:104
+msgid "Allow accepting risks through the API"
+msgstr ""
+
+#: templates/entity_config.html.twig:106
+msgid "Any program or AI agent using a user with the right to accept risks will be able to accept them."
+msgstr ""
+
+#: templates/entity_config.html.twig:111
+msgid "Risk appetite of this entity"
+msgstr ""
+
+#: templates/entity_config.html.twig:113
 msgid "Override the appetite and tolerance of each category for this entity (and its sub-entities). Empty values are inherited from the parent entity or from the category defaults."
 msgstr ""
 
-#: templates/entity_config.html.twig:105
+#: templates/entity_config.html.twig:118
 msgid "Default"
 msgstr ""
 
-#: templates/entity_config.html.twig:107
+#: templates/entity_config.html.twig:120
 msgid "Effective"
 msgstr ""
 
-#: templates/entity_config.html.twig:139
+#: templates/entity_config.html.twig:152
 msgid "Step 3: review dates beyond the policy"
 msgstr ""
 
-#: templates/entity_config.html.twig:142
+#: templates/entity_config.html.twig:155
 msgid "Save a review policy first: the preview compares the review dates of the active risks with it."
 msgstr ""
 
-#: templates/entity_config.html.twig:144
+#: templates/entity_config.html.twig:157
 msgid "No active risk has a review date beyond this policy."
 msgstr ""
 
-#: templates/entity_config.html.twig:146
+#: templates/entity_config.html.twig:159
 msgid "%d active risks have a review date beyond this policy."
 msgstr ""
 
-#: templates/entity_config.html.twig:147
+#: templates/entity_config.html.twig:160
 msgid "Bringing the dates forward moves each of them to today plus the months of its policy. Dates are never moved later, and each change is recorded in the history of the risk."
 msgstr ""
 
-#: templates/entity_config.html.twig:152
+#: templates/entity_config.html.twig:165
 msgid "Bring those dates forward"
 msgstr ""
 
-#: templates/entity_config.html.twig:160
+#: templates/entity_config.html.twig:173
 msgid "Please confirm: %1$d review dates would be brought forward and %2$d risks would be left as they are because you cannot update them."
 msgstr ""
 
-#: templates/entity_config.html.twig:161
+#: templates/entity_config.html.twig:174
 msgid "Confirm and bring forward"
 msgstr ""
 
-#: templates/entity_config.html.twig:162
+#: templates/entity_config.html.twig:175
 msgid "Cancel"
 msgstr ""
 
@@ -2877,8 +2917,8 @@ msgstr ""
 msgid "When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is brought forward to at most today plus this number of days (never later than the review date the risk already has). Leave empty to inherit."
 msgstr ""
 
-#: templates/entity_config.html.twig:98
-msgid "Risk appetite of this entity"
+#: templates/entity_config.html.twig:99
+msgid "Risk acceptance through the API"
 msgstr ""
 
 #: templates/event_form.html.twig:21

@@ -32,6 +32,8 @@ class Risk extends CommonDBTM
     public static string $rightname = 'plugin_erm';
     public bool $dohistory = true;
     protected bool $usenotepad = true;
+    /** Set by applyAcceptance when the change being saved revokes the acceptance by itself */
+    private bool $revokedAutomatically = false;
 
     public static function getTypeName($nb = 0)
     {
@@ -182,6 +184,7 @@ class Risk extends CommonDBTM
      */
     private function applyAcceptance(array|false $input, array $current): array|false
     {
+        $this->revokedAutomatically = false;
         if ($input === false) {
             return false;
         }
@@ -203,6 +206,22 @@ class Risk extends CommonDBTM
         $internal = Session::getLoginUserID() === false;
         $today = date('Y-m-d');
 
+        // Through the APIs the acceptance is only decided when the organization has allowed it (ApiSettings). The
+        // automatic revocation below is not a decision of the request and always applies.
+        if (!$internal && ApiSettings::isApiRequest() && !ApiSettings::acceptanceAllowed()) {
+            $field = $willAccept !== $wasAccepted ? 'status' : null;
+            if (
+                $field === null && array_key_exists('acceptance_valid_until', $input)
+                && Validator::date((string) $input['acceptance_valid_until']) !== ($current['acceptance_valid_until'] ?? 'NULL')
+            ) {
+                $field = 'acceptance_valid_until';
+            }
+            if ($field !== null) {
+                Issues::error('acceptance_not_allowed', $field, __('Accepting risks through the API is not allowed: it has to be done on screen.', 'erm'));
+                return false;
+            }
+        }
+
         // Validity of the acceptance: only the acceptance right can change it, and a new date must be in the future
         if (array_key_exists('acceptance_valid_until', $input)) {
             $until = Validator::date((string) $input['acceptance_valid_until']);
@@ -221,6 +240,7 @@ class Risk extends CommonDBTM
             // What was accepted changed: the acceptance no longer describes the risk, so it is revoked and the
             // Risk Committee has to accept it again.
             if ($willAccept && !$internal && AcceptanceState::coveredChanges($input, $current)) {
+                $this->revokedAutomatically = true;
                 $input['status'] = 'assessed';
                 $input['users_id_acceptance'] = 0;
                 $input['date_acceptance'] = 'NULL';
@@ -342,6 +362,7 @@ class Risk extends CommonDBTM
     public function post_addItem()
     {
         Notifier::ownerAssigned($this);
+        $this->logApiAcceptance('');
         parent::post_addItem();
     }
 
@@ -350,6 +371,9 @@ class Risk extends CommonDBTM
         global $DB;
         if (in_array('users_id', $this->updates, true)) {
             Notifier::ownerAssigned($this);
+        }
+        if (array_intersect($this->updates, ['status', 'acceptance_valid_until'])) {
+            $this->logApiAcceptance((string) ($this->oldvalues['status'] ?? $this->fields['status']));
         }
         // A worse level brings the next review forward (never later); no browser session needed
         $before = array_merge($this->fields, $this->oldvalues);
@@ -373,6 +397,26 @@ class Risk extends CommonDBTM
             ], ['plugin_erm_risks_id' => $this->getID()]);
         }
         parent::post_updateItem($history);
+    }
+
+    /**
+     * The history says when an API request gave, extended or revoked the acceptance of a risk, or made a change that
+     * revoked it automatically.
+     */
+    private function logApiAcceptance(string $statusBefore): void
+    {
+        $was = $statusBefore === 'accepted';
+        $is = ($this->fields['status'] ?? '') === 'accepted';
+        if ((!$was && !$is) || !ApiSettings::isApiRequest()) {
+            return;
+        }
+        $message = match (true) {
+            !$was => __('Risk accepted via API', 'erm'),
+            $is => __('Acceptance extended via API', 'erm'),
+            $this->revokedAutomatically => __('Acceptance revoked automatically (change made via API)', 'erm'),
+            default => __('Acceptance revoked via API', 'erm'),
+        };
+        Log::history($this->getID(), self::class, [0, '', $message], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
     }
 
     public function cleanDBonPurge()

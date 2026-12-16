@@ -110,6 +110,7 @@ class EntityConfig extends CommonDBTM
             'eff_prefix' => self::prefixFor($entityId),
             'rows'       => $rows,
             'levels'     => Scale::levels(),
+            'api_acceptance' => ApiSettings::acceptanceAllowed(),
             'can_edit'   => Session::haveRight(self::$rightname, UPDATE),
             'action'     => plugin_erm_url('front/entityconfig.form.php'),
         ]);
@@ -356,6 +357,13 @@ class EntityConfig extends CommonDBTM
             if (!self::savePolicyFromForm($entityId, $post)) {
                 return false;
             }
+        }
+        // One setting for the whole installation, shown on the root entity only
+        if (
+            $entityId === 0 && array_key_exists('api_acceptance', $post)
+            && !ApiSettings::setAcceptanceAllowed((bool) $post['api_acceptance'])
+        ) {
+            return false;
         }
         $config = new self();
         if ($config->getFromDBByCrit(['entities_id' => $entityId])) {
