@@ -25,6 +25,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Erm\Action;
 use GlpiPlugin\Erm\AiAssessment;
 use GlpiPlugin\Erm\AiSystem;
+use GlpiPlugin\Erm\Api\ReadController;
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Concern;
 use GlpiPlugin\Erm\Consolidated;
@@ -83,6 +84,9 @@ function plugin_init_erm(): void
     foreach ([Hooks::ITEM_ADD, Hooks::ITEM_UPDATE, Hooks::ITEM_PURGE] as $hook) {
         $PLUGIN_HOOKS[$hook]['erm'][\Entity::class] = [EntityConfig::class, 'resetCache'];
     }
+
+    // Routes and schemas of the high-level API
+    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class];
 
     // Simplified interface: report a risk or an incident
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';

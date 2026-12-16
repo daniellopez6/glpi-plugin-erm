@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 21:57+0000\n"
+"POT-Creation-Date: 2026-12-16 22:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -100,7 +100,7 @@ msgstr "Se cumplió una acción de tratamiento de tu riesgo"
 msgid "A treatment action has been assigned to you"
 msgstr "Se te asignó una acción de tratamiento"
 
-#: setup.php:99
+#: setup.php:103
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestión de Riesgos Corporativos"
 
@@ -1934,20 +1934,20 @@ msgstr[1] "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr "Se modificó la política de revisión ERM de la categoría \"%1$s\", nivel %2$s"
 
-#: src/ReviewPolicyConfig.php:306
+#: src/ReviewPolicyConfig.php:305
 msgid "ERM days for events to bring a review forward changed"
 msgstr "Se modificaron los días de eventos que adelantan una revisión ERM"
 
-#: src/ReviewPolicyConfig.php:335
+#: src/ReviewPolicyConfig.php:334
 #, python-format
 msgid "Next review brought forward to %s: %s"
 msgstr "Próxima revisión adelantada al %s: %s"
 
-#: src/ReviewPolicyConfig.php:457
+#: src/ReviewPolicyConfig.php:456
 msgid "review policy applied to the risks beyond it"
 msgstr "política de revisión aplicada a los riesgos que la superaban"
 
-#: src/ReviewPolicyConfig.php:483
+#: src/ReviewPolicyConfig.php:482
 msgid "General (categories without their own value)"
 msgstr "General (categorías sin valor propio)"
 

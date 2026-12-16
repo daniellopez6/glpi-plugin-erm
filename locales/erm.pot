@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-16 21:57+0000\n"
+"POT-Creation-Date: 2026-12-16 22:06+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -89,7 +89,7 @@ msgstr ""
 msgid "A treatment action has been assigned to you"
 msgstr ""
 
-#: setup.php:99
+#: setup.php:103
 msgid "ERM - Enterprise Risk Management"
 msgstr ""
 
@@ -1765,19 +1765,19 @@ msgstr[1] ""
 msgid "ERM review policy changed for category \"%1$s\", level %2$s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:306
+#: src/ReviewPolicyConfig.php:305
 msgid "ERM days for events to bring a review forward changed"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:335
+#: src/ReviewPolicyConfig.php:334
 msgid "Next review brought forward to %s: %s"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:457
+#: src/ReviewPolicyConfig.php:456
 msgid "review policy applied to the risks beyond it"
 msgstr ""
 
-#: src/ReviewPolicyConfig.php:483
+#: src/ReviewPolicyConfig.php:482
 msgid "General (categories without their own value)"
 msgstr ""
 
