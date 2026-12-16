@@ -18,6 +18,7 @@
 - Valores iniciales (meses para `low`/`medium`/`high`/`critical`): `financial` 12/6/3/3; `operational` 12/12/6/3; `compliance` y `fraud` 12/6/3/3; `strategic`, `reputational`, `esg`, `ai` y cualquier otra raíz 12/12/6/6.
 - Las tablas de configuración por entidad no tienen `is_recursive`: la herencia recorre `EntityConfig::entityChain()`; en consultas usar `getEntitiesRestrictCriteria(..., false)`.
 - Al actualizar el plugin no se toca ninguna fecha existente. Los cambios automáticos **solo adelantan** (`min`) y dejan una línea de historial con el motivo; nunca alargan.
+- **API primero:** las operaciones de dominio devuelven resultados estructurados (código, datos, mensaje) y no dependen de mensajes de pantalla ni de la sesión del navegador; las operaciones en bloque tienen modo prueba (por defecto) y aplican solo si se pide; claves estables neutras al idioma. La pantalla es una capa fina sobre eso.
 - Escrituras directas en tablas (sin pasar por `update()`) deben registrar `Log::history` a mano.
 - Cambios por pull request desde `feat/review-policy` (creada desde `design/review-policy`, que ya contiene el spec y este plan); el CI (`checks` e `integration`) debe quedar en verde.
 - **Seguridad del repo público:** antes de cada push revisar el diff buscando credenciales, direcciones internas y datos de la organización del laboratorio, con la lista de patrones que lleva el usuario en su memoria de trabajo (esa lista **no** se escribe en el repo). Nada de datos de demostración en el repo.
@@ -89,10 +90,10 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
   - `dueDateFor(array $risk, string $from): ?string` (`ReviewPolicy::nextDate($from, monthsFor)` o `null`).
   - `hasPolicy(int $entityId): bool` (hay al menos una fila en la cadena de entidades).
   - `eventDays(int $entityId): int` (entidad más cercana con valor; si no, 30).
-  - `saveMatrix(int $entityId, array $cells, ?int $eventDays): bool` con `$cells[$categoryId][$level]` (vacío = hereda); rechaza **todo** si algún valor no pasa `validMonths`/`validDays`; registra `Log::history` en la entidad por cada celda cambiada; llama a `resetCache()`.
+  - `saveMatrix(int $entityId, array $cells, ?int $eventDays): array{ok:bool, changed:int, errors:list<array{code:string, cell:?string}>}` con `$cells[$categoryId][$level]` (vacío = hereda); rechaza **todo** si algún valor no pasa `validMonths`/`validDays` (códigos `invalid_months`, `invalid_days`, con la celda `"categoryId.level"`); registra `Log::history` en la entidad por cada celda cambiada; llama a `resetCache()`.
   - `bringForward(int $riskId, string $candidate, string $reason): bool`: actualiza `review_date` directo solo si `ReviewPolicy::bringForward` lo permite y escribe `Log::history` en el riesgo con `sprintf(__('Next review brought forward to %s: %s', 'erm'), $candidate, $reason)`.
 
-- [ ] **Paso 1: pruebas que fallan** (`IntegrationTestCase`): `testRiskGetsMonthsFromShippedDefaults`; `testEntityOverrideBeatsDefaultAndIsInheritedBySubEntity`; `testSiblingEntityIsNotAffected`; `testNoLevelMeansNoMonths`; `testRejectedValuesSaveNothing` con 0, 37, `'abc'`, `['3']`, `2.5` (**foco 4**; no debe lanzar excepción); `testSaveWritesEntityHistoryOnlyForChangedCells`; `testBringForwardNeverMovesLater` y `testBringForwardLogsHistory`; `testHasPolicyLooksUpTheEntityChain`.
+- [ ] **Paso 1: pruebas que fallan** (`IntegrationTestCase`): `testRiskGetsMonthsFromShippedDefaults`; `testEntityOverrideBeatsDefaultAndIsInheritedBySubEntity`; `testSiblingEntityIsNotAffected`; `testNoLevelMeansNoMonths`; `testRejectedValuesSaveNothing` con 0, 37, `'abc'`, `['3']`, `2.5` (**foco 4**; no debe lanzar excepción, `ok` es falso y cada error trae `code` y `cell`); `testSaveWritesEntityHistoryOnlyForChangedCells`; `testBringForwardNeverMovesLater` y `testBringForwardLogsHistory`; `testHasPolicyLooksUpTheEntityChain`.
 - [ ] **Paso 2: correr** y ver que fallan.
 - [ ] **Paso 3: implementar** `ReviewPolicyConfig` y `Category::rootKeyOf` con las firmas de arriba (consulta única a la tabla de la entidad y sus ancestros, sin `is_recursive`).
 - [ ] **Paso 4: correr** pruebas de integración y unitarias en verde; regenerar locales (textos nuevos: el de `bringForward` y los de historial).
@@ -107,7 +108,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 **Interfaces:**
 - Consume: `ReviewPolicyConfig::dueDateFor`, `bringForward`, `eventDays` (no hace falta política guardada para calcular: los valores iniciales aplican).
 
-- [ ] **Paso 1: pruebas que fallan:** `testNewRiskWithoutReviewDateGetsOneFromThePolicy` (nivel conocido; hoy + meses del valor inicial); `testNewRiskWithoutLevelGetsNoDate` (**foco 2**); `testManualReviewDateOnCreationIsKept`; `testWorseningLevelBringsTheDateForward`; `testImprovingLevelChangesNothing`; `testLevelChangeNeverMovesTheDateLater`; `testLossEventLinkedToRiskBringsReviewForward` (hoy + 30 días por defecto; respeta `eventDays` de la entidad); `testNearMissAdvancesButGainDoesNot`; `testEventBeforeLastReviewDoesNotAdvance`; `testEventWithoutOccurrenceDateAdvances` (**foco 3**); `testEventLinkedWhileCreatingTheEventAdvances`; `testEventLinkedToATicketDoesNothing`; `testAdvanceWritesHistoryLineWithReason`.
+- [ ] **Paso 1: pruebas que fallan:** `testTriggersWorkWithoutABrowserSession` (sesión mínima de un usuario de servicio: solo `glpiID`, perfil y entidades, sin datos de interfaz; riesgo creado y evento vinculado igual calculan fechas); `testNewRiskWithoutReviewDateGetsOneFromThePolicy` (nivel conocido; hoy + meses del valor inicial); `testNewRiskWithoutLevelGetsNoDate` (**foco 2**); `testManualReviewDateOnCreationIsKept`; `testWorseningLevelBringsTheDateForward`; `testImprovingLevelChangesNothing`; `testLevelChangeNeverMovesTheDateLater`; `testLossEventLinkedToRiskBringsReviewForward` (hoy + 30 días por defecto; respeta `eventDays` de la entidad); `testNearMissAdvancesButGainDoesNot`; `testEventBeforeLastReviewDoesNotAdvance`; `testEventWithoutOccurrenceDateAdvances` (**foco 3**); `testEventLinkedWhileCreatingTheEventAdvances`; `testEventLinkedToATicketDoesNothing`; `testAdvanceWritesHistoryLineWithReason`.
 - [ ] **Paso 2: correr** y ver que fallan.
 - [ ] **Paso 3: implementar:**
   - Riesgo nuevo: si `review_date` vacío y hay nivel, `review_date = dueDateFor($fields, hoy)`.
@@ -177,11 +178,11 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - Produce:
   - `ReviewPolicy::PRESETS`: `standard` (los valores iniciales), `demanding` (cada valor inicial a la mitad, mínimo 1) y `annual` (todo 12), y `ReviewPolicy::preset(string $name): array` → `[rootKey][level] => meses`.
   - `ReviewPolicyConfig::previewBeyond(int $entityId): array{count:int, ids:list<int>}`: riesgos activos (no cerrados ni eliminados) de la entidad y sus subentidades cuya `review_date` supera la política que les corresponde.
-  - `ReviewPolicyConfig::applyBringForward(int $entityId): array{moved:int, skipped:int}`: usa `bringForward` para cada riesgo de la vista previa que la persona puede actualizar (`can(UPDATE)`), cuenta el resto como omitidos.
+  - `ReviewPolicyConfig::applyBringForward(int $entityId, bool $dryRun = true): array{dryRun:bool, moved:int, skipped:int, ids:list<int>, skippedIds:list<int>}`: con `$dryRun` verdadero solo informa lo que haría; si es falso usa `bringForward` para cada riesgo de la vista previa que la persona puede actualizar (`can(UPDATE)`) y cuenta el resto como omitidos. La pantalla llama primero en modo prueba y, tras la confirmación, con `false`.
   - `Onboarding::steps` acepta el hecho `review_policy` (booleano) y agrega el paso `review_policy`; `Dashboard::onboarding` lo calcula con `hasPolicy($entityId)` y su enlace va a la pestaña de la entidad.
   - Sección **Política de revisión** en la pestaña ERM de la entidad: matriz editable (raíces × cuatro niveles) con valor efectivo y origen en cada celda, campo de días para eventos, tres botones de punto de partida que rellenan la matriz, la vista previa y el botón **Adelantar esas fechas** con confirmación.
 
-- [ ] **Paso 1: pruebas que fallan:** unitarias `testPresetsCoverEveryRootAndLevel`, `testDemandingNeverGoesBelowOneMonth`, `testOnboardingHasReviewPolicyStep`; integración `testWizardSavesEveryCellExplicitly` (las celdas de todas las raíces estándar quedan guardadas), `testPreviewCountsOnlyActiveRisksBeyondThePolicy` (**foco 5**: cerrado y eliminado excluidos), `testApplySkipsRisksTheUserCannotUpdateAndReportsHowMany`, `testApplyWritesOneHistoryLinePerRisk`, `testApplyOnlyBringsForward`, `testSavingRequiresTheConfigurationRight`, `testOnboardingStepIsDoneOnceThePolicyIsSaved`.
+- [ ] **Paso 1: pruebas que fallan:** unitarias `testPresetsCoverEveryRootAndLevel`, `testDemandingNeverGoesBelowOneMonth`, `testOnboardingHasReviewPolicyStep`; integración `testWizardSavesEveryCellExplicitly` (las celdas de todas las raíces estándar quedan guardadas), `testPreviewCountsOnlyActiveRisksBeyondThePolicy` (**foco 5**: cerrado y eliminado excluidos), `testApplyDefaultsToDryRunAndChangesNothing`, `testApplySkipsRisksTheUserCannotUpdateAndReportsHowMany`, `testApplyWritesOneHistoryLinePerRisk`, `testApplyOnlyBringsForward`, `testSavingRequiresTheConfigurationRight`, `testOnboardingStepIsDoneOnceThePolicyIsSaved`.
 - [ ] **Paso 2: correr** y ver que fallan.
 - [ ] **Paso 3: implementar** `PRESETS`/`preset`, `previewBeyond`, `applyBringForward`; ampliar `saveFromForm` para delegar en `saveMatrix`; `front/reviewpolicy.form.php` con la acción de adelantar validando derecho `Rights::CONFIG` UPDATE y acceso a la entidad como `entityconfig.form.php`; Twig con los tres pasos (punto de partida, ajustar, vista previa).
 - [ ] **Paso 4: correr** y regenerar locales; verificar la pantalla en la copia descartable de GLPI.
@@ -194,9 +195,9 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - Test: `tests/Integration/ReviewPolicyExplainTest.php`
 
 **Interfaces:**
-- Produce: `ReviewPolicyConfig::explain(array $risk): string` con texto como `Alto + Financiero → cada 3 meses (política de la entidad X)` o `(valores iniciales del plugin)`; cadena vacía si el riesgo no tiene nivel.
+- Produce: `ReviewPolicyConfig::explain(array $risk): array{level:string, root_key:string, months:?int, source:array{type:string, entity_id:int, category_id:int}, text:string}` donde `source.type` es `entity` (política guardada, con la entidad y categoría de origen) o `default` (valores iniciales del plugin), y `text` es la frase traducida (`Alto + Financiero → cada 3 meses (política de la entidad X)`); sin nivel devuelve `months` nulo y `text` vacío.
 
-- [ ] **Paso 1: pruebas que fallan:** `testExplainNamesLevelTypeMonthsAndSource` (entidad propia, entidad heredada y valores iniciales) y `testExplainIsEmptyWithoutLevel`.
+- [ ] **Paso 1: pruebas que fallan:** `testExplainReturnsStructuredDataAndText` (entidad propia, entidad heredada y valores iniciales: comprobar `level`, `root_key`, `months` y `source.type`/`entity_id`, y que `text` los nombra) y `testExplainIsEmptyWithoutLevel`.
 - [ ] **Paso 2: correr** y ver que fallan.
 - [ ] **Paso 3: implementar** `explain` y mostrarlo junto al campo de próxima revisión en el formulario del riesgo y en la pestaña Revisiones.
 - [ ] **Paso 4: correr** y regenerar locales.
@@ -233,6 +234,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 
 ## Autorrevisión
 
+- **API primero (spec 1.1):** resultados estructurados en las tareas 3, 8 y 9, modo prueba en la 8 y disparadores sin sesión de navegador en la 4. Los controladores OpenAPI son la pieza 2 y quedan fuera.
 - **Cobertura del spec:** matriz y resolución (1, 3); disparadores riesgo nuevo, nivel y evento (4); revisión con plazo vigente y próxima fecha (5); aviso condicionado a política guardada (6); tarjeta y "a tiempo" con `due_date` (7); pantalla, asistente, vista previa, adelantar en bloque y paso de arranque (8); explicación en pantalla (9); documentación en tres idiomas, regla de mantenimiento y corrección de la 2.4.0 (10); datos y desinstalación (2); versión y verificación (11). Quedan fuera por diseño: escalamiento, mínimos por norma, calendario, cambio de apetito o categoría como disparador, campo de excepciones.
 - **Consistencia de nombres:** `ReviewPolicy` (puro), `ReviewPolicyConfig` (datos), `ReviewCompliance` (puro); `bringForward`, `dueDateFor`, `monthsFor`, `hasPolicy`, `eventDays`, `previewBeyond`, `applyBringForward` se definen una vez y se consumen con el mismo nombre en las tareas posteriores.
 - **Proporción:** las tareas fijan firmas, valores y nombres de prueba; los cuerpos los escribe quien ejecuta.

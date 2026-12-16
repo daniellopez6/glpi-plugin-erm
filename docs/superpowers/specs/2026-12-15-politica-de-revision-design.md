@@ -17,6 +17,23 @@ se hicieron a tiempo, y que quien lo usa entienda por qué una fecha es la que e
 Esta pieza es también la base de las siguientes: la vista de flujo necesita saber qué está atrasado, y el catálogo de
 normas va a fijar frecuencias mínimas.
 
+## 1.1 Contexto: orden de las piezas y principio "API primero, IA primero"
+
+Orden acordado: (1) política de revisión (este documento), (2) **API del ERM** (controladores y esquemas OpenAPI sobre
+la API de alto nivel de GLPI 12, y más adelante un servidor MCP en un componente aparte), (3) vista de flujo con
+antigüedad y escalamiento, (4) catálogo de normas, (5) delegación a terceros. Muchos riesgos se van a cargar por API y
+otras IA y tableros de presentación van a consumir el plugin, así que todo lo que se construye sigue estos principios:
+
+- La lógica vive en clases que devuelven **resultados estructurados** (código, datos, mensaje) y la pantalla solo los
+  muestra. Los mensajes de pantalla (`addMessageAfterRedirect`) no son un contrato para una máquina.
+- Claves estables y neutras al idioma (`low`, `financial`, `source: entity`) junto al texto traducido.
+- Las operaciones en bloque tienen **modo prueba** (devuelven qué harían) y aplican solo cuando se pide.
+- Las reglas se cumplen igual venga el cambio de la pantalla o de la API (los disparadores están en los ganchos del
+  propio objeto). Un usuario de servicio o agente de IA **no recibe el derecho de aceptar riesgos**: la aceptación
+  formal es una decisión humana del Comité (segregación de funciones).
+- Primer consumidor previsto de la API: lectura para tableros y otras IA; después un agente que redacta riesgos y
+  eventos como borrador para que una persona los evalúe; los importadores masivos al final.
+
 ## 2. Objetivos, no objetivos y antiobjetivos
 
 **Objetivos**
@@ -25,12 +42,13 @@ normas va a fijar frecuencias mínimas.
 - La próxima revisión se calcula sola al crear un riesgo y al registrar una revisión.
 - La revisión se adelanta cuando: se vincula un evento de pérdida al riesgo, o el nivel del riesgo empeora.
 - Indicador de revisiones al día y de revisiones hechas a tiempo, con detalle, como evidencia de cumplimiento.
-- Explicar en pantalla por qué una fecha es la que es ("Alto + Financiero → cada 3 meses, política de la entidad X").
+- Explicar por qué una fecha es la que es, en pantalla y como **dato estructurado** (nivel, tipo, meses, origen) ("Alto + Financiero → cada 3 meses, política de la entidad X").
 - Documentación clara para la comunidad, completa en **español, inglés y portugués de Brasil** (manual, guía de
   administración, guías rápidas, ayuda en pantalla), y una guía paso a paso para configurar la política, ofrecida
   también en la lista de arranque del tablero.
 
 **No objetivos (esta pieza)**
+- Los controladores y el esquema OpenAPI del ERM (pieza 2). Esta pieza deja la lógica lista para ser expuesta.
 - Escalamiento cuando el dueño no revisa (pieza 2).
 - Frecuencias mínimas por norma (pieza 3). El cálculo debe permitir sumar luego un mínimo por norma, sin rehacerlo.
 - Vista de calendario o exportación a calendario. Las revisiones siguen apareciendo en "Mi espacio" y en los avisos.
@@ -115,6 +133,15 @@ propio riesgo, desde su entidad hacia arriba.
 
 Un riesgo con aceptación vigente sigue las mismas reglas. La fecha de revisión no forma parte de lo que revoca la
 aceptación, y un empeoramiento del nivel ya la revoca por su cuenta.
+
+### 5.2.1 Riesgos que llegan por API
+
+Los disparadores viven en los ganchos del riesgo, el evento y la revisión, así que se ejecutan igual con la pantalla,
+la API clásica o la futura API del ERM, y no dependen de una sesión de navegador. Un riesgo creado **sin evaluar**
+(sin nivel) queda sin fecha de revisión y el control de calidad lo marca; en cuanto se evalúa, el cambio de nivel
+calcula la fecha. Las operaciones nuevas de esta pieza devuelven resultados estructurados:
+`ReviewPolicyConfig::saveMatrix` (errores por celda con código), `explain` (datos más texto) y el adelanto en bloque
+(`moved`, `skipped`, `ids`, con modo prueba por defecto).
 
 ### 5.3 Control de calidad y evidencia
 
@@ -216,6 +243,9 @@ pasos de la lista de arranque, y cómo mostrar de forma compacta el origen de ca
 
 **Decidido por el solicitante:** frecuencia según nivel y tipo de riesgo; enfoque de matriz configurable; que
 la documentación sea completa y que haya un asistente que ayude a entender y configurar.
+
+**Decidido por el solicitante (segunda ronda):** todo debe ser API primero e IA primero; la pieza 2 es la API del
+ERM; los agentes no aceptan riesgos.
 
 **Llamadas mías para revisar:** los tres idiomas de la documentación y el juego completo en inglés; el aviso de
 fecha lejana solo después de guardar una política (sin avisos masivos al actualizar); sin campo de excepciones;
