@@ -280,4 +280,31 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
         $this->savePolicy($entity);
         $this->assertTrue($step(ReviewPolicyConfig::hasPolicy($entity)));
     }
+
+    public function testRejectedSaveReturnsFalseAndAcceptedReturnsTrue(): void
+    {
+        $entity = $this->entity();
+        $cat = Category::idByKey('financial');
+        $this->assertFalse(EntityConfig::saveFromForm($entity, ['policy' => [$cat => ['high' => '99']]]));
+        $this->assertSame(0, countElementsInTable('glpi_plugin_erm_reviewpolicies', ['entities_id' => $entity]));
+        $this->assertTrue(EntityConfig::saveFromForm($entity, ['policy' => [$cat => ['high' => '2']]]));
+        $this->assertFalse(EntityConfig::saveFromForm($entity, ['impact' => [2 => 'abc']]), 'invalid impact is a failure too');
+
+        $this->loginAs($this->createUser('audit'));
+        $this->assertFalse(EntityConfig::saveFromForm($entity, ['policy' => [$cat => ['high' => '3']]]), 'no right');
+        $this->messages();
+    }
+
+    public function testErrorMessageEscapesTheCategoryName(): void
+    {
+        $entity = $this->entity();
+        $id = (new Category())->add(['name' => '<script>alert(1)</script>', 'plugin_erm_categories_id' => 0, 'entities_id' => 0, 'is_recursive' => 1]);
+        $this->assertGreaterThan(0, $id);
+        EntityConfig::resetCache();
+        $this->messages();
+        $this->assertFalse(EntityConfig::saveFromForm($entity, ['policy' => [$id => ['high' => '99']]]));
+        $msg = $this->messages();
+        $this->assertStringNotContainsString('<script>', $msg);
+        $this->assertStringContainsString('&lt;script&gt;', $msg);
+    }
 }

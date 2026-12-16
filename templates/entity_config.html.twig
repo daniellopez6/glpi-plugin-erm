@@ -13,6 +13,8 @@
  # -------------------------------------------------------------------------
  #}
 <form method="post" action="{{ action }}">
+   {# Enter in a field submits through the first submit control: it must be Save, not a starting point button #}
+   {% if can_edit %}<button type="submit" name="update" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ __('Save', 'erm') }}</button>{% endif %}
    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
    <input type="hidden" name="entities_id" value="{{ entity_id }}">
    <div class="card mb-3">

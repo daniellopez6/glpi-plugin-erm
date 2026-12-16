@@ -315,13 +315,13 @@ class EntityConfig extends CommonDBTM
      *
      * @param array<string,mixed> $post
      */
-    public static function saveFromForm(int $entityId, array $post): void
+    public static function saveFromForm(int $entityId, array $post): bool
     {
         global $DB;
         // The screens check this too; the check here protects every other caller
         if (!Session::haveRight(self::$rightname, UPDATE) || !Session::haveAccessToEntity($entityId)) {
             Session::addMessageAfterRedirect(__('You are not allowed to change the ERM settings of this entity.', 'erm'), false, ERROR);
-            return;
+            return false;
         }
         $prefix = trim((string) ($post['code_prefix'] ?? ''));
         $prefix = $prefix === '' ? '' : Numbering::normalizePrefix($prefix);
@@ -332,12 +332,12 @@ class EntityConfig extends CommonDBTM
             $amount = $raw === '' ? 'NULL' : Validator::decimal($raw);
             if ($amount === false || ($amount !== 'NULL' && (float) $amount < 0)) {
                 Session::addMessageAfterRedirect(sprintf(__('Invalid amount for impact "%s".', 'erm'), Scale::impacts()[$lvl]), false, ERROR);
-                return;
+                return false;
             }
             if ($amount !== 'NULL') {
                 if ($previous !== null && (float) $amount <= $previous) {
                     Session::addMessageAfterRedirect(__('The minimum amounts must increase with the impact level.', 'erm'), false, ERROR);
-                    return;
+                    return false;
                 }
                 $previous = (float) $amount;
             }
@@ -345,7 +345,7 @@ class EntityConfig extends CommonDBTM
         }
         if (isset($post['policy']) || array_key_exists('event_review_days', $post)) {
             if (!self::savePolicyFromForm($entityId, $post)) {
-                return;
+                return false;
             }
         }
         $config = new self();
@@ -378,6 +378,7 @@ class EntityConfig extends CommonDBTM
             }
         }
         self::resetCache();
+        return true;
     }
 
     /**
@@ -427,12 +428,13 @@ class EntityConfig extends CommonDBTM
         }
         [$categoryId, $level] = array_pad(explode('.', (string) $error['cell'], 2), 2, '');
         $name = (int) $categoryId === 0 ? __('General', 'erm') : (self::categories()[(int) $categoryId]['name'] ?? $categoryId);
+        // Screen messages are shown as HTML: the category name is free text, so escape what is interpolated
         return sprintf(
             __('The months between reviews must be a whole number from %1$d to %2$d (category "%3$s", level %4$s).', 'erm'),
             ReviewPolicy::MIN_MONTHS,
             ReviewPolicy::MAX_MONTHS,
-            $name,
-            Scale::levels()[$level] ?? $level
+            htmlescape((string) $name),
+            htmlescape((string) (Scale::levels()[$level] ?? $level))
         );
     }
 }
