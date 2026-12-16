@@ -28,6 +28,38 @@ final class AcceptanceState
     public const VALIDITY_MONTHS = 12;
     public const NOTICE_DAYS = 30;
 
+    /** What the Risk Committee accepted: the assessment, the treatment decision and who owns the risk. */
+    public const COVERED_FIELDS = [
+        'inherent_probability', 'inherent_impact', 'residual_probability', 'residual_impact',
+        'target_probability', 'target_impact', 'economic_impact_min', 'economic_impact_max', 'treatment', 'users_id',
+    ];
+
+    /**
+     * Covered fields that the update changes. Empty values (null, '', 'NULL', 0) are the same "not set".
+     *
+     * @param array<string,mixed> $input values being saved
+     * @param array<string,mixed> $current values stored
+     * @return list<string>
+     */
+    public static function coveredChanges(array $input, array $current): array
+    {
+        $changed = [];
+        foreach (self::COVERED_FIELDS as $field) {
+            if (array_key_exists($field, $input) && self::normalize($input[$field]) !== self::normalize($current[$field] ?? null)) {
+                $changed[] = $field;
+            }
+        }
+        return $changed;
+    }
+
+    private static function normalize(mixed $value): string
+    {
+        if ($value === null || $value === '' || $value === 'NULL') {
+            return '0';
+        }
+        return is_numeric($value) ? (string) (float) $value : (string) $value;
+    }
+
     /**
      * @return string none (not accepted) | valid | expiring | expired | no_date
      */
