@@ -1,14 +1,14 @@
 # Manual de usuario - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.3.x · GLPI 12
+Versión del plugin: 2.5.x · GLPI 12
 
 Este manual explica cómo usar el registro de riesgos corporativos día a día. La instalación y los permisos
-están en la [guía de administración](guia-administracion.md).
+están en la [guía de administración](admin-guide.md).
 
 **¿Por dónde empiezo?**
 
-- Si sólo necesitás saber qué te toca: [guías rápidas por rol](guias-rapidas.md) (una página por rol).
-- Si querés ver cómo encaja todo: [caso completo de punta a punta](caso-completo.md).
+- Si sólo necesitás saber qué te toca: [guías rápidas por rol](quick-guides.md) (una página por rol).
+- Si querés ver cómo encaja todo: [caso completo de punta a punta](full-case.md).
 - Si tenés una duda puntual: [preguntas frecuentes](#19-preguntas-frecuentes) al final de este manual.
 - Dentro de la herramienta: **GRC Corporativo > Ayuda y glosario** (guía por rol, glosario y preguntas frecuentes).
 
@@ -39,7 +39,7 @@ El asistente completa la ficha del riesgo; después se puede ajustar todo en la 
 ### Primeros pasos y metodología
 
 Quien administra el ERM ve en el tablero la tarjeta **Primeros pasos**: criterios de impacto, apetito, perfiles
-asignados, primeros riesgos, evaluaciones, KRI, primera revisión, primera foto y notificaciones. Cada paso se marca
+asignados, política de revisión, primeros riesgos, evaluaciones, KRI, primera revisión, primera foto y notificaciones. Cada paso se marca
 solo cuando los datos lo cumplen, y la tarjeta desaparece al completarse.
 
 **Descargar la metodología (PDF)** (en el tablero, en Informes y en la ayuda) genera el documento de metodología
@@ -106,10 +106,11 @@ impacto legal, reputacional y operativo, no sólo el económico. Los importes se
 5. **Riesgo objetivo**: probabilidad e impacto que el plan de tratamiento tiene que alcanzar, y la fecha.
    Normalmente, dentro del apetito de la categoría.
 6. **Tratamiento**: elegí la decisión (Mitigar, Transferir, Evitar, Aceptar), el estado, la justificación y las
-   fechas de revisión.
+   fechas de revisión. Si no cargás la fecha de revisión de un riesgo nuevo y ya está evaluado, el sistema la completa
+   con la [política de revisión](#91-política-de-revisión).
 7. **Guardar**.
 
-![Ficha del riesgo](screenshots/risk-form.png)
+![Ficha del riesgo](../screenshots/risk-form.png)
 
 ## 5. Plan de tratamiento
 
@@ -136,7 +137,7 @@ objetivo, el avance del plan (acciones cerradas) y el estado:
 (filtros por responsable, estado, vencimiento, entidad o nivel del riesgo; exportación a Excel/PDF; búsquedas
 guardadas). Desde el tablero, "Ver todos los planes de acción" abre las acciones vencidas.
 
-![Planes de acción](screenshots/action-plans.png)
+![Planes de acción](../screenshots/action-plans.png)
 
 ## 6. Indicadores clave de riesgo (KRI)
 
@@ -154,7 +155,7 @@ propia (por ejemplo, incidentes abiertos de una categoría); quien administra la
 cualquier búsqueda visible. El valor es la cantidad de resultados: se mide solo según la
 frecuencia (acción automática ermkri) o con **Medir ahora**.
 
-![Indicadores](screenshots/kri.png)
+![Indicadores](../screenshots/kri.png)
 
 ## 7. Aceptación formal de un riesgo
 
@@ -169,9 +170,19 @@ Aceptar un riesgo es una decisión de la Dirección o del Comité de riesgos:
 30 días antes el dueño recibe un aviso y el tablero la muestra en "Aceptaciones a renovar". Para renovarla, el Comité
 extiende la fecha: queda registrada como una nueva aceptación.
 
-Reglas: el **dueño no puede aceptar su propio riesgo**; sin el permiso, la opción "Aceptado" no aparece; revocar
-una aceptación también requiere el permiso. El Comité sólo puede modificar la decisión, el estado, la
-justificación y las fechas de revisión: la evaluación queda bloqueada.
+Reglas:
+
+- **Segregación de funciones**: no puede aceptar el riesgo nadie que esté vinculado a él: ni el **dueño**, ni quienes
+  integran el **grupo responsable**, ni los **responsables de sus acciones o de sus KRI**. Se controla con los valores
+  que quedan después de guardar, así que entregar el riesgo a otra persona en la misma operación no habilita a quien
+  acepta. La lista de quienes pueden aceptar ya excluye a esas personas.
+- Sin el permiso, la opción "Aceptado" no aparece; revocar una aceptación también requiere el permiso.
+- El Comité sólo puede modificar la decisión, el estado, la justificación y las fechas de revisión: la evaluación
+  queda bloqueada.
+- **La aceptación se revoca sola cuando cambia lo aceptado.** Si después de aceptado cambia la evaluación (inherente,
+  residual u objetivo), el impacto económico, la decisión de tratamiento, el dueño o el grupo responsable, el riesgo
+  vuelve a "Evaluado", se borran quién, cuándo y la vigencia de la aceptación, y el Comité debe aceptarlo de nuevo.
+  El sistema avisa en pantalla cuando eso ocurre. Cambiar la fecha de revisión o la justificación no la revoca.
 
 ## 8. Vincular con otros elementos
 
@@ -186,11 +197,116 @@ Pestaña **Revisiones**: cada revisión periódica (taller, comité) queda regis
 
 1. Si la evaluación cambió, actualizala primero en la pestaña principal.
 2. En **Revisiones**, completá fecha, **conclusión** (evaluación confirmada, actualizada, escalada al Comité o
-   propuesta para cierre), **participantes**, comentarios y la **próxima revisión**.
+   propuesta para cierre), **participantes**, comentarios y la **próxima revisión**. El campo viene propuesto con la
+   [política de revisión](#91-política-de-revisión) y debajo muestra [por qué esa fecha](#93-por-qué-esta-fecha).
 3. **Registrar revisión**: se guarda una foto de la evaluación de ese momento (inherente, residual, objetivo, estado
    y decisión). Las revisiones no se pueden modificar. La fecha de última y próxima revisión del riesgo se actualizan.
 
+Si dejás vacía la próxima revisión, el sistema usa la que da la política, contada desde la fecha de la revisión que
+registraste. Si el riesgo todavía no tiene nivel (no está evaluado), no hay política que aplicar y se propone una fecha
+a 12 meses.
+
 El gráfico **Evolución del riesgo** muestra cómo cambiaron el inherente, el residual y el objetivo en cada revisión.
+
+### 9.1 Política de revisión
+
+La **política de revisión** define **cada cuánto se revisa un riesgo** según su **nivel** actual (el residual; si no
+tiene residual, el inherente) y su **tipo** (la categoría raíz: Financiero, Operacional, etc.). Se expresa en **meses
+entre revisiones** (de 1 a 36). La define quien administra el ERM en cada entidad (ver la
+[guía de administración](admin-guide.md#41-política-de-revisión)); mientras nadie la configure, rigen los **valores
+iniciales** que trae el plugin (meses entre revisiones):
+
+| Tipo de riesgo | Bajo | Medio | Alto | Crítico |
+|---|---|---|---|---|
+| Financiero | 12 | 6 | 3 | 3 |
+| Operacional | 12 | 12 | 6 | 3 |
+| Cumplimiento y Fraude | 12 | 6 | 3 | 3 |
+| Estratégico, Reputacional, ESG, IA y cualquier otra categoría | 12 | 12 | 6 | 6 |
+
+Un riesgo alto financiero se revisa entonces cada 3 meses y uno bajo, una vez al año. Una entidad puede cambiar estos
+valores y sus subentidades los heredan.
+
+**Cuándo se calcula la fecha de la próxima revisión:**
+
+- **Riesgo nuevo sin fecha de revisión**: el sistema le pone hoy más los meses de la política, siempre que el riesgo
+  ya tenga nivel. Si todavía no está evaluado, queda sin fecha y la ficha sigue mostrando la sugerencia de calidad
+  hasta que se evalúe; al evaluarlo, la fecha se completa sola con la política.
+- **Al registrar una revisión**: la próxima revisión se propone con la política, contada desde la fecha de esa
+  revisión. Podés cambiarla; si la dejás vacía se usa la de la política.
+
+Al actualizar el plugin **no se modifica ninguna fecha ya cargada**.
+
+### 9.2 Disparadores que adelantan la fecha
+
+Además, el sistema **adelanta** la próxima revisión cuando ocurre algo relevante, sin que nadie tenga que acordarse:
+
+| Qué pasa | Qué hace el sistema |
+|---|---|
+| **El nivel del riesgo empeora** (por ejemplo, de Medio a Alto) | La próxima revisión pasa a ser la más cercana entre la fecha actual y hoy más los meses del **nuevo** nivel. |
+| **Se vincula un evento de pérdida o una casi pérdida** al riesgo | La próxima revisión pasa a ser la más cercana entre la fecha actual y hoy más los **días para eventos** de la entidad (30 por defecto). |
+| **Se crea un riesgo sin fecha** | Recibe la fecha de la política (ver 9.1). |
+
+Reglas que conviene conocer:
+
+- **Sólo se adelanta, nunca se atrasa.** Si la fecha que ya tiene el riesgo es más cercana (por ejemplo, una que
+  pusiste a mano), no se toca. Alargar un plazo sólo ocurre al registrar una revisión.
+- **Un nivel que mejora no cambia nada.** Tampoco una ganancia inesperada: sólo cuentan las **pérdidas** y las
+  **casi pérdidas**.
+- **El evento tiene que ser posterior a la última revisión** del riesgo (o el riesgo no haberse revisado nunca): un
+  evento anterior ya pudo ser considerado en esa revisión, así que cargar historia antigua no mueve fechas. Un evento
+  sin fecha de ocurrencia cuenta como reciente. Se aplica en cada vínculo, también cuando el riesgo se vincula al crear
+  el evento.
+- **Cambiar la categoría del riesgo no dispara nada.**
+- **Cada cambio automático deja una línea en el historial del riesgo** con el motivo, por ejemplo "Próxima revisión
+  adelantada al 2027-03-01: el nivel aumentó". Si la fecha ya era anterior, no se hace nada ni se registra nada.
+- Funciona igual cuando el cambio viene de la pantalla o de la API: no depende de que alguien tenga el navegador
+  abierto.
+- Un riesgo con aceptación vigente sigue las mismas reglas: adelantar la fecha de revisión no revoca la aceptación
+  (ver el capítulo 7), pero un empeoramiento del nivel sí la revoca, porque cambia la evaluación.
+
+### 9.3 Por qué esta fecha
+
+Junto al campo **Próxima revisión** de la ficha del riesgo y de la pestaña **Revisiones** aparece una explicación corta
+de qué regla da el plazo y de dónde viene. Por ejemplo:
+
+- "Alto + Financiero: cada 3 meses (política de la entidad Empresa SA)": el plazo viene de lo que guardó esa entidad.
+- "Alto + Financiero: cada 3 meses (valor inicial)": nadie configuró esa celda y se usa el valor que trae el plugin.
+
+Es lo que hay que mostrar a un auditor para justificar una fecha: nivel, tipo, meses y de qué entidad viene la regla.
+No aparece mientras el riesgo no tiene nivel. La explicación habla de la **regla**: la fecha que figura en el campo
+puede ser anterior si un disparador la adelantó (el historial del riesgo dice cuándo y por qué).
+
+### 9.4 Aviso "fecha de revisión más allá de la política"
+
+Entre las sugerencias de calidad de la ficha aparece: *"La fecha de revisión está más lejos de lo que permite la
+política de revisión para este nivel: adelantá la fecha o revisá el riesgo ahora."* Marca los riesgos cuya próxima
+revisión supera hoy más los meses de su política (por ejemplo, una fecha puesta a mano a 12 meses en un riesgo que debe
+revisarse cada 3).
+
+- **Sólo aparece después de que la entidad del riesgo, o una superior, guardó una política.** Una entidad que nunca la
+  configuró no tiene regla y, por lo tanto, no recibe este aviso: al actualizar el plugin el tablero no se llena de
+  avisos de un día para el otro.
+- Es una sugerencia de calidad, como las demás: no bloquea el guardado y no genera correo. Los riesgos sin nivel o sin
+  fecha no reciben este aviso (los sin fecha ya tienen el suyo).
+- No hay un campo de "excepción aceptada": si dejás una fecha más lejos a propósito, dejá el motivo en el comentario de
+  la revisión.
+
+### 9.5 Tarjeta "Revisiones al día" del tablero
+
+La tarjeta **Revisiones al día** del tablero resume el cumplimiento con dos números:
+
+- **Riesgos activos con fecha de revisión vigente**, por ejemplo `42 / 50`: de los riesgos activos (no cerrados ni
+  eliminados), cuántos tienen la próxima revisión **sin vencer**. Un riesgo sin fecha cuenta como no vigente. Al
+  hacer clic en el número (o en **Ver riesgos sin fecha de revisión vigente**, que aparece cuando falta alguno) se abre
+  la lista de los riesgos que faltan, con el botón para volver al tablero.
+- **Revisiones de los últimos 12 meses hechas a tiempo**, por ejemplo `18 / 20`: una revisión es **a tiempo** si se
+  registró en la fecha que tenía fijada el riesgo, o antes. Se compara con el plazo que estaba vigente **cuando se
+  registró** la revisión (incluidos los adelantos por eventos o por nivel y las fechas puestas a mano): ese plazo se
+  guarda en cada revisión. Para las revisiones anteriores a esta función se usa la próxima revisión que había fijado la
+  revisión anterior del mismo riesgo, y la primera revisión de un riesgo cuenta como a tiempo.
+
+Los números se ponen en naranja cuando hay riesgos o revisiones fuera de plazo. Sirven como evidencia de que la regla se
+cumple.
 
 ## 10. Avisos por correo
 
@@ -218,7 +334,7 @@ variación, cambios del período (riesgos que subieron, bajaron, nuevos, que sal
 cerrados), mapa de calor residual, riesgos fuera del apetito, los diez principales, tratamiento, pérdidas y la
 visión integral. Se genera para la entidad elegida en GLPI.
 
-![Informe de Directorio](screenshots/board-report.png)
+![Informe de Directorio](../screenshots/board-report.png)
 
 Las **fotos trimestrales** guardan la evaluación de todos los riesgos al comienzo de cada trimestre (acción
 automática) y permiten comparar períodos. Quien tiene el permiso de configuración puede tomarla a mano.
@@ -262,7 +378,7 @@ La ISO 31000 pide que el análisis se apoye en información confiable. Los event
 **Eventos de pérdida → Registrar evento de pérdida** de un ticket, problema, cambio o riesgo. El formulario se
 completa con los datos del origen (nombre, descripción, fecha, entidad) y el evento queda vinculado.
 
-![Registrar desde un ticket](screenshots/event-from-ticket.png)
+![Registrar desde un ticket](../screenshots/event-from-ticket.png)
 
 - **Tipo**: pérdida, casi pérdida o ganancia inesperada. Sólo las pérdidas cuentan para la probabilidad; las
   casi pérdidas muestran que el riesgo está activo.
@@ -271,10 +387,12 @@ completa con los datos del origen (nombre, descripción, fecha, entidad) y el ev
 - **Causa raíz**, para aprender del evento.
 - Pestaña **Riesgos y elementos vinculados**: un evento puede materializar varios riesgos y estar asociado a
   varios tickets.
+- Al vincular una pérdida o casi pérdida a un riesgo, su próxima revisión puede adelantarse (ver
+  [9.2](#92-disparadores-que-adelantan-la-fecha)).
 
 **Qué dice el historial** (pestaña **Eventos de pérdida** del riesgo):
 
-![Historial del riesgo](screenshots/risk-loss-history.png)
+![Historial del riesgo](../screenshots/risk-loss-history.png)
 
 - **Frecuencia anual**: eventos con pérdida de los últimos 3 años, dividido 3.
 - **Probabilidad anual**: probabilidad de que ocurra al menos un evento en el año (1 − e^−frecuencia), llevada a
@@ -297,7 +415,7 @@ El sistema **sugiere**, no cambia la evaluación: la decisión es del dueño del
 
 Si la pérdida esperada según el historial es mucho mayor que la de la evaluación, aparece un aviso.
 
-![Registro de eventos](screenshots/loss-events.png)
+![Registro de eventos](../screenshots/loss-events.png)
 
 ## 15. Mi espacio ERM
 
@@ -312,7 +430,7 @@ Pantalla personal con lo que tenés que hacer:
 
 ## 16. Tablero
 
-![Tablero](screenshots/dashboard.png)
+![Tablero](../screenshots/dashboard.png)
 
 - **Indicadores** por nivel residual y exposición económica máxima total.
 - **Mapas de calor** inherente y residual: cada celda muestra cuántos riesgos y sus códigos (pasá el mouse para
@@ -324,12 +442,14 @@ Pantalla personal con lo que tenés que hacer:
   categoría, los contadores por entidad, "fuera del apetito" y "KRI en alerta" abren la lista de los riesgos que
   hay detrás, con el filtro aplicado a la vista y un botón para volver al tablero.
 
-![Detalle desde el tablero](screenshots/drilldown.png)
+![Detalle desde el tablero](../screenshots/drilldown.png)
 
 - **Evaluación vs. historial de pérdidas**: los riesgos cuya evaluación es menor que lo que sugiere su historial,
   y las pérdidas netas de los últimos 12 meses.
 - **Eficacia del tratamiento**: cuántos riesgos alcanzaron el objetivo, están en curso, terminaron el plan sin
   alcanzarlo o están sobre el objetivo sin plan ("Ver riesgos a atender" abre la lista).
+- **Revisiones al día**: cuántos riesgos activos tienen la próxima revisión vigente y cuántas revisiones de los
+  últimos 12 meses se hicieron a tiempo (ver 9.5).
 - **Riesgos por entidad**: si tu perfil ve varias empresas, una tabla compara sus indicadores; el nombre de cada
   entidad lleva al registro filtrado. Para trabajar sobre una sola empresa, elegila en el selector de entidad de GLPI.
 
@@ -342,7 +462,8 @@ Cambiar el apetito actualiza inmediatamente la posición de todos los riesgos de
 
 ## 18. Buenas prácticas
 
-- Revisá cada riesgo al menos una vez al año (campo "Próxima revisión") y siempre ante un cambio relevante.
+- Revisá cada riesgo con la frecuencia que fija la política de tu organización (la fecha de "Próxima revisión" la
+  calcula el sistema) y siempre ante un cambio relevante.
 - Un riesgo sobre la tolerancia debe tener un plan de tratamiento con fechas, o una aceptación formal justificada.
 - Registrá **todos** los eventos, también las casi pérdidas: sin datos, la probabilidad es sólo una opinión.
 - Usá los KRI para anticipar: un indicador que se acerca al umbral de alerta es una señal para el dueño.
@@ -361,12 +482,22 @@ funcionan hoy. La diferencia muestra cuánto aportan los controles.
 objetivo, o pedí al Comité que lo acepte formalmente con una justificación.
 
 **¿Por qué no puedo aceptar mi propio riesgo?** Por segregación de funciones: quien gestiona el riesgo no puede
-decidir por sí solo convivir con él.
+decidir por sí solo convivir con él. Eso incluye al dueño, al grupo responsable y a quienes tienen una acción o un KRI
+del riesgo.
+
+**El riesgo estaba aceptado y volvió a "Evaluado". ¿Qué pasó?** Cambió algo de lo que se aceptó (evaluación, impacto
+económico, decisión de tratamiento, dueño o grupo responsable) y la aceptación se revocó sola. El Comité tiene que
+aceptarlo de nuevo.
 
 **¿Qué hago con las sugerencias de calidad?** Leelas en la ficha y completá lo que falta. No bloquean nada.
 
-**¿Cada cuánto hay que revisar un riesgo?** Al menos una vez al año, y antes si es alto o crítico, si ocurre un evento
-o si cambian los controles.
+**¿Cada cuánto hay que revisar un riesgo?** Lo dice la política de revisión de tu entidad según el nivel y el tipo del
+riesgo (con los valores iniciales, entre 3 y 12 meses). Antes, si ocurre una pérdida o casi pérdida, si el nivel empeora
+o si cambian los controles. Ver el capítulo 9.
+
+**¿Por qué la próxima revisión tiene esta fecha?** Mirá la explicación debajo del campo: indica nivel, tipo, meses y
+de qué entidad viene la regla. Si la fecha es anterior a la que da la regla, un evento o un empeoramiento del nivel la
+adelantó; el historial del riesgo lo registra.
 
 **No me llegan los avisos por correo.** Dependen de la configuración de correo de GLPI: consultá con el
 administrador.
