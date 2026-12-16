@@ -18,7 +18,7 @@
 /**
  * ERM - Enterprise Risk Management plugin for GLPI.
  * Enterprise risk register (ISO 31000 / COSO ERM), optionally integrated with GLPI GRC Manager.
- * Licencia GPL-3.0-or-later.
+ * License: GPL-3.0-or-later.
  */
 
 use Glpi\Plugin\Hooks;

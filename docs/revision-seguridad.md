@@ -1,7 +1,8 @@
 # Revisión de seguridad - ERM
 
-Versión revisada: 2.0.2 · Fecha: 22/11/2026 · Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`,
-`front/`, `templates/`), no sólo los últimos cambios.
+Autorrevisión de 2.0.2 (22/11/2026) y revisión externa de 2.3.2 hecha por el equipo del catálogo de GLPI
+([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), con sus correcciones en 2.4.0. Última
+actualización: 16/12/2026. Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
 
 ## Método
 
@@ -21,11 +22,11 @@ Versión revisada: 2.0.2 · Fecha: 22/11/2026 · Alcance: todo el código del pl
 |---|---|
 | Inyección SQL | Sin hallazgos. Todas las consultas usan el constructor de consultas de GLPI (parámetros escapados); el único SQL literal es el DDL fijo de la instalación. |
 | XSS | Sin hallazgos. Las plantillas Twig escapan por defecto; cada `\|raw` recibe HTML generado con escape (insignias, enlaces y desplegables de GLPI). Los correos los escapa el motor de notificaciones de GLPI. El PDF escapa cada valor. |
-| CSRF | Sin hallazgos. Todas las acciones son POST con token CSRF validado por GLPI (`csrf_compliant`). Los GET sólo leen. |
+| CSRF | Sin hallazgos. Todas las acciones son POST y GLPI 12 valida el token CSRF de cada petición por su cuenta (GLPI 12 ya no usa la declaración `csrf_compliant`). Los GET sólo leen. |
 | Funciones peligrosas, archivos, red | No se usan. No hay carga de archivos propia (se usan los documentos de GLPI). |
 | Autorización en la interfaz web | Correcta: cada controlador verifica el permiso y la entidad antes de actuar. |
 | Autorización por la API REST | **Hallazgos corregidos en 2.0.2** (ver abajo). |
-| Segregación de funciones | Correcta y probada: el dueño no acepta su riesgo; quien escribe o edita una evaluación de IA no la aprueba; las evaluaciones enviadas o aprobadas y las revisiones no se modifican. |
+| Segregación de funciones | Correcta y probada: nadie vinculado al riesgo (dueño, grupo responsable, responsables de sus acciones y KRI) lo acepta, y un cambio en lo aceptado anula la aceptación; quien escribe o edita una evaluación de IA no la aprueba; las evaluaciones enviadas o aprobadas y las revisiones no se modifican. |
 | Dependencias | Sin dependencias en ejecución. `composer audit`: sin vulnerabilidades conocidas en las de desarrollo, que no se incluyen en el paquete. |
 | Secretos | El repositorio se revisa antes de cada publicación (contraseñas, tokens, direcciones internas). |
 
@@ -39,6 +40,33 @@ Versión revisada: 2.0.2 · Fecha: 22/11/2026 · Alcance: todo el código del pl
 | 4 | Los reportes del personal se podían crear o cambiar de estado por la API sin pasar por su circuito. | Baja | Sólo se crean y revisan por su circuito (2.0.2). |
 | 5 | La tarea de KRI automáticos ejecutaba la búsqueda con los permisos de su dueño aunque estuviera desactivado. | Baja | No se ejecuta para usuarios desactivados o eliminados (2.0.2). |
 | 6 | Hallazgos de versiones anteriores, ya corregidos: acciones movidas de riesgo (1.4.1), estadísticas con eventos de otras entidades (1.5.1), alcance de las fotos trimestrales (1.8.1), KRI con búsquedas ajenas (1.9.1 y 1.9.2), evaluaciones de IA editables tras el envío y lista de editores truncable (2.0.0 y 2.0.1). | Media | Ver CHANGELOG. |
+
+## Revisión externa de 2.3.2 (corregida en 2.4.0)
+
+El equipo del catálogo de GLPI encontró 8 hallazgos de severidad baja y ninguno más grave. Todos están corregidos y
+verificados en una instancia real de GLPI 12.0.2 con usuarios de distintos perfiles.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | Los códigos y resultados de prueba de los controles de GRC Manager se mostraban (y se enviaban por correo) sin exigir el derecho de GRC Manager. | Se exige el derecho de lectura de GRC Manager y la visibilidad de cada control; los correos llevan sólo una cantidad. |
+| 2 | El formulario de nueva evaluación de IA mostraba el nombre de sistemas de otras entidades. | Se muestra sólo si el usuario puede ver el sistema. |
+| 3 | La desinstalación dejaba notas, historial y perfiles, y la documentación decía que borraba todo. | Se borran notas, historial, documentos y preferencias de todos los elementos; los perfiles de rol se conservan a propósito, están documentados y recuperan sus permisos al reinstalar. |
+| 4 | Una migración usaba SQL escrito a mano. | Usa el constructor de consultas de GLPI. |
+| 5 | Un riesgo aceptado podía cambiar (evaluación, tratamiento, dueño) conservando la aceptación. | El cambio de lo aceptado anula la aceptación y el Comité debe aceptar de nuevo. |
+| 6 | La segregación de funciones sólo excluía al dueño. | Excluye también al grupo responsable y a los responsables de acciones y KRI, antes y después del cambio. |
+| 7 | Un perfil "ver propios" con papelera o purga podía borrar riesgos que no veía. | Mover a la papelera y purgar exigen poder ver el riesgo. |
+| 8 | La pestaña "Elementos relacionados" mostraba nombres de objetos de otras entidades. | Sólo lista objetos que el usuario puede ver (derecho del tipo y visibilidad). |
+
+Además se aplicaron todas las notas de calidad del informe (textos sin traducir, validación de valores recibidos como
+arreglo, reconocimiento de Super-Admin por derecho y no por nombre, limpieza de alertas al purgar, reglas de negocio
+repetidas en el servidor, historial de apetito y de revisión de reportes, comentarios en inglés).
+
+## Controles automáticos
+
+Cada cambio entra por pull request y la rama principal está protegida: no se publica nada con la integración continua
+en rojo (sintaxis, PHPUnit, estilo PSR-12, PHPStan, catálogos de idioma al día y binarios `.mo` iguales a su `.po`).
+SonarQube Cloud analiza cada cambio, las acciones de la integración continua están fijadas por commit, y GitHub revisa
+secretos y dependencias.
 
 ## Riesgos residuales y recomendaciones de operación
 

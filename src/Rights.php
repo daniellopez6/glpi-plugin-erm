@@ -87,7 +87,7 @@ final class Rights
         $excluded = array_map('intval', (array) $exclude);
         $ancestors = array_map('intval', array_values(getAncestorsOf('glpi_entities', $entityId)));
         $rows = $DB->request([
-            'SELECT'     => ['glpi_profiles_users.users_id', 'glpi_profiles.interface', 'glpi_profiles.name'],
+            'SELECT'     => ['glpi_profiles_users.users_id', 'glpi_profiles_users.profiles_id'],
             'DISTINCT'   => true,
             'FROM'       => 'glpi_profilerights',
             'INNER JOIN' => [
@@ -106,6 +106,8 @@ final class Rights
                 ]),
             ],
         ]);
+        // Profiles with the configuration right of GLPI itself (identified by right, not by a name that can be renamed)
+        $superAdmins = array_map('intval', \Profile::getSuperAdminProfilesId());
         $all = [];
         $named = [];
         foreach ($rows as $r) {
@@ -114,7 +116,7 @@ final class Rights
                 continue;
             }
             $all[$uid] = true;
-            if ($r['name'] !== 'Super-Admin') {
+            if (!in_array((int) $r['profiles_id'], $superAdmins, true)) {
                 $named[$uid] = true;
             }
         }

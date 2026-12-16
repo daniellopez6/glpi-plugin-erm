@@ -890,4 +890,11 @@ PT = {
  'Register the risk': 'Registrar o risco',
  "%d linked control(s) failed their last test": "%d controle(s) vinculado(s) falharam no último teste",
  'The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again.': 'O risco mudou depois da aceitação formal, por isso a aceitação foi revogada: o Comitê de Riscos deve aceitá-lo novamente.',
+ 'Update': 'Atualizar',
+ 'Create': 'Criar',
+ 'Trash': 'Lixeira',
+ 'Purge': 'Eliminar',
+ 'A risk can only be created from an approved assessment with a medium or higher overall impact.': 'Só é possível criar um risco a partir de uma avaliação aprovada com impacto global médio ou superior.',
+ 'ERM risk appetite changed for category "%s"': 'O apetite a risco ERM da categoria "%s" foi alterado',
+ 'Report reviewed: %s': 'Relato revisado: %s',
 }

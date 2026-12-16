@@ -100,6 +100,12 @@ final class Validator
      *
      * @param mixed $value
      */
+    /** Whether a request value is one of the keys of $allowed (an array posted as a value is never a key). */
+    public static function inSet(mixed $value, array $allowed): bool
+    {
+        return (is_string($value) || is_int($value)) && array_key_exists($value, $allowed);
+    }
+
     public static function range(mixed $value, int $min, int $max): int
     {
         $v = (int) $value;

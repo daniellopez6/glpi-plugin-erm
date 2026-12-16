@@ -27,6 +27,12 @@ Fixes for the external security review (issue #1), access control and cross-enti
   reinstall cannot inherit them (finding 3). The role profiles are kept on purpose and now get their default rights
   back on reinstall when they have no plugin right rows left.
 - The 1.9.0 migration back-fill uses `$DB->update()` instead of raw SQL (finding 4).
+### Quality
+Notes of the external review: short labels of the rights matrix through gettext; request values posted as arrays no
+longer raise a TypeError in risk and review validation (`Validator::inSet`); Super-Admin acceptors are identified by
+right, not by profile name; purging a risk removes its alert throttling rows and those of its actions and
+indicators; creating a risk from an AI assessment re-checks "approved with a medium or higher impact" on the server;
+appetite changes and report reviews leave an entry in the history; comments in English.
 ### Fixed
 - pt_BR catalogue regenerated for 2.3.3 and with the Portuguese plural rule (`n > 1`); other `pt_*` locales no longer get Portuguese help content without a catalogue.
 ### Planned

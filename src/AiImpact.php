@@ -56,6 +56,12 @@ final class AiImpact
         ];
     }
 
+    /** A risk is created only from an approved assessment whose overall impact is medium or higher. */
+    public static function allowsRisk(string $status, string $overallLevel): bool
+    {
+        return $status === 'approved' && in_array($overallLevel, ['medium', 'high', 'critical'], true);
+    }
+
     /**
      * Overall impact level: driven by the worst dimension (an AI system is as harmful as its worst failure mode);
      * three or more significant dimensions raise a high result to critical.

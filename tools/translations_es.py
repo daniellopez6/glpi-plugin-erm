@@ -811,4 +811,11 @@ ES = {
  'Who does what': 'Quién hace qué',
  "%d linked control(s) failed their last test": "%d control(es) vinculado(s) fallaron su última prueba",
  "The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again.": "El riesgo cambió después de su aceptación formal, por lo que la aceptación fue revocada: el Comité de Riesgos debe aceptarlo nuevamente.",
+ "Update": "Actualizar",
+ "Create": "Crear",
+ "Trash": "Papelera",
+ "Purge": "Purgar",
+ "A risk can only be created from an approved assessment with a medium or higher overall impact.": "Sólo se puede crear un riesgo a partir de una evaluación aprobada con impacto global medio o superior.",
+ "ERM risk appetite changed for category \"%s\"": "Se modificó el apetito de riesgo ERM de la categoría \"%s\"",
+ "Report reviewed: %s": "Reporte revisado: %s",
 }

@@ -56,4 +56,14 @@ final class AiImpactTest extends TestCase
         $this->assertFalse(AiImpact::canApprove(5, 0));
         $this->assertTrue(AiImpact::canApprove(5, 7));
     }
+
+    public function testRiskOnlyFromApprovedAssessmentOfMediumOrHigherImpact(): void
+    {
+        $this->assertTrue(AiImpact::allowsRisk('approved', 'medium'));
+        $this->assertTrue(AiImpact::allowsRisk('approved', 'critical'));
+        $this->assertFalse(AiImpact::allowsRisk('approved', 'low'));
+        $this->assertFalse(AiImpact::allowsRisk('approved', ''));
+        $this->assertFalse(AiImpact::allowsRisk('submitted', 'high'));
+        $this->assertFalse(AiImpact::allowsRisk('draft', 'critical'));
+    }
 }
