@@ -36,7 +36,7 @@ suggestions.
 
 ## 4. It is evaluated against the appetite
 
-The category "Artificial intelligence > Reliability" has a Low appetite and a Medium tolerance: the risk is **outside
+The category "Artificial intelligence > Reliability, accuracy and hallucinations" has a Low appetite and a Medium tolerance: the risk is **outside
 the appetite but within the tolerance**. The dashboard shows it in the appetite card. The owner sets the **target risk**
 at Low for June.
 

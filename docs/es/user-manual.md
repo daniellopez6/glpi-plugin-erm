@@ -10,7 +10,7 @@ están en la [guía de administración](admin-guide.md).
 - Si sólo necesitás saber qué te toca: [guías rápidas por rol](quick-guides.md) (una página por rol).
 - Si querés ver cómo encaja todo: [caso completo de punta a punta](full-case.md).
 - Si tenés una duda puntual: [preguntas frecuentes](#19-preguntas-frecuentes) al final de este manual.
-- Dentro de la herramienta: **GRC Corporativo > Ayuda y glosario** (guía por rol, glosario y preguntas frecuentes).
+- Dentro de la herramienta: **Riesgos corporativos (ERM) > Ayuda y glosario** (guía por rol, glosario y preguntas frecuentes).
 
 ## Ayuda dentro de la herramienta
 
@@ -66,7 +66,7 @@ precargados para adaptarlos.
 
 ## 2. Dónde está
 
-Menú **GRC Corporativo** (o **GRC y cumplimiento** si también está instalado GLPI GRC Manager):
+Menú **Riesgos corporativos (ERM)** (el plugin siempre tiene su propio menú de primer nivel, también cuando está instalado GLPI GRC Manager):
 
 - **Riesgos corporativos (ERM)**: tablero.
 - **Mi espacio ERM**: mis acciones, mis indicadores y mis riesgos.

@@ -12,7 +12,7 @@ simplificada usa **Reportar un riesgo o incidente**: "El voicebot le dijo a un c
 
 ## 2. El gestor de riesgos lo analiza
 
-El gestor lo ve en **Reportes del personal**. Como ya ocurrió, lo convierte en **evento de pérdida** (casi pérdida:
+El gestor lo ve en **Reportes recibidos**. Como ya ocurrió, lo convierte en **evento de pérdida** (casi pérdida:
 el cliente reclamó y se corrigió) y, como no existe un riesgo que lo cubra, también en **riesgo**.
 
 ## 3. El dueño lo completa con el asistente
@@ -36,7 +36,7 @@ sugerencias de calidad.
 
 ## 4. Se evalúa contra el apetito
 
-La categoría "IA > Fiabilidad" tiene apetito Bajo y tolerancia Medio: el riesgo está **fuera del apetito pero dentro
+La categoría "Inteligencia artificial > Fiabilidad, exactitud y alucinaciones" tiene apetito Bajo y tolerancia Medio: el riesgo está **fuera del apetito pero dentro
 de la tolerancia**. El tablero lo muestra en la tarjeta de apetito. El dueño fija el **riesgo objetivo** en Bajo para
 junio.
 

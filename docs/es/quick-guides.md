@@ -3,7 +3,7 @@
 Versión del plugin: 2.5.x · GLPI 12
 
 Una página por rol: qué hacer, dónde y cada cuánto. Lo mismo está dentro de la herramienta en
-**GRC Corporativo > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en
+**Riesgos corporativos (ERM) > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en
 el [manual de usuario](user-manual.md) y un ejemplo completo en el [caso de punta a punta](full-case.md).
 
 ## Todo el personal
@@ -68,9 +68,9 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
 
 - **Semanal**: tablero (fuera del apetito, sin evaluar, con sugerencias de calidad, acciones vencidas) y reportes del
   personal (convertirlos en evento o riesgo, o descartarlos con motivo).
-- **Trimestral**: tomar la foto (**Informes > Tomar foto**) y descargar el informe de Directorio.
+- **Trimestral**: tomar la foto (**Informe de Directorio > Tomar ahora la foto de ...**) y descargar el informe de Directorio.
 - **Anual**: revisar con el Comité el apetito y la tolerancia de cada categoría, los criterios de impacto económico y
-  la metodología (**Informes > Descargar la metodología**).
+  la metodología (**Informe de Directorio > Descargar la metodología (PDF)**).
 - La tarjeta **Primeros pasos** del tablero indica qué falta para que el proceso funcione completo.
 - Controlar mensualmente la tarjeta **Revisiones al día** (riesgos con revisión vigente y revisiones hechas a tiempo) y
   la sugerencia "fecha de revisión más allá de la política".
