@@ -28,10 +28,10 @@ final class AcceptanceState
     public const VALIDITY_MONTHS = 12;
     public const NOTICE_DAYS = 30;
 
-    /** What the Risk Committee accepted: the assessment, the treatment decision and who owns the risk. */
+    /** What the Risk Committee accepted: the assessment, the treatment decision and who owns the risk (owner and group). */
     public const COVERED_FIELDS = [
         'inherent_probability', 'inherent_impact', 'residual_probability', 'residual_impact',
-        'target_probability', 'target_impact', 'economic_impact_min', 'economic_impact_max', 'treatment', 'users_id',
+        'target_probability', 'target_impact', 'economic_impact_min', 'economic_impact_max', 'treatment', 'users_id', 'groups_id',
     ];
 
     /**

@@ -65,9 +65,10 @@ etc.): sólo gestión de riesgos y lo mínimo de GLPI para cada rol. Se asignan 
 
 En IA: el Gestor tiene todo menos aprobar, el Comité ve y **aprueba evaluaciones**, Auditoría lee. Todos incluyen base de conocimientos, preferencias personales y cambio de contraseña. Cada perfil se crea **una
 sola vez** (se reconoce por una marca `[erm:...]` en el comentario, aunque se le cambie el nombre) y la instalación
-**nunca lo modifica**: se puede adaptar libremente. Si se borra, se vuelve a crear en la próxima actualización;
+**nunca lo modifica**: se puede adaptar libremente (la única excepción es el caso de reinstalar, ver la sección 10). Si se borra, se vuelve a crear en la próxima actualización;
 para evitarlo, conservá la marca en otro perfil. La desinstalación no borra los perfiles (pueden tener usuarios
-asignados).
+asignados) pero sí sus permisos del plugin; al reinstalar, los perfiles que quedaron sin ninguno recuperan los permisos
+por defecto de su rol.
 
 ### Configuración sugerida
 
@@ -195,8 +196,14 @@ renombró antes de la versión 2.2, sus plantillas usan la categoría principal.
 ## 10. Desinstalación
 
 **Configuración → Complementos → ERM → Desinstalar** (o `php bin/console plugin:uninstall erm`).
-**Elimina todas las tablas y datos del plugin**, sus notificaciones y acción automática, sus permisos, preferencias de visualización, vínculos de
-documentos e historial. Hacé un backup antes.
+**Elimina todas las tablas y datos del plugin** (riesgos, eventos, acciones, indicadores, evaluaciones de IA), sus
+notificaciones y acción automática, sus permisos, preferencias de visualización, vínculos de documentos, **notas** e
+historial. Hacé un backup antes: reinstalar **no recupera los datos**.
+
+**Lo que se conserva a propósito:** los perfiles de rol «ERM - …» (pueden tener usuarios asignados). Quedan sin permisos
+del plugin y, al reinstalar, vuelven a recibir los permisos por defecto de su rol, siempre que no les quede ninguna
+fila de permisos del plugin (un perfil cuyos permisos fueron puestos en cero a mano no se modifica). Si no querés
+conservarlos, borrá esos perfiles desde **Administración → Perfiles**.
 
 ## 11. Idiomas
 

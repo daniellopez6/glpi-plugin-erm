@@ -22,6 +22,11 @@ Fixes for the external security review (issue #1), access control and cross-enti
 - Segregation of duties on acceptance now excludes everyone the risk is "own" for: owner, members of the responsible
   group and responsibles of its actions and KRIs, on the values after the update; the list of possible acceptors
   excludes them too (finding 6).
+- Uninstalling also deletes the notes (`glpi_notepads`) of risks, events and AI systems and the history, document
+  links and display preferences of indicators, AI assessments, reviews and concerns, so an id reused after a
+  reinstall cannot inherit them (finding 3). The role profiles are kept on purpose and now get their default rights
+  back on reinstall when they have no plugin right rows left.
+- The 1.9.0 migration back-fill uses `$DB->update()` instead of raw SQL (finding 4).
 ### Fixed
 - pt_BR catalogue regenerated for 2.3.3 and with the Portuguese plural rule (`n > 1`); other `pt_*` locales no longer get Portuguese help content without a catalogue.
 ### Planned
