@@ -196,7 +196,7 @@ Deleting, purging, writing events, defining KRIs and links, documents, AI system
 through the API.
 
 **`PUT /Entity/{id}/ReviewPolicy`**
-- `cells` is an object `{"<categoryId>": {"<level>": months|null}}`. Category `0` is the general row. Months are whole
+- `cells` must be a JSON object (a JSON array is rejected with `invalid_value`) `{"<categoryId>": {"<level>": months|null}}`. Category `0` is the general row. Months are whole
   numbers from 1 to 36; `null` makes the cell inherit. The cells that are not sent are not touched.
 - `event_review_days` (days an event counts, 1 to 365; `null` inherits) is only changed if it is sent.
 - Everything is validated before saving and saved in one transaction: if any cell is wrong nothing is saved.

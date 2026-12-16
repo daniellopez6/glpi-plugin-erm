@@ -199,7 +199,7 @@ Todas aceitam `dry_run` (seção 7). **Não** é possível pela API excluir nem 
 vínculos, documentos, sistemas de IA nem relatórios.
 
 **`PUT /Entity/{id}/ReviewPolicy`**
-- `cells` é um objeto `{"<categoryId>": {"<level>": meses|null}}`. A categoria `0` é a linha geral. Os meses são
+- `cells` deve ser um objeto JSON (um array JSON é rejeitado com `invalid_value`) `{"<categoryId>": {"<level>": meses|null}}`. A categoria `0` é a linha geral. Os meses são
   inteiros de 1 a 36; `null` faz a célula herdar. As células que não são enviadas não são tocadas.
 - `event_review_days` (dias que um evento conta, de 1 a 365; `null` herda) só muda se for enviado.
 - Tudo é validado antes de salvar e salvo em uma única transação: se uma célula estiver errada, nada é salvo.
