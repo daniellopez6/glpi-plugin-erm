@@ -36,7 +36,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 
 ---
 
-### Tarea 1: Lógica pura de la política
+### Task 1: Lógica pura de la política
 
 **Archivos:**
 - Crear: `src/ReviewPolicy.php`, `tests/Unit/ReviewPolicyTest.php`
@@ -59,7 +59,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr y ver que pasan:** `vendor/bin/phpunit` → todo verde.
 - [ ] **Paso 5: commit** `Review policy: pure rules and unit tests`.
 
-### Tarea 2: Esquema y migración
+### Task 2: Esquema y migración
 
 **Archivos:**
 - Modificar: `hook.php` (tablas de instalación, migración, desinstalación)
@@ -74,7 +74,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** la prueba, más `tools/ci_uninstall_check.sh` en la copia descartable (debe seguir en verde: ya busca `glpi_plugin_erm_%`).
 - [ ] **Paso 5: commit** `Review policy: schema and migration`.
 
-### Tarea 3: Acceso a datos y herencia
+### Task 3: Acceso a datos y herencia
 
 **Archivos:**
 - Crear: `src/ReviewPolicyConfig.php`
@@ -99,7 +99,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** pruebas de integración y unitarias en verde; regenerar locales (textos nuevos: el de `bringForward` y los de historial).
 - [ ] **Paso 5: commit** `Review policy: configuration, inheritance and bring-forward`.
 
-### Tarea 4: Disparadores (riesgo nuevo, nivel que empeora, evento vinculado)
+### Task 4: Disparadores (riesgo nuevo, nivel que empeora, evento vinculado)
 
 **Archivos:**
 - Modificar: `src/Risk.php` (`prepareInputForAdd`/`post_addItem`, `post_updateItem`), `src/Event_Item.php` (`post_addItem`)
@@ -117,7 +117,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** unitarias e integración; regenerar locales.
 - [ ] **Paso 5: commit** `Review policy: triggers on new risk, worse level and linked event`.
 
-### Tarea 5: Revisiones (plazo vigente y próxima fecha)
+### Task 5: Revisiones (plazo vigente y próxima fecha)
 
 **Archivos:**
 - Modificar: `src/Review.php` (`prepareInputForAdd`, `showForRisk`), `templates/reviews_tab.html.twig`
@@ -133,7 +133,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** y regenerar locales.
 - [ ] **Paso 5: commit** `Review policy: due date in force and next date from the policy`.
 
-### Tarea 6: Aviso de calidad "más lejos que la política"
+### Task 6: Aviso de calidad "más lejos que la política"
 
 **Archivos:**
 - Modificar: `src/MethodChecks.php` y los llamadores de `MethodChecks::check` (buscar con `grep -rn "MethodChecks::check" src`)
@@ -149,7 +149,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** todo y regenerar locales.
 - [ ] **Paso 5: commit** `Review policy: quality warning for dates beyond the policy`.
 
-### Tarea 7: Evidencia, tarjeta "Revisiones al día"
+### Task 7: Evidencia, tarjeta "Revisiones al día"
 
 **Archivos:**
 - Crear: `src/ReviewCompliance.php`, `tests/Unit/ReviewComplianceTest.php`
@@ -166,7 +166,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** y regenerar locales.
 - [ ] **Paso 5: commit** `Review policy: on-time review evidence and dashboard card`.
 
-### Tarea 8: Configuración y asistente
+### Task 8: Configuración y asistente
 
 **Archivos:**
 - Modificar: `src/EntityConfig.php` (`displayTabContentForItem`, `saveFromForm`), `templates/entity_config.html.twig`, `front/entityconfig.form.php`, `src/Dashboard.php` y `src/Onboarding.php` (paso nuevo), `data/help/{es,en,pt}.json`
@@ -188,7 +188,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** y regenerar locales; verificar la pantalla en la copia descartable de GLPI.
 - [ ] **Paso 5: commit** `Review policy: configuration screen, wizard and onboarding step`.
 
-### Tarea 9: Explicar la fecha en pantalla
+### Task 9: Explicar la fecha en pantalla
 
 **Archivos:**
 - Modificar: `src/ReviewPolicyConfig.php`, `templates/risk_form.html.twig`, `templates/reviews_tab.html.twig`
@@ -203,7 +203,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** y regenerar locales.
 - [ ] **Paso 5: commit** `Review policy: explain why a review date is what it is`.
 
-### Tarea 10: Documentación en tres idiomas
+### Task 10: Documentación en tres idiomas
 
 **Archivos:**
 - Mover con `git mv` a `docs/es/` (con nombres neutros iguales en los tres idiomas): `manual-usuario.md` → `user-manual.md`, `guia-administracion.md` → `admin-guide.md`, `guias-rapidas.md` → `quick-guides.md`, `caso-completo.md` → `full-case.md`, `revision-seguridad.md` → `security-review.md`. `docs/screenshots` se queda; ajustar rutas relativas.
@@ -219,7 +219,7 @@ Entradas que el spec no prueba explícitamente y más probablemente fallan, con 
 - [ ] **Paso 4: correr** `python3 tools/check_docs.py` → sale con 0; verificar los enlaces relativos del README.
 - [ ] **Paso 5: commit** `Docs: Spanish, English and Portuguese, review policy chapters and 2.4.0 corrections`.
 
-### Tarea 11: Versión 2.5.0 y verificación final
+### Task 11: Versión 2.5.0 y verificación final
 
 **Archivos:**
 - Modificar: `setup.php` (`PLUGIN_ERM_VERSION` a `2.5.0`), `plugin.xml` (versión nueva arriba con su URL de descarga, igual que las anteriores), `CHANGELOG.md` (pasar lo de `[Unreleased]` a `[2.5.0]`).
