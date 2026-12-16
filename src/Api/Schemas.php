@@ -34,9 +34,9 @@ use User;
 /**
  * API schemas of the ERM resources. Properties are named after the table columns, except the related objects.
  *
- * The `x-rights-conditions.read` of each schema is the only thing that restricts the rows read by GLPI's generic
- * search, in REST and in GraphQL. GraphQL does not check the right of the itemtype, so every condition must refuse a
- * user without it. Schemas without `x-itemtype` are never searched by GLPI: their routes check the parent themselves.
+ * The `x-rights-conditions.read` of each searchable schema restricts its rows, in REST and in GraphQL, and must
+ * refuse a user without the right to view the itemtype. Schemas without `x-itemtype` are not searched: their routes
+ * check the parent themselves.
  */
 final class Schemas
 {
@@ -60,7 +60,7 @@ final class Schemas
             'is_deleted' => self::boolean(true),
             'category' => self::categoryReference(),
             'owner' => self::owner(),
-            'group' => AbstractController::getDropdownTypeSchema(class: Group::class, full_schema: 'Group'),
+            'group' => self::related(Group::class),
             'causes' => self::string(),
             'consequences' => self::string(),
             ...self::assessment('inherent'),
@@ -260,21 +260,28 @@ final class Schemas
 
     private static function entity(): array
     {
-        return AbstractController::getDropdownTypeSchema(class: Entity::class, full_schema: 'Entity');
+        return self::related(Entity::class);
     }
 
     private static function categoryReference(): array
     {
-        return AbstractController::getDropdownTypeSchema(class: Category::class, full_schema: 'ERMCategory');
+        return self::related(Category::class);
+    }
+
+    private static function owner(): array
+    {
+        return self::related(User::class, 'users_id');
     }
 
     /**
-     * Just {id,name}, without `x-full-schema`: GLPI's User schema has no `name` in GraphQL, and would let a query
-     * go from a risk into the whole user record.
+     * A related record as {id,name}. No `x-full-schema`: only these two fields may be selected or filtered on.
+     *
+     * @param class-string<\CommonDBTM> $class
+     * @return array<string,mixed>
      */
-    private static function owner(): array
+    private static function related(string $class, ?string $column = null): array
     {
-        return AbstractController::getDropdownTypeSchema(class: User::class, field: 'users_id');
+        return AbstractController::getDropdownTypeSchema(class: $class, field: $column);
     }
 
     /** An {id,name} object of a schema that GLPI does not search (no join). */

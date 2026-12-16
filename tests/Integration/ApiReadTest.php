@@ -272,7 +272,7 @@ final class ApiReadTest extends ApiTestCase
         foreach ($paths as $path) {
             $this->assertSame(403, $this->call('GET', $path)['status'], $path);
         }
-        // GraphQL does not check the right of the itemtype by itself
+        // In GraphQL the refusal comes from the schema conditions
         foreach (self::LISTS as $what) {
             $body = $this->graphql("{ ERM$what { id } }");
             $this->assertNotEmpty($body['errors'] ?? [], "$what: " . json_encode($body));
@@ -323,13 +323,65 @@ final class ApiReadTest extends ApiTestCase
             $body = $this->graphql("{ $type { id } }");
             $this->assertNotEmpty($body['errors'] ?? [], "$type: " . json_encode($body));
         }
-        $body = $this->graphql('{ ERMRisk { id name category { id name completename } owner { id name } } }');
+        $body = $this->graphql('{ ERMRisk { id name category { id name } owner { id name } } }');
         $this->assertArrayNotHasKey('errors', $body, json_encode($body));
         $this->assertSame([$me], array_map(static fn($r) => (int) $r['owner']['id'], $body['data']['ERMRisk']));
         $this->assertStringStartsWith('it-owner', $body['data']['ERMRisk'][0]['owner']['name']);
         // The owner is only a reference: the user record cannot be expanded from here
         $body = $this->graphql('{ ERMRisk { owner { password_forget_token } } }');
         $this->assertNotEmpty($body['errors'] ?? [], json_encode($body));
+    }
+
+    /** A related object is only {id,name}: neither a filter nor a GraphQL selection reaches its other fields. */
+    public function testRelatedObjectsExposeOnlyIdAndName(): void
+    {
+        global $DB;
+        $visible = $this->entity();
+        $hidden = $this->entity();
+        $this->assertTrue((new \Entity())->update(['id' => $visible, 'comment' => 'entitytext']));
+        $category = (int) (new Category())->add(['name' => 'Elsewhere', 'entities_id' => $hidden, 'is_recursive' => 0,
+            'appetite_statement' => 'appetitetext']);
+        $this->assertGreaterThan(0, $category);
+        $DB->insert('glpi_groups', ['name' => 'it-related', 'entities_id' => 0, 'is_recursive' => 1, 'comment' => 'grouptext']);
+        $group = (int) $DB->insertId();
+        $set = $this->riskSet($this->createUser('owner'), $visible);
+        $DB->update(Risk::getTable(), ['plugin_erm_categories_id' => $category, 'groups_id' => $group], ['id' => $set['risk']]);
+        $user = $this->createUser('committee');
+        $DB->update('glpi_profiles_users', ['entities_id' => $visible, 'is_recursive' => 0], ['users_id' => $user]);
+        $this->loginAs($user);
+
+        // The answer must not depend on whether the guessed value is right
+        $guesses = ['group.comment' => 'grouptext', 'category.appetite_statement' => 'appetitetext', 'entity.comment' => 'entitytext'];
+        foreach ($guesses as $property => $value) {
+            $rest = [];
+            $graphql = [];
+            foreach ([$value, 'wrong'] as $guess) {
+                $r = $this->call('GET', '/ERM/Risk', [], ['filter' => "$property==$guess"]);
+                $rest[] = [$r['status'], $r['body']];
+                $graphql[] = $this->graphql("{ ERMRisk(filter: \"$property==$guess\") { id } }");
+            }
+            $this->assertSame($rest[1], $rest[0], "REST $property");
+            $this->assertSame($graphql[1], $graphql[0], "GraphQL $property");
+        }
+        foreach (['category { appetite_statement }', 'group { comment }', 'entity { comment }', 'owner { comment }'] as $selection) {
+            $body = $this->graphql("{ ERMRisk { $selection } }");
+            $this->assertNotEmpty($body['errors'] ?? [], "$selection: " . json_encode($body));
+        }
+        $body = $this->graphql('{ ERMRisk { group { id name } entity { id name } } }');
+        $this->assertArrayNotHasKey('errors', $body, json_encode($body));
+        $this->assertSame('it-related', $body['data']['ERMRisk'][0]['group']['name']);
+        $this->assertSame($visible, (int) $body['data']['ERMRisk'][0]['entity']['id']);
+        $this->assertSame('it-related', $this->call('GET', '/ERM/Risk/' . $set['risk'])['body']['group']['name']);
+    }
+
+    /** Related objects stay {id,name} in every schema. */
+    public function testNoSchemaExpandsARelatedObject(): void
+    {
+        $this->loginAsSuperAdmin();
+        foreach (['risk', 'action', 'indicator', 'event', 'category', 'review', 'indicatorValue'] as $name) {
+            $schema = \GlpiPlugin\Erm\Api\Schemas::$name();
+            $this->assertStringNotContainsString('x-full-schema', (string) json_encode($schema), $name);
+        }
     }
 
     public function testReviewCompliance(): void
