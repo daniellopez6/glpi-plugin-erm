@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 10:23+0000\n"
+"POT-Creation-Date: 2026-12-16 21:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -1000,7 +1000,7 @@ msgstr[1] "Eventos de pérdida"
 msgid "Select an item to link."
 msgstr "Elige un elemento para vincular."
 
-#: src/Event_Item.php:112 src/Risk_Item.php:115
+#: src/Event_Item.php:112 src/Review.php:164 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr "El elemento no existe o no tienes permiso para verlo."
 
@@ -1862,11 +1862,19 @@ msgstr "Informe de Directorio"
 msgid "Today"
 msgstr "Hoy"
 
-#: src/Review.php:174
+#: src/Review.php:168 src/Risk_Item.php:106
+msgid "You are not allowed to update this risk."
+msgstr "No tienes permiso para actualizar este riesgo."
+
+#: src/Review.php:179
 msgid "Describe the conclusion of the review."
 msgstr "Describe la conclusión de la revisión."
 
-#: src/Review.php:213
+#: src/Review.php:205
+msgid "A recorded review cannot be modified."
+msgstr "Una revisión registrada no se puede modificar."
+
+#: src/Review.php:219
 #, python-format
 msgid "Review recorded: %s"
 msgstr "Revisión registrada: %s"
@@ -2158,10 +2166,6 @@ msgstr "Catastrófico: pone en riesgo la continuidad del negocio o su habilitaci
 msgid "from %s"
 msgstr "desde %s"
 
-#: src/Risk_Item.php:106
-msgid "You are not allowed to update this risk."
-msgstr "No tienes permiso para actualizar este riesgo."
-
 #: src/Risk_Item.php:184 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular con"
@@ -2357,12 +2361,12 @@ msgstr[1] "Fotos de riesgos"
 msgid "Quarterly snapshot of the corporate risk profile"
 msgstr "Foto trimestral del perfil de riesgos corporativos"
 
-#: src/Validator.php:80
+#: src/Validator.php:78
 #, python-format
 msgid "The field \"%s\" is mandatory."
 msgstr "El campo \"%s\" es obligatorio."
 
-#: src/Validator.php:90
+#: src/Validator.php:89
 #, python-format
 msgid "Invalid value in \"%s\"."
 msgstr "Valor inválido en \"%s\"."

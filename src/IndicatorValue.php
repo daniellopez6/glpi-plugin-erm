@@ -42,13 +42,13 @@ class IndicatorValue extends CommonDBChild
     public function prepareInputForAdd($input)
     {
         if (!isset($input['value']) || Validator::decimal($input['value']) === false || Validator::decimal($input['value']) === 'NULL') {
-            \Session::addMessageAfterRedirect(__('The measurement must have a numeric value.', 'erm'), false, ERROR);
+            Issues::error('invalid_value', 'value', __('The measurement must have a numeric value.', 'erm'));
             return false;
         }
         $input['value'] = Validator::decimal($input['value']);
         $date = Validator::date($input['value_date'] ?? '');
         if ($date === false) {
-            \Session::addMessageAfterRedirect(__('Invalid measurement date.', 'erm'), false, ERROR);
+            Issues::error('invalid_date', 'value_date', __('Invalid measurement date.', 'erm'));
             return false;
         }
         $input['value_date'] = $date === 'NULL' ? date('Y-m-d') : $date;
@@ -63,7 +63,7 @@ class IndicatorValue extends CommonDBChild
         if (array_key_exists('value', $input)) {
             $value = Validator::decimal((string) $input['value']);
             if ($value === false || $value === 'NULL') {
-                \Session::addMessageAfterRedirect(__('The measurement must have a numeric value.', 'erm'), false, ERROR);
+                Issues::error('invalid_value', 'value', __('The measurement must have a numeric value.', 'erm'));
                 return false;
             }
             $input['value'] = $value;
@@ -71,7 +71,7 @@ class IndicatorValue extends CommonDBChild
         if (array_key_exists('value_date', $input)) {
             $date = Validator::date((string) $input['value_date']);
             if ($date === false || $date === 'NULL') {
-                \Session::addMessageAfterRedirect(__('Invalid measurement date.', 'erm'), false, ERROR);
+                Issues::error('invalid_date', 'value_date', __('Invalid measurement date.', 'erm'));
                 return false;
             }
             $input['value_date'] = $date;

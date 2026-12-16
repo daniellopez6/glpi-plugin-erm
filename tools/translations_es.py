@@ -864,4 +864,5 @@ ES = {
  "When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is brought forward to at most today plus this number of days (never later than the review date the risk already has). Leave empty to inherit.": "Cuando se vincula a un riesgo una pérdida o casi pérdida ocurrida en la fecha de la última revisión del riesgo o después, su próxima revisión se adelanta como máximo a hoy más esta cantidad de días (nunca queda más tarde que la fecha de revisión que el riesgo ya tiene). Vacío hereda el valor.",
  ("%1$s + %2$s: every %3$d month (starter value)", "%1$s + %2$s: every %3$d months (starter value)"): ("%1$s + %2$s: cada %3$d mes (valor inicial)", "%1$s + %2$s: cada %3$d meses (valor inicial)"),
  ("%1$s + %2$s: every %3$d month (policy of entity %4$s)", "%1$s + %2$s: every %3$d months (policy of entity %4$s)"): ("%1$s + %2$s: cada %3$d mes (política de la entidad %4$s)", "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"),
+ 'A recorded review cannot be modified.': 'Una revisión registrada no se puede modificar.',
 }

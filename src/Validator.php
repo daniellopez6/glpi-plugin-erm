@@ -17,8 +17,6 @@
 
 namespace GlpiPlugin\Erm;
 
-use Session;
-
 /**
  * Common input validation (dates, numbers, mandatory texts).
  */
@@ -77,7 +75,7 @@ final class Validator
         foreach ($rules as $field => $rule) {
             if ($rule === 'required') {
                 if (array_key_exists($field, $input) && trim((string) $input[$field]) === '') {
-                    Session::addMessageAfterRedirect(sprintf(__('The field "%s" is mandatory.', 'erm'), $field), false, ERROR);
+                    Issues::error('name_required', $field, sprintf(__('The field "%s" is mandatory.', 'erm'), $field));
                     return false;
                 }
                 continue;
@@ -87,7 +85,8 @@ final class Validator
             }
             $value = $rule === 'date' ? self::date($input[$field]) : self::decimal($input[$field]);
             if ($value === false) {
-                Session::addMessageAfterRedirect(sprintf(__('Invalid value in "%s".', 'erm'), $field), false, ERROR);
+                $code = $rule === 'date' ? 'invalid_date' : 'invalid_amount';
+                Issues::error($code, $field, sprintf(__('Invalid value in "%s".', 'erm'), $field));
                 return false;
             }
             $input[$field] = $value;

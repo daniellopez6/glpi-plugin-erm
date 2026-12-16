@@ -196,14 +196,14 @@ class Action extends CommonDBChild
     public function prepareInputForAdd($input)
     {
         if (trim((string) ($input['name'] ?? '')) === '') {
-            Session::addMessageAfterRedirect(__('The action must have a description.', 'erm'), false, ERROR);
+            Issues::error('name_required', 'name', __('The action must have a description.', 'erm'));
             return false;
         }
         // Actions always inherit the entity of their risk (never taken from the request)
         unset($input['entities_id'], $input['is_recursive']);
         $risk = new Risk();
         if (!$risk->getFromDB((int) ($input['plugin_erm_risks_id'] ?? 0)) || !$risk->canViewItem()) {
-            Session::addMessageAfterRedirect(__('The risk of the action is not valid.', 'erm'), false, ERROR);
+            Issues::error('invalid_risk', 'plugin_erm_risks_id', __('The risk of the action is not valid.', 'erm'));
             return false;
         }
         $input['entities_id'] = $risk->fields['entities_id'];
