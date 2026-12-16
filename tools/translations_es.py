@@ -822,6 +822,7 @@ ES = {
  'ERM review policy changed for category "%1$s", level %2$s': 'Se modificó la política de revisión ERM de la categoría "%1$s", nivel %2$s',
  'ERM days for events to bring a review forward changed': 'Se modificaron los días de eventos que adelantan una revisión ERM',
  'Next review brought forward to %s: %s': 'Próxima revisión adelantada al %s: %s',
+ 'first evaluation': 'primera evaluación',
  'level increased': 'el nivel aumentó',
  'loss event linked': 'se vinculó un evento de pérdida',
  'General': 'General',
@@ -859,7 +860,7 @@ ES = {
  "Starting point loaded in the table: %s. Adjust it if needed and press Save.": "Punto de partida cargado en la tabla: %s. Se puede ajustar y luego guardar.",
  "Step 2: adjust the months between reviews": "Paso 2: ajustar los meses entre revisiones",
  "Days for events to bring a review forward": "Días para que un evento adelante una revisión",
- "A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. Leave empty to inherit.": "Una pérdida o casi pérdida vinculada a un riesgo adelanta su próxima revisión si ocurrió dentro de esta cantidad de días. Vacío hereda el valor.",
+ "When a loss or near miss is linked to a risk and happened on or after the risk's last review, its next review is brought forward to today plus this number of days. Leave empty to inherit.": "Cuando se vincula a un riesgo una pérdida o casi pérdida ocurrida en la fecha de la última revisión del riesgo o después, su próxima revisión se adelanta a hoy más esta cantidad de días. Vacío hereda el valor.",
  ("%1$s + %2$s: every %3$d month (starter value)", "%1$s + %2$s: every %3$d months (starter value)"): ("%1$s + %2$s: cada %3$d mes (valor inicial)", "%1$s + %2$s: cada %3$d meses (valor inicial)"),
  ("%1$s + %2$s: every %3$d month (policy of entity %4$s)", "%1$s + %2$s: every %3$d months (policy of entity %4$s)"): ("%1$s + %2$s: cada %3$d mes (política de la entidad %4$s)", "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"),
 }

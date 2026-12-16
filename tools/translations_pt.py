@@ -901,6 +901,7 @@ PT = {
  'ERM review policy changed for category "%1$s", level %2$s': 'Política de revisão ERM da categoria "%1$s", nível %2$s, alterada',
  'ERM days for events to bring a review forward changed': 'Dias de eventos que antecipam uma revisão ERM alterados',
  'Next review brought forward to %s: %s': 'Próxima revisão antecipada para %s: %s',
+ 'first evaluation': 'primeira avaliação',
  'level increased': 'o nível aumentou',
  'loss event linked': 'um evento de perda foi vinculado',
  'General': 'Geral',
@@ -938,7 +939,7 @@ PT = {
  "Starting point loaded in the table: %s. Adjust it if needed and press Save.": "Ponto de partida carregado na tabela: %s. Pode ser ajustado e depois salvo.",
  "Step 2: adjust the months between reviews": "Passo 2: ajustar os meses entre revisões",
  "Days for events to bring a review forward": "Dias para um evento antecipar uma revisão",
- "A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. Leave empty to inherit.": "Uma perda ou quase perda vinculada a um risco antecipa sua próxima revisão se ocorreu dentro desta quantidade de dias. Vazio herda o valor.",
+ "When a loss or near miss is linked to a risk and happened on or after the risk's last review, its next review is brought forward to today plus this number of days. Leave empty to inherit.": "Quando uma perda ou quase perda é vinculada a um risco e ocorreu na data da última revisão do risco ou depois, sua próxima revisão é antecipada para hoje mais esta quantidade de dias. Vazio herda o valor.",
  ("%1$s + %2$s: every %3$d month (starter value)", "%1$s + %2$s: every %3$d months (starter value)"): ("%1$s + %2$s: a cada %3$d mês (valor inicial)", "%1$s + %2$s: a cada %3$d meses (valor inicial)"),
  ("%1$s + %2$s: every %3$d month (policy of entity %4$s)", "%1$s + %2$s: every %3$d months (policy of entity %4$s)"): ("%1$s + %2$s: a cada %3$d mês (política da entidade %4$s)", "%1$s + %2$s: a cada %3$d meses (política da entidade %4$s)"),
 }

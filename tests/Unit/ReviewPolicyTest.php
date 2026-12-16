@@ -80,6 +80,16 @@ final class ReviewPolicyTest extends TestCase
         $this->assertFalse(ReviewPolicy::isWorse('critical', 'low'));
     }
 
+    public function testIsFirstLevelOnlyFromNoLevelToAKnownLevel(): void
+    {
+        $this->assertTrue(ReviewPolicy::isFirstLevel('', 'low'));
+        $this->assertTrue(ReviewPolicy::isFirstLevel('', 'critical'));
+        $this->assertFalse(ReviewPolicy::isFirstLevel('', ''));
+        $this->assertFalse(ReviewPolicy::isFirstLevel('low', 'high'));
+        $this->assertFalse(ReviewPolicy::isFirstLevel('high', ''));
+        $this->assertFalse(ReviewPolicy::isWorse('', 'low'), 'isWorse compares known levels only');
+    }
+
     public function testEventAdvancesOnLossAndNearMissAfterLastReview(): void
     {
         $this->assertTrue(ReviewPolicy::eventAdvances('loss', '2026-12-01', '2026-11-01'));

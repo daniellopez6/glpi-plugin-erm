@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 05:30+0000\n"
+"POT-Creation-Date: 2026-12-16 05:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -140,7 +140,7 @@ msgstr "Código del riesgo"
 msgid "Due date"
 msgstr "Vencimiento"
 
-#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:418 templates/action_form.html.twig:26
+#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:422 templates/action_form.html.twig:26
 #: templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28
 #: templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33
 #: templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96
@@ -148,7 +148,7 @@ msgstr "Vencimiento"
 msgid "Status"
 msgstr "Estado"
 
-#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:407
+#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:411
 #: templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41
 #: templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50
@@ -968,7 +968,7 @@ msgstr "Recuperos"
 msgid "Net loss"
 msgstr "Pérdida neta"
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:410 templates/dashboard.html.twig:221
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:414 templates/dashboard.html.twig:221
 #: templates/entity_config.html.twig:69 templates/entity_config.html.twig:105 templates/event_form.html.twig:32
 #: templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
@@ -982,7 +982,7 @@ msgstr "Reportado por"
 msgid "Root cause"
 msgstr "Causa raíz"
 
-#: src/Event.php:181 src/Risk.php:425
+#: src/Event.php:181 src/Risk.php:429
 msgid "Description"
 msgstr "Descripción"
 
@@ -1373,13 +1373,13 @@ msgstr "Impacto"
 msgid "My ERM workspace"
 msgstr "Mi espacio ERM"
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:409 templates/dashboard.html.twig:152
+#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:413 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/items_tab.html.twig:23
 #: templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
 
-#: src/NotificationTargetRisk.php:162 src/Risk.php:414 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:162 src/Risk.php:418 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr "Nivel residual"
 
@@ -1478,7 +1478,7 @@ msgid "Linked ISMS control failed its last test"
 msgstr "Un control del SGSI vinculado falló su última prueba"
 
 #: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:243
-#: src/Risk.php:411 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
+#: src/Risk.php:415 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
 msgid "Risk owner"
 msgstr "Dueño del riesgo"
 
@@ -1966,9 +1966,13 @@ msgstr "El código %s ya se usa en esta entidad."
 msgid "A mitigated or transferred risk cannot be closed without a treatment plan."
 msgstr "No se puede cerrar un riesgo mitigado o transferido sin plan de tratamiento."
 
-#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:273
+#: src/Risk.php:358 tests/Integration/ReviewPolicyTriggersTest.php:273
 msgid "level increased"
 msgstr "el nivel aumentó"
+
+#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:299 tests/Integration/ReviewPolicyTriggersTest.php:307
+msgid "first evaluation"
+msgstr "primera evaluación"
 
 #: src/Risk.php:38 src/Risk_Item.php:217 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
 msgid "Corporate risk"
@@ -1976,117 +1980,117 @@ msgid_plural "Corporate risks"
 msgstr[0] "Riesgo corporativo"
 msgstr[1] "Riesgos corporativos"
 
-#: src/Risk.php:412
+#: src/Risk.php:416
 msgid "Group"
 msgstr "Área"
 
-#: src/Risk.php:413 templates/risk_form.html.twig:61
+#: src/Risk.php:417 templates/risk_form.html.twig:61
 msgid "Inherent level"
 msgstr "Nivel inherente"
 
-#: src/Risk.php:415
+#: src/Risk.php:419
 msgid "Inherent score"
 msgstr "Puntaje inherente"
 
-#: src/Risk.php:416
+#: src/Risk.php:420
 msgid "Residual score"
 msgstr "Puntaje residual"
 
-#: src/Risk.php:417 templates/aiassessment_form.html.twig:42
+#: src/Risk.php:421 templates/aiassessment_form.html.twig:42
 msgid "Treatment"
 msgstr "Tratamiento"
 
-#: src/Risk.php:419 templates/risk_form.html.twig:64
+#: src/Risk.php:423 templates/risk_form.html.twig:64
 msgid "Maximum economic impact"
 msgstr "Impacto económico máximo"
 
-#: src/Risk.php:420 templates/risk_form.html.twig:63
+#: src/Risk.php:424 templates/risk_form.html.twig:63
 msgid "Minimum economic impact"
 msgstr "Impacto económico mínimo"
 
-#: src/Risk.php:421 templates/risk_form.html.twig:62
+#: src/Risk.php:425 templates/risk_form.html.twig:62
 msgid "Velocity"
 msgstr "Velocidad de materialización"
 
-#: src/Risk.php:422 templates/risk_form.html.twig:79
+#: src/Risk.php:426 templates/risk_form.html.twig:79
 msgid "Trend"
 msgstr "Tendencia"
 
-#: src/Risk.php:423 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
+#: src/Risk.php:427 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
 #: templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr "Próxima revisión"
 
-#: src/Risk.php:424 templates/risk_form.html.twig:68
+#: src/Risk.php:428 templates/risk_form.html.twig:68
 msgid "Control effectiveness"
 msgstr "Eficacia de los controles"
 
-#: src/Risk.php:466
+#: src/Risk.php:470
 #, python-format
 msgid "valid until %s"
 msgstr "vigente hasta el %s"
 
-#: src/Risk.php:468
+#: src/Risk.php:472
 msgid "Accepted by %1$s on %2$s"
 msgstr "Aceptado por %1$s el %2$s"
 
-#: src/Risk.php:474
+#: src/Risk.php:478
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr "No corresponde: sólo se aceptan formalmente los riesgos con la decisión \"Aceptar\"."
 
-#: src/Risk.php:477
+#: src/Risk.php:481
 msgid "Pending"
 msgstr "Pendiente"
 
-#: src/Risk.php:479
+#: src/Risk.php:483
 #, python-format
 msgid "It must be accepted by the Risk Committee or the Board. Can accept it: %s."
 msgstr "Lo debe aceptar el Comité de riesgos o el Directorio. Pueden aceptarlo: %s."
 
-#: src/Risk.php:480
+#: src/Risk.php:484
 msgid "It must be accepted by the Risk Committee or the Board, but nobody has the \"Accept risks\" right in this entity."
 msgstr "Lo debe aceptar el Comité de riesgos o el Directorio, pero nadie tiene el derecho \"Aceptar riesgos\" en esta entidad."
 
-#: src/Risk.php:489
+#: src/Risk.php:493
 #, python-format
 msgid "Accountable for the treatment: %s (risk owner)"
 msgstr "Responsable del tratamiento: %s (dueño del riesgo)"
 
-#: src/Risk.php:490
+#: src/Risk.php:494
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr "Responsable del tratamiento: nadie todavía - asigna un dueño del riesgo"
 
-#: src/Risk.php:499 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:503 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr "vencida"
 
-#: src/Risk.php:500
+#: src/Risk.php:504
 msgid "no responsible"
 msgstr "sin responsable"
 
-#: src/Risk.php:501
+#: src/Risk.php:505
 #, python-format
 msgid "due %s"
 msgstr "vence el %s"
 
-#: src/Risk.php:506
+#: src/Risk.php:510
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Todavía no hay acciones: agrégalas en el plan de tratamiento."
 
-#: src/Risk.php:507
+#: src/Risk.php:511
 msgid "Open the treatment plan"
 msgstr "Abrir el plan de tratamiento"
 
-#: src/Risk.php:566
+#: src/Risk.php:570
 msgid "%1$s from %2$s"
 msgstr "%1$s desde %2$s"
 
-#: src/Risk.php:569
+#: src/Risk.php:573
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Criterios económicos de tu empresa: %s."
 
-#: src/Risk.php:570
+#: src/Risk.php:574
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."
@@ -3146,14 +3150,6 @@ msgstr "Paso 2: ajustar los meses entre revisiones"
 #: templates/entity_config.html.twig:89
 msgid "Days for events to bring a review forward"
 msgstr "Días para que un evento adelante una revisión"
-
-#: templates/entity_config.html.twig:93
-msgid ""
-"A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. "
-"Leave empty to inherit."
-msgstr ""
-"Una pérdida o casi pérdida vinculada a un riesgo adelanta su próxima revisión si ocurrió dentro de esta cantidad de "
-"días. Vacío hereda el valor."
 
 #: templates/entity_config.html.twig:98
 msgid "Risk appetite of this entity"

@@ -42,7 +42,7 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
 **3. Qué adelanta mi fecha sin que haga nada:**
 
 - El **nivel del riesgo empeora**.
-- Se **vincula una pérdida o una casi pérdida** ocurrida después de la última revisión (por defecto la revisión pasa a
+- Se **vincula una pérdida o una casi pérdida** ocurrida en la fecha de la última revisión o después (por defecto la revisión pasa a
   estar dentro de 30 días).
 - Nunca se atrasa sola: mejorar el nivel o vincular una ganancia no cambia nada.
 

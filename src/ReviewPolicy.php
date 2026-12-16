@@ -183,6 +183,15 @@ final class ReviewPolicy
     }
 
     /**
+     * True when a risk without a level just got one (its first evaluation). Kept apart from isWorse(), which only
+     * compares two known levels.
+     */
+    public static function isFirstLevel(string $before, string $after): bool
+    {
+        return !in_array($before, self::LEVELS, true) && in_array($after, self::LEVELS, true);
+    }
+
+    /**
      * True when an event should bring the review forward: a loss or near miss that happened on or after the
      * last review. An event without occurrence date, or a risk never reviewed, counts as recent.
      */

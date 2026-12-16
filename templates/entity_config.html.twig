@@ -90,7 +90,7 @@
             <input type="number" min="1" max="365" step="1" name="event_review_days" value="{{ policy.event_days }}" placeholder="{{ policy.event_days_eff }}" class="form-control" {{ can_edit ? '' : 'disabled' }}>
          </div>
          <div class="col-md-9 text-muted small">
-            {{ __('A loss or near miss linked to a risk brings its next review forward when it happened within this number of days. Leave empty to inherit.', 'erm') }}
+            {{ __('When a loss or near miss is linked to a risk and happened on or after the risk's last review, its next review is brought forward to today plus this number of days. Leave empty to inherit.', 'erm') }}
          </div>
       </div>
    </div>

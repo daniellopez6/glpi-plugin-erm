@@ -185,12 +185,13 @@ Qué hace "Adelantar esas fechas":
   historial de cada riesgo movido.
 - Mueve sólo los riesgos que la persona **puede actualizar**; los demás se omiten y el mensaje final informa cuántos
   fueron ("Fechas de revisión adelantadas: N. Riesgos que quedaron como estaban: M").
-- La vista previa cuenta exactamente lo mismo que se aplicaría. Los riesgos sin nivel o sin fecha no se tocan.
+- La vista previa cuenta los riesgos que se moverían sin mirar los permisos de cada persona: si entre ellos hay riesgos que usted
+  no puede actualizar, la confirmación los informa como omitidos. La vista previa cuenta lo mismo que se aplicaría. Los riesgos sin nivel o sin fecha no se tocan.
 
 **Derechos necesarios.** Guardar la política y ejecutar el adelanto exigen el derecho **Categorías, apetito y
 tolerancia** (`plugin_erm_config`) con **Actualizar** y acceso a la entidad. Para mover la fecha de un riesgo, además, la
 persona debe poder **actualizar ese riesgo**. Quien sólo tiene lectura ve la matriz, pero los campos y botones están
-deshabilitados.
+deshabilitados u ocultos (el botón **Adelantar esas fechas** no se muestra).
 
 **Aviso de calidad y lista de arranque.** Una vez que la entidad (o una superior) guardó una política, los riesgos con
 la revisión más lejos de lo permitido reciben la sugerencia "fecha de revisión más allá de la política"; antes no hay

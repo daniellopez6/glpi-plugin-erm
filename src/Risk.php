@@ -353,10 +353,14 @@ class Risk extends CommonDBTM
         }
         // A worse level brings the next review forward (never later); no browser session needed
         $before = array_merge($this->fields, $this->oldvalues);
-        if (ReviewPolicy::isWorse(DrillFilter::level($before), DrillFilter::level($this->fields))) {
+        $levelBefore = DrillFilter::level($before);
+        $levelAfter = DrillFilter::level($this->fields);
+        $reason = ReviewPolicy::isWorse($levelBefore, $levelAfter) ? __('level increased', 'erm')
+            : (ReviewPolicy::isFirstLevel($levelBefore, $levelAfter) ? __('first evaluation', 'erm') : null);
+        if ($reason !== null) {
             $due = ReviewPolicyConfig::dueDateFor($this->fields, date('Y-m-d'));
             if ($due !== null) {
-                ReviewPolicyConfig::bringForward($this->getID(), $due, __('level increased', 'erm'));
+                ReviewPolicyConfig::bringForward($this->getID(), $due, $reason);
             }
         }
         // Keep the entity of the treatment actions aligned with their risk

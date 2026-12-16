@@ -274,4 +274,63 @@ final class ReviewPolicyTriggersTest extends IntegrationTestCase
         }
         $this->assertTrue($found, 'a worse level also leaves its reason');
     }
+
+    private function updateFields(int $riskId, array $fields): void
+    {
+        $this->assertTrue((new Risk())->update(['id' => $riskId] + $fields));
+    }
+
+    private function countLines(int $riskId, string $needle): int
+    {
+        global $DB;
+        $n = 0;
+        foreach ($DB->request(['FROM' => 'glpi_logs', 'WHERE' => ['itemtype' => Risk::class, 'items_id' => $riskId]]) as $r) {
+            $n += str_contains((string) $r['new_value'], $needle) ? 1 : 0;
+        }
+        return $n;
+    }
+
+    public function testFirstEvaluationOfAnUnevaluatedRiskSetsTheDate(): void
+    {
+        $id = $this->newRisk(null);
+        $this->assertNull($this->reviewDate($id));
+        $this->updateLevel($id, self::HIGH);
+        $this->assertSame(ReviewPolicy::nextDate($this->today(), 3), $this->reviewDate($id));
+        $this->assertSame(1, $this->countLines($id, __('first evaluation', 'erm')));
+    }
+
+    public function testFirstEvaluationNeverMovesAManualEarlierDateLater(): void
+    {
+        $id = $this->newRisk(null, ['review_date' => $this->inDays(5)]);
+        $this->updateLevel($id, self::HIGH);
+        $this->assertSame($this->inDays(5), $this->reviewDate($id));
+        $this->assertSame(0, $this->countLines($id, __('first evaluation', 'erm')));
+
+        $later = $this->newRisk(null, ['review_date' => '2099-01-01']);
+        $this->updateLevel($later, self::HIGH);
+        $this->assertSame(ReviewPolicy::nextDate($this->today(), 3), $this->reviewDate($later), 'the earlier policy date wins');
+    }
+
+    public function testChangingOnlyTheInherentLevelWhileAResidualExistsChangesNothing(): void
+    {
+        $id = $this->newRisk(self::MEDIUM, ['inherent_probability' => 1, 'inherent_impact' => 1]);
+        $this->setReviewDate($id, '2099-01-01');
+        $this->updateFields($id, ['inherent_probability' => 5, 'inherent_impact' => 5]);
+        $this->assertSame('2099-01-01', $this->reviewDate($id), 'the residual level is the effective one');
+    }
+
+    public function testClearingTheResidualFallsBackToTheInherentLevel(): void
+    {
+        // Worse effective level (medium -> critical) advances
+        $worse = $this->newRisk(self::MEDIUM, ['inherent_probability' => 5, 'inherent_impact' => 5]);
+        $this->setReviewDate($worse, '2099-01-01');
+        $this->updateFields($worse, ['residual_probability' => 0, 'residual_impact' => 0]);
+        $this->assertSame(ReviewPolicy::nextDate($this->today(), 3), $this->reviewDate($worse));
+
+        // Better effective level (critical -> low) does not
+        $better = $this->newRisk(self::CRITICAL, ['inherent_probability' => 1, 'inherent_impact' => 1]);
+        $this->setReviewDate($better, '2099-01-01');
+        $this->updateFields($better, ['residual_probability' => 0, 'residual_impact' => 0]);
+        $this->assertSame('2099-01-01', $this->reviewDate($better));
+    }
 }
