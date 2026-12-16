@@ -99,7 +99,7 @@ final class PolicyController extends AbstractController
         foreach ($body as $field => $value) {
             $field = (string) $field;
             if ($field === 'cells') {
-                [$cells, $shape] = self::cells($value, $id);
+                [$cells, $shape] = self::cells($value, $id, self::sentAsList($request));
                 array_push($errors, ...$shape);
             } elseif ($field === 'event_review_days') {
                 if ($value !== null && !is_int($value)) {
@@ -221,10 +221,10 @@ final class PolicyController extends AbstractController
     /**
      * @return array{0:array<int|string,mixed>, 1:list<array{code:string, field:?string, message:string}>}
      */
-    private static function cells(mixed $value, int $entityId): array
+    private static function cells(mixed $value, int $entityId, bool $asList): array
     {
-        // An object: a list would take its positions for categories
-        if (!is_array($value) || ($value !== [] && array_is_list($value))) {
+        // An object keyed by category id: a JSON array would take its positions for categories
+        if (!is_array($value) || $asList) {
             return [[], [ApiInput::invalid('cells')]];
         }
         $errors = [];
@@ -241,6 +241,16 @@ final class PolicyController extends AbstractController
             }
         }
         return [$value, $errors];
+    }
+
+    /**
+     * Whether `cells` came as a JSON array. Decoded as an array, an object keyed 0..n-1 is the same as a list, so the
+     * body is read again keeping objects apart.
+     */
+    private static function sentAsList(Request $request): bool
+    {
+        $raw = json_decode((string) $request->getBody());
+        return $raw instanceof \stdClass && isset($raw->cells) && is_array($raw->cells);
     }
 
     private static function entityExists(int $id): bool

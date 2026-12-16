@@ -249,7 +249,6 @@ final class ApiPolicyTest extends ApiTestCase
             'days as text' => [['event_review_days' => 'abc'], [['invalid_value', 'event_review_days']]],
             'category is not an object' => [['cells' => [(string) $cat => 3]], [['invalid_value', 'cells.' . $cat]]],
             'cells is not an object' => [['cells' => 5], [['invalid_value', 'cells']]],
-            'cells is a list' => [['cells' => [['low' => 3]]], [['invalid_value', 'cells']]],
             'unknown field' => [['name' => 'x'], [['unknown_field', 'name']]],
             'internal field' => [['entities_id' => 1], [['unknown_field', 'entities_id']]],
         ];
@@ -471,6 +470,39 @@ final class ApiPolicyTest extends ApiTestCase
         $this->assertSame(0, $response['body']['moved']);
         $this->assertSame([$risk], $response['body']['skippedIds']);
         $this->assertSame($this->far(), $this->reviewDate($risk));
+    }
+
+    public function testObjectsKeyedFromZeroAreAccepted(): void
+    {
+        $entity = $this->entity();
+        $this->manager();
+        // Raw bodies: a PHP array keyed 0..n-1 would be encoded as a JSON array
+        $send = fn(string $cells, bool $dry): array => $this->call('PUT', $this->path($entity), [], [], [
+            'type' => 'application/json', 'body' => '{"cells":' . $cells . ',"dry_run":' . ($dry ? 'true' : 'false') . '}']);
+
+        foreach ([true, false] as $dry) {
+            $this->assertStatus(200, $send('{"0":{"high":2}}', $dry));
+        }
+        $this->assertSame('2', $this->cell($this->call('GET', $this->path($entity)), 0, 'high')['input']);
+        foreach ([true, false] as $dry) {
+            $this->assertStatus(200, $send('{"0":{"low":5},"1":{}}', $dry));
+        }
+        $this->assertSame('5', $this->cell($this->call('GET', $this->path($entity)), 0, 'low')['input']);
+    }
+
+    public function testAJsonArrayOfCellsIsRefused(): void
+    {
+        $entity = $this->entity();
+        $this->manager();
+        $before = $this->footprint();
+        foreach (['[{"high":3}]', '[]'] as $cells) {
+            $response = $this->call('PUT', $this->path($entity), [], [], ['type' => 'application/json', 'body' => '{"cells":' . $cells . '}']);
+            $this->assertStatus(422, $response);
+            $this->assertSame([['invalid_value', 'cells']], $this->codes($response));
+        }
+        // An empty object is fine
+        $this->assertStatus(200, $this->call('PUT', $this->path($entity), [], [], ['type' => 'application/json', 'body' => '{"cells":{}}']));
+        $this->assertSame($before, $this->footprint());
     }
 
     // Categories of other entities
