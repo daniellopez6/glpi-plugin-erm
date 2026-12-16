@@ -4,11 +4,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [2.5.0] - 2026-12-16
 ### Added
-- CI: integration job on a real GLPI 12 + MySQL. 18 tests (`tests/Integration`) cover acceptance revocation, segregation of
-  duties, who can trash/purge what, the AI risk-creation rule, alert cleanup on purge, tampered values and the role
-  profiles; then the plugin is uninstalled (checking that no table, history, note, document link, preference, right,
-  notification or cron task is left behind) and reinstalled. Run against 2.3.2 the suite fails (12 of 18), against 2.4.0 it passes.
+- Review policy: months between reviews (1 to 36) per root risk type and level, set in the entity's ERM tab and inherited
+  down the entity tree (closest category, then closest entity, then the general row, then the starter values). Starter
+  values, for low/medium/high/critical: Financial 12/6/3/3; Operational 12/12/6/3; Compliance and Fraud 12/6/3/3;
+  others 12/12/6/6. Needs the ERM configuration right; changes are logged in the entity history.
+- Three-step wizard with the starting points Standard, Demanding (half, rounded down, at least 1 month) and Annual.
+- "Bring those dates forward": preview, confirm, entity and sub-entities; risks the user cannot update are skipped and
+  reported.
+- "Why this date" explanation on the risk form and the Reviews tab.
+- Quality warning "review date beyond the policy", shown only after the entity or a parent saved a policy.
+- Dashboard card "Reviews up to date" (current review date; reviews done on time in the last 12 months), both numbers
+  with drill-down; onboarding step "Set the review policy".
+- CI: integration job on a real GLPI 12 and MySQL, with an uninstall/reinstall check; every Twig template is compiled;
+  documentation must exist in all languages.
+
+### Changed
+- **Automatic review dates, also without a saved policy (the starter values apply).** A new risk with a level gets a
+  date; a worse level or the first evaluation brings it forward; linking a loss or near-miss event that happened on or
+  after the last review brings it forward to at most today plus N days (per entity, default 30). Gains never do.
+  Automatic changes only move dates earlier and each one is written to the risk history with the rule applied.
+- Recording a review proposes the next date from the policy; left empty, the policy date is used.
+- Documentation reorganised into `docs/es`, `docs/en` (full) and `docs/pt_BR` (manual, administration and quick guides).
+
+### Upgrade notes
+- New table `glpi_plugin_erm_reviewpolicies`; new columns `entityconfigs.event_review_days` and `reviews.due_date`.
+- The upgrade changes no existing review date and raises no new warning until a policy is saved.
+- Reviews recorded before 2.5.0 have no stored due date: the previous review's next date is used instead, and a risk's
+  first review counts as on time.
 
 ## [2.4.0] - 2026-12-16
 ### Added
