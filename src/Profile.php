@@ -23,7 +23,7 @@ use Profile as GlpiProfile;
 use ProfileRight;
 
 /**
- * "Corporate risks (ERM)" tab on the profile form: matrix with the four plugin rights.
+ * "Corporate risks (ERM)" tab on the profile form: matrix with the six plugin rights.
  */
 class Profile extends CommonGLPI
 {
@@ -48,11 +48,11 @@ class Profile extends CommonGLPI
     {
         $read       = ['short' => __('See all', 'erm'), 'long' => __('See all items', 'erm')];
         $readOwn    = ['short' => __('See own', 'erm'), 'long' => __('See only own risks (owner, owner group or responsible of actions/KRIs)', 'erm')];
-        $update     = ['short' => 'Actualizar', 'long' => __('Update the items the user can see', 'erm')];
+        $update     = ['short' => __('Update', 'erm'), 'long' => __('Update the items the user can see', 'erm')];
         $updateOwn  = ['short' => __('Update own', 'erm'), 'long' => __('Update only own risks', 'erm')];
-        $create     = ['short' => 'Crear', 'long' => __('Create items', 'erm')];
-        $trash      = ['short' => 'Papelera', 'long' => __('Put in trashbin', 'erm')];
-        $purge      = ['short' => 'Purgar', 'long' => __('Delete permanently', 'erm')];
+        $create     = ['short' => __('Create', 'erm'), 'long' => __('Create items', 'erm')];
+        $trash      = ['short' => __('Trash', 'erm'), 'long' => __('Put in trashbin', 'erm')];
+        $purge      = ['short' => __('Purge', 'erm'), 'long' => __('Delete permanently', 'erm')];
         return [
            [
                'itemtype' => Risk::class,

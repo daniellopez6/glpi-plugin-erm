@@ -243,7 +243,7 @@ class Action extends CommonDBChild
     }
 
     /**
-     * Valida fechas, costo y estado.
+     * Validates dates, cost and status.
      *
      * @param array<string,mixed> $input
      * @return array<string,mixed>|false

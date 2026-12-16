@@ -122,7 +122,7 @@ class Risk extends CommonDBTM
             }
         }
         foreach (['velocity' => Scale::velocities(), 'trend' => Scale::trends(), 'control_effectiveness' => Scale::effectiveness()] as $f => $allowed) {
-            if (array_key_exists($f, $input) && !array_key_exists($input[$f], $allowed)) {
+            if (array_key_exists($f, $input) && !Validator::inSet($input[$f], $allowed)) {
                 $input[$f] = '';
             }
         }
@@ -140,10 +140,10 @@ class Risk extends CommonDBTM
         if ($input === false) {
             return false;
         }
-        if (array_key_exists('treatment', $input) && !array_key_exists($input['treatment'], Scale::treatments())) {
+        if (array_key_exists('treatment', $input) && !Validator::inSet($input['treatment'], Scale::treatments())) {
             $input['treatment'] = '';
         }
-        if (array_key_exists('status', $input) && !array_key_exists($input['status'], Scale::statuses())) {
+        if (array_key_exists('status', $input) && !Validator::inSet($input['status'], Scale::statuses())) {
             $input['status'] = 'identified';
         }
         return $input;
@@ -357,6 +357,19 @@ class Risk extends CommonDBTM
     public function cleanDBonPurge()
     {
         global $DB;
+        // Alert throttling rows of the risk and of the actions and indicators that are about to be deleted
+        $riskId = $this->getID();
+        $alerts = [self::class => [$riskId]];
+        foreach ([Action::class, Indicator::class] as $child) {
+            $alerts[$child] = array_map('intval', array_column(iterator_to_array($DB->request([
+                'SELECT' => 'id', 'FROM' => $child::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $riskId],
+            ])), 'id'));
+        }
+        foreach ($alerts as $itemtype => $ids) {
+            if ($ids) {
+                $DB->delete('glpi_plugin_erm_alerts', ['itemtype' => $itemtype, 'items_id' => $ids]);
+            }
+        }
         $this->deleteChildrenAndRelationsFromDb([Review::class, Action::class, Indicator::class]);
         // Link tables are not GLPI relations (CommonDBConnexity): clean them explicitly
         $DB->delete(Risk_Item::getTable(), ['plugin_erm_risks_id' => $this->getID()]);

@@ -226,6 +226,11 @@ class AiAssessment extends CommonDBChild
      */
     public function createRisk(): int
     {
+        // The business rule lives here, not only in the form (the button is hidden, the endpoint is not)
+        if (!AiImpact::allowsRisk((string) ($this->fields['status'] ?? ''), (string) ($this->fields['overall_level'] ?? ''))) {
+            Session::addMessageAfterRedirect(__('A risk can only be created from an approved assessment with a medium or higher overall impact.', 'erm'), false, ERROR);
+            return 0;
+        }
         $system = new AiSystem();
         if (!$system->getFromDB((int) $this->fields['plugin_erm_aisystems_id'])) {
             return 0;
@@ -289,8 +294,8 @@ class AiAssessment extends CommonDBChild
             'can_submit'   => !$this->isNewItem() && in_array($status, ['draft', 'rejected'], true) && Session::haveRight(Rights::AI, UPDATE),
             'can_decide'   => !$this->isNewItem() && $status === 'submitted' && self::canApproveRight() && !$isAuthor,
             'author_blocked' => $status === 'submitted' && self::canApproveRight() && $isAuthor,
-            'can_risk'     => !$this->isNewItem() && $status === 'approved' && Risk::canCreate()
-                && in_array($this->fields['overall_level'], ['medium', 'high', 'critical'], true),
+            'can_risk'     => !$this->isNewItem() && Risk::canCreate()
+                && AiImpact::allowsRisk($status, (string) $this->fields['overall_level']),
             'action'       => self::getFormURL(),
         ]);
         return true;

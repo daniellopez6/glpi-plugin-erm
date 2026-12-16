@@ -76,4 +76,18 @@ final class ValidatorTest extends TestCase
         $this->assertSame(0, Validator::range(9, 0, 5));
         $this->assertSame(0, Validator::range(-1, 0, 5));
     }
+
+    /** A value posted as an array must be rejected, not raise a TypeError (HTTP 500). */
+    public function testInSetNeverUsesNonScalarValuesAsKeys(): void
+    {
+        $allowed = ['low' => 'Low', 'high' => 'High', 3 => 'Three'];
+        $this->assertTrue(Validator::inSet('low', $allowed));
+        $this->assertTrue(Validator::inSet(3, $allowed));
+        $this->assertTrue(Validator::inSet('3', $allowed));
+        $this->assertFalse(Validator::inSet('medium', $allowed));
+        $this->assertFalse(Validator::inSet(['low'], $allowed));
+        $this->assertFalse(Validator::inSet(null, $allowed));
+        $this->assertFalse(Validator::inSet(1.5, $allowed));
+        $this->assertFalse(Validator::inSet(true, $allowed));
+    }
 }

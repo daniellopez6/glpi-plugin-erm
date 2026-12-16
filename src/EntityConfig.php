@@ -300,6 +300,11 @@ class EntityConfig extends CommonDBTM
             $tol = in_array($values['tolerance_level'] ?? '', $levels, true) ? $values['tolerance_level'] : '';
             $stmt = trim((string) ($values['appetite_statement'] ?? ''));
             $where = ['entities_id' => $entityId, 'plugin_erm_categories_id' => $categoryId];
+            $old = $DB->request(['FROM' => 'glpi_plugin_erm_appetites', 'WHERE' => $where])->current();
+            if (($old['appetite_level'] ?? '') !== $app || ($old['tolerance_level'] ?? '') !== $tol || ($old['appetite_statement'] ?? '') !== $stmt) {
+                // Written directly to the table, so the change is recorded in the history of the entity by hand
+                \Log::history($entityId, \Entity::class, [0, '', sprintf(__('ERM risk appetite changed for category "%s"', 'erm'), self::categories()[$categoryId]['name'])], '', \Log::HISTORY_LOG_SIMPLE_MESSAGE);
+            }
             $DB->delete('glpi_plugin_erm_appetites', $where);
             if ($app !== '' || $tol !== '' || $stmt !== '') {
                 $DB->insert('glpi_plugin_erm_appetites', $where + [

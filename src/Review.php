@@ -167,7 +167,7 @@ class Review extends CommonDBChild
             Session::addMessageAfterRedirect(__('Describe the conclusion of the review.', 'erm'), false, ERROR);
             return false;
         }
-        if (!array_key_exists($input['conclusion'] ?? '', self::conclusions())) {
+        if (!Validator::inSet($input['conclusion'] ?? '', self::conclusions())) {
             $input['conclusion'] = 'unchanged';
         }
         foreach (self::SNAPSHOT as $field) {

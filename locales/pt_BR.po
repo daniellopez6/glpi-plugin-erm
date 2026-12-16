@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 00:23+0000\n"
+"POT-Creation-Date: 2026-12-16 00:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -128,7 +128,7 @@ msgstr "Código do risco"
 msgid "Due date"
 msgstr "Prazo"
 
-#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:390 templates/action_form.html.twig:26
+#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:403 templates/action_form.html.twig:26
 #: templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28
 #: templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33
 #: templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96
@@ -136,7 +136,7 @@ msgstr "Prazo"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:379
+#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:392
 #: templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:142
 #: templates/dashboard.html.twig:211 templates/dashboard.html.twig:227 templates/myspace.html.twig:41
 #: templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50
@@ -186,11 +186,15 @@ msgstr "Só uma avaliação enviada pode ser aprovada ou rejeitada."
 msgid "The assessment must be approved by someone with the approval right who did not write or edit it."
 msgstr "A avaliação precisa ser aprovada por alguém com o direito de aprovação que não a tenha redigido nem editado."
 
-#: src/AiAssessment.php:241
+#: src/AiAssessment.php:231
+msgid "A risk can only be created from an approved assessment with a medium or higher overall impact."
+msgstr "Só é possível criar um risco a partir de uma avaliação aprovada com impacto global médio ou superior."
+
+#: src/AiAssessment.php:246
 msgid "AI: %1$s - %2$s"
 msgstr "IA: %1$s - %2$s"
 
-#: src/AiAssessment.php:258
+#: src/AiAssessment.php:263
 #, python-format
 msgid "Impact assessment of %s"
 msgstr "Avaliação de impacto de %s"
@@ -305,7 +309,7 @@ msgstr "Humano sobre o circuito (monitora e pode intervir)"
 msgid "No human oversight (fully automated)"
 msgstr "Sem supervisão humana (totalmente automatizado)"
 
-#: src/AiSystem.php:116 src/Scale.php:239
+#: src/AiSystem.php:116 src/Scale.php:234
 msgid "Planned"
 msgstr "Planejado"
 
@@ -663,25 +667,30 @@ msgstr "Tolerância"
 msgid "Describe briefly what you want to report."
 msgstr "Descreva brevemente o que você quer relatar."
 
-#: src/Concern.php:180
+#: src/Concern.php:157
+#, python-format
+msgid "Report reviewed: %s"
+msgstr "Relato revisado: %s"
+
+#: src/Concern.php:182
 msgid "Recorded as a loss event."
 msgstr "Registrado como evento de perda."
 
-#: src/Concern.php:192
+#: src/Concern.php:194
 #, python-format
 msgid "Area: %s"
 msgstr "Área: %s"
 
-#: src/Concern.php:193
+#: src/Concern.php:195
 #, python-format
 msgid "Reported by %s"
 msgstr "Relatado por %s"
 
-#: src/Concern.php:202
+#: src/Concern.php:204
 msgid "Registered as a corporate risk to be assessed."
 msgstr "Registrado como risco corporativo a ser avaliado."
 
-#: src/Concern.php:213
+#: src/Concern.php:215
 msgid "Explain to the reporter why the report is closed."
 msgstr "Explique a quem relatou por que o relato foi encerrado."
 
@@ -806,11 +815,11 @@ msgstr "Categoria: %s"
 msgid "Entity: %s"
 msgstr "Entidade: %s"
 
-#: src/Dashboard.php:477 src/Scale.php:257
+#: src/Dashboard.php:477 src/Scale.php:252
 msgid "Above tolerance"
 msgstr "Acima da tolerância"
 
-#: src/Dashboard.php:478 src/Scale.php:260
+#: src/Dashboard.php:478 src/Scale.php:255
 msgid "Above appetite"
 msgstr "Acima do apetite"
 
@@ -850,6 +859,11 @@ msgstr "Valor inválido para o impacto \"%s\"."
 #: src/EntityConfig.php:280
 msgid "The minimum amounts must increase with the impact level."
 msgstr "Os valores mínimos devem crescer com o nível de impacto."
+
+#: src/EntityConfig.php:306
+#, python-format
+msgid "ERM risk appetite changed for category \"%s\""
+msgstr "O apetite a risco ERM da categoria \"%s\" foi alterado"
 
 #: src/EntityConfig.php:46
 msgid "ERM settings"
@@ -892,7 +906,7 @@ msgstr "Recuperações"
 msgid "Net loss"
 msgstr "Perda líquida"
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:382 templates/dashboard.html.twig:211
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:395 templates/dashboard.html.twig:211
 #: templates/entity_config.html.twig:54 templates/event_form.html.twig:32 templates/myspace.html.twig:96
 #: templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
@@ -906,7 +920,7 @@ msgstr "Relatado por"
 msgid "Root cause"
 msgstr "Causa raiz"
 
-#: src/Event.php:181 src/Risk.php:397
+#: src/Event.php:181 src/Risk.php:410
 msgid "Description"
 msgstr "Descrição"
 
@@ -1279,13 +1293,13 @@ msgstr "Impacto"
 msgid "My ERM workspace"
 msgstr "Meu espaço ERM"
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:381 templates/dashboard.html.twig:142
+#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:394 templates/dashboard.html.twig:142
 #: templates/dashboard.html.twig:211 templates/dashboard.html.twig:227 templates/items_tab.html.twig:23
 #: templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
 
-#: src/NotificationTargetRisk.php:162 src/Risk.php:386 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:162 src/Risk.php:399 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr "Nível residual"
 
@@ -1384,7 +1398,7 @@ msgid "Linked ISMS control failed its last test"
 msgstr "Controle do SGSI vinculado falhou no último teste"
 
 #: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:243
-#: src/Risk.php:383 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
+#: src/Risk.php:396 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
 msgid "Risk owner"
 msgstr "Proprietário do risco"
 
@@ -1527,6 +1541,10 @@ msgid "See only own risks (owner, owner group or responsible of actions/KRIs)"
 msgstr "Ver apenas os próprios riscos (proprietário, grupo proprietário ou responsável por ações/KRIs)"
 
 #: src/Profile.php:51
+msgid "Update"
+msgstr "Atualizar"
+
+#: src/Profile.php:51
 msgid "Update the items the user can see"
 msgstr "Atualizar os itens que o usuário pode ver"
 
@@ -1539,12 +1557,24 @@ msgid "Update only own risks"
 msgstr "Atualizar apenas os próprios riscos"
 
 #: src/Profile.php:53
+msgid "Create"
+msgstr "Criar"
+
+#: src/Profile.php:53
 msgid "Create items"
 msgstr "Criar itens"
 
 #: src/Profile.php:54
+msgid "Trash"
+msgstr "Lixeira"
+
+#: src/Profile.php:54
 msgid "Put in trashbin"
 msgstr "Mover para a lixeira"
+
+#: src/Profile.php:55
+msgid "Purge"
+msgstr "Eliminar"
 
 #: src/Profile.php:55
 msgid "Delete permanently"
@@ -1776,7 +1806,7 @@ msgstr "Escalado ao Comitê de Riscos"
 msgid "Proposed for closure"
 msgstr "Proposto para encerramento"
 
-#: src/Rights.php:198
+#: src/Rights.php:200
 msgid "You cannot move this item to an entity you have no access to."
 msgstr "Você não pode mover este item para uma entidade à qual não tem acesso."
 
@@ -1829,119 +1859,119 @@ msgid_plural "Corporate risks"
 msgstr[0] "Risco corporativo"
 msgstr[1] "Riscos corporativos"
 
-#: src/Risk.php:384
+#: src/Risk.php:397
 msgid "Group"
 msgstr "Grupo"
 
-#: src/Risk.php:385 templates/risk_form.html.twig:61
+#: src/Risk.php:398 templates/risk_form.html.twig:61
 msgid "Inherent level"
 msgstr "Nível inerente"
 
-#: src/Risk.php:387
+#: src/Risk.php:400
 msgid "Inherent score"
 msgstr "Pontuação inerente"
 
-#: src/Risk.php:388
+#: src/Risk.php:401
 msgid "Residual score"
 msgstr "Pontuação residual"
 
-#: src/Risk.php:389 templates/aiassessment_form.html.twig:42
+#: src/Risk.php:402 templates/aiassessment_form.html.twig:42
 msgid "Treatment"
 msgstr "Tratamento"
 
-#: src/Risk.php:391 templates/risk_form.html.twig:64
+#: src/Risk.php:404 templates/risk_form.html.twig:64
 msgid "Maximum economic impact"
 msgstr "Impacto econômico máximo"
 
-#: src/Risk.php:392 templates/risk_form.html.twig:63
+#: src/Risk.php:405 templates/risk_form.html.twig:63
 msgid "Minimum economic impact"
 msgstr "Impacto econômico mínimo"
 
-#: src/Risk.php:393 templates/risk_form.html.twig:62
+#: src/Risk.php:406 templates/risk_form.html.twig:62
 msgid "Velocity"
 msgstr "Velocidade"
 
-#: src/Risk.php:394 templates/risk_form.html.twig:79
+#: src/Risk.php:407 templates/risk_form.html.twig:79
 msgid "Trend"
 msgstr "Tendência"
 
-#: src/Risk.php:395 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
+#: src/Risk.php:408 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
 #: templates/risk_form.html.twig:114 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr "Próxima revisão"
 
-#: src/Risk.php:396 templates/risk_form.html.twig:68
+#: src/Risk.php:409 templates/risk_form.html.twig:68
 msgid "Control effectiveness"
 msgstr "Eficácia dos controles"
 
-#: src/Risk.php:438
+#: src/Risk.php:451
 #, python-format
 msgid "valid until %s"
 msgstr "válida até %s"
 
-#: src/Risk.php:440
+#: src/Risk.php:453
 msgid "Accepted by %1$s on %2$s"
 msgstr "Aceito por %1$s em %2$s"
 
-#: src/Risk.php:446
+#: src/Risk.php:459
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr "Não se aplica: só riscos com a decisão \"Aceitar\" são aceitos formalmente."
 
-#: src/Risk.php:449
+#: src/Risk.php:462
 msgid "Pending"
 msgstr "Pendente"
 
-#: src/Risk.php:451
+#: src/Risk.php:464
 #, python-format
 msgid "It must be accepted by the Risk Committee or the Board. Can accept it: %s."
 msgstr "Deve ser aceito pelo Comitê de Riscos ou pela alta administração. Pode aceitá-lo: %s."
 
-#: src/Risk.php:452
+#: src/Risk.php:465
 msgid "It must be accepted by the Risk Committee or the Board, but nobody has the \"Accept risks\" right in this entity."
 msgstr ""
 "Deve ser aceito pelo Comitê de Riscos ou pela alta administração, mas ninguém tem o direito \"Aceitar riscos\" nesta "
 "entidade."
 
-#: src/Risk.php:461
+#: src/Risk.php:474
 #, python-format
 msgid "Accountable for the treatment: %s (risk owner)"
 msgstr "Responsável pelo tratamento: %s (proprietário do risco)"
 
-#: src/Risk.php:462
+#: src/Risk.php:475
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr "Responsável pelo tratamento: ninguém ainda - atribua um proprietário do risco"
 
-#: src/Risk.php:471 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:484 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr "atrasado"
 
-#: src/Risk.php:472
+#: src/Risk.php:485
 msgid "no responsible"
 msgstr "sem responsável"
 
-#: src/Risk.php:473
+#: src/Risk.php:486
 #, python-format
 msgid "due %s"
 msgstr "prazo %s"
 
-#: src/Risk.php:478
+#: src/Risk.php:491
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Ainda não há ações: adicione-as no plano de tratamento."
 
-#: src/Risk.php:479
+#: src/Risk.php:492
 msgid "Open the treatment plan"
 msgstr "Abrir o plano de tratamento"
 
-#: src/Risk.php:536
+#: src/Risk.php:549
 msgid "%1$s from %2$s"
 msgstr "%1$s de %2$s"
 
-#: src/Risk.php:539
+#: src/Risk.php:552
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Critérios econômicos da sua organização: %s."
 
-#: src/Risk.php:540
+#: src/Risk.php:553
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."
@@ -2063,7 +2093,7 @@ msgstr "Em tratamento"
 msgid "Accepted"
 msgstr "Aceito"
 
-#: src/Scale.php:161 src/Scale.php:232
+#: src/Scale.php:161 src/Scale.php:227
 msgid "Closed"
 msgstr "Encerrado"
 
@@ -2099,43 +2129,43 @@ msgstr "Estável"
 msgid "Decreasing"
 msgstr "Decrescente"
 
-#: src/Scale.php:221
+#: src/Scale.php:216
 msgid "Loss"
 msgstr "Perda"
 
-#: src/Scale.php:222
+#: src/Scale.php:217
 msgid "Near miss"
 msgstr "Quase perda"
 
-#: src/Scale.php:223
+#: src/Scale.php:218
 msgid "Unexpected gain"
 msgstr "Ganho inesperado"
 
-#: src/Scale.php:230
+#: src/Scale.php:225
 msgid "Open"
 msgstr "Aberto"
 
-#: src/Scale.php:231
+#: src/Scale.php:226
 msgid "Under analysis"
 msgstr "Em análise"
 
-#: src/Scale.php:240
+#: src/Scale.php:235
 msgid "In progress"
 msgstr "Em andamento"
 
-#: src/Scale.php:241
+#: src/Scale.php:236
 msgid "Done"
 msgstr "Concluído"
 
-#: src/Scale.php:242
+#: src/Scale.php:237
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: src/Scale.php:254
+#: src/Scale.php:249
 msgid "No appetite defined"
 msgstr "Sem apetite definido"
 
-#: src/Scale.php:262
+#: src/Scale.php:257
 msgid "Within appetite"
 msgstr "Dentro do apetite"
 

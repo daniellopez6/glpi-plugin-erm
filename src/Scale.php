@@ -209,11 +209,6 @@ final class Scale
         ];
     }
 
-    /**
-     * Treatment action statuses.
-     *
-     * @return array<string,string>
-     */
     /** Loss event types (Basel / ISO 31000 loss data). */
     public static function eventTypes(): array
     {

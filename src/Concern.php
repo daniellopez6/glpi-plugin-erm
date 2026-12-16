@@ -153,6 +153,8 @@ class Concern extends CommonDBTM
             'date_review' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'), 'review_comment' => $comment,
             'result_itemtype' => $itemtype, 'result_items_id' => $itemsId,
         ], ['id' => $this->getID()]);
+        // Written directly to the table, so the decision is recorded in the history by hand
+        \Log::history($this->getID(), self::class, [0, '', sprintf(__('Report reviewed: %s', 'erm'), $status)], '', \Log::HISTORY_LOG_SIMPLE_MESSAGE);
     }
 
     /** Converts a report into a loss event (incident or near miss). Returns the event URL or ''. */
