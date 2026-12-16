@@ -35,6 +35,8 @@ class EntityConfig extends CommonDBTM
     private static ?array $overrides = null;
     /** @var array<int, array{parent:int, appetite_level:string, tolerance_level:string}>|null */
     private static ?array $categories = null;
+    /** @var array<int, array<int, array<string,mixed>>> */
+    private static array $visibleCategories = [];
     /** @var array<int, array<int,float|null>> impact thresholds by entity */
     private static array $thresholds = [];
 
@@ -163,7 +165,7 @@ class EntityConfig extends CommonDBTM
         $pendingName = (string) ($state['preset'] ?? '');
         $pending = null;
         if (isset($presetLabels[$pendingName])) {
-            $pending = ReviewPolicyConfig::presetCells($pendingName);
+            $pending = ReviewPolicyConfig::presetCells($pendingName, $entityId);
         }
         $config = new self();
         $ownDays = $config->getFromDBByCrit(['entities_id' => $entityId]) && $config->fields['event_review_days'] !== null
@@ -264,6 +266,31 @@ class EntityConfig extends CommonDBTM
     }
 
     /**
+     * The categories an entity can use: its own and those of its ancestors shared with the child entities.
+     * Same shape as categories(). Categories of other entities are not included, names neither.
+     *
+     * @return array<int, array{name:string, parent:int, key:string, appetite_level:string, tolerance_level:string}>
+     */
+    public static function categoriesVisibleFrom(int $entityId): array
+    {
+        global $DB;
+        if (!isset(self::$visibleCategories[$entityId])) {
+            $ids = [];
+            foreach (
+                $DB->request([
+                'SELECT' => 'id',
+                'FROM' => Category::getTable(),
+                'WHERE' => getEntitiesRestrictCriteria(Category::getTable(), 'entities_id', $entityId, true),
+                ]) as $row
+            ) {
+                $ids[(int) $row['id']] = true;
+            }
+            self::$visibleCategories[$entityId] = array_intersect_key(self::categories(), $ids);
+        }
+        return self::$visibleCategories[$entityId];
+    }
+
+    /**
      * Appetite overrides indexed by category then entity.
      *
      * @return array<int, array<int, array<string,string>>>
@@ -289,6 +316,7 @@ class EntityConfig extends CommonDBTM
     {
         self::$overrides = null;
         self::$categories = null;
+        self::$visibleCategories = [];
         self::$thresholds = [];
         self::$entityChains = [];
     }
@@ -439,7 +467,7 @@ class EntityConfig extends CommonDBTM
         $cells = [];
         foreach ((array) ($post['policy'] ?? []) as $categoryId => $levels) {
             // Only the general row (0) and existing categories
-            if ((int) $categoryId === 0 || isset(self::categories()[(int) $categoryId])) {
+            if ((int) $categoryId === 0 || isset(self::categoriesVisibleFrom($entityId)[(int) $categoryId])) {
                 $cells[(int) $categoryId] = $levels;
             }
         }

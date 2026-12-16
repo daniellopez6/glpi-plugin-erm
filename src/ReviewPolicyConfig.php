@@ -202,7 +202,8 @@ final class ReviewPolicyConfig
         }
         $errors = [];
         $wanted = []; // categoryId => level => ?int
-        $categories = EntityConfig::categories();
+        // Only the categories the entity can use: others are unknown, and their names are not looked up
+        $categories = EntityConfig::categoriesVisibleFrom($entityId);
         foreach ($cells as $categoryId => $levels) {
             // A key that is not an integer would otherwise be cast to 0, the general row
             if ($categoryId !== 0 && (!is_int($categoryId) || !isset($categories[$categoryId]))) {
@@ -343,12 +344,13 @@ final class ReviewPolicyConfig
      * [categoryId][level] => months. Roots without an internal key take the general values.
      *
      * @return array<int, array<string, int>>
+     * @param int $entityId only the categories this entity can use are included
      * @throws \InvalidArgumentException for an unknown preset name
      */
-    public static function presetCells(string $name): array
+    public static function presetCells(string $name, int $entityId): array
     {
         $roots = [];
-        foreach (EntityConfig::categories() as $id => $cat) {
+        foreach (EntityConfig::categoriesVisibleFrom($entityId) as $id => $cat) {
             if ($cat['parent'] === 0) {
                 $roots[$id] = Category::rootKeyOf($id);
             }
@@ -480,7 +482,7 @@ final class ReviewPolicyConfig
         $entityChain = EntityConfig::entityChain($entityId);
         $overrides = self::overrides();
         $roots = [0 => ['name' => __('General (categories without their own value)', 'erm'), 'key' => '*']];
-        foreach (EntityConfig::categories() as $id => $cat) {
+        foreach (EntityConfig::categoriesVisibleFrom($entityId) as $id => $cat) {
             if ($cat['parent'] === 0) {
                 $roots[$id] = ['name' => $cat['name'], 'key' => Category::rootKeyOf($id) ?: '*'];
             }

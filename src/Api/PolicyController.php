@@ -99,7 +99,7 @@ final class PolicyController extends AbstractController
         foreach ($body as $field => $value) {
             $field = (string) $field;
             if ($field === 'cells') {
-                [$cells, $shape] = self::cells($value);
+                [$cells, $shape] = self::cells($value, $id);
                 array_push($errors, ...$shape);
             } elseif ($field === 'event_review_days') {
                 if ($value !== null && !is_int($value)) {
@@ -122,7 +122,7 @@ final class PolicyController extends AbstractController
             }
             foreach ($result['errors'] as $error) {
                 $field = $error['cell'] !== null ? 'cells.' . $error['cell'] : ($error['code'] === 'invalid_days' ? 'event_review_days' : null);
-                Issues::record($error['code'], $field, self::message($error));
+                Issues::record($error['code'], $field, self::message($error, $id));
             }
             return $result['ok'] ? $id : false;
         }), 200);
@@ -131,19 +131,32 @@ final class PolicyController extends AbstractController
     #[Route(path: '/ReviewPolicy/Preset/{name}', methods: ['GET'], requirements: ['name' => '[^/]+'])]
     #[RouteVersion(introduced: '2.0')]
     #[Doc\Route(
-        description: 'Cells of a starting point (standard, demanding or annual). Nothing is saved: send them with PUT',
+        description: 'Cells of a starting point (standard, demanding or annual) for the categories of an entity (query parameter entity, '
+            . 'the active entity by default). Nothing is saved: send them with PUT',
         parameters: [
+            new Doc\Parameter(name: 'entity', schema: new Doc\Schema(type: Doc\Schema::TYPE_INTEGER)),
             new Doc\Parameter(name: 'name', schema: new Doc\Schema(type: Doc\Schema::TYPE_STRING), location: Doc\Parameter::LOCATION_PATH),
         ]
     )]
     public function getPreset(Request $request): Response
     {
-        if (!Session::haveRight(Rights::CONFIG, READ)) {
+        $params = $request->getQueryParams();
+        $unknown = array_diff(array_keys($params), ['entity']);
+        if ($unknown !== []) {
+            $field = (string) reset($unknown);
+            return new JSONResponse(['errors' => [ApiInput::error('unknown_field', $field, sprintf(__('Unknown field: %s', 'erm'), $field))]], 422);
+        }
+        // The categories are those of an entity: the one asked for or the active one
+        $entity = array_key_exists('entity', $params) ? ApiInput::id($params['entity']) : (int) ($_SESSION['glpiactive_entity'] ?? 0);
+        if (!Session::haveRight(Rights::CONFIG, READ) || ($entity !== null && !Session::haveAccessToEntity($entity))) {
             return new JSONResponse(['errors' => [self::forbidden()]], 403);
+        }
+        if ($entity === null) {
+            return new JSONResponse(['errors' => [ApiInput::invalid('entity')]], 422);
         }
         $name = (string) $request->getAttribute('name');
         try {
-            $cells = ReviewPolicyConfig::presetCells($name);
+            $cells = ReviewPolicyConfig::presetCells($name, $entity);
         } catch (\InvalidArgumentException) {
             return new JSONResponse(['errors' => [['code' => 'unknown_preset', 'field' => null,
                 'message' => __('The review policy starting point does not exist.', 'erm')]]], 404);
@@ -208,9 +221,10 @@ final class PolicyController extends AbstractController
     /**
      * @return array{0:array<int|string,mixed>, 1:list<array{code:string, field:?string, message:string}>}
      */
-    private static function cells(mixed $value): array
+    private static function cells(mixed $value, int $entityId): array
     {
-        if (!is_array($value)) {
+        // An object: a list would take its positions for categories
+        if (!is_array($value) || ($value !== [] && array_is_list($value))) {
             return [[], [ApiInput::invalid('cells')]];
         }
         $errors = [];
@@ -222,7 +236,7 @@ final class PolicyController extends AbstractController
             foreach ($levels as $level => $months) {
                 // Only null inherits
                 if ($months === '') {
-                    $errors[] = ApiInput::error('invalid_months', 'cells.' . $category . '.' . $level, self::message(['code' => 'invalid_months', 'cell' => $category . '.' . $level]));
+                    $errors[] = ApiInput::error('invalid_months', 'cells.' . $category . '.' . $level, self::message(['code' => 'invalid_months', 'cell' => $category . '.' . $level], $entityId));
                 }
             }
         }
@@ -235,11 +249,11 @@ final class PolicyController extends AbstractController
     }
 
     /** @param array{code:string, cell:?string} $error */
-    private static function message(array $error): string
+    private static function message(array $error, int $entityId): string
     {
         $cell = (string) $error['cell'];
         [$categoryId, $level] = array_pad(explode('.', $cell, 2), 2, '');
-        $name = (int) $categoryId === 0 ? __('General', 'erm') : (EntityConfig::categories()[(int) $categoryId]['name'] ?? $categoryId);
+        $name = (int) $categoryId === 0 ? __('General', 'erm') : (EntityConfig::categoriesVisibleFrom($entityId)[(int) $categoryId]['name'] ?? (string) $categoryId);
         return match ($error['code']) {
             'invalid_days' => sprintf(__('The number of days for events must be a whole number from %1$d to %2$d.', 'erm'), 1, 365),
             'not_allowed' => __('You do not have the right to make this change.', 'erm'),

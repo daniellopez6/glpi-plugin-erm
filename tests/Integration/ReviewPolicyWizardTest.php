@@ -93,7 +93,7 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
     public function testWizardSavesEveryCellExplicitly(): void
     {
         $entity = $this->entity();
-        $cells = ReviewPolicyConfig::presetCells('demanding');
+        $cells = ReviewPolicyConfig::presetCells('demanding', $entity);
         $this->assertTrue(ReviewPolicyConfig::saveMatrix($entity, $cells, null)['ok']);
         ReviewPolicyConfig::resetCache();
 
@@ -114,7 +114,7 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
 
     public function testPresetCellsCoverEveryRootOfTheTaxonomy(): void
     {
-        $cells = ReviewPolicyConfig::presetCells('standard');
+        $cells = ReviewPolicyConfig::presetCells('standard', 0);
         foreach (array_filter(array_keys(Category::TAXONOMY), fn($k) => !str_contains($k, '.')) as $key) {
             $id = Category::idByKey($key);
             if ($id > 0) {

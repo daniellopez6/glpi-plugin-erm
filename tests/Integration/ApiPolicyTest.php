@@ -249,6 +249,7 @@ final class ApiPolicyTest extends ApiTestCase
             'days as text' => [['event_review_days' => 'abc'], [['invalid_value', 'event_review_days']]],
             'category is not an object' => [['cells' => [(string) $cat => 3]], [['invalid_value', 'cells.' . $cat]]],
             'cells is not an object' => [['cells' => 5], [['invalid_value', 'cells']]],
+            'cells is a list' => [['cells' => [['low' => 3]]], [['invalid_value', 'cells']]],
             'unknown field' => [['name' => 'x'], [['unknown_field', 'name']]],
             'internal field' => [['entities_id' => 1], [['unknown_field', 'entities_id']]],
         ];
@@ -377,7 +378,7 @@ final class ApiPolicyTest extends ApiTestCase
         $this->assertStatus(200, $response);
         $this->assertSame('demanding', $response['body']['name']);
         $cells = $response['body']['cells'];
-        $this->assertSame(ReviewPolicyConfig::presetCells('demanding')[0], $cells['0']);
+        $this->assertSame(ReviewPolicyConfig::presetCells('demanding', 0)[0], $cells['0']);
         $this->assertArrayHasKey((string) Category::idByKey('financial'), $cells);
         $this->assertSame($before, $this->footprint());
         $this->assertSame('', $this->cell($this->call('GET', $this->path($entity)), 0, 'low')['input']);
@@ -470,5 +471,78 @@ final class ApiPolicyTest extends ApiTestCase
         $this->assertSame(0, $response['body']['moved']);
         $this->assertSame([$risk], $response['body']['skippedIds']);
         $this->assertSame($this->far(), $this->reviewDate($risk));
+    }
+
+    // Categories of other entities
+
+    /** A category of one entity, not shared, and a manager that only reaches another entity. @return array{entity:int, category:int, name:string} */
+    private function hiddenCategory(): array
+    {
+        $mine = $this->entity();
+        $other = $this->entity();
+        $name = 'Hidden category ' . bin2hex(random_bytes(3));
+        $category = (int) (new Category())->add(['name' => $name, 'plugin_erm_categories_id' => 0, 'entities_id' => $other, 'is_recursive' => 0]);
+        $this->assertGreaterThan(0, $category);
+        EntityConfig::resetCache();
+        $this->managerOf($mine);
+        return ['entity' => $mine, 'category' => $category, 'name' => $name];
+    }
+
+    public function testACategoryOfAnotherEntityIsNotInTheMatrixOrThePreset(): void
+    {
+        $hidden = $this->hiddenCategory();
+
+        $read = $this->call('GET', $this->path($hidden['entity']));
+        $this->assertStatus(200, $read);
+        $this->assertNotContains($hidden['category'], array_column($read['body']['rows'], 'id'));
+        $this->assertStringNotContainsString($hidden['name'], (string) json_encode($read['body']));
+
+        $preset = $this->call('GET', '/ERM/ReviewPolicy/Preset/standard', [], ['entity' => (string) $hidden['entity']]);
+        $this->assertStatus(200, $preset);
+        $this->assertArrayNotHasKey((string) $hidden['category'], $preset['body']['cells']);
+        $this->assertArrayHasKey((string) Category::idByKey('financial'), $preset['body']['cells']);
+        // The active entity is the default
+        $_SESSION['glpiactive_entity'] = $hidden['entity'];
+        $default = $this->call('GET', '/ERM/ReviewPolicy/Preset/standard');
+        $this->assertSame($preset['body'], $default['body']);
+        // Not for an entity out of reach
+        $this->assertStatus(403, $this->call('GET', '/ERM/ReviewPolicy/Preset/standard', [], ['entity' => '99999999']));
+    }
+
+    public function testACategoryOfAnotherEntityIsUnknownWhenSaving(): void
+    {
+        $hidden = $this->hiddenCategory();
+        $before = $this->footprint();
+
+        foreach ([true, false] as $dry) {
+            $response = $this->call('PUT', $this->path($hidden['entity']), ['cells' => [(string) $hidden['category'] => ['low' => 3]], 'dry_run' => $dry]);
+            $this->assertStatus(422, $response);
+            $this->assertSame([['unknown_category', 'cells.' . $hidden['category']]], $this->codes($response));
+            $this->assertStringNotContainsString($hidden['name'], (string) json_encode($response['body']));
+        }
+        $this->assertSame($before, $this->footprint());
+    }
+
+    public function testScreenHelpersDoNotUseACategoryOfAnotherEntity(): void
+    {
+        $hidden = $this->hiddenCategory();
+        $this->assertNotContains($hidden['category'], array_column(ReviewPolicyConfig::matrixView($hidden['entity']), 'id'));
+        $this->assertArrayNotHasKey($hidden['category'], ReviewPolicyConfig::presetCells('standard', $hidden['entity']));
+        $this->assertArrayNotHasKey($hidden['category'], EntityConfig::categoriesVisibleFrom($hidden['entity']));
+        $result = ReviewPolicyConfig::saveMatrix($hidden['entity'], [$hidden['category'] => ['low' => 3]], null);
+        $this->assertSame([['code' => 'unknown_category', 'cell' => (string) $hidden['category']]], $result['errors']);
+    }
+
+    public function testACategoryIsSeenFromTheChildrenOfItsEntityWhenShared(): void
+    {
+        $parent = $this->entity();
+        $child = $this->entity($parent);
+        $shared = (int) (new Category())->add(['name' => 'Shared category', 'plugin_erm_categories_id' => 0, 'entities_id' => $parent, 'is_recursive' => 1]);
+        $private = (int) (new Category())->add(['name' => 'Private category', 'plugin_erm_categories_id' => 0, 'entities_id' => $parent, 'is_recursive' => 0]);
+        EntityConfig::resetCache();
+        $this->assertArrayHasKey($shared, EntityConfig::categoriesVisibleFrom($child));
+        $this->assertArrayNotHasKey($private, EntityConfig::categoriesVisibleFrom($child));
+        $this->assertArrayHasKey($private, EntityConfig::categoriesVisibleFrom($parent));
+        $this->assertArrayHasKey(Category::idByKey('financial'), EntityConfig::categoriesVisibleFrom($child), 'categories of the root entity are shared');
     }
 }
