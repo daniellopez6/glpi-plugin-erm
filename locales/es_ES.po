@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 22:06+0000\n"
+"POT-Creation-Date: 2026-12-16 22:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -100,7 +100,7 @@ msgstr "Se cumplió una acción de tratamiento de tu riesgo"
 msgid "A treatment action has been assigned to you"
 msgstr "Se te asignó una acción de tratamiento"
 
-#: setup.php:103
+#: setup.php:104
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestión de Riesgos Corporativos"
 
@@ -474,6 +474,51 @@ msgstr "Proveedor (desarrolla o comercializa)"
 #: src/AiSystem.php:94
 msgid "Provider and deployer"
 msgstr "Proveedor y responsable del despliegue"
+
+#: src/Api/ApiInput.php:107
+msgid "The body of the request must be sent as application/json."
+msgstr "El cuerpo de la petición debe enviarse como application/json."
+
+#: src/Api/ApiInput.php:138
+#, python-format
+msgid "The field \"%s\" cannot be written."
+msgstr "El campo \"%s\" no se puede escribir."
+
+#: src/Api/ApiInput.php:154 src/Validator.php:78
+#, python-format
+msgid "The field \"%s\" is mandatory."
+msgstr "El campo \"%s\" es obligatorio."
+
+#: src/Api/ApiInput.php:59 src/Api/ApiInput.php:152 src/Validator.php:89
+#, python-format
+msgid "Invalid value in \"%s\"."
+msgstr "Valor inválido en \"%s\"."
+
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:134
+#, python-format
+msgid "Unknown field: %s"
+msgstr "Campo desconocido: %s"
+
+#: src/Api/ApiWriter.php:50
+msgid "The change was rejected."
+msgstr "El cambio fue rechazado."
+
+#: src/Api/WriteController.php:100
+msgid "The item does not exist or you cannot see it."
+msgstr "El elemento no existe o no lo puede ver."
+
+#: src/Api/WriteController.php:136 src/Api/WriteController.php:142
+#, python-format
+msgid "You are not allowed to change the field \"%s\"."
+msgstr "No tiene permiso para cambiar el campo \"%s\"."
+
+#: src/Api/WriteController.php:149 src/Risk.php:273
+msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
+msgstr "No tienes permiso para aceptar riesgos: lo hace el Comité de riesgos o el Directorio."
+
+#: src/Api/WriteController.php:167
+msgid "You do not have the right to make this change."
+msgstr "No tiene derecho para hacer este cambio."
 
 #: src/ApiSettings.php:53 src/EntityConfig.php:363 src/EntityConfig.php:477
 msgid "You are not allowed to change the ERM settings of this entity."
@@ -1981,10 +2026,6 @@ msgstr ""
 "El dueño, el grupo responsable y los responsables de las acciones y de los KRI de un riesgo no pueden aceptarlo "
 "(segregación de funciones)."
 
-#: src/Risk.php:273
-msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
-msgstr "No tienes permiso para aceptar riesgos: lo hace el Comité de riesgos o el Directorio."
-
 #: src/Risk.php:274
 msgid "You are not allowed to revoke the acceptance of a risk."
 msgstr "No tienes permiso para revocar la aceptación de un riesgo."
@@ -2397,16 +2438,6 @@ msgstr[1] "Fotos de riesgos"
 #: src/Snapshot.php:38
 msgid "Quarterly snapshot of the corporate risk profile"
 msgstr "Foto trimestral del perfil de riesgos corporativos"
-
-#: src/Validator.php:78
-#, python-format
-msgid "The field \"%s\" is mandatory."
-msgstr "El campo \"%s\" es obligatorio."
-
-#: src/Validator.php:89
-#, python-format
-msgid "Invalid value in \"%s\"."
-msgstr "Valor inválido en \"%s\"."
 
 #: templates/_help.html.twig:20
 msgid "(click to read)"

@@ -28,6 +28,7 @@ use GlpiPlugin\Erm\IndicatorValue;
 use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\Risk;
+use GlpiPlugin\Erm\Scale;
 use Group;
 use User;
 
@@ -52,8 +53,8 @@ final class Schemas
             return Rights::onlyOwn() ? ['WHERE' => Rights::ownCriteria('_')] : true;
         }, [
             'id' => self::id(),
-            'code' => self::string(),
-            'name' => self::string(),
+            'code' => self::shortString(32),
+            'name' => self::shortString(255),
             'description' => self::string(),
             'entity' => self::entity(),
             'is_recursive' => self::boolean(),
@@ -65,16 +66,16 @@ final class Schemas
             'consequences' => self::string(),
             ...self::assessment('inherent'),
             'existing_controls' => self::string(),
-            'control_effectiveness' => self::string(),
+            'control_effectiveness' => self::choice(Scale::effectiveness()),
             ...self::assessment('residual'),
             ...self::assessment('target'),
             'target_date' => self::date(),
             'economic_impact_min' => self::number(),
             'economic_impact_max' => self::number(),
-            'velocity' => self::string(),
-            'trend' => self::string(),
-            'treatment' => self::string(),
-            'status' => self::string(),
+            'velocity' => self::choice(Scale::velocities()),
+            'trend' => self::choice(Scale::trends()),
+            'treatment' => self::choice(Scale::treatments()),
+            'status' => self::choice(Scale::statuses()),
             'justification' => self::string(),
             'users_id_acceptance' => self::integer(true),
             'date_acceptance' => self::dateTime(),
@@ -251,8 +252,8 @@ final class Schemas
     private static function assessment(string $kind): array
     {
         return [
-            "{$kind}_probability" => self::integer(),
-            "{$kind}_impact" => self::integer(),
+            "{$kind}_probability" => self::rating(),
+            "{$kind}_impact" => self::rating(),
             "{$kind}_score" => self::integer(true),
             "{$kind}_level" => self::string(true),
         ];
@@ -299,6 +300,24 @@ final class Schemas
     private static function integer(bool $readOnly = false): array
     {
         return ['type' => Schema::TYPE_INTEGER, 'format' => Schema::FORMAT_INTEGER_INT64, 'readOnly' => $readOnly];
+    }
+
+    /** A rating of the 5x5 scales; 0 is "not assessed" */
+    private static function rating(): array
+    {
+        return self::integer() + ['minimum' => 0, 'maximum' => 5];
+    }
+
+    /** A text of a limited length */
+    private static function shortString(int $maxLength): array
+    {
+        return self::string() + ['maxLength' => $maxLength];
+    }
+
+    /** @param array<string,string> $options one of the lists of Scale */
+    private static function choice(array $options): array
+    {
+        return self::string() + ['enum' => array_map('strval', array_keys($options))];
     }
 
     private static function number(bool $readOnly = false): array

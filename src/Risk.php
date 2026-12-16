@@ -71,7 +71,7 @@ class Risk extends CommonDBTM
     }
 
     /** Fields that a user with only the acceptance right can update. */
-    private const ACCEPTANCE_FIELDS = ['id', 'status', 'treatment', 'justification', 'review_date', 'last_review_date', 'acceptance_valid_until'];
+    public const ACCEPTANCE_FIELDS = ['id', 'status', 'treatment', 'justification', 'review_date', 'last_review_date', 'acceptance_valid_until'];
 
     public function canViewItem(): bool
     {

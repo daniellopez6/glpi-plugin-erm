@@ -956,4 +956,11 @@ PT = {
  "Acceptance revoked automatically (change made via API)": "Aceitação revogada automaticamente (alteração feita pela API)",
  'Unknown risk category "%s".': 'Categoria de risco desconhecida "%s".',
  'Unknown risk level "%1$s" (category "%2$s").': 'Nível de risco desconhecido "%1$s" (categoria "%2$s").',
+ 'The body of the request must be sent as application/json.': 'O corpo da requisição deve ser enviado como application/json.',
+ 'The field "%s" cannot be written.': 'O campo "%s" não pode ser gravado.',
+ 'Unknown field: %s': 'Campo desconhecido: %s',
+ 'The change was rejected.': 'A alteração foi rejeitada.',
+ 'The item does not exist or you cannot see it.': 'O item não existe ou você não pode vê-lo.',
+ 'You are not allowed to change the field "%s".': 'Você não tem permissão para alterar o campo "%s".',
+ 'You do not have the right to make this change.': 'Você não tem o direito de fazer esta alteração.',
 }

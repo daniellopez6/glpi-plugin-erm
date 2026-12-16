@@ -45,10 +45,11 @@ abstract class ApiTestCase extends IntegrationTestCase
 
     /**
      * @param array<string,mixed> $body sent as JSON
-     * @param array<string,mixed> $query request parameters
+     * @param array<string,mixed> $query request parameters that came in the URL
+     * @param array{type?:string, body?:string, form?:array<string,mixed>} $raw a body of another type, or form fields
      * @return array{status:int, body:mixed}
      */
-    protected function call(string $method, string $path, array $body = [], array $query = []): array
+    protected function call(string $method, string $path, array $body = [], array $query = [], array $raw = []): array
     {
         // The plugin tells API requests apart by the path of the request (ApiSettings::isApiRequest)
         $_SERVER['REQUEST_URI'] = '/api.php' . $path;
@@ -56,10 +57,13 @@ abstract class ApiTestCase extends IntegrationTestCase
             Router::resetInstance();
             $router = Router::getInstance();
             $router->registerAuthMiddleware(new InternalAuthMiddleware());
-            $request = $body === []
-                ? new Request($method, $path)
-                : new Request($method, $path, ['Content-Type' => 'application/json'], (string) json_encode($body));
-            foreach ($query as $name => $value) {
+            $request = match (true) {
+                isset($raw['type']) => new Request($method, $path, ['Content-Type' => $raw['type']], $raw['body'] ?? ''),
+                $body !== [] => new Request($method, $path, ['Content-Type' => 'application/json'], (string) json_encode($body)),
+                default => new Request($method, $path),
+            };
+            $request = $request->withQueryParams($query);
+            foreach ($query + ($raw['form'] ?? []) as $name => $value) {
                 $request->setParameter($name, $value);
             }
             $response = $router->handleRequest($request);
