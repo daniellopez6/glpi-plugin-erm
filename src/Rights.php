@@ -27,7 +27,7 @@ use Session;
  *                         CREATE, DELETE, PURGE, notes.
  * - plugin_erm_treatment  Treatment and monitoring: actions and KRI measurements (CREATE, UPDATE, PURGE).
  * - plugin_erm_config     Category taxonomy, appetite and tolerance.
- * - plugin_erm_accept     Formal risk acceptance (UPDATE). The risk owner cannot accept it.
+ * - plugin_erm_accept     Formal risk acceptance (UPDATE). Nobody the risk is "own" for can accept it.
  * - plugin_erm_event      Loss event database: READ, CREATE, UPDATE, DELETE, PURGE, notes.
  * - plugin_erm_ai         AI systems and impact assessments: READ, CREATE, UPDATE, DELETE, PURGE, notes and
  *                         APPROVE (approve impact assessments, never one's own).
@@ -75,13 +75,16 @@ final class Rights
 
     /**
      * Active users who can formally accept risks of an entity (profile with the "Accept risks" right on the entity or,
-     * recursively, on an ancestor), excluding a user (the risk owner) and, when others exist, Super-Admin profiles.
+     * recursively, on an ancestor), excluding some users (those the risk is "own" for, see ownersOf()) and, when
+     * others exist, Super-Admin profiles.
      *
+     * @param int|list<int> $exclude
      * @return list<int>
      */
-    public static function acceptorsOf(int $entityId, int $exclude = 0): array
+    public static function acceptorsOf(int $entityId, int|array $exclude = 0): array
     {
         global $DB;
+        $excluded = array_map('intval', (array) $exclude);
         $ancestors = array_map('intval', array_values(getAncestorsOf('glpi_entities', $entityId)));
         $rows = $DB->request([
             'SELECT'     => ['glpi_profiles_users.users_id', 'glpi_profiles.interface', 'glpi_profiles.name'],
@@ -107,7 +110,7 @@ final class Rights
         $named = [];
         foreach ($rows as $r) {
             $uid = (int) $r['users_id'];
-            if ($uid === $exclude) {
+            if (in_array($uid, $excluded, true)) {
                 continue;
             }
             $all[$uid] = true;
@@ -116,6 +119,39 @@ final class Rights
             }
         }
         return array_keys($named ?: $all);
+    }
+
+    /**
+     * Users for whom the risk is "own" (same definition as isOwn()): the owner, the members of the responsible group
+     * and the responsibles of its actions and KRIs. None of them can formally accept the risk.
+     *
+     * @param array<string,mixed> $fields risk fields: id, users_id, groups_id
+     * @return list<int>
+     */
+    public static function ownersOf(array $fields): array
+    {
+        global $DB;
+        $ids = [];
+        if ((int) ($fields['users_id'] ?? 0) > 0) {
+            $ids[(int) $fields['users_id']] = true;
+        }
+        $groupId = (int) ($fields['groups_id'] ?? 0);
+        if ($groupId > 0) {
+            foreach ($DB->request(['SELECT' => 'users_id', 'FROM' => 'glpi_groups_users', 'WHERE' => ['groups_id' => $groupId]]) as $r) {
+                $ids[(int) $r['users_id']] = true;
+            }
+        }
+        $riskId = (int) ($fields['id'] ?? 0);
+        if ($riskId > 0) {
+            foreach ([Action::getTable(), Indicator::getTable()] as $table) {
+                foreach ($DB->request(['SELECT' => 'users_id', 'FROM' => $table, 'WHERE' => ['plugin_erm_risks_id' => $riskId]]) as $r) {
+                    if ((int) $r['users_id'] > 0) {
+                        $ids[(int) $r['users_id']] = true;
+                    }
+                }
+            }
+        }
+        return array_keys($ids);
     }
 
     /** SQL criteria (DBmysqlIterator) restricting to own risks. */

@@ -79,7 +79,7 @@ ES = {
  "You are not allowed to accept risks: this is done by the Risk Committee or the Board.": "No tenés permiso para aceptar riesgos: lo hace el Comité de riesgos o el Directorio.",
  "You are not allowed to revoke the acceptance of a risk.": "No tenés permiso para revocar la aceptación de un riesgo.",
  "To accept the risk, the treatment decision must be \"Accept\".": "Para aceptar el riesgo, la decisión de tratamiento debe ser \"Aceptar\".",
- "The risk owner cannot accept their own risk (segregation of duties).": "El dueño del riesgo no puede aceptar su propio riesgo (segregación de funciones).",
+ "The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties).": "El dueño, el grupo responsable y los responsables de las acciones y de los KRI de un riesgo no pueden aceptarlo (segregación de funciones).",
  "A mitigated or transferred risk cannot be closed without a treatment plan.": "No se puede cerrar un riesgo mitigado o transferido sin plan de tratamiento.",
  "Risk": "Riesgo", "Code": "Código", "Category": "Categoría", "Risk owner": "Dueño del riesgo", "Group": "Área",
  "Inherent level": "Nivel inherente", "Residual level": "Nivel residual", "Inherent score": "Puntaje inherente",
@@ -152,7 +152,7 @@ ES = {
  "Position against appetite": "Posición frente al apetito", "Treatment and acceptance": "Tratamiento y aceptación",
  "Treatment decision": "Decisión de tratamiento", "Decision justification": "Justificación de la decisión",
  "Formal acceptance": "Aceptación formal",
- "To accept: decision \"Accept\" and status \"Accepted\". Who and when are recorded automatically. The risk owner cannot accept it.": "Para aceptar: decisión \"Aceptar\" y estado \"Aceptado\". Se registra automáticamente quién y cuándo. El dueño del riesgo no puede aceptarlo.",
+ "To accept: decision \"Accept\" and status \"Accepted\". Who and when are recorded automatically. The owner, the responsible group and the responsibles of its actions and KRIs cannot accept it.": "Para aceptar: decisión \"Aceptar\" y estado \"Aceptado\". Se registra automáticamente quién y cuándo. El dueño, el grupo responsable y los responsables de sus acciones y KRI no pueden aceptarlo.",
  "Only the Risk Committee or the Board (\"Accept risks\" right) can formally accept a risk.": "Sólo el Comité de riesgos o el Directorio (permiso \"Aceptar riesgos\") puede aceptar formalmente un riesgo.",
  "Last review": "Última revisión",
  "ERM settings saved.": "Configuración ERM guardada.",
@@ -810,4 +810,5 @@ ES = {
  'Open the treatment plan': 'Abrir el plan de tratamiento',
  'Who does what': 'Quién hace qué',
  "%d linked control(s) failed their last test": "%d control(es) vinculado(s) fallaron su última prueba",
+ "The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again.": "El riesgo cambió después de su aceptación formal, por lo que la aceptación fue revocada: el Comité de Riesgos debe aceptarlo nuevamente.",
 }

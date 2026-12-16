@@ -101,7 +101,7 @@
    {% endif %}
    {{ fields.htmlField('', acceptance, __('Formal acceptance', 'erm'), {
       'helper': can_accept
-         ? __('To accept: decision "Accept" and status "Accepted". Who and when are recorded automatically. The risk owner cannot accept it.', 'erm')
+         ? __('To accept: decision "Accept" and status "Accepted". Who and when are recorded automatically. The owner, the responsible group and the responsibles of its actions and KRIs cannot accept it.', 'erm')
          : __('Only the Risk Committee or the Board ("Accept risks" right) can formally accept a risk.', 'erm')
    }) }}
    {% if item.fields['status'] == 'accepted' or can_accept %}

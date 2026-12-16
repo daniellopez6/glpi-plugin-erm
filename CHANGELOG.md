@@ -15,6 +15,13 @@ Fixes for the external security review (issue #1), access control and cross-enti
 - The new AI assessment form no longer shows the name of an AI system the user cannot see (finding 2).
 - Trashing and purging a risk requires being able to see it, so "See own" cannot delete risks it cannot see (finding 7).
 - The "Related items" tab of a risk lists only objects the viewer can see (finding 8).
+- Linked objects (risk and event links, loss-event sources, GRC controls, AI systems) are checked with the type
+  right as well as item visibility (`can(READ)`), not only `canViewItem()`.
+- An accepted risk whose assessment, economic impact, treatment decision or owner changes loses its formal
+  acceptance (back to "Assessed") and must be accepted again by the Risk Committee (finding 5).
+- Segregation of duties on acceptance now excludes everyone the risk is "own" for: owner, members of the responsible
+  group and responsibles of its actions and KRIs, on the values after the update; the list of possible acceptors
+  excludes them too (finding 6).
 ### Fixed
 - pt_BR catalogue regenerated for 2.3.3 and with the Portuguese plural rule (`n > 1`); other `pt_*` locales no longer get Portuguese help content without a catalogue.
 ### Planned

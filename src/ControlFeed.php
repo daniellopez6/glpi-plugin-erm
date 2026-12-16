@@ -46,7 +46,7 @@ final class ControlFeed
     private static function canViewControl(int $id): bool
     {
         $control = getItemForItemtype(self::GRC_CONTROL);
-        return $control && $control->getFromDB($id) && $control->canViewItem();
+        return $control && $control->can($id, READ);
     }
 
     /**

@@ -111,7 +111,7 @@ class Risk_Item extends CommonDBTM
             return false;
         }
         $target = getItemForItemtype($input['itemtype']);
-        if (!$target || !$target->getFromDB((int) $input['items_id']) || !$target->canViewItem()) {
+        if (!$target || !$target->can((int) $input['items_id'], READ)) {
             Session::addMessageAfterRedirect(__('The item does not exist or you are not allowed to see it.', 'erm'), false, ERROR);
             return false;
         }
@@ -169,8 +169,8 @@ class Risk_Item extends CommonDBTM
             $rows = [];
             foreach ($DB->request(['FROM' => self::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $item->getID()], 'ORDER' => ['itemtype', 'items_id']]) as $r) {
                 $obj = getItemForItemtype($r['itemtype']);
-                // Only objects the viewer may see: the name of an object of another entity must not leak
-                if (!$obj || !$obj->getFromDB($r['items_id']) || !$obj->canViewItem()) {
+                // Only objects the viewer may see (type right and item visibility): names must not leak across entities or rights
+                if (!$obj || !$obj->can((int) $r['items_id'], READ)) {
                     continue;
                 }
                 $rows[] = ['id' => $r['id'], 'type' => $obj::getTypeName(1), 'link' => $obj->getLink(), 'comment' => $r['comment'],

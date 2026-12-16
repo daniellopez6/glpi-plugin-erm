@@ -403,7 +403,7 @@ PT = {
  'You cannot move this item to an entity you have no access to.': 'Você não pode mover este item para uma entidade à qual não tem acesso.',
  'The risk must have a name.': 'O risco precisa ter um nome.',
  'The acceptance must be valid until a future date.': 'A aceitação precisa valer até uma data futura.',
- 'The risk owner cannot accept their own risk (segregation of duties).': 'O proprietário do risco não pode aceitar o próprio risco (segregação de funções).',
+ 'The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties).': 'O proprietário, o grupo responsável e os responsáveis pelas ações e pelos KRIs de um risco não podem aceitá-lo (segregação de funções).',
  'You are not allowed to accept risks: this is done by the Risk Committee or the Board.': 'Você não tem permissão para aceitar riscos: isso cabe ao Comitê de Riscos ou à alta administração.',
  'You are not allowed to revoke the acceptance of a risk.': 'Você não tem permissão para revogar a aceitação de um risco.',
  'To accept the risk, the treatment decision must be "Accept".': 'Para aceitar o risco, a decisão de tratamento deve ser "Aceitar".',
@@ -778,7 +778,7 @@ PT = {
  'Record review': 'Registrar revisão',
  'Who does what': 'Quem faz o quê',
  'Formal acceptance': 'Aceitação formal',
- 'To accept: decision "Accept" and status "Accepted". Who and when are recorded automatically. The risk owner cannot accept it.': 'Para aceitar: decisão "Aceitar" e situação "Aceito". Quem aceitou e quando são registrados automaticamente. O proprietário do risco não pode aceitá-lo.',
+ 'To accept: decision "Accept" and status "Accepted". Who and when are recorded automatically. The owner, the responsible group and the responsibles of its actions and KRIs cannot accept it.': 'Para aceitar: decisão "Aceitar" e situação "Aceito". Quem aceitou e quando são registrados automaticamente. O proprietário, o grupo responsável e os responsáveis pelas ações e pelos KRIs não podem aceitá-lo.',
  'Only the Risk Committee or the Board ("Accept risks" right) can formally accept a risk.': 'Somente o Comitê de Riscos ou a alta administração (direito "Aceitar riscos") podem aceitar formalmente um risco.',
  'Valid': 'Válida',
  'Expires soon': 'Vence em breve',
@@ -889,4 +889,5 @@ PT = {
  'When should it be reviewed?': 'Quando deve ser revisado?',
  'Register the risk': 'Registrar o risco',
  "%d linked control(s) failed their last test": "%d controle(s) vinculado(s) falharam no último teste",
+ 'The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again.': 'O risco mudou depois da aceitação formal, por isso a aceitação foi revogada: o Comitê de Riscos deve aceitá-lo novamente.',
 }

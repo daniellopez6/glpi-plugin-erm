@@ -182,6 +182,10 @@ class Risk extends CommonDBTM
         $willAccept  = ($input['status'] ?? $current['status'] ?? '') === 'accepted';
         $treatment   = $input['treatment'] ?? $current['treatment'] ?? '';
         $owner       = (int) ($input['users_id'] ?? $current['users_id'] ?? 0);
+        // Segregation of duties: nobody the risk is "own" for (owner, responsible group, responsibles of its actions
+        // and KRIs) can accept it, evaluated on the values after this update.
+        $ownFields = ['id' => $current['id'] ?? 0, 'users_id' => $owner, 'groups_id' => $input['groups_id'] ?? $current['groups_id'] ?? 0];
+        $actorIsOwn = static fn(): bool => in_array((int) Session::getLoginUserID(), Rights::ownersOf($ownFields), true);
 
        // Acceptance fields are never taken from the request.
         unset($input['users_id_acceptance'], $input['date_acceptance']);
@@ -203,13 +207,23 @@ class Risk extends CommonDBTM
         }
 
         if ($willAccept === $wasAccepted) {
+            // What was accepted changed: the acceptance no longer describes the risk, so it is revoked and the
+            // Risk Committee has to accept it again.
+            if ($willAccept && !$internal && AcceptanceState::coveredChanges($input, $current)) {
+                $input['status'] = 'assessed';
+                $input['users_id_acceptance'] = 0;
+                $input['date_acceptance'] = 'NULL';
+                $input['acceptance_valid_until'] = 'NULL';
+                Session::addMessageAfterRedirect(__('The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again.', 'erm'), false, WARNING);
+                return $input;
+            }
             // Re-acceptance: extending the validity of an accepted risk records who and when, like an acceptance
             if (
                 $willAccept && !$internal && isset($input['acceptance_valid_until'])
                 && $input['acceptance_valid_until'] !== ($current['acceptance_valid_until'] ?? null)
             ) {
-                if ($owner === (int) Session::getLoginUserID()) {
-                    Session::addMessageAfterRedirect(__('The risk owner cannot accept their own risk (segregation of duties).', 'erm'), false, ERROR);
+                if ($actorIsOwn()) {
+                    Session::addMessageAfterRedirect(__('The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties).', 'erm'), false, ERROR);
                     return false;
                 }
                 $input['users_id_acceptance'] = (int) Session::getLoginUserID();
@@ -233,8 +247,8 @@ class Risk extends CommonDBTM
             Session::addMessageAfterRedirect(__('To accept the risk, the treatment decision must be "Accept".', 'erm'), false, ERROR);
             return false;
         }
-        if ($willAccept && $owner === (int) Session::getLoginUserID()) {
-            Session::addMessageAfterRedirect(__('The risk owner cannot accept their own risk (segregation of duties).', 'erm'), false, ERROR);
+        if ($willAccept && $actorIsOwn()) {
+            Session::addMessageAfterRedirect(__('The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties).', 'erm'), false, ERROR);
             return false;
         }
         if ($willAccept) {
@@ -427,7 +441,7 @@ class Risk extends CommonDBTM
         if (($this->fields['treatment'] ?? '') !== 'accept') {
             return '<span class="text-muted">' . htmlescape(__('Does not apply: only risks with the decision "Accept" are formally accepted.', 'erm')) . '</span>';
         }
-        $names = array_map(fn($u) => getUserName($u), array_slice(Rights::acceptorsOf((int) $this->fields['entities_id'], (int) $this->fields['users_id']), 0, 6));
+        $names = array_map(fn($u) => getUserName($u), array_slice(Rights::acceptorsOf((int) $this->fields['entities_id'], Rights::ownersOf($this->fields)), 0, 6));
         return '<span class="badge bg-orange-lt me-1">' . htmlescape(__('Pending', 'erm')) . '</span>'
             . htmlescape($names
                 ? sprintf(__('It must be accepted by the Risk Committee or the Board. Can accept it: %s.', 'erm'), implode(', ', $names))
