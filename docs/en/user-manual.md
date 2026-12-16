@@ -304,7 +304,7 @@ The **Reviews up to date** card on the dashboard summarizes compliance with two 
   many have the next review **not yet overdue**. A risk without a date counts as not current. Clicking the number (or
   **See risks without a current review date**, which appears when any are missing) opens the list of the risks that are
   missing, with the button to go back to the dashboard.
-- **Reviews in the last 12 months done on time**, for example `18 / 20`: a review is **on time** if it was recorded on
+- **Reviews in the last 12 months done on time**, for example `18 / 20` (both numbers on the card open a detail: this one, when any review is late, lists the risks concerned): a review is **on time** if it was recorded on
   or before the date the risk had set. It is compared with the deadline that was in force **when the review was
   recorded** (including advances due to events or level, and dates set by hand): that deadline is saved in each
   review. For reviews that predate this feature, the next review set by the previous review of the same risk is used,

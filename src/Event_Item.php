@@ -144,10 +144,11 @@ class Event_Item extends CommonDBTM
         if (!ReviewPolicy::eventAdvances((string) $event->fields['event_type'], $occurrence, $lastReview)) {
             return;
         }
+        $days = ReviewPolicyConfig::eventDays((int) $risk->fields['entities_id']);
         ReviewPolicyConfig::bringForward(
             $riskId,
-            ReviewPolicy::addDays(date('Y-m-d'), ReviewPolicyConfig::eventDays((int) $risk->fields['entities_id'])),
-            __('loss event linked', 'erm')
+            ReviewPolicy::addDays(date('Y-m-d'), $days),
+            sprintf(_n('loss or near miss linked: review within %d day', 'loss or near miss linked: review within %d days', $days, 'erm'), $days)
         );
     }
 

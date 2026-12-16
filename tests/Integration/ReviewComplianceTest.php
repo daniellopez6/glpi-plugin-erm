@@ -101,4 +101,25 @@ final class ReviewComplianceTest extends IntegrationTestCase
         $this->assertNotContains($current, array_map('intval', array_column($rows, 'id')));
         $this->assertNotContains($today, array_map('intval', array_column($rows, 'id')));
     }
+
+    public function testDrillListsRisksWithALateReview(): void
+    {
+        global $DB;
+        $entity = $this->entity();
+        $late = $this->risk($entity, date('Y-m-d', strtotime('-2 months')));
+        $onTime = $this->risk($entity, date('Y-m-d', strtotime('+2 months')));
+        foreach ([$late, $onTime] as $id) {
+            $this->assertGreaterThan(0, (new Review())->add(['plugin_erm_risks_id' => $id, 'comment' => 'Reviewed', 'conclusion' => 'unchanged']));
+        }
+
+        $risks = $this->active($entity);
+        $c = Dashboard::reviewCompliance($risks);
+        $this->assertSame([2, 1], [$c['reviewed'], $c['onTime']]);
+        $rows = DrillFilter::apply($risks, DrillFilter::fromQuery(['late' => '1']), ['late' => Dashboard::reviewsLate($risks)]);
+        $this->assertSame([$late], array_map('intval', array_column($rows, 'id')));
+
+        ob_start();
+        Dashboard::showList(['late' => '1']);
+        $this->assertStringContainsString(__('With a late review in the last 12 months', 'erm'), (string) ob_get_clean());
+    }
 }

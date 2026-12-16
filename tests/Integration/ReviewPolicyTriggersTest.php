@@ -262,7 +262,7 @@ final class ReviewPolicyTriggersTest extends IntegrationTestCase
         $row = $DB->request(['FROM' => 'glpi_logs', 'WHERE' => ['itemtype' => Risk::class, 'items_id' => $id],
             'ORDER' => 'id DESC', 'LIMIT' => 1])->current();
         $this->assertStringContainsString($this->inDays(30), (string) $row['new_value']);
-        $this->assertStringContainsString(__('loss event linked', 'erm'), (string) $row['new_value']);
+        $this->assertStringContainsString(sprintf(_n('loss or near miss linked: review within %d day', 'loss or near miss linked: review within %d days', 30, 'erm'), 30), (string) $row['new_value']);
 
         $this->updateLevel($id, self::CRITICAL);
         $this->setReviewDate($id, '2099-01-01');
@@ -273,6 +273,9 @@ final class ReviewPolicyTriggersTest extends IntegrationTestCase
             $found = $found || str_contains((string) $r['new_value'], __('level increased', 'erm'));
         }
         $this->assertTrue($found, 'a worse level also leaves its reason');
+        $rule = ReviewPolicyConfig::explain((new Risk())->getById($id)->fields)['text'];
+        $this->assertNotSame('', $rule);
+        $this->assertGreaterThan(0, $this->countLines($id, __('level increased', 'erm') . ': ' . $rule), 'the history says which rule applied');
     }
 
     private function updateFields(int $riskId, array $fields): void

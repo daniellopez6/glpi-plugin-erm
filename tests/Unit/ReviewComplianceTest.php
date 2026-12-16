@@ -70,6 +70,20 @@ final class ReviewComplianceTest extends TestCase
         $this->assertSame(2, $s['onTime']);
     }
 
+    public function testLateRiskIdsListsRisksWithALateReviewInTheWindow(): void
+    {
+        $reviews = [
+            $this->review(1, '2026-09-01', '2026-08-31'),
+            $this->review(1, '2026-10-01', '2026-09-30'),
+            $this->review(2, '2026-09-01', '2026-09-01'),
+            $this->review(3, '2024-09-01', '2024-08-01'),
+            $this->review(4, '2026-03-01', null, '2026-06-01'),
+            $this->review(4, '2026-07-01', null),
+        ];
+        $this->assertSame([1, 4], ReviewCompliance::lateRiskIds($reviews, self::TODAY));
+        $this->assertSame([], ReviewCompliance::lateRiskIds([], self::TODAY));
+    }
+
     public function testFirstReviewCountsAsOnTime(): void
     {
         $s = ReviewCompliance::summary([['id' => 1, 'review_date' => null]], [$this->review(1, '2026-10-01', null, null)], self::TODAY);

@@ -360,6 +360,8 @@ class Risk extends CommonDBTM
         if ($reason !== null) {
             $due = ReviewPolicyConfig::dueDateFor($this->fields, date('Y-m-d'));
             if ($due !== null) {
+                // The history also says which rule gave the date
+                $reason .= ': ' . ReviewPolicyConfig::explain($this->fields)['text'];
                 ReviewPolicyConfig::bringForward($this->getID(), $due, $reason);
             }
         }

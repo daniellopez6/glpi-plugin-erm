@@ -189,6 +189,26 @@ class Dashboard extends CommonGLPI
      */
     public static function reviewCompliance(array $risks): array
     {
+        return ReviewCompliance::summary($risks, self::reviewsOf($risks), date('Y-m-d'));
+    }
+
+    /**
+     * Active risks with a late review in the last 12 months.
+     *
+     * @param list<array<string,mixed>> $risks
+     * @return list<int>
+     */
+    public static function reviewsLate(array $risks): array
+    {
+        return ReviewCompliance::lateRiskIds(self::reviewsOf($risks), date('Y-m-d'));
+    }
+
+    /**
+     * @param list<array<string,mixed>> $risks
+     * @return list<array<string,mixed>>
+     */
+    private static function reviewsOf(array $risks): array
+    {
         global $DB;
         $ids = array_map('intval', array_column($risks, 'id'));
         $reviews = [];
@@ -198,7 +218,7 @@ class Dashboard extends CommonGLPI
                 $reviews[] = $row;
             }
         }
-        return ReviewCompliance::summary($risks, $reviews, date('Y-m-d'));
+        return $reviews;
     }
 
     /**
@@ -488,6 +508,7 @@ class Dashboard extends CommonGLPI
             'acceptance' => self::acceptancesToRenew($risks),
             'quality'    => self::qualityIssues($risks),
             'reviews'    => self::reviewsNotCurrent($risks),
+            'late'       => self::reviewsLate($risks),
         ];
         if (isset($filters['history']) && Event::canView()) {
             $idSets['history'] = array_keys(array_filter(Event::historyOf($risks), fn($h) => $h['underestimated']));
@@ -536,6 +557,9 @@ class Dashboard extends CommonGLPI
         }
         if (isset($filters['reviews'])) {
             $chips[] = __('Without a current review date', 'erm');
+        }
+        if (isset($filters['late'])) {
+            $chips[] = __('With a late review in the last 12 months', 'erm');
         }
         if (isset($filters['acceptance'])) {
             $chips[] = __('Acceptance expired or expiring', 'erm');

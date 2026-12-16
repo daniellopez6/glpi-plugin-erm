@@ -303,7 +303,7 @@ O cartão **Revisões em dia** do painel resume o cumprimento com dois números:
   eliminados), quantos têm a próxima revisão **sem vencer**. Um risco sem data conta como não vigente. Ao
   clicar no número (ou em **Ver riscos sem data de revisão vigente**, que aparece quando falta algum) abre-se
   a lista dos riscos que faltam, com o botão para voltar ao painel.
-- **Revisões dos últimos 12 meses feitas no prazo**, por exemplo `18 / 20`: uma revisão é **no prazo** se foi
+- **Revisões dos últimos 12 meses feitas no prazo**, por exemplo `18 / 20` (os dois números do cartão abrem um detalhe: este, quando há alguma fora do prazo, lista os riscos em questão): uma revisão é **no prazo** se foi
   registrada na data que o risco tinha fixada, ou antes. Compara-se com o prazo que estava vigente **quando foi
   registrada** a revisão (incluídas as antecipações por eventos ou por nível e as datas colocadas à mão): esse prazo é
   guardado em cada revisão. Para as revisões anteriores a esta função usa-se a próxima revisão que havia sido fixada pela

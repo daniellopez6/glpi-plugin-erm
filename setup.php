@@ -79,6 +79,11 @@ function plugin_init_erm(): void
         }
     }
 
+    // The entity tree is cached for the request (EntityConfig::entityChain)
+    foreach ([Hooks::ITEM_ADD, Hooks::ITEM_UPDATE, Hooks::ITEM_PURGE] as $hook) {
+        $PLUGIN_HOOKS[$hook]['erm'][\Entity::class] = [EntityConfig::class, 'resetCache'];
+    }
+
     // Simplified interface: report a risk or an incident
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['erm'] = 'ti ti-speakerphone';

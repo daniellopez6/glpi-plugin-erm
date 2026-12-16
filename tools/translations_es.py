@@ -824,7 +824,8 @@ ES = {
  'Next review brought forward to %s: %s': 'Próxima revisión adelantada al %s: %s',
  'first evaluation': 'primera evaluación',
  'level increased': 'el nivel aumentó',
- 'loss event linked': 'se vinculó un evento de pérdida',
+('loss or near miss linked: review within %d day', 'loss or near miss linked: review within %d days'): ('se vinculó una pérdida o casi pérdida: revisión en %d día', 'se vinculó una pérdida o casi pérdida: revisión en %d días'),
+'With a late review in the last 12 months': 'Con una revisión fuera de plazo en los últimos 12 meses',
  'General': 'General',
  'Reviews up to date': 'Revisiones al día',
  'See risks without a current review date': 'Ver riesgos sin fecha de revisión vigente',
@@ -860,7 +861,7 @@ ES = {
  "Starting point loaded in the table: %s. Adjust it if needed and press Save.": "Punto de partida cargado en la tabla: %s. Se puede ajustar y luego guardar.",
  "Step 2: adjust the months between reviews": "Paso 2: ajustar los meses entre revisiones",
  "Days for events to bring a review forward": "Días para que un evento adelante una revisión",
- "When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is brought forward to at most today plus this number of days (never later than the current date). Leave empty to inherit.": "Cuando se vincula a un riesgo una pérdida o casi pérdida ocurrida en la fecha de la última revisión del riesgo o después, su próxima revisión se adelanta como máximo a hoy más esta cantidad de días (nunca se atrasa). Vacío hereda el valor.",
+ "When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is brought forward to at most today plus this number of days (never later than the review date the risk already has). Leave empty to inherit.": "Cuando se vincula a un riesgo una pérdida o casi pérdida ocurrida en la fecha de la última revisión del riesgo o después, su próxima revisión se adelanta como máximo a hoy más esta cantidad de días (nunca queda más tarde que la fecha de revisión que el riesgo ya tiene). Vacío hereda el valor.",
  ("%1$s + %2$s: every %3$d month (starter value)", "%1$s + %2$s: every %3$d months (starter value)"): ("%1$s + %2$s: cada %3$d mes (valor inicial)", "%1$s + %2$s: cada %3$d meses (valor inicial)"),
  ("%1$s + %2$s: every %3$d month (policy of entity %4$s)", "%1$s + %2$s: every %3$d months (policy of entity %4$s)"): ("%1$s + %2$s: cada %3$d mes (política de la entidad %4$s)", "%1$s + %2$s: cada %3$d meses (política de la entidad %4$s)"),
 }

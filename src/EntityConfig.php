@@ -38,6 +38,9 @@ class EntityConfig extends CommonDBTM
     /** @var array<int, array<int,float|null>> impact thresholds by entity */
     private static array $thresholds = [];
 
+    /** @var array<int, list<int>> */
+    private static array $entityChains = [];
+
     /** Impact levels that have a minimum amount (level 1 "Insignificant" starts at 0). */
     public const THRESHOLD_LEVELS = [2, 3, 4, 5];
 
@@ -173,6 +176,10 @@ class EntityConfig extends CommonDBTM
      */
     public static function entityChain(int $entityId): array
     {
+        if (isset(self::$entityChains[$entityId])) {
+            return self::$entityChains[$entityId];
+        }
+        $startId = $entityId;
         $chain = [];
         $entity = new Entity();
         $guard = 0;
@@ -183,7 +190,7 @@ class EntityConfig extends CommonDBTM
             }
             $entityId = (int) $entity->fields['entities_id'];
         }
-        return $chain;
+        return self::$entityChains[$startId] = $chain;
     }
 
     /**
@@ -205,7 +212,7 @@ class EntityConfig extends CommonDBTM
     /**
      * Categories indexed by id.
      *
-     * @return array<int, array{name:string, parent:int, appetite_level:string, tolerance_level:string}>
+     * @return array<int, array{name:string, parent:int, key:string, appetite_level:string, tolerance_level:string}>
      */
     public static function categories(): array
     {
@@ -216,6 +223,7 @@ class EntityConfig extends CommonDBTM
                 self::$categories[(int) $row['id']] = [
                     'name'            => (string) $row['completename'],
                     'parent'          => (int) $row['plugin_erm_categories_id'],
+                    'key'             => (string) ($row['erm_key'] ?? ''),
                     'appetite_level'  => (string) $row['appetite_level'],
                     'tolerance_level' => (string) $row['tolerance_level'],
                 ];
@@ -251,6 +259,7 @@ class EntityConfig extends CommonDBTM
         self::$overrides = null;
         self::$categories = null;
         self::$thresholds = [];
+        self::$entityChains = [];
     }
 
     /**

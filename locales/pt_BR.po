@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 05:43+0000\n"
+"POT-Creation-Date: 2026-12-16 10:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -80,7 +80,7 @@ msgstr "Biblioteca de riscos"
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr "Risco registrado. Confira as sugestões no formulário para completá-lo."
 
-#: hook.php:406 src/Category.php:224
+#: hook.php:406 src/Category.php:243
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr "Riscos dos sistemas de IA da organização (ISO/IEC 42001, AI Act)."
 
@@ -100,7 +100,7 @@ msgstr "Uma ação de tratamento do seu risco foi concluída"
 msgid "A treatment action has been assigned to you"
 msgstr "Uma ação de tratamento foi atribuída a você"
 
-#: setup.php:94
+#: setup.php:99
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestão de Riscos Corporativos"
 
@@ -140,7 +140,7 @@ msgstr "Código do risco"
 msgid "Due date"
 msgstr "Prazo"
 
-#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:422 templates/action_form.html.twig:26
+#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:424 templates/action_form.html.twig:26
 #: templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28
 #: templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33
 #: templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96
@@ -148,7 +148,7 @@ msgstr "Prazo"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:411
+#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:413
 #: templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41
 #: templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50
@@ -233,11 +233,11 @@ msgstr "Aprovada"
 msgid "Rejected"
 msgstr "Rejeitada"
 
-#: src/AiImpact.php:35 src/Category.php:228
+#: src/AiImpact.php:35 src/Category.php:247
 msgid "Bias and discrimination"
 msgstr "Viés e discriminação"
 
-#: src/AiImpact.php:36 src/Category.php:229
+#: src/AiImpact.php:36 src/Category.php:248
 msgid "Privacy and personal data"
 msgstr "Privacidade e dados pessoais"
 
@@ -249,7 +249,7 @@ msgstr "Transparência e explicabilidade"
 msgid "Safety and security (attacks, prompt injection)"
 msgstr "Segurança (ataques, injeção de prompt)"
 
-#: src/AiImpact.php:39 src/Category.php:230
+#: src/AiImpact.php:39 src/Category.php:249
 msgid "Reliability, accuracy and hallucinations"
 msgstr "Confiabilidade, precisão e alucinações"
 
@@ -475,31 +475,31 @@ msgstr "Fornecedor (desenvolve ou coloca no mercado)"
 msgid "Provider and deployer"
 msgstr "Fornecedor e implantador"
 
-#: src/Category.php:127
+#: src/Category.php:146
 msgid "Strategic"
 msgstr "Estratégico"
 
-#: src/Category.php:128
+#: src/Category.php:147
 msgid "Moderate risks are accepted to pursue growth, without compromising solvency."
 msgstr "Riscos moderados são aceitos para buscar crescimento, sem comprometer a solvência."
 
-#: src/Category.php:129
+#: src/Category.php:148
 msgid "Business model and competition"
 msgstr "Modelo de negócio e concorrência"
 
-#: src/Category.php:129
+#: src/Category.php:148
 msgid "Strategic projects and initiatives"
 msgstr "Projetos e iniciativas estratégicas"
 
-#: src/Category.php:129
+#: src/Category.php:148
 msgid "Corporate governance"
 msgstr "Governança corporativa"
 
-#: src/Category.php:130
+#: src/Category.php:149
 msgid "Financial"
 msgstr "Financeiro"
 
-#: src/Category.php:131
+#: src/Category.php:150
 msgid ""
 "Moderate financial risks consistent with the business are accepted; no risk may compromise minimum liquidity or "
 "regulatory capital."
@@ -507,121 +507,121 @@ msgstr ""
 "Aceitam-se riscos financeiros moderados compatíveis com o negócio; nenhum risco pode comprometer a liquidez mínima ou"
 " o capital regulatório."
 
-#: src/Category.php:132
+#: src/Category.php:151
 msgid "Credit and counterparty"
 msgstr "Crédito e contraparte"
 
-#: src/Category.php:132
+#: src/Category.php:151
 msgid "Liquidity and funding"
 msgstr "Liquidez e captação"
 
-#: src/Category.php:132
+#: src/Category.php:151
 msgid "Market (interest and exchange rates)"
 msgstr "Mercado (juros e câmbio)"
 
-#: src/Category.php:132
+#: src/Category.php:151
 msgid "Capital and solvency"
 msgstr "Capital e solvência"
 
-#: src/Category.php:133
+#: src/Category.php:152
 msgid "Operational"
 msgstr "Operacional"
 
-#: src/Category.php:134
+#: src/Category.php:153
 msgid "Minor operational failures are tolerated when recovered within the agreed recovery time."
 msgstr "Falhas operacionais menores são toleradas quando recuperadas dentro do tempo de recuperação acordado."
 
-#: src/Category.php:135
+#: src/Category.php:154
 msgid "Processes"
 msgstr "Processos"
 
-#: src/Category.php:135
+#: src/Category.php:154
 msgid "People"
 msgstr "Pessoas"
 
-#: src/Category.php:135
+#: src/Category.php:154
 msgid "Technology and information security"
 msgstr "Tecnologia e segurança da informação"
 
-#: src/Category.php:135
+#: src/Category.php:154
 msgid "Third parties and suppliers"
 msgstr "Terceiros e fornecedores"
 
-#: src/Category.php:135
+#: src/Category.php:154
 msgid "Business continuity"
 msgstr "Continuidade de negócios"
 
-#: src/Category.php:136
+#: src/Category.php:155
 msgid "Compliance and legal"
 msgstr "Conformidade e jurídico"
 
-#: src/Category.php:137
+#: src/Category.php:156
 msgid "Minimal tolerance: regulatory or legal breaches are corrected as a priority and never accepted deliberately."
 msgstr "Tolerância mínima: violações regulatórias ou legais são corrigidas com prioridade e nunca aceitas deliberadamente."
 
-#: src/Category.php:138
+#: src/Category.php:157
 msgid "Regulatory"
 msgstr "Regulatório"
 
-#: src/Category.php:138
+#: src/Category.php:157
 msgid "Anti-money laundering (AML/CFT)"
 msgstr "Prevenção à lavagem de dinheiro (PLD/FT)"
 
-#: src/Category.php:138
+#: src/Category.php:157
 msgid "Consumer protection"
 msgstr "Proteção do consumidor"
 
-#: src/Category.php:138
+#: src/Category.php:157
 msgid "Litigation and contracts"
 msgstr "Litígios e contratos"
 
-#: src/Category.php:139
+#: src/Category.php:158
 msgid "Fraud"
 msgstr "Fraude"
 
-#: src/Category.php:140
+#: src/Category.php:159
 msgid "Zero tolerance for internal fraud; external fraud is kept limited by preventive controls."
 msgstr "Tolerância zero para fraude interna; a fraude externa é mantida limitada por controles preventivos."
 
-#: src/Category.php:141
+#: src/Category.php:160
 msgid "Internal fraud"
 msgstr "Fraude interna"
 
-#: src/Category.php:141
+#: src/Category.php:160
 msgid "External fraud"
 msgstr "Fraude externa"
 
-#: src/Category.php:142
+#: src/Category.php:161
 msgid "Reputational"
 msgstr "Reputacional"
 
-#: src/Category.php:143
+#: src/Category.php:162
 msgid "The trust of customers, regulators and investors is protected; events with public exposure are escalated to the Board."
 msgstr ""
 "A confiança de clientes, reguladores e investidores é protegida; eventos com exposição pública são levados à alta "
 "administração."
 
-#: src/Category.php:145
+#: src/Category.php:164
 msgid "ESG and climate"
 msgstr "ESG e clima"
 
-#: src/Category.php:146
+#: src/Category.php:165
 msgid "Environmental, social and climate risks are managed progressively."
 msgstr "Riscos ambientais, sociais e climáticos são geridos de forma progressiva."
 
-#: src/Category.php:147
+#: src/Category.php:166
 msgid "Climate (physical and transition)"
 msgstr "Clima (físico e de transição)"
 
-#: src/Category.php:147
+#: src/Category.php:166
 msgid "Social"
 msgstr "Social"
 
-#: src/Category.php:221
+#: src/Category.php:240
 msgid "Artificial intelligence"
 msgstr "Inteligência artificial"
 
-#: src/Category.php:223
+#: src/Category.php:242
 msgid ""
 "AI is adopted to improve services, but no AI system may discriminate, expose personal data, mislead customers or act "
 "without the human oversight its impact requires."
@@ -629,15 +629,15 @@ msgstr ""
 "A IA é adotada para melhorar os serviços, mas nenhum sistema de IA pode discriminar, expor dados pessoais, enganar "
 "clientes ou agir sem a supervisão humana que seu impacto exige."
 
-#: src/Category.php:231
+#: src/Category.php:250
 msgid "Misuse, attacks and prompt injection"
 msgstr "Mau uso, ataques e injeção de prompt"
 
-#: src/Category.php:232
+#: src/Category.php:251
 msgid "Transparency and accountability"
 msgstr "Transparência e prestação de contas"
 
-#: src/Category.php:233
+#: src/Category.php:252
 msgid "Dependence on AI providers and models"
 msgstr "Dependência de fornecedores e modelos de IA"
 
@@ -740,7 +740,7 @@ msgstr "Considerado"
 msgid "Closed without action"
 msgstr "Encerrado sem ação"
 
-#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:64 src/Profile.php:36
+#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:67 src/Profile.php:36
 #: templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr "Riscos corporativos (ERM)"
@@ -757,175 +757,179 @@ msgstr "Riscos de fornecedores"
 msgid "Integrated risk map"
 msgstr "Mapa integrado de riscos"
 
-#: src/Dashboard.php:322
-msgid "Define the economic impact criteria of the company"
-msgstr "Defina os critérios de impacto econômico da empresa"
-
-#: src/Dashboard.php:323
-msgid "Review the risk appetite and tolerance of each category"
-msgstr "Revise o apetite a risco e a tolerância de cada categoria"
-
-#: src/Dashboard.php:324
-msgid "Set the review policy: how often each type of risk is reviewed"
-msgstr "Definir a política de revisão: com que frequência cada tipo de risco é revisado"
-
-#: src/Dashboard.php:325
-msgid "Assign the ERM profiles to the people (owners, committee, manager)"
-msgstr "Atribua os perfis do ERM às pessoas (proprietários, comitê, gestor)"
-
-#: src/Dashboard.php:326
-#, python-format
-msgid "Register the first %d risks (wizard or library)"
-msgstr "Registre os primeiros %d riscos (assistente ou biblioteca)"
-
-#: src/Dashboard.php:327
-#, python-format
-msgid "Assess the inherent and residual risk of at least 80% of the risks"
-msgstr "Avalie o risco inerente e o residual de pelo menos 80% dos riscos"
-
-#: src/Dashboard.php:328
-msgid "Define key risk indicators (KRIs) for the main risks"
-msgstr "Defina indicadores-chave de risco (KRIs) para os principais riscos"
-
-#: src/Dashboard.php:329
-msgid "Record the first risk review"
-msgstr "Registre a primeira revisão de risco"
-
 #: src/Dashboard.php:33 src/Risk_Item.php:154
 msgid "Corporate risks"
 msgstr "Riscos corporativos"
 
-#: src/Dashboard.php:330
+#: src/Dashboard.php:342
+msgid "Define the economic impact criteria of the company"
+msgstr "Defina os critérios de impacto econômico da empresa"
+
+#: src/Dashboard.php:343
+msgid "Review the risk appetite and tolerance of each category"
+msgstr "Revise o apetite a risco e a tolerância de cada categoria"
+
+#: src/Dashboard.php:344
+msgid "Set the review policy: how often each type of risk is reviewed"
+msgstr "Definir a política de revisão: com que frequência cada tipo de risco é revisado"
+
+#: src/Dashboard.php:345
+msgid "Assign the ERM profiles to the people (owners, committee, manager)"
+msgstr "Atribua os perfis do ERM às pessoas (proprietários, comitê, gestor)"
+
+#: src/Dashboard.php:346
+#, python-format
+msgid "Register the first %d risks (wizard or library)"
+msgstr "Registre os primeiros %d riscos (assistente ou biblioteca)"
+
+#: src/Dashboard.php:347
+#, python-format
+msgid "Assess the inherent and residual risk of at least 80% of the risks"
+msgstr "Avalie o risco inerente e o residual de pelo menos 80% dos riscos"
+
+#: src/Dashboard.php:348
+msgid "Define key risk indicators (KRIs) for the main risks"
+msgstr "Defina indicadores-chave de risco (KRIs) para os principais riscos"
+
+#: src/Dashboard.php:349
+msgid "Record the first risk review"
+msgstr "Registre a primeira revisão de risco"
+
+#: src/Dashboard.php:350
 msgid "Take the first quarterly snapshot and download the Board report"
 msgstr "Faça o primeiro retrato trimestral e baixe o relatório para a alta administração"
 
-#: src/Dashboard.php:331
+#: src/Dashboard.php:351
 msgid "Enable GLPI e-mail notifications so that people receive the alerts"
 msgstr "Ative as notificações por e-mail do GLPI para que as pessoas recebam os alertas"
 
-#: src/Dashboard.php:375 src/Dashboard.php:510
+#: src/Dashboard.php:395 src/Dashboard.php:531
 msgid "Uncategorized"
 msgstr "Sem categoria"
 
-#: src/Dashboard.php:500 src/Notifier.php:173
+#: src/Dashboard.php:521 src/Notifier.php:173
 #, python-format
 msgid "Residual level: %s"
 msgstr "Nível residual: %s"
 
-#: src/Dashboard.php:504
+#: src/Dashboard.php:525
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr "Inerente: probabilidade %1$s × impacto %2$s"
 
-#: src/Dashboard.php:504
+#: src/Dashboard.php:525
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr "Residual: probabilidade %1$s × impacto %2$s"
 
-#: src/Dashboard.php:510
+#: src/Dashboard.php:531
 #, python-format
 msgid "Category: %s"
 msgstr "Categoria: %s"
 
-#: src/Dashboard.php:513 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
+#: src/Dashboard.php:534 src/Methodology.php:57 src/Report.php:171 templates/report.html.twig:22
 #: templates/risk_wizard.html.twig:22
 #, python-format
 msgid "Entity: %s"
 msgstr "Entidade: %s"
 
-#: src/Dashboard.php:517 src/Scale.php:252
+#: src/Dashboard.php:538 src/Scale.php:252
 msgid "Above tolerance"
 msgstr "Acima da tolerância"
 
-#: src/Dashboard.php:518 src/Scale.php:255
+#: src/Dashboard.php:539 src/Scale.php:255
 msgid "Above appetite"
 msgstr "Acima do apetite"
 
-#: src/Dashboard.php:519 templates/dashboard.html.twig:172
+#: src/Dashboard.php:540 templates/dashboard.html.twig:172
 msgid "Outside appetite"
 msgstr "Fora do apetite"
 
-#: src/Dashboard.php:523 templates/dashboard.html.twig:172
+#: src/Dashboard.php:544 templates/dashboard.html.twig:172
 msgid "With overdue actions"
 msgstr "Com ações atrasadas"
 
-#: src/Dashboard.php:526 templates/dashboard.html.twig:173
+#: src/Dashboard.php:547 templates/dashboard.html.twig:173
 msgid "With KRIs in alert"
 msgstr "Com KRIs em alerta"
 
-#: src/Dashboard.php:529
+#: src/Dashboard.php:550
 msgid "Underestimated according to loss history"
 msgstr "Subestimado segundo o histórico de perdas"
 
-#: src/Dashboard.php:532
+#: src/Dashboard.php:553
 msgid "Treatment not effective or without plan"
 msgstr "Tratamento sem eficácia ou sem plano"
 
-#: src/Dashboard.php:535 templates/dashboard.html.twig:126
+#: src/Dashboard.php:556 templates/dashboard.html.twig:126
 msgid "With quality suggestions"
 msgstr "Com sugestões de qualidade"
 
-#: src/Dashboard.php:538
+#: src/Dashboard.php:559
 msgid "Without a current review date"
 msgstr "Sem data de revisão vigente"
 
-#: src/Dashboard.php:541
+#: src/Dashboard.php:562 tests/Integration/ReviewComplianceTest.php:123
+msgid "With a late review in the last 12 months"
+msgstr "Com uma revisão fora do prazo nos últimos 12 meses"
+
+#: src/Dashboard.php:565
 msgid "Acceptance expired or expiring"
 msgstr "Aceitação vencida ou a vencer"
 
-#: src/EntityConfig.php:147
+#: src/EntityConfig.php:150
 msgid "This entity"
 msgstr "Esta entidade"
 
-#: src/EntityConfig.php:147 templates/entity_config.html.twig:118
+#: src/EntityConfig.php:150 templates/entity_config.html.twig:118
 msgid "Inherited"
 msgstr "Herdado"
 
-#: src/EntityConfig.php:147
+#: src/EntityConfig.php:150
 msgid "Starter value"
 msgstr "Valor inicial"
 
-#: src/EntityConfig.php:163
+#: src/EntityConfig.php:166
 msgid "Standard (starter values)"
 msgstr "Padrão (valores iniciais)"
 
-#: src/EntityConfig.php:164
+#: src/EntityConfig.php:167
 msgid "Demanding (half the time)"
 msgstr "Exigente (metade do tempo)"
 
-#: src/EntityConfig.php:165
+#: src/EntityConfig.php:168
 msgid "Annual (everything once a year)"
 msgstr "Anual (tudo uma vez por ano)"
 
-#: src/EntityConfig.php:323
+#: src/EntityConfig.php:332
 msgid "You are not allowed to change the ERM settings of this entity."
 msgstr "Não é permitido alterar a configuração ERM desta entidade."
 
-#: src/EntityConfig.php:334
+#: src/EntityConfig.php:343
 #, python-format
 msgid "Invalid amount for impact \"%s\"."
 msgstr "Valor inválido para o impacto \"%s\"."
 
-#: src/EntityConfig.php:339
+#: src/EntityConfig.php:348
 msgid "The minimum amounts must increase with the impact level."
 msgstr "Os valores mínimos devem crescer com o nível de impacto."
 
-#: src/EntityConfig.php:370
+#: src/EntityConfig.php:379
 #, python-format
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr "O apetite a risco ERM da categoria \"%s\" foi alterado"
 
-#: src/EntityConfig.php:427
+#: src/EntityConfig.php:436
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr "A quantidade de dias para os eventos deve ser um número inteiro entre %1$d e %2$d."
 
-#: src/EntityConfig.php:430 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
+#: src/EntityConfig.php:439 src/ReviewPolicyConfig.php:113 src/ReviewPolicyConfig.php:232
 msgid "General"
 msgstr "Geral"
 
-#: src/EntityConfig.php:433
+#: src/EntityConfig.php:442
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr "Os meses entre revisões devem ser um número inteiro entre %1$d e %2$d (categoria \"%3$s\", nível %4$s)."
 
-#: src/EntityConfig.php:46
+#: src/EntityConfig.php:49
 msgid "ERM settings"
 msgstr "Configurações do ERM"
 
@@ -966,7 +970,7 @@ msgstr "Recuperações"
 msgid "Net loss"
 msgstr "Perda líquida"
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:414 templates/dashboard.html.twig:221
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:416 templates/dashboard.html.twig:221
 #: templates/entity_config.html.twig:69 templates/entity_config.html.twig:105 templates/event_form.html.twig:32
 #: templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
@@ -980,7 +984,7 @@ msgstr "Relatado por"
 msgid "Root cause"
 msgstr "Causa raiz"
 
-#: src/Event.php:181 src/Risk.php:429
+#: src/Event.php:181 src/Risk.php:431
 msgid "Description"
 msgstr "Descrição"
 
@@ -1007,9 +1011,12 @@ msgstr "O item já está vinculado."
 msgid "Linked with %s"
 msgstr "Vinculado a %s"
 
-#: src/Event_Item.php:150 tests/Integration/ReviewPolicyTriggersTest.php:265
-msgid "loss event linked"
-msgstr "um evento de perda foi vinculado"
+#: src/Event_Item.php:151 tests/Integration/ReviewPolicyTriggersTest.php:265
+#, python-format
+msgid "loss or near miss linked: review within %d day"
+msgid_plural "loss or near miss linked: review within %d days"
+msgstr[0] "perda ou quase perda vinculada: revisão em %d dia"
+msgstr[1] "perda ou quase perda vinculada: revisão em %d dias"
 
 #: src/Event_Item.php:38
 msgid "Linked risks and items"
@@ -1365,13 +1372,13 @@ msgstr "Impacto"
 msgid "My ERM workspace"
 msgstr "Meu espaço ERM"
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:413 templates/dashboard.html.twig:152
+#: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:415 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/items_tab.html.twig:23
 #: templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
 
-#: src/NotificationTargetRisk.php:162 src/Risk.php:418 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:162 src/Risk.php:420 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr "Nível residual"
 
@@ -1470,7 +1477,7 @@ msgid "Linked ISMS control failed its last test"
 msgstr "Controle do SGSI vinculado falhou no último teste"
 
 #: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:243
-#: src/Risk.php:415 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
+#: src/Risk.php:417 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
 msgid "Risk owner"
 msgstr "Proprietário do risco"
 
@@ -1958,11 +1965,11 @@ msgstr "O código %s já é usado nesta entidade."
 msgid "A mitigated or transferred risk cannot be closed without a treatment plan."
 msgstr "Um risco mitigado ou transferido não pode ser encerrado sem plano de tratamento."
 
-#: src/Risk.php:358 tests/Integration/ReviewPolicyTriggersTest.php:273
+#: src/Risk.php:358 tests/Integration/ReviewPolicyTriggersTest.php:273 tests/Integration/ReviewPolicyTriggersTest.php:278
 msgid "level increased"
 msgstr "o nível aumentou"
 
-#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:299 tests/Integration/ReviewPolicyTriggersTest.php:307
+#: src/Risk.php:359 tests/Integration/ReviewPolicyTriggersTest.php:302 tests/Integration/ReviewPolicyTriggersTest.php:310
 msgid "first evaluation"
 msgstr "primeira avaliação"
 
@@ -1972,119 +1979,119 @@ msgid_plural "Corporate risks"
 msgstr[0] "Risco corporativo"
 msgstr[1] "Riscos corporativos"
 
-#: src/Risk.php:416
+#: src/Risk.php:418
 msgid "Group"
 msgstr "Grupo"
 
-#: src/Risk.php:417 templates/risk_form.html.twig:61
+#: src/Risk.php:419 templates/risk_form.html.twig:61
 msgid "Inherent level"
 msgstr "Nível inerente"
 
-#: src/Risk.php:419
+#: src/Risk.php:421
 msgid "Inherent score"
 msgstr "Pontuação inerente"
 
-#: src/Risk.php:420
+#: src/Risk.php:422
 msgid "Residual score"
 msgstr "Pontuação residual"
 
-#: src/Risk.php:421 templates/aiassessment_form.html.twig:42
+#: src/Risk.php:423 templates/aiassessment_form.html.twig:42
 msgid "Treatment"
 msgstr "Tratamento"
 
-#: src/Risk.php:423 templates/risk_form.html.twig:64
+#: src/Risk.php:425 templates/risk_form.html.twig:64
 msgid "Maximum economic impact"
 msgstr "Impacto econômico máximo"
 
-#: src/Risk.php:424 templates/risk_form.html.twig:63
+#: src/Risk.php:426 templates/risk_form.html.twig:63
 msgid "Minimum economic impact"
 msgstr "Impacto econômico mínimo"
 
-#: src/Risk.php:425 templates/risk_form.html.twig:62
+#: src/Risk.php:427 templates/risk_form.html.twig:62
 msgid "Velocity"
 msgstr "Velocidade"
 
-#: src/Risk.php:426 templates/risk_form.html.twig:79
+#: src/Risk.php:428 templates/risk_form.html.twig:79
 msgid "Trend"
 msgstr "Tendência"
 
-#: src/Risk.php:427 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
+#: src/Risk.php:429 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
 #: templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr "Próxima revisão"
 
-#: src/Risk.php:428 templates/risk_form.html.twig:68
+#: src/Risk.php:430 templates/risk_form.html.twig:68
 msgid "Control effectiveness"
 msgstr "Eficácia dos controles"
 
-#: src/Risk.php:470
+#: src/Risk.php:472
 #, python-format
 msgid "valid until %s"
 msgstr "válida até %s"
 
-#: src/Risk.php:472
+#: src/Risk.php:474
 msgid "Accepted by %1$s on %2$s"
 msgstr "Aceito por %1$s em %2$s"
 
-#: src/Risk.php:478
+#: src/Risk.php:480
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr "Não se aplica: só riscos com a decisão \"Aceitar\" são aceitos formalmente."
 
-#: src/Risk.php:481
+#: src/Risk.php:483
 msgid "Pending"
 msgstr "Pendente"
 
-#: src/Risk.php:483
+#: src/Risk.php:485
 #, python-format
 msgid "It must be accepted by the Risk Committee or the Board. Can accept it: %s."
 msgstr "Deve ser aceito pelo Comitê de Riscos ou pela alta administração. Pode aceitá-lo: %s."
 
-#: src/Risk.php:484
+#: src/Risk.php:486
 msgid "It must be accepted by the Risk Committee or the Board, but nobody has the \"Accept risks\" right in this entity."
 msgstr ""
 "Deve ser aceito pelo Comitê de Riscos ou pela alta administração, mas ninguém tem o direito \"Aceitar riscos\" nesta "
 "entidade."
 
-#: src/Risk.php:493
+#: src/Risk.php:495
 #, python-format
 msgid "Accountable for the treatment: %s (risk owner)"
 msgstr "Responsável pelo tratamento: %s (proprietário do risco)"
 
-#: src/Risk.php:494
+#: src/Risk.php:496
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr "Responsável pelo tratamento: ninguém ainda - atribua um proprietário do risco"
 
-#: src/Risk.php:503 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:505 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr "atrasado"
 
-#: src/Risk.php:504
+#: src/Risk.php:506
 msgid "no responsible"
 msgstr "sem responsável"
 
-#: src/Risk.php:505
+#: src/Risk.php:507
 #, python-format
 msgid "due %s"
 msgstr "prazo %s"
 
-#: src/Risk.php:510
+#: src/Risk.php:512
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Ainda não há ações: adicione-as no plano de tratamento."
 
-#: src/Risk.php:511
+#: src/Risk.php:513
 msgid "Open the treatment plan"
 msgstr "Abrir o plano de tratamento"
 
-#: src/Risk.php:570
+#: src/Risk.php:572
 msgid "%1$s from %2$s"
 msgstr "%1$s de %2$s"
 
-#: src/Risk.php:573
+#: src/Risk.php:575
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Critérios econômicos da sua organização: %s."
 
-#: src/Risk.php:574
+#: src/Risk.php:576
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."
@@ -3142,11 +3149,12 @@ msgstr "Dias para um evento antecipar uma revisão"
 #: templates/entity_config.html.twig:93
 msgid ""
 "When a loss or near miss is linked to a risk and happened on or after the last review of the risk, its next review is"
-" brought forward to at most today plus this number of days (never later than the current date). Leave empty to "
-"inherit."
+" brought forward to at most today plus this number of days (never later than the review date the risk already has). "
+"Leave empty to inherit."
 msgstr ""
 "Quando uma perda ou quase perda é vinculada a um risco e ocorreu na data da última revisão do risco ou depois, sua "
-"próxima revisão é antecipada para no máximo hoje mais esta quantidade de dias (nunca é adiada). Vazio herda o valor."
+"próxima revisão é antecipada para no máximo hoje mais esta quantidade de dias (nunca fica depois da data de revisão "
+"que o risco já tem). Vazio herda o valor."
 
 #: templates/entity_config.html.twig:98
 msgid "Risk appetite of this entity"

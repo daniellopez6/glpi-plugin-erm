@@ -52,6 +52,28 @@ final class ReviewCompliance
             }
         }
 
+        [$reviewed, $onTime] = self::scan($reviews, $today);
+
+        return ['active' => count($risks), 'current' => $current, 'reviewed' => $reviewed, 'onTime' => $onTime];
+    }
+
+    /**
+     * Risks with at least one late review inside the window (same rule and contract as summary()).
+     *
+     * @param list<array<string,mixed>> $reviews
+     * @return list<int>
+     */
+    public static function lateRiskIds(array $reviews, string $today): array
+    {
+        return self::scan($reviews, $today)[2];
+    }
+
+    /**
+     * @param list<array<string,mixed>> $reviews
+     * @return array{0:int, 1:int, 2:list<int>} reviews in the window, those on time, risks with a late one
+     */
+    private static function scan(array $reviews, string $today): array
+    {
         $cutoff = self::cutoff($today);
         $byRisk = [];
         foreach ($reviews as $rv) {
@@ -60,7 +82,8 @@ final class ReviewCompliance
 
         $reviewed = 0;
         $onTime = 0;
-        foreach ($byRisk as $list) {
+        $late = [];
+        foreach ($byRisk as $riskId => $list) {
             usort($list, static fn(array $a, array $b): int
                 => [self::day($a['review_date'] ?? null), (int) ($a['id'] ?? 0)] <=> [self::day($b['review_date'] ?? null), (int) ($b['id'] ?? 0)]);
             $previousNext = '';
@@ -74,13 +97,15 @@ final class ReviewCompliance
                     }
                     if ($due === '' || $date <= $due) {
                         $onTime++;
+                    } else {
+                        $late[$riskId] = $riskId;
                     }
                 }
                 $previousNext = self::day($rv['next_review_date'] ?? null);
             }
         }
 
-        return ['active' => count($risks), 'current' => $current, 'reviewed' => $reviewed, 'onTime' => $onTime];
+        return [$reviewed, $onTime, array_values($late)];
     }
 
     /** Whether a risk review date is current: set and today or later. */

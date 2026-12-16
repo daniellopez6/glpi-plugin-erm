@@ -299,7 +299,7 @@ La tarjeta **Revisiones al día** del tablero resume el cumplimiento con dos nú
   eliminados), cuántos tienen la próxima revisión **sin vencer**. Un riesgo sin fecha cuenta como no vigente. Al
   hacer clic en el número (o en **Ver riesgos sin fecha de revisión vigente**, que aparece cuando falta alguno) se abre
   la lista de los riesgos que faltan, con el botón para volver al tablero.
-- **Revisiones de los últimos 12 meses hechas a tiempo**, por ejemplo `18 / 20`: una revisión es **a tiempo** si se
+- **Revisiones de los últimos 12 meses hechas a tiempo**, por ejemplo `18 / 20` (los dos números de la tarjeta abren un detalle: este, cuando hay alguna fuera de plazo, lista los riesgos que la tienen): una revisión es **a tiempo** si se
   registró en la fecha que tenía fijada el riesgo, o antes. Se compara con el plazo que estaba vigente **cuando se
   registró** la revisión (incluidos los adelantos por eventos o por nivel y las fechas puestas a mano): ese plazo se
   guarda en cada revisión. Para las revisiones anteriores a esta función se usa la próxima revisión que había fijado la

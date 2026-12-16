@@ -19,6 +19,7 @@ namespace GlpiPlugin\Erm\Tests\Integration;
 
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Dashboard;
+use GlpiPlugin\Erm\MethodChecks;
 use GlpiPlugin\Erm\ReviewPolicyConfig;
 use GlpiPlugin\Erm\Risk;
 
@@ -45,7 +46,7 @@ final class ReviewPolicyQualityTest extends IntegrationTestCase
         return $id;
     }
 
-    /** @return array<string,mixed> complete risk row (no other quality issue) with a critical level and the given review date */
+    /** @return array<string,mixed> complete risk row (no other quality issue) with a high level and the given review date */
     private function riskFar(int $entityId, string $reviewDate): array
     {
         global $DB;
@@ -74,12 +75,17 @@ final class ReviewPolicyQualityTest extends IntegrationTestCase
         $far = $this->riskFar($entity, date('Y-m-d', strtotime('+3 years')));
         $near = $this->riskFar($entity, date('Y-m-d', strtotime('+1 month')));
 
-        $res = ReviewPolicyConfig::saveMatrix($entity, [Category::idByKey('financial') => ['critical' => 6]], null);
+        $res = ReviewPolicyConfig::saveMatrix($entity, [Category::idByKey('financial') => ['high' => 6]], null);
         $this->assertTrue($res['ok']);
         ReviewPolicyConfig::resetCache();
 
         $this->assertTrue(ReviewPolicyConfig::hasPolicy($entity));
         $this->assertContains((int) $far['id'], Dashboard::qualityIssues([$far, $near]));
         $this->assertNotContains((int) $near['id'], Dashboard::qualityIssues([$near]));
+
+        $unlevelled = array_merge($far, ['inherent_level' => '', 'residual_level' => '',
+            'inherent_score' => 0, 'residual_score' => 0]);
+        $months = ReviewPolicyConfig::monthsFor($unlevelled);
+        $this->assertNotContains('review_beyond_policy', MethodChecks::check($unlevelled, 0, '', date('Y-m-d'), $months));
     }
 }
