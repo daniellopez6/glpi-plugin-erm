@@ -1,0 +1,313 @@
+# Guia de administração - ERM (Gestão de Riscos Corporativos)
+
+Versão do plugin: 2.5.x · GLPI 12.0.x · PHP 8.2+
+
+## 1. Instalação
+
+1. Baixe o arquivo da versão (`glpi-erm-x.y.z.tar.bz2`) e descompacte-o em `glpi/plugins/`: deve ficar
+   a pasta `glpi/plugins/erm/` (o nome da pasta não pode ser alterado).
+2. Instale e ative:
+   ```bash
+   cd /var/www/html/glpi
+   sudo -u www-data php bin/console plugin:install -u glpi erm
+   sudo -u www-data php bin/console plugin:activate erm
+   sudo -u www-data php bin/console cache:clear
+   ```
+   Também é possível fazer isso em **Configurar → Plugins**.
+3. A instalação cria as tabelas `glpi_plugin_erm_*`, a taxonomia inicial de categorias com apetite e
+   tolerância (no idioma do usuário que instala), as colunas padrão do registro e as permissões com valores iniciais por perfil.
+4. Os usuários conectados devem **fazer login novamente** (ou trocar de perfil) para ver o menu.
+
+## 2. Atualização
+
+1. Substitua a pasta `glpi/plugins/erm/` pela nova versão.
+2. Execute:
+   ```bash
+   sudo -u www-data php bin/console plugin:install -u glpi --force erm
+   sudo -u www-data php bin/console plugin:activate erm
+   sudo -u www-data php bin/console cache:clear
+   ```
+   A instalação é idempotente: cria o que falta e **não modifica** permissões nem dados existentes.
+3. Faça um backup do banco de dados antes de qualquer atualização.
+
+## 3. Permissões por papel
+
+**Administração → Perfis → (perfil) → aba "Riscos corporativos (ERM)"**.
+
+![Matriz de permissões](../screenshots/profile-rights.png)
+
+| Linha | Colunas | Efeito |
+|---|---|---|
+| **Registro de riscos corporativos** (`plugin_erm`) | Ver todos · Ver próprios · Atualizar · Atualizar próprios · Criar · Lixeira · Eliminar · Ler/Atualizar notas | "Próprios" limita a lista, o painel, os seletores e o acesso direto aos riscos em que o usuário é proprietário, pertence ao grupo responsável ou tem uma ação ou KRI atribuído. |
+| **Tratamento e monitoramento** (`plugin_erm_treatment`) | Criar · Atualizar · Eliminar | Ações, indicadores e medições dos riscos que o usuário pode ver. O registro "Planos de ação" respeita a mesma visibilidade: com "Ver próprios", apenas as ações dos seus riscos ou atribuídas ao usuário. |
+| **Categorias, apetite e tolerância** (`plugin_erm_config`) | Ver todos · Atualizar · Criar · Lixeira · Eliminar | Taxonomia e apetite. A taxonomia também pode ser **consultada** com permissão de leitura do registro. Com **Atualizar** também se configura por entidade o apetite, os critérios de impacto e a **política de revisão** (veja 4.1). |
+| **Eventos de perda e incidentes** (`plugin_erm_event`) | Ver todos · Atualizar · Criar · Lixeira · Eliminar · Ler/Atualizar notas | Registrar eventos, vinculá-los a riscos e chamados. Para que o service desk possa relatar eventos basta "Ver todos + Criar". |
+| **Sistemas de IA e avaliações de impacto** (`plugin_erm_ai`) | Ver · Atualizar · Criar · Lixeira · Eliminar · Notas · **Aprovar avaliações** | Inventário de IA e avaliações de impacto. "Aprovar" permite aprovar ou rejeitar avaliações enviadas, nunca as próprias. |
+| **Aceitação formal de riscos** (`plugin_erm_accept`) | Aceitar riscos | Aceitar ou revogar uma aceitação. Nunca sobre um risco próprio: o proprietário, os integrantes do grupo responsável e os responsáveis por ações ou KRIs do risco também não podem aceitá-lo. Com apenas esta permissão, o usuário edita decisão, status, justificativa e datas de revisão. Uma aceitação é **revogada sozinha** se depois mudar o que foi aceito (veja mais adiante). |
+
+**Aceitação e segregação de funções.** Quem tem a permissão "Aceitar riscos" não pode aceitar um risco ao qual
+está vinculado: excluem-no ser o **proprietário**, pertencer ao **grupo responsável** ou ser **responsável por uma ação ou
+por um KRI** do risco. A verificação usa os valores que ficam depois de salvar, e a lista de possíveis aceitantes já
+os exclui. Além disso, a aceitação **é revogada sozinha quando muda o que foi aceito**: avaliação (inerente, residual ou
+alvo), impacto econômico, decisão de tratamento, proprietário ou grupo responsável. O risco volta a "Avaliado" e o
+Comitê deve aceitá-lo de novo; mudar datas de revisão ou a justificativa não a revoga. As contas de serviço e
+os agentes que escrevem pela API não devem receber a permissão de aceitar.
+
+Sem nenhuma permissão, o usuário não vê o menu, o painel, o registro nem a aba "Riscos corporativos" em
+outros objetos.
+
+### Perfis prontos para atribuir
+
+A instalação cria seis perfis de **interface padrão sem acesso ao inventário** (equipamentos, software, redes,
+etc.): apenas gestão de riscos e o mínimo do GLPI para cada papel. São atribuídos em **Administração → Usuários →
+(usuário) → Autorizações**, por entidade.
+
+| Perfil | Para quem | Registro | Tratamento | Categorias | Aceitação | Eventos | GLPI |
+|---|---|---|---|---|---|---|---|
+| ERM - Gestor de riscos | Responsável pelo processo (CRO) | Tudo + notas | Tudo | Tudo | — | Tudo + notas | Documentos, chamados/problemas/mudanças (leitura), entidades, usuários e grupos (leitura) |
+| ERM - Proprietário do risco | Gerentes proprietários de riscos | Ver e atualizar próprios | Criar + Atualizar | — | — | Ver + Criar | Documentos, chamados/problemas/mudanças (leitura) |
+| ERM - Responsável pelo tratamento | Quem executa ações ou mede KRIs | Ver próprios | Criar + Atualizar | — | — | Ver + Criar | Documentos |
+| ERM - Comitê de Riscos | Alta administração / Comitê | Ver todos + notas | — | Ver + Atualizar | Aceitar | Ver | Documentos (leitura) |
+| ERM - Responsável por IA | Quem mantém o inventário de IA | Ver e atualizar próprios | Criar + Atualizar | — | — | Ver + Criar | Documentos; IA: criar, atualizar e notas (não aprova) |
+| ERM - Auditoria interna | Auditores | Ver todos + notas | — | Ver | — | Ver + notas | Documentos e chamados/problemas/mudanças (leitura) |
+
+Em IA: o Gestor tem tudo menos aprovar, o Comitê vê e **aprova avaliações**, a Auditoria lê. Todos incluem base de conhecimento, preferências pessoais e troca de senha. Cada perfil é criado **uma
+única vez** (é reconhecido por uma marca `[erm:...]` no comentário, mesmo que se mude o nome) e a instalação
+**nunca o modifica**: pode ser adaptado livremente (a única exceção é o caso de reinstalar, veja a seção 10). Se for apagado, é recriado na próxima atualização;
+para evitar isso, mantenha a marca em outro perfil. A desinstalação não apaga os perfis (podem ter usuários
+atribuídos) mas sim as suas permissões do plugin; ao reinstalar, os perfis que ficaram sem nenhuma recuperam as permissões
+padrão do seu papel.
+
+### Configuração sugerida
+
+| Papel | Registro | Tratamento | Categorias | Aceitação | Eventos |
+|---|---|---|---|---|---|
+| Colaborador (autoatendimento) | — | — | — | — | — |
+| Service desk / técnicos | Ver próprios | Criar + Atualizar | — | — | Ver + Criar |
+| Proprietário do risco | Ver próprios + Atualizar próprios | Criar + Atualizar | — | — | Ver + Criar |
+| Gestor de riscos / CRO | Tudo | Tudo | Tudo | — | Tudo |
+| Comitê de riscos / Alta administração | Ver todos + Ler notas | — | Ver + Atualizar | Aceitar | Ver |
+| Auditoria interna | Ver todos + Ler notas | — | Ver | — | Ver + Ler notas |
+
+Valores que a instalação atribui aos perfis padrão: Super-Admin (tudo, inclusive a aceitação), Admin
+(tudo menos aceitar), Supervisor (ver, atualizar e criar), Technician (ver/atualizar próprios e tratamento),
+Observer e Read-Only (ver todos).
+
+## 4. Entidades e várias empresas
+
+Cada risco pertence a uma entidade (com opção de visibilidade em subentidades). As permissões são atribuídas por
+entidade em **Usuários → (usuário) → Autorizações**: um consultor pode gerenciar várias empresas e o pessoal de
+cada cliente apenas a sua.
+
+Em **Administração → Entidades → (entidade) → aba "Riscos corporativos (ERM)"** (permissão "Categorias, apetite e
+tolerância") configura-se por empresa:
+
+- **Prefixo do código**: os riscos novos são numerados `PREFIXO-001`, `PREFIXO-002`... de forma independente em
+  cada entidade. Vazio = herda o da entidade superior (por padrão `RC`). O código é único dentro da entidade.
+- **Apetite e tolerância por categoria**: ajustam os valores padrão da taxonomia para essa empresa, com a sua
+  própria declaração de apetite. O que se deixa em "Herdado" assume o valor da entidade superior ou o da
+  categoria. A coluna "Vigente" mostra o resultado.
+![Configuração ERM da entidade](../screenshots/entity-config.png)
+
+- **Critérios de impacto econômico**: perda líquida mínima de cada nível de impacto (Menor, Moderado, Maior,
+  Catastrófico) na moeda da organização. Dão uma régua comum à avaliação e permitem sugerir o impacto
+  a partir do histórico de perdas. Vazios = herdados da entidade superior. Os valores devem crescer com o nível.
+
+![Critérios de impacto](../screenshots/impact-criteria.png)
+
+- **Política de revisão**: com que frequência cada tipo de risco é revisado conforme o seu nível (veja 4.1).
+- **Categorias próprias**: uma empresa pode ter subcategorias próprias criando-as na sua entidade (por exemplo,
+  "Licenças sanitárias" para uma clínica).
+
+Quando um usuário vê várias entidades ao mesmo tempo, o painel acrescenta a tabela **Riscos por entidade** (riscos por
+nível, fora do apetite, ações atrasadas, KRIs em alerta e exposição), com acesso ao registro filtrado.
+
+![Riscos por entidade](../screenshots/dashboard-entities.png)
+
+### 4.1 Política de revisão
+
+A seção **Política de revisão** da aba "Riscos corporativos (ERM)" da entidade define com que frequência deve
+ser revisado um risco conforme o seu nível e o seu tipo. Dela saem a data de próxima revisão dos riscos novos, a
+proposta ao registrar uma revisão e os prazos que os gatilhos antecipam (o detalhe do ponto de vista de
+quem usa a ferramenta está no [capítulo 9 do manual](user-manual.md#9-revisões-do-risco)).
+
+**A matriz.** Uma linha para cada **categoria raiz** da taxonomia (Estratégico, Financeiro, Operacional,
+Conformidade e jurídico, Fraude, Reputacional, ESG e clima, Inteligência artificial e as raízes que a organização
+tenha criado) mais uma linha **Geral (categorias sem valor próprio)**, e uma coluna por nível (Baixo, Médio, Alto,
+Crítico). Cada célula são os **meses entre revisões**: um número inteiro de 1 a 36. Sob cada célula vê-se o **valor
+vigente** e a sua **origem**:
+
+| Origem | Significa |
+|---|---|
+| **Esta entidade** | A entidade salvou esse valor. |
+| **Herdado** | Foi salvo por uma entidade superior. |
+| **Valor inicial** | Ninguém o configurou: vale o valor que o plugin traz. |
+
+Uma célula vazia herda; o valor vigente aparece como sugestão em cinza dentro da célula. Os valores iniciais são
+(meses para Baixo / Médio / Alto / Crítico): Financeiro 12/6/3/3; Operacional 12/12/6/3; Conformidade e Fraude
+12/6/3/3; Estratégico, Reputacional, ESG, IA e qualquer outra raiz 12/12/6/6. Um valor fora de 1 a 36, com decimais ou
+que não seja um número é rejeitado com uma mensagem e nada é salvo. Ao salvar, cada mudança fica no histórico da
+entidade.
+
+**Herança.** Para cada risco procura-se o valor nesta ordem: primeiro a **categoria mais próxima** do risco (a sua
+e depois as suas categorias superiores até a raiz) e, dentro de cada uma, a **entidade mais próxima** (a do risco e
+depois as suas entidades superiores); se não houver nenhum valor salvo, o **valor inicial** da categoria raiz e, para
+raízes sem valores próprios, o da linha Geral. A política que se aplica a um risco é sempre a da cadeia de
+entidades **do próprio risco**. A tela edita apenas as categorias raiz.
+
+**Dias para eventos.** O campo **Dias para um evento antecipar uma revisão** (1 a 365; 30 se estiver vazio e ninguém
+superior o definiu) fixa o prazo para o qual se leva a próxima revisão quando uma perda ou quase perda é vinculada ao
+risco (hoje mais esses dias, se for mais próximo que a data atual). Vazio herda.
+
+**O assistente de três passos.** Pensado para configurar a política em poucos minutos:
+
+1. **Passo 1: escolher um ponto de partida.** Três botões que apenas preenchem a tabela abaixo (não salvam nada até que
+   se pressione **Salvar**):
+   - **Padrão (valores iniciais)**: os valores iniciais da tabela anterior.
+   - **Exigente (metade do tempo)**: a metade de cada valor inicial, com mínimo de 1 mês (por exemplo, Financeiro
+     alto passa de 3 a 1 mês).
+   - **Anual (tudo uma vez por ano)**: 12 meses em todas as células.
+2. **Passo 2: ajustar os meses entre revisões.** Edite as células que forem necessárias e **Salvar**. Ao salvar com um
+   ponto de partida carregado escrevem-se **todas as células** (também as do Padrão), assim a política da entidade
+   fica registrada e não muda se uma versão futura do plugin alterar os valores iniciais. As células deixadas
+   vazias herdam.
+3. **Passo 3: datas de revisão além da política.** Com uma política salva, a visualização prévia indica quantos
+   riscos ativos (não encerrados nem eliminados, da entidade e de suas subentidades) têm hoje a próxima revisão mais
+   distante do que a política que lhes corresponde permite. Sem política salva a seção diz que primeiro é preciso
+   salvá-la. O botão **Antecipar essas datas** ainda não muda nada: abre uma **confirmação** que informa, antes
+   de aplicar (simulação prévia), quantas datas seriam antecipadas e quantos riscos ficariam como estão porque a
+   pessoa não pode atualizá-los. **Confirmar e antecipar** as aplica e **Cancelar** descarta a operação.
+
+O que faz "Antecipar essas datas":
+
+- Leva a data de cada risco para **hoje mais os meses da sua política**; nunca alonga uma data.
+- Aplica a cada risco a política que lhe corresponde (a da sua própria cadeia de entidades) e deixa uma linha no
+  histórico de cada risco movido.
+- Move apenas os riscos que a pessoa **pode atualizar**; os demais são omitidos e a mensagem final informa quantos
+  foram ("Datas de revisão antecipadas: N. Riscos que ficaram como estavam: M").
+- A visualização prévia conta os riscos que seriam movidos sem olhar as permissões de quem a solicita: se entre eles há riscos
+  que essa pessoa não pode atualizar, a confirmação os informa como omitidos. Os riscos sem nível ou sem data não são tocados.
+
+**Direitos necessários.** Salvar a política e executar a antecipação exigem o direito **Categorias, apetite e
+tolerância** (`plugin_erm_config`) com **Atualizar** e acesso à entidade. Para mover a data de um risco, além disso, a
+pessoa deve poder **atualizar esse risco**. Quem tem apenas leitura vê a matriz, mas os campos e botões estão
+desabilitados ou ocultos (o botão **Antecipar essas datas** não é exibido).
+
+**Aviso de qualidade e lista de partida.** Uma vez que a entidade (ou uma superior) salvou uma política, os riscos com
+a revisão mais distante do permitido recebem a sugestão "data de revisão além da política"; antes não há
+regra e portanto não há aviso. Além disso, o painel acrescenta ao cartão **Primeiros passos** o passo **Definir a política
+de revisão: com que frequência cada tipo de risco é revisado**, que leva a esta aba e é marcado como feito quando há pelo
+menos uma célula salva na entidade ou em uma superior. O resultado é medido no cartão **Revisões em dia** do
+painel.
+
+**Ao atualizar o plugin** nenhuma data de revisão existente é modificada: as mudanças automáticas apenas antecipam
+e deixam uma linha no histórico do risco.
+
+## 5. Notificações por e-mail
+
+A instalação cria quatro notificações do tipo **Risco corporativo** (Configurar → Notificações →
+Notificações), com o seu modelo, e a ação automática **ermalerts** (Configurar → Ações automáticas,
+diária entre 6 e 8 horas):
+
+| Notificação | Quando | Destinatários padrão |
+|---|---|---|
+| Alertas de riscos corporativos | Resumo diário por risco (ermalerts) | Proprietário do risco, responsáveis pelas ações e pelos KRIs em alerta |
+| Um risco corporativo foi atribuído a você | Ao criar o risco ou mudar o proprietário | Proprietário do risco |
+| Uma ação de tratamento foi atribuída a você | Ao criar a ação ou mudar o responsável | Responsável pela ação |
+| Uma ação de tratamento do seu risco foi concluída | Ao marcar uma ação como Concluído (se for a última, informa se o risco atingiu o alvo) | Proprietário do risco |
+
+Também está disponível o destinatário "Grupo responsável pelo risco". Os textos são criados no idioma de quem
+instala; podem ser editados nos modelos. O mesmo alerta se repete no máximo uma vez por semana
+(tabela `glpi_plugin_erm_alerts`).
+
+Para que sejam enviadas:
+
+1. **Configurar → Notificações**: ativar o acompanhamento por notificações e por e-mail, e configurar o
+   servidor SMTP (aba Configuração de e-mail).
+2. **Configurar → Geral → URL da aplicação**: o endereço real do GLPI (é usado nos links do
+   e-mail).
+3. O cron do GLPI deve estar ativo (`php bin/console glpi:cron` a cada minuto), porque ermalerts roda em modo
+   externo.
+
+## 6. Relatos do pessoal
+
+A interface simplificada (autoatendimento) mostra a entrada **Plugins → ERM** para relatar riscos e incidentes.
+Qualquer usuário autenticado pode relatar (na sua entidade ativa) e ver os seus próprios relatos. Quem os analisa são os que
+têm a permissão de criar eventos de perda ou riscos.
+
+## 7. Integração com o GLPI GRC Manager (opcional)
+
+O ERM é **independente**: instala-se e funciona sem o GRC Manager, com o seu próprio menu **Riscos corporativos (ERM)**.
+Se o GRC Manager estiver ativo:
+
+- o ERM mantém o seu próprio menu de primeiro nível, separado do do GRC Manager;
+- os riscos corporativos podem ser vinculados a riscos, processos de negócio, controles, objetivos, obrigações e
+  riscos de fornecedores do SGSI;
+- o **mapa integrado** e o **relatório para a alta administração** somam os riscos do SGSI e de fornecedores, somente leitura e
+  somente para usuários com permissão de leitura no GRC Manager.
+
+O ERM nunca escreve nas tabelas do GRC Manager.
+
+A ação automática **ermkri** (diária, entre 1 e 5 horas) mede os KRIs automáticos cuja próxima medição
+é devida, executando a sua pesquisa salva com as permissões do proprietário da pesquisa (igual aos alertas de
+pesquisas salvas do GLPI).
+
+A ação automática **ermsnapshot** (diária, entre 2 e 5 horas) gera o retrato trimestral do perfil de riscos
+na primeira vez que roda em cada trimestre.
+
+## 8. API REST
+
+Os objetos estão disponíveis na API v1 do GLPI com os nomes de classe completos (codificados na URL):
+`GlpiPlugin\Erm\Risk`, `Category`, `Action`, `Indicator`, `IndicatorValue`, `Risk_Item`. A API respeita as mesmas
+permissões e validações que a interface, e as regras de revisão (data inicial, antecipação por nível ou por evento)
+são aplicadas igualmente quando a mudança chega pela API. As contas de serviço não devem receber a permissão de aceitar
+riscos: a aceitação é uma decisão humana do Comitê. Exemplo:
+
+```
+GET /api.php/v1/GlpiPlugin%5CErm%5CRisk?range=0-49
+```
+
+## 9. Biblioteca de riscos e ajuda
+
+Os modelos do assistente estão em `data/risk-library/es.json` (espanhol), `pt.json` (português do Brasil) e `en.json` (demais idiomas). Cada
+modelo tem uma chave, a chave da sua categoria (por exemplo `operational.technology` ou `ai.reliability`), a
+decisão de tratamento sugerida, o nome, a descrição, as causas, as consequências, os controles e os KRIs.
+Podem ser editados ou ampliados para a realidade da organização (convém versionar as mudanças, porque uma
+atualização do plugin substitui estes arquivos).
+
+A ajuda (guias por papel, glossário e perguntas frequentes) está em `data/help/es.json`, `pt.json` e `en.json`, com o mesmo
+critério: pode ser adaptada à organização. Os links de cada tarefa usam chaves fixas (`dashboard`, `myspace`,
+`wizard`, `library`, `risks`, `actions`, `events`, `concern`, `ai`, `consolidated`, `report`, `categories`,
+`methodology`).
+
+As categorias padrão são reconhecidas por uma chave interna, mesmo que se mude o nome. Se uma categoria foi criada ou
+renomeada antes da versão 2.2, os seus modelos usam a categoria principal.
+
+## 10. Desinstalação
+
+**Configurar → Plugins → ERM → Desinstalar** (ou `php bin/console plugin:uninstall erm`).
+**Elimina todas as tabelas e dados do plugin** (riscos, eventos, ações, indicadores, avaliações de IA), as suas
+notificações e ação automática, as suas permissões, preferências de exibição, vínculos de documentos, **notas** e
+histórico. Faça um backup antes: reinstalar **não recupera os dados**.
+
+**O que se conserva de propósito:** os perfis de papel «ERM - …» (podem ter usuários atribuídos). Ficam sem permissões
+do plugin e, ao reinstalar, voltam a receber as permissões padrão do seu papel, desde que não lhes reste nenhuma
+linha de permissões do plugin (um perfil cujas permissões foram zeradas à mão não é modificado). Se você não quiser
+conservá-los, apague esses perfis em **Administração → Perfis**.
+
+## 11. Idiomas
+
+O plugin está em inglês, espanhol da Argentina (`es_AR`), espanhol da Espanha (`es_ES`) e português do Brasil (`pt_BR`); é exibido no idioma
+de cada usuário. Para adicionar um idioma, criar um `.po` a partir de `locales/erm.pot` e compilá-lo para `.mo`.
+
+## 12. Solução de problemas
+
+| Sintoma | Causa e solução |
+|---|---|
+| O menu não aparece depois de instalar | O menu é guardado na sessão: sair e entrar de novo. |
+| Mudanças de tela não aparecem depois de atualizar | Executar `php bin/console cache:clear` (modelos compilados). |
+| "Você não tem permissão para executar esta ação" | Revisar a matriz do perfil e a entidade do usuário; com "Ver próprios" só se acessam riscos próprios. |
+| Os e-mails não chegam | Verificar se as notificações e o e-mail estão ativos, o SMTP, a fila (Administração → Fila de notificações), se o usuário tem e-mail e perfil na entidade do risco, e se o cron do GLPI roda. |
+| Um usuário do Comitê não consegue aceitar | Precisa da permissão "Aceitar riscos", a decisão deve ser "Aceitar" e ele não pode ser o proprietário do risco, integrar o seu grupo responsável nem ser responsável por uma de suas ações ou KRIs. |
+| Um risco aceito voltou a "Avaliado" | Mudou algo do que foi aceito (avaliação, impacto econômico, tratamento, proprietário ou grupo responsável): a aceitação é revogada sozinha e é preciso aceitá-lo de novo. |
+| Não consigo salvar a política de revisão nem antecipar as datas | É preciso o direito "Categorias, apetite e tolerância" com Atualizar e acesso à entidade. Cada valor deve ser um inteiro de 1 a 36 (dias para eventos: 1 a 365). Os riscos que você não pode atualizar são omitidos na antecipação. |

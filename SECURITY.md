@@ -15,4 +15,4 @@ You will get an answer within 7 days; a fix and an advisory will be published on
   by the server, never taken from the request).
 - Input validation for dates, decimals, scales and linked items; queries through the GLPI DB iterator.
 
-The latest security review of the code (method, findings and fixes) is in [docs/es/security-review.md](docs/es/security-review.md).
+The latest security review of the code (method, findings and fixes) is in [docs/en/security-review.md](docs/en/security-review.md) (also in Spanish: [docs/es/security-review.md](docs/es/security-review.md)).

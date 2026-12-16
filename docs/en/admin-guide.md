@@ -265,13 +265,13 @@ GET /api.php/v1/GlpiPlugin%5CErm%5CRisk?range=0-49
 
 ## 9. Risk library and help
 
-The wizard templates are in `data/risk-library/es.json` (Spanish) and `en.json` (all other languages). Each template
+The wizard templates are in `data/risk-library/es.json` (Spanish), `pt.json` (Brazilian Portuguese) and `en.json` (all other languages). Each template
 has a key, the key of its category (for example `operational.technology` or `ai.reliability`), the suggested treatment
 decision, the name, the description, the causes, the consequences, the controls and the KRIs. They can be edited or
 extended to fit the organization's reality (it is advisable to version the changes, because a plugin upgrade replaces
 these files).
 
-The help (guides by role, glossary and frequently asked questions) is in `data/help/es.json` and `en.json`, with the
+The help (guides by role, glossary and frequently asked questions) is in `data/help/es.json`, `pt.json` and `en.json`, with the
 same approach: it can be adapted to the organization. The links for each task use fixed keys (`dashboard`, `myspace`,
 `wizard`, `library`, `risks`, `actions`, `events`, `concern`, `ai`, `consolidated`, `report`, `categories`,
 `methodology`).
@@ -292,7 +292,7 @@ delete those profiles from **Administration → Profiles**.
 
 ## 11. Languages
 
-The plugin is available in English, Argentine Spanish (`es_AR`) and Spanish from Spain (`es_ES`); it is displayed in
+The plugin is available in English, Argentine Spanish (`es_AR`), Spanish from Spain (`es_ES`) and Brazilian Portuguese (`pt_BR`); it is displayed in
 each user's language. To add a language, create a `.po` from `locales/erm.pot` and compile it to `.mo`.
 
 ## 12. Troubleshooting

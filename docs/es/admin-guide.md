@@ -269,13 +269,13 @@ GET /api.php/v1/GlpiPlugin%5CErm%5CRisk?range=0-49
 
 ## 9. Biblioteca de riesgos y ayuda
 
-Las plantillas del asistente están en `data/risk-library/es.json` (español) y `en.json` (resto de los idiomas). Cada
+Las plantillas del asistente están en `data/risk-library/es.json` (español), `pt.json` (portugués de Brasil) y `en.json` (resto de los idiomas). Cada
 plantilla tiene una clave, la clave de su categoría (por ejemplo `operational.technology` o `ai.reliability`), la
 decisión de tratamiento sugerida, el nombre, la descripción, las causas, las consecuencias, los controles y los KRI.
 Se pueden editar o ampliar para la realidad de la organización (conviene versionar los cambios, porque una
 actualización del plugin reemplaza estos archivos).
 
-La ayuda (guías por rol, glosario y preguntas frecuentes) está en `data/help/es.json` y `en.json`, con el mismo
+La ayuda (guías por rol, glosario y preguntas frecuentes) está en `data/help/es.json`, `pt.json` y `en.json`, con el mismo
 criterio: se puede adaptar a la organización. Los enlaces de cada tarea usan claves fijas (`dashboard`, `myspace`,
 `wizard`, `library`, `risks`, `actions`, `events`, `concern`, `ai`, `consolidated`, `report`, `categories`,
 `methodology`).
@@ -297,7 +297,7 @@ conservarlos, borrá esos perfiles desde **Administración → Perfiles**.
 
 ## 11. Idiomas
 
-El plugin está en inglés, español de Argentina (`es_AR`) y español de España (`es_ES`); se muestra en el idioma
+El plugin está en inglés, español de Argentina (`es_AR`), español de España (`es_ES`) y portugués de Brasil (`pt_BR`); se muestra en el idioma
 de cada usuario. Para agregar un idioma, crear un `.po` a partir de `locales/erm.pot` y compilarlo a `.mo`.
 
 ## 12. Solución de problemas
