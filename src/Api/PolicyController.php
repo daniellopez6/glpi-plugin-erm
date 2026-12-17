@@ -140,6 +140,9 @@ final class PolicyController extends AbstractController
     )]
     public function getPreset(Request $request): Response
     {
+        if (!Session::haveRight(Rights::CONFIG, READ)) {
+            return new JSONResponse(['errors' => [self::forbidden()]], 403);
+        }
         $params = $request->getQueryParams();
         $unknown = array_diff(array_keys($params), ['entity']);
         if ($unknown !== []) {
@@ -148,7 +151,7 @@ final class PolicyController extends AbstractController
         }
         // The categories are those of an entity: the one asked for or the active one
         $entity = array_key_exists('entity', $params) ? ApiInput::id($params['entity']) : (int) ($_SESSION['glpiactive_entity'] ?? 0);
-        if (!Session::haveRight(Rights::CONFIG, READ) || ($entity !== null && !Session::haveAccessToEntity($entity))) {
+        if ($entity !== null && !Session::haveAccessToEntity($entity)) {
             return new JSONResponse(['errors' => [self::forbidden()]], 403);
         }
         if ($entity === null) {
@@ -193,6 +196,10 @@ final class PolicyController extends AbstractController
             return self::outcome($dryRun, $errors);
         }
         global $DB;
+        // Like the other routes: nothing left over from an earlier operation, nothing left behind
+        Issues::reset();
+        EntityConfig::resetCache();
+        ReviewPolicyConfig::resetCache();
         $DB->beginTransaction();
         try {
             $result = ReviewPolicyConfig::applyBringForward($id, $dryRun);
@@ -200,6 +207,10 @@ final class PolicyController extends AbstractController
         } catch (\Throwable $e) {
             $DB->rollBack();
             throw $e;
+        } finally {
+            Issues::reset();
+            EntityConfig::resetCache();
+            ReviewPolicyConfig::resetCache();
         }
         if (!$result['ok']) {
             return self::outcome($dryRun, [self::forbidden()]);
@@ -304,7 +315,7 @@ final class PolicyController extends AbstractController
             in_array('not_allowed', $codes, true) => 403,
             default => 422,
         };
-        return new JSONResponse(['ok' => $errors === [], 'dryRun' => $dryRun, 'moved' => $moved, 'skipped' => $skipped,
-            'ids' => $ids, 'skippedIds' => $skippedIds, 'errors' => $errors], $status);
+        return new JSONResponse(['ok' => $errors === [], 'dryRun' => $dryRun, 'id' => null, 'moved' => $moved, 'skipped' => $skipped,
+            'ids' => $ids, 'skippedIds' => $skippedIds, 'errors' => $errors, 'warnings' => []], $status);
     }
 }

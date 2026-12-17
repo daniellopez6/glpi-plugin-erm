@@ -539,6 +539,17 @@ final class ApiChildWriteTest extends ApiTestCase
         $this->assertSame($before, $this->footprint());
     }
 
+    public function testAReadOnlyUserGetsForbiddenBeforeAnyBodyError(): void
+    {
+        $set = $this->set();
+        $this->loginAs($this->createUser('audit'));
+        foreach ([[], ['comment' => '', 'bogus' => 1]] as $body) {
+            $response = $this->call('POST', '/ERM/Risk/' . $set['risk'] . '/Review', $body);
+            $this->assertStatus(403, $response);
+            $this->assertSame([['not_allowed', null]], $this->codes($response));
+        }
+    }
+
     public function testTheReviewModelDoesNotRevealHiddenRisks(): void
     {
         $theirs = $this->set($this->createUser('owner'));

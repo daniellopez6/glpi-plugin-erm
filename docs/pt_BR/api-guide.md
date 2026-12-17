@@ -77,7 +77,7 @@ Ninguém vê nem altera pela API o que não poderia ver ou alterar na tela.
   não existe para a API (404).
 - **"Ver próprios"** é respeitado nas listas, em cada item e nas ações, KRIs, medições e revisões de um risco. Ações,
   medições e revisões só são alcançadas por um risco que o usuário vê. Para um risco que ele não vê, a resposta é a mesma
-  de um risco que não existe (404): a existência de riscos alheios não é revelada. Vale também para o GraphQL, que usa os
+  de um risco que não existe (404): a existência de riscos alheios não é revelada. Vale também para o GraphQL (somente leitura), que usa os
   mesmos esquemas.
 - Escolha o **perfil e a entidade** com os quais a requisição trabalha por meio de cabeçalhos (devem ser dos que o
   usuário tem):
@@ -113,7 +113,7 @@ A opção **Permitir aceitar riscos pela API** decide se a API pode aceitar, rev
 - Cada mudança fica **registrada** no histórico da entidade raiz, com quem e quando.
 - **Enquanto está desativada**, toda requisição que entra por uma API recusa colocar ou tirar o status `accepted` e
   alterar `acceptance_valid_until`, quaisquer que sejam os direitos do usuário (código `acceptance_not_allowed`). Vale
-  para **todas** as APIs do GLPI: a de alto nível (`/ERM`), o GraphQL e a **API antiga (`apirest.php`)**. Na tela nada
+  para **todas** as APIs do GLPI: a de alto nível (`/ERM`) e a **API antiga (`apirest.php`)**; o GraphQL é somente leitura e não escreve. Na tela nada
   muda.
 - **Enquanto está ativada**, aceitar, revogar e estender pela API segue as mesmas regras da tela: o usuário deve ter o
   direito "Aceitar riscos", vale a segregação de funções (não aceitam o responsável, o grupo responsável nem os
@@ -195,7 +195,7 @@ pode usar. Uma entidade que não existe e uma que o usuário não alcança receb
 | `PUT /Entity/{id}/ReviewPolicy` | Salva células da política de revisão | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Antecipa a próxima revisão dos riscos que excedem a política | nenhum |
 
-Todas aceitam `dry_run` (seção 7). **Não** é possível pela API excluir nem expurgar, escrever eventos, definir KRIs,
+Todas aceitam `dry_run` (seção 7), por padrão `false`, exceto em `BringForward`, onde é `true`. **Não** é possível pela API excluir nem expurgar, escrever eventos, definir KRIs,
 vínculos, documentos, sistemas de IA nem relatórios.
 
 **`PUT /Entity/{id}/ReviewPolicy`**

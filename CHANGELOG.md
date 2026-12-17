@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   table, examples).
 
 ### Changed
-- **Behaviour change of the legacy API (`apirest.php`), also GraphQL and the high-level API: accepting a risk (putting
+- **Behaviour change of the legacy API (`apirest.php`) and the high-level API (GraphQL only reads): accepting a risk (putting
   or taking away the status "Accepted") or changing the validity of an acceptance is refused with the code
   `acceptance_not_allowed` unless "Allow accepting risks through the API" is on.** The screen is not affected. The
   automatic revocation of an acceptance still applies and is reported as the warning `acceptance_revoked`.

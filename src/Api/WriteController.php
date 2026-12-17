@@ -263,7 +263,8 @@ final class WriteController extends AbstractController
         if ($dryRun === null) {
             return self::refuse(true, ApiInput::invalid('dry_run'));
         }
-        if (!Review::canView()) {
+        // Reviewing a risk also needs the right to change risks (the class part of Review::canReview)
+        if (!Review::canView() || !Risk::canUpdate()) {
             return self::refuse($dryRun, self::forbidden());
         }
         $id = (int) $request->getAttribute('id');

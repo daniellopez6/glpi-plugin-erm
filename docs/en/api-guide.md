@@ -77,7 +77,7 @@ Nobody sees or changes through the API what they could not see or change on scre
 - **"See own"** is respected in lists, in items and in the actions, KRIs, measurements and reviews of a risk. Actions,
   measurements and reviews are only reachable through a risk the user can see. For a risk that cannot be seen, the
   answer is the same as for a risk that does not exist (404): the existence of other people's risks is not disclosed.
-  The same applies to GraphQL, which uses the same schemas.
+  The same applies to GraphQL (read only), which uses the same schemas.
 - Choose the **profile and entity** the request works with using headers (they must be among those of the user):
 
 | Header | Value |
@@ -112,7 +112,7 @@ acceptance of a risk.
 - Every change is **logged** in the history of the root entity, with who and when.
 - **While it is off**, any request that comes in through an API refuses to put or take away the status `accepted` and to
   change `acceptance_valid_until`, whatever rights the user has (code `acceptance_not_allowed`). It applies to **all**
-  the GLPI APIs: the high-level one (`/ERM`), GraphQL and the **legacy API (`apirest.php`)**. On screen nothing changes.
+  the GLPI APIs: the high-level one (`/ERM`) and the **legacy API (`apirest.php`)**; GraphQL is read only and does not write. On screen nothing changes.
 - **While it is on**, acceptance, revocation and extension through the API follow the same rules as on screen: the user
   must have the "Accept risks" right, segregation of duties applies (the owner, the responsible group and the
   responsibles of actions and KRIs cannot accept) and the treatment decision must be "Accept". The risk history says
@@ -191,7 +191,7 @@ are included. An entity that does not exist and one the user cannot reach receiv
 | `PUT /Entity/{id}/ReviewPolicy` | Saves cells of the review policy | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Brings forward the next review of the risks beyond the policy | none |
 
-All of them accept `dry_run` (section 7), except `PUT` of the policy and `BringForward` where it is described below.
+All of them accept `dry_run` (section 7). It defaults to `false`, except in `BringForward`, where it defaults to `true`.
 Deleting, purging, writing events, defining KRIs and links, documents, AI systems and reports are **not** available
 through the API.
 

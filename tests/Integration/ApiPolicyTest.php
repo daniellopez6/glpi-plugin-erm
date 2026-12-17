@@ -385,6 +385,30 @@ final class ApiPolicyTest extends ApiTestCase
         $this->assertStatus(200, $this->call('PUT', $this->path($entity), ['cells' => $cells]));
     }
 
+    public function testPresetAnswersForbiddenBeforeLookingAtTheParameters(): void
+    {
+        $this->loginAs($this->createUser('owner'));
+        $response = $this->call('GET', '/ERM/ReviewPolicy/Preset/standard', [], ['bogus' => '1']);
+        $this->assertStatus(403, $response);
+        $this->manager();
+        $this->assertStatus(422, $this->call('GET', '/ERM/ReviewPolicy/Preset/standard', [], ['bogus' => '1']));
+    }
+
+    public function testBringForwardAnswersInTheShapeOfTheOtherWrites(): void
+    {
+        $entity = $this->entity();
+        $this->manager();
+        $ok = $this->call('POST', $this->path($entity) . '/BringForward');
+        $denied = $this->call('POST', $this->path($entity) . '/BringForward', ['risks' => 1]);
+        foreach ([$ok, $denied] as $response) {
+            foreach (['ok', 'dryRun', 'id', 'errors', 'warnings', 'moved', 'skipped', 'ids', 'skippedIds'] as $key) {
+                $this->assertArrayHasKey($key, $response['body']);
+            }
+            $this->assertNull($response['body']['id']);
+            $this->assertSame([], $response['body']['warnings']);
+        }
+    }
+
     public function testUnknownPreset(): void
     {
         $this->manager();
@@ -406,7 +430,7 @@ final class ApiPolicyTest extends ApiTestCase
 
         $response = $this->call('POST', $this->path($entity) . '/BringForward');
         $this->assertStatus(200, $response);
-        $this->assertSame(['ok' => true, 'dryRun' => true, 'moved' => 1, 'skipped' => 0, 'ids' => [$risk], 'skippedIds' => [], 'errors' => []], $response['body']);
+        $this->assertSame(['ok' => true, 'dryRun' => true, 'id' => null, 'moved' => 1, 'skipped' => 0, 'ids' => [$risk], 'skippedIds' => [], 'errors' => [], 'warnings' => []], $response['body']);
         $explicit = $this->call('POST', $this->path($entity) . '/BringForward', ['dry_run' => true]);
         $this->assertSame($response, $explicit);
         $this->assertSame($this->far(), $this->reviewDate($risk));
@@ -414,7 +438,7 @@ final class ApiPolicyTest extends ApiTestCase
 
         $real = $this->call('POST', $this->path($entity) . '/BringForward', ['dry_run' => false]);
         $this->assertStatus(200, $real);
-        $this->assertSame(['ok' => true, 'dryRun' => false, 'moved' => 1, 'skipped' => 0, 'ids' => [$risk], 'skippedIds' => [], 'errors' => []], $real['body']);
+        $this->assertSame(['ok' => true, 'dryRun' => false, 'id' => null, 'moved' => 1, 'skipped' => 0, 'ids' => [$risk], 'skippedIds' => [], 'errors' => [], 'warnings' => []], $real['body']);
         $this->assertSame(ReviewPolicy::nextDate(date('Y-m-d'), 6), $this->reviewDate($risk));
         // Nothing left to bring forward
         $this->assertSame(0, $this->call('POST', $this->path($entity) . '/BringForward')['body']['moved']);
