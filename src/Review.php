@@ -160,7 +160,13 @@ class Review extends CommonDBChild
     public function prepareInputForAdd($input)
     {
         $risk = new Risk();
-        if (!$risk->getFromDB((int) ($input['plugin_erm_risks_id'] ?? 0)) || !self::canReview($risk)) {
+        // A risk that cannot be seen is reported as not existing
+        if (!$risk->getFromDB((int) ($input['plugin_erm_risks_id'] ?? 0)) || !$risk->canViewItem()) {
+            Issues::error('invalid_risk', 'plugin_erm_risks_id', __('The item does not exist or you are not allowed to see it.', 'erm'));
+            return false;
+        }
+        if (!self::canReview($risk)) {
+            Issues::error('not_allowed', null, __('You are not allowed to update this risk.', 'erm'));
             return false;
         }
         $input = Validator::apply($input, ['review_date' => 'date', 'next_review_date' => 'date']);
@@ -171,7 +177,7 @@ class Review extends CommonDBChild
             $input['review_date'] = date('Y-m-d');
         }
         if (trim((string) ($input['comment'] ?? '')) === '') {
-            Session::addMessageAfterRedirect(__('Describe the conclusion of the review.', 'erm'), false, ERROR);
+            Issues::error('comment_required', 'comment', __('Describe the conclusion of the review.', 'erm'));
             return false;
         }
         if (!Validator::inSet($input['conclusion'] ?? '', self::conclusions())) {
@@ -197,6 +203,7 @@ class Review extends CommonDBChild
     public function prepareInputForUpdate($input)
     {
         // Reviews are evidence: they cannot be modified
+        Issues::record('review_immutable', null, __('A recorded review cannot be modified.', 'erm'));
         return false;
     }
 

@@ -10,9 +10,9 @@
          <pt>Registro de riscos corporativos (ISO 31000 / COSO ERM): riscos estratégicos, financeiros, operacionais, de conformidade, fraude, reputacionais e ESG com mapas de calor, apetite, planos de tratamento e KRI.</pt>
       </short>
       <long>
-         <en>Manage enterprise risks beyond IT in GLPI. Configurable category tree with risk appetite and tolerance, 5x5 inherent and residual assessment with economic impact, treatment plans, key risk indicators with thresholds and history, formal acceptance with segregation of duties, role based access (all / own risks) and a dashboard with heat maps. Optional integration with GLPI GRC Manager (link corporate risks with ISMS risks, business processes, controls and obligations).</en>
-         <es>Gestione riesgos corporativos más allá de TI en GLPI. Taxonomía configurable con apetito y tolerancia, evaluación inherente y residual 5x5 con impacto económico, planes de tratamiento, indicadores clave de riesgo con umbrales e historial, aceptación formal con segregación de funciones, permisos por rol (todos / propios) y tablero con mapas de calor. Integración opcional con GLPI GRC Manager.</es>
-         <pt>Gerencie riscos corporativos além de TI no GLPI. Taxonomia configurável com apetite e tolerância, avaliação inerente e residual 5x5 com impacto econômico, planos de tratamento, indicadores-chave de risco com limites e histórico, aceitação formal com segregação de funções, permissões por perfil (todos / próprios) e painel com mapas de calor. Integração opcional com o GLPI GRC Manager.</pt>
+         <en>Manage enterprise risks beyond IT in GLPI. Configurable category tree with risk appetite and tolerance, 5x5 inherent and residual assessment with economic impact, treatment plans, key risk indicators with thresholds and history, formal acceptance with segregation of duties, role based access (all / own risks) and a dashboard with heat maps. Optional integration with GLPI GRC Manager (link corporate risks with ISMS risks, business processes, controls and obligations). High-level API (OpenAPI) to query and operate risks, with dry run and error codes.</en>
+         <es>Gestione riesgos corporativos más allá de TI en GLPI. Taxonomía configurable con apetito y tolerancia, evaluación inherente y residual 5x5 con impacto económico, planes de tratamiento, indicadores clave de riesgo con umbrales e historial, aceptación formal con segregación de funciones, permisos por rol (todos / propios) y tablero con mapas de calor. Integración opcional con GLPI GRC Manager. API de alto nivel (OpenAPI) para consultar y operar riesgos, con simulación y códigos de error.</es>
+         <pt>Gerencie riscos corporativos além de TI no GLPI. Taxonomia configurável com apetite e tolerância, avaliação inerente e residual 5x5 com impacto econômico, planos de tratamento, indicadores-chave de risco com limites e histórico, aceitação formal com segregação de funções, permissões por perfil (todos / próprios) e painel com mapas de calor. Integração opcional com o GLPI GRC Manager. API de alto nível (OpenAPI) para consultar e operar riscos, com simulação e códigos de erro.</pt>
       </long>
    </description>
    <homepage>https://github.com/daniellopez6/glpi-plugin-erm</homepage>
@@ -23,6 +23,11 @@
       <author>daniellopez6</author>
    </authors>
    <versions>
+      <version>
+         <num>2.6.0</num>
+         <compatibility>~12.0.0</compatibility>
+         <download_url>https://github.com/daniellopez6/glpi-plugin-erm/releases/download/2.6.0/glpi-erm-2.6.0.tar.bz2</download_url>
+      </version>
       <version>
          <num>2.5.0</num>
          <compatibility>~12.0.0</compatibility>

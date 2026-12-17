@@ -1,0 +1,493 @@
+# Guia da API - ERM (Gestão de riscos corporativos)
+
+Versão do plugin: 2.6.x · GLPI 12.0.x · PHP 8.2+
+
+Desde a 2.6.0 o plugin publica seus dados e operações na **API de alto nível** do GLPI (a que tem OpenAPI e OAuth 2),
+sob o prefixo `/ERM`. Foi pensada para integrações e agentes de IA: segue os mesmos direitos, entidades e regras da
+tela, toda escrita pode ser simulada (`dry_run`) e cada recusa traz um código de erro estável.
+
+A API anterior (`apirest.php`, "API antiga") continua funcionando como antes, com duas mudanças descritas na seção 4 e
+no CHANGELOG.
+
+## Conteúdo
+
+1. [Habilitar a API e criar o cliente OAuth](#1-habilitar-a-api-e-criar-o-cliente-oauth)
+2. [Contas de serviço e agentes de IA](#2-contas-de-serviço-e-agentes-de-ia)
+3. [Permissões](#3-permissões)
+4. [Aceitar riscos pela API](#4-aceitar-riscos-pela-api)
+5. [Convenções](#5-convenções)
+6. [Rotas](#6-rotas)
+7. [Escrita: resposta, dry_run e códigos de status](#7-escrita-resposta-dry_run-e-códigos-de-status)
+8. [Códigos de erro](#8-códigos-de-erro)
+9. [Campos](#9-campos)
+10. [Limites](#10-limites)
+11. [Exemplos](#11-exemplos)
+
+## 1. Habilitar a API e criar o cliente OAuth
+
+1. **Configurar → Geral → API**: ative **Habilitar API** (a de alto nível; a chave "API legada" logo abaixo é outra e
+   não é necessária). A tela mostra a URL da API.
+2. **Configurar → Clientes OAuth → Adicionar**: dê um nome, escolha a concessão **Senha** (a que este guia usa) e o
+   escopo **api**. Salve e copie o **ID do cliente** e o **Segredo do cliente**.
+3. Peça um token com o usuário e a senha do usuário do GLPI com o qual a integração vai atuar:
+
+```bash
+curl -s -X POST https://glpi.example.com/api.php/token \
+  -d grant_type=password \
+  -d client_id='<client-id>' \
+  -d client_secret='<client-secret>' \
+  -d username='svc-erm' \
+  --data-urlencode password='<password>' \
+  -d scope=api
+```
+
+```json
+{"token_type":"Bearer","expires_in":3600,"access_token":"<access-token>","refresh_token":"<refresh-token>"}
+```
+
+4. Envie o token em cada requisição: `Authorization: Bearer <access-token>`. Quando expirar, peça outro.
+
+O GLPI gera o documento OpenAPI de todas as rotas, as do plugin incluídas, em `https://glpi.example.com/api.php/doc.json`.
+A URL da API aceita a versão (`/api.php/v2/ERM/Risk`) ou nenhuma (`/api.php/ERM/Risk`); os exemplos usam a primeira.
+
+Guarde o segredo do cliente e a senha em um gerenciador de segredos, nunca em um repositório.
+
+## 2. Contas de serviço e agentes de IA
+
+Um programa ou agente de IA que usa a API atua **como um usuário do GLPI** e tem exatamente os direitos desse usuário.
+
+- Crie um **usuário dedicado** para cada integração, com um perfil que tenha só os direitos de que precisa (por exemplo,
+  leitura do "Registro de riscos corporativos", ou leitura e alteração). Não reutilize a conta de uma pessoa.
+- **Não dê às contas de serviço nem de IA o direito "Aceitar riscos"** (`plugin_erm_accept`). A aceitação é uma decisão
+  do Comitê de riscos ou da Diretoria. O perfil "ERM - Comité de riesgos" tem esse direito: não o atribua a uma conta de
+  serviço.
+- Também não lhes dê o direito de alterar "Categorias, apetite e tolerância", a menos que a integração administre de
+  fato a política de revisão: com ele o usuário pode mudar a política de revisão (e, no perfil Comitê de riscos, a opção
+  descrita na seção seguinte).
+- Restrinja a conta por entidade e, se ela só deve ver parte dos riscos, com "Ver próprios".
+
+## 3. Permissões
+
+Ninguém vê nem altera pela API o que não poderia ver ou alterar na tela.
+
+- Os direitos são os mesmos da tela: `plugin_erm` (riscos), `plugin_erm_treatment` (ações, KRIs e medições),
+  `plugin_erm_config` (categorias e política de revisão), `plugin_erm_event` (eventos) e `plugin_erm_accept`
+  (aceitação).
+- As **entidades** são as mesmas: as entidades ativas do usuário. Um registro de uma entidade que o usuário não alcança
+  não existe para a API (404).
+- **"Ver próprios"** é respeitado nas listas, em cada item e nas ações, KRIs, medições e revisões de um risco. Ações,
+  medições e revisões só são alcançadas por um risco que o usuário vê. Para um risco que ele não vê, a resposta é a mesma
+  de um risco que não existe (404): a existência de riscos alheios não é revelada. Vale também para o GraphQL (somente leitura), que usa os
+  mesmos esquemas.
+- Escolha o **perfil e a entidade** com os quais a requisição trabalha por meio de cabeçalhos (devem ser dos que o
+  usuário tem):
+
+| Cabeçalho | Valor |
+|---|---|
+| `GLPI-Profile` | Id do perfil. Se faltar, o perfil padrão do usuário. |
+| `GLPI-Entity` | Id da entidade. Se faltar, a entidade padrão do usuário. |
+| `GLPI-Entity-Recursive` | `true` para incluir as entidades filhas. |
+
+Os ids de perfil e de entidade são os do GLPI (Administração → Perfis / Entidades).
+
+| Operação | Direito necessário |
+|---|---|
+| Ler riscos, suas revisões, ações, KRIs e medições; `ReviewCompliance` | Ver riscos (todos ou próprios) |
+| Ler eventos | Ver eventos de perda |
+| Ler categorias | O mesmo da tela (leitura do registro ou das categorias) |
+| Criar / alterar um risco | Criar / atualizar (ou atualizar próprios) riscos |
+| Criar / alterar uma ação; registrar uma medição | Criar / atualizar em "Tratamento e acompanhamento", e ver o risco |
+| Registrar uma revisão | O direito de atualizar esse risco (responsável, gestor ou comitê) |
+| Ler a política de revisão e os pontos de partida | Leitura de "Categorias, apetite e tolerância" e acesso à entidade |
+| Salvar a política, antecipar revisões (**também como simulação**) | Atualização de "Categorias, apetite e tolerância" e acesso à entidade |
+
+## 4. Aceitar riscos pela API
+
+A opção **Permitir aceitar riscos pela API** decide se a API pode aceitar, revogar ou estender a aceitação de um risco.
+
+- Vem **desativada** por padrão, tanto em uma instalação nova quanto em uma atualização.
+- Fica na **aba ERM da entidade raiz** (Administração → Entidades → entidade raiz → ERM), cartão "Aceitação de riscos
+  pela API". Só se altera **na tela**, por um usuário que possa atualizar "Categorias, apetite e tolerância" e tenha
+  acesso à entidade raiz. Nenhuma API pode modificá-la, nem a configuração geral do GLPI. **O perfil Comitê de riscos
+  tem esse direito**, então quem aceita riscos também pode ativar a opção.
+- Cada mudança fica **registrada** no histórico da entidade raiz, com quem e quando.
+- **Enquanto está desativada**, toda requisição que entra por uma API recusa colocar ou tirar o status `accepted` e
+  alterar `acceptance_valid_until`, quaisquer que sejam os direitos do usuário (código `acceptance_not_allowed`). Vale
+  para **todas** as APIs do GLPI: a de alto nível (`/ERM`) e a **API antiga (`apirest.php`)**; o GraphQL é somente leitura e não escreve. Na tela nada
+  muda.
+- **Enquanto está ativada**, aceitar, revogar e estender pela API segue as mesmas regras da tela: o usuário deve ter o
+  direito "Aceitar riscos", vale a segregação de funções (não aceitam o responsável, o grupo responsável nem os
+  responsáveis por ações e KRIs) e a decisão de tratamento deve ser "Aceitar". O histórico do risco indica que a mudança
+  foi feita pela API.
+- A **revogação automática** (quando muda o que foi aceito) funciona nos dois casos: a resposta traz o aviso
+  `acceptance_revoked`.
+
+Ative a opção só se entender a consequência: **qualquer programa ou agente de IA que use um usuário com o direito
+"Aceitar riscos" poderá aceitar riscos.** A tela avisa isso junto à caixa de seleção.
+
+## 5. Convenções
+
+- URL base: `https://glpi.example.com/api.php/v2`. Conteúdo: JSON (`Content-Type: application/json` nos corpos;
+  qualquer outro tipo de corpo é recusado com `invalid_value`).
+- As listas aceitam os parâmetros padrão do GLPI: `filter` (RSQL, por exemplo `filter=status==in_treatment`), `start`,
+  `limit` e `sort`. A resposta traz `Content-Range` (`0-49/130`) e é `206` quando há mais linhas do que as devolvidas. As
+  revisões e medições de um risco ou KRI são listadas da mais antiga para a mais recente, só com `start` e `limit`.
+- **Lê-se com objetos, escreve-se com inteiros.** Nas leituras, os registros relacionados são objetos
+  `{"id":..,"name":..}` (`entity`, `category`, `owner`, `group`). Nas escritas envia-se o **id inteiro**
+  (`"owner": 7`, `"category": 3`); `0` ou `null` os esvazia. Nesses objetos só `id` e `name` podem ser selecionados ou
+  filtrados.
+- Filtrar por uma propriedade que o esquema não expõe é **ignorado** (não é um erro): confira o resultado.
+- As datas são `AAAA-MM-DD`; os carimbos de data e hora são lidos em ISO 8601. Uma cadeia vazia ou `null` esvazia uma
+  data.
+- O texto de `message` segue o idioma da requisição (`Accept-Language`) ou do usuário. Não programe contra ele: use
+  `code` e `field`.
+
+## 6. Rotas
+
+Todas as rotas começam com `/ERM`. Os `{id}` são inteiros.
+
+### Leitura
+
+| Rota | O que devolve | Parâmetros |
+|---|---|---|
+| `GET /Risk` | Riscos | `filter`, `start`, `limit`, `sort` |
+| `GET /Risk/{id}` | Um risco | |
+| `GET /Risk/{id}/Review` | Revisões do risco, da mais antiga para a mais recente | `start`, `limit` |
+| `GET /Action`, `GET /Action/{id}` | Ações de tratamento | como `/Risk` |
+| `GET /Indicator`, `GET /Indicator/{id}` | KRIs | como `/Risk` |
+| `GET /Indicator/{id}/Value` | Medições de um KRI, da mais antiga para a mais recente | `start`, `limit` |
+| `GET /Event`, `GET /Event/{id}` | Eventos de perda | como `/Risk` |
+| `GET /Category`, `GET /Category/{id}` | Categorias (`plugin_erm_categories_id` é o id do pai) | como `/Risk` |
+| `GET /ReviewCompliance` | Cumprimento das revisões (abaixo) | `entity` (opcional) |
+| `GET /Entity/{id}/ReviewPolicy` | Política de revisão da entidade | |
+| `GET /ReviewPolicy/Preset/{name}` | Células de um ponto de partida (`standard`, `demanding` ou `annual`). Não salva nada | `entity` (opcional) |
+
+**`GET /ReviewCompliance`** trabalha sobre os riscos que não estão excluídos nem encerrados e que o usuário vê, nas
+entidades ativas ou na indicada em `entity` (exige-se acesso a ela). Devolve:
+
+| Campo | Significado |
+|---|---|
+| `active` | Riscos considerados |
+| `current` | Riscos cuja data de revisão é hoje ou posterior (sem data, não está em dia) |
+| `reviewed` | Revisões feitas nos últimos 12 meses |
+| `onTime` | Dessas, as feitas até a data limite (a primeira revisão de um risco conta como no prazo) |
+| `lateReviewIds` | Ids dos riscos com pelo menos uma revisão atrasada nos últimos 12 meses |
+| `notCurrentIds` | Ids dos riscos com a data de revisão vencida ou sem data |
+
+**`GET /Category/{id}`** usa o mesmo esquema da lista; seus campos estão na seção 9.
+
+**`GET /Entity/{id}/ReviewPolicy`** devolve `entity` `{id,name}`, `eventDays` (`own`: valor da entidade ou `null`;
+`effective`: o que se aplica) e `rows`: uma linha por categoria raiz mais a linha geral (`id` 0), cada uma com suas
+`cells`: `level` (`low`, `medium`, `high`, `critical`), `input` (valor salvo por esta entidade, vazio se herda),
+`effective` (meses que se aplicam) e `origin` (`own`, `inherited` ou `starter`). Só entram as categorias que a entidade
+pode usar. Uma entidade que não existe e uma que o usuário não alcança recebem a mesma resposta (403).
+
+### Escrita
+
+| Rota | O que faz | Corpo |
+|---|---|---|
+| `POST /Risk` | Cria um risco | Campos do risco (seção 9) |
+| `PATCH /Risk/{id}` | Altera os campos enviados | Campos do risco |
+| `POST /Risk/{id}/Review` | Registra uma revisão (uma foto do risco; as revisões não se alteram) | `comment` (obrigatório), `review_date`, `next_review_date`, `conclusion`, `participants` |
+| `POST /Action` | Cria uma ação de um risco (toma a entidade do risco) | `risk` (obrigatório, id do risco) e campos da ação |
+| `PATCH /Action/{id}` | Altera os campos enviados (não se mudam o risco nem a entidade) | Campos da ação |
+| `POST /Indicator/{id}/Value` | Registra uma medição de um KRI | `value` (obrigatório), `value_date`, `comment` |
+| `PUT /Entity/{id}/ReviewPolicy` | Salva células da política de revisão | `cells`, `event_review_days` |
+| `POST /Entity/{id}/ReviewPolicy/BringForward` | Antecipa a próxima revisão dos riscos que excedem a política | nenhum |
+
+Todas aceitam `dry_run` (seção 7), por padrão `false`, exceto em `BringForward`, onde é `true`. **Não** é possível pela API excluir nem expurgar, escrever eventos, definir KRIs,
+vínculos, documentos, sistemas de IA nem relatórios.
+
+**`PUT /Entity/{id}/ReviewPolicy`**
+- `cells` deve ser um objeto JSON (um array JSON é rejeitado com `invalid_value`) `{"<categoryId>": {"<level>": meses|null}}`. A categoria `0` é a linha geral. Os meses são
+  inteiros de 1 a 36; `null` faz a célula herdar. As células que não são enviadas não são tocadas.
+- `event_review_days` (dias que um evento conta, de 1 a 365; `null` herda) só muda se for enviado.
+- Tudo é validado antes de salvar e salvo em uma única transação: se uma célula estiver errada, nada é salvo.
+- Um corpo vazio (ou sem mudanças) é `ok` e não deixa histórico.
+
+**`POST /Entity/{id}/ReviewPolicy/BringForward`** antecipa para hoje mais seus meses a próxima revisão dos riscos da
+entidade (e de suas entidades filhas) que excedem a política. Nunca atrasa uma data. **É uma simulação, a menos que se
+envie `dry_run=false`.** Devolve `moved` e `skipped` (totais), `ids` (movidos, ou que seriam movidos) e `skippedIds`
+(omitidos porque o usuário não pode alterá-los). Os ids só incluem riscos que o usuário vê; os totais podem incluir
+riscos de entidades filhas que o usuário não alcança, que são contados mas não nomeados.
+
+## 7. Escrita: resposta, dry_run e códigos de status
+
+Toda escrita responde o mesmo JSON (`BringForward` acrescenta seus contadores):
+
+```json
+{"ok": false, "dryRun": true, "id": null,
+ "errors":   [{"code": "acceptance_not_allowed", "field": "status", "message": "..."}],
+ "warnings": []}
+```
+
+| Campo | Significado |
+|---|---|
+| `ok` | `true` se a mudança foi aplicada (ou, em uma simulação, seria aplicada) |
+| `dryRun` | `true` se foi uma simulação |
+| `id` | Id do item criado ou alterado; `null` em uma simulação ou quando `ok` é `false` |
+| `errors` | O que foi recusado: `code` (estável), `field` (campo do corpo, ou `null`) e `message` |
+| `warnings` | O que a mudança fez além do pedido (por exemplo `acceptance_revoked`). Vazio se `ok` é `false` |
+
+| Status | Quando |
+|---|---|
+| `201` | Criado (`POST` que não é simulação) |
+| `200` | Alterado, ou simulação bem-sucedida de qualquer escrita |
+| `403` | Falta um direito (`not_allowed`) |
+| `404` | O item ou seu risco não existe ou não pode ser visto (`not_found`) |
+| `422` | Uma regra ou a validação recusou (qualquer outro código) |
+
+Um status de erro sempre vem com `"ok": false` e nada é salvo.
+
+### dry_run
+
+`dry_run=true` executa a operação real, com as mesmas regras, **dentro de uma transação que é desfeita**: não deixa
+dados, nem histórico, nem notificações na fila. Vai no corpo (`"dry_run": true`) ou na URL (`?dry_run=true`).
+
+- Valores aceitos: `true`, `1`, `"1"`, `"true"` (simula) e `false`, `0`, `"0"`, `"false"` (aplica). Qualquer outro,
+  incluindo `"si"`, `"yes"`, um valor vazio ou uma lista, é recusado com `invalid_value` em `dry_run` e **nada é
+  escrito**. O mesmo se o corpo e a URL se contradizem, ou se o nome está escrito de outro modo (`dryRun`, `dry-run`).
+- **Por padrão aplica-se**, exceto em `BringForward`, onde o padrão é `true` (simulação): envie `dry_run=false` para
+  mover as datas.
+- Uma simulação também informa os erros que a escrita real informaria.
+- O que uma simulação **não desfaz**: as chamadas que outros plugins fazem a partir de seus ganchos para fora (mensagens,
+  chamadas a outros sistemas), porque saem do banco de dados; e os **identificadores consumidos** (uma criação simulada
+  gasta um id autoincremental, de modo que o próximo id real pode pular números).
+
+## 8. Códigos de erro
+
+`field` é o nome usado no corpo (`entity`, `category`, `owner`, `group` e os demais) ou, na política,
+`cells.<categoria>.<nível>` / `event_review_days`; é `null` quando o erro é da requisição inteira.
+
+| Código | Status | Significado |
+|---|---|---|
+| `not_found` | 404 | O item não existe ou o usuário não o vê (também o risco ou KRI pai) |
+| `not_allowed` | 403 | Falta um direito, uma `entity` fora de alcance ou inexistente (a mesma resposta para ambas), ou um campo que o usuário não pode alterar (por exemplo, quem só tem o direito de aceitar alterando a avaliação, ou alterando `is_recursive` sem direito de compartilhar). Também a revisão de um risco que o usuário não pode atualizar |
+| `invalid_value` | 422 | Valor fora da lista (status, tratamento, velocidade, tendência, conclusão...), de tipo errado, fora de faixa (notas de 0 a 5), longo demais, uma `category`, `owner` ou `group` que não existe ou não é válida para a entidade, um corpo que não é JSON, um `dry_run` inválido ou um `cells` malformado |
+| `unknown_field` | 422 | O corpo ou a URL traz um campo ou parâmetro que a rota não conhece (também `entity` em um `PATCH`, ou `risk` no `PATCH` de uma ação) |
+| `read_only_field` | 422 | O campo é calculado ou interno (`id`, pontuações, níveis, `users_id_acceptance`, datas de criação...) e não pode ser escrito |
+| `name_required` | 422 | Um texto obrigatório está vazio (`name` do risco ou da ação) |
+| `invalid_date` | 422 | Uma data que não é `AAAA-MM-DD` ou que não existe (por exemplo `2027-02-30`) |
+| `invalid_amount` | 422 | Um valor que não é um número (regra do modelo; nas rotas `/ERM` costuma sair antes `invalid_value`) |
+| `code_taken` | 422 | O `code` do risco já é usado na entidade |
+| `entity_not_allowed` | 422 | Regra do modelo para mover um item a uma entidade a que o usuário não tem acesso (em `/ERM` a entidade é recusada antes, com `not_allowed`) |
+| `invalid_risk` | 422 | O risco da ação ou da revisão não é válido ou não pode ser visto |
+| `comment_required` | 422 | Uma revisão sem comentário |
+| `treatment_plan_required` | 422 | Um risco com tratamento "Mitigar" ou "Transferir" não pode ser encerrado sem plano de tratamento |
+| `acceptance_not_allowed` | 422 | A opção "Permitir aceitar riscos pela API" está desativada (seção 4) |
+| `acceptance_right_missing` | 422 | Aceitar ou revogar sem o direito "Aceitar riscos", ou definir `acceptance_valid_until` sem ele |
+| `acceptance_treatment_required` | 422 | Para aceitar, a decisão de tratamento deve ser "Aceitar" |
+| `acceptance_date_invalid` | 422 | `acceptance_valid_until` deve ser uma data futura, e só existe em um risco aceito |
+| `segregation_of_duties` | 422 | O usuário está vinculado ao risco (responsável, grupo responsável, responsável por uma ação ou KRI) e não pode aceitá-lo |
+| `invalid_days` | 422 | `event_review_days` fora de 1 a 365 (também ao salvar pela tela ou pela API antiga) |
+| `invalid_months` | 422 | Uma célula da política não é um inteiro de 1 a 36 (o texto vazio não é `null`) |
+| `unknown_level` | 422 | O nível de uma célula não é `low`, `medium`, `high` nem `critical` |
+| `unknown_category` | 422 | A categoria de uma célula não existe, ou a entidade não pode usá-la |
+| `unknown_preset` | 404 | O ponto de partida não é `standard`, `demanding` nem `annual` (só em `GET /ReviewPolicy/Preset/{name}`) |
+| `rule_rejected` | 422 | Uma regra recusou a mudança sem indicar o motivo |
+
+Aviso:
+
+| Código | Significado |
+|---|---|
+| `acceptance_revoked` | O risco mudou depois de sua aceitação (avaliação, impacto econômico, decisão de tratamento, responsável ou grupo), então a aceitação foi revogada e o risco voltou a "Avaliado". O Comitê deve aceitá-lo de novo. A mudança foi salva |
+
+Notas: `acceptance_*` e `segregation_of_duties` são as regras da tela. As regras incluem ainda `review_immutable` (uma
+revisão registrada não pode ser alterada), que nenhuma rota `/ERM` pode provocar porque nenhuma altera uma revisão. Uma
+recusa anterior à operação (sem direito, sem `id`, corpo inválido) traz o mesmo JSON. As rotas de **leitura** respondem
+com o erro padrão do GLPI (`{"status":..,"title":..,"detail":..}`, por exemplo 404 para um risco que não se vê), e as
+leituras da política e do ponto de partida respondem `{"errors":[{"code","field","message"}]}` com 403 ou 404.
+
+## 9. Campos
+
+### Risco (`/Risk`)
+
+A leitura devolve todos estes. A escrita aceita os que não são somente leitura.
+
+| Campo | Tipo | Escrita | Notas |
+|---|---|---|---|
+| `id` | inteiro | não | |
+| `code` | texto, até 32 | sim | Vazio ao criar: é atribuído sozinho |
+| `name` | texto, até 255 | sim | Obrigatório |
+| `description`, `causes`, `consequences`, `existing_controls`, `justification` | texto | sim | |
+| `entity` | `{id,name}` / inteiro | só ao criar | Padrão: a entidade ativa. Não muda depois |
+| `is_recursive` | booleano | sim | Compartilhado com as entidades filhas. **Padrão `false` ao criar** |
+| `is_deleted` | booleano | não | |
+| `category`, `owner`, `group` | `{id,name}` / inteiro | sim | |
+| `inherent_probability`, `inherent_impact`, `residual_probability`, `residual_impact`, `target_probability`, `target_impact` | inteiro de 0 a 5 | sim | 0 = não avaliado |
+| `inherent_score`, `inherent_level`, `residual_score`, `residual_level`, `target_score`, `target_level` | | não | Calculados |
+| `control_effectiveness` | texto | sim | `""`, `none`, `low`, `medium`, `high` |
+| `velocity` | texto | sim | `""`, `immediate`, `short`, `medium`, `long` |
+| `trend` | texto | sim | `""`, `up`, `stable`, `down` |
+| `treatment` | texto | sim | `""` (sem decisão), `mitigate`, `transfer`, `avoid`, `accept` |
+| `status` | texto | sim | `identified`, `assessed`, `in_treatment`, `accepted`, `closed` (`accepted` está sujeito à seção 4) |
+| `economic_impact_min`, `economic_impact_max` | número | sim | |
+| `target_date`, `review_date`, `last_review_date` | data | sim | `review_date` é a próxima revisão; a política a atribui se não for enviada |
+| `acceptance_valid_until` | data | sim | Sujeita à seção 4 |
+| `users_id_acceptance`, `date_acceptance` | | não | Quem aceitou e quando |
+| `date_creation`, `date_mod` | carimbo de data e hora | não | |
+
+### Ação (`/Action`)
+
+`id`, `plugin_erm_risks_id` (leitura; ao criar é enviado como `risk`), `entity` (leitura; a ação toma a entidade do seu
+risco), `name` (obrigatório), `owner`, `due_date`, `status` (`planned`, `in_progress`, `done`, `cancelled`),
+`completion_date`, `cost`, `comment`, `date_creation`, `date_mod`. Uma ação criada já em `done` não recebe sozinha a
+data de conclusão (como na tela); uma que passa a `done` recebe, se não tinha.
+
+### KRI (`/Indicator`, somente leitura)
+
+`id`, `plugin_erm_risks_id`, `name`, `unit`, `direction`, `threshold_warning`, `threshold_critical`, `frequency`,
+`source`, `savedsearches_id`, `owner`, `comment`, `date_creation`, `date_mod`.
+
+### Medição (`/Indicator/{id}/Value`)
+
+`id`, `plugin_erm_indicators_id`, `value_date` (padrão: hoje), `value` (obrigatório, um número), `comment`,
+`date_creation`.
+
+### Revisão (`/Risk/{id}/Review`)
+
+Leitura: `id`, `plugin_erm_risks_id`, `review_date`, `owner` (quem a registrou), `participants`, `conclusion`,
+`comment`, a foto da avaliação naquele momento (`inherent_*`, `residual_*`, `target_score`, `target_level`, `status`,
+`treatment`), `next_review_date`, `due_date` (a data vigente quando foi registrada), `date_creation`.
+Escrita: `review_date` (padrão: hoje), `next_review_date` (padrão: a que a política dá), `conclusion` (`unchanged`,
+`updated`, `escalated`, `close`), `participants`, `comment` (obrigatório).
+
+### Evento (`/Event`, somente leitura)
+
+`id`, `name`, `description`, `root_cause`, `entity`, `is_recursive`, `is_deleted`, `event_type`, `status`,
+`occurrence_date`, `detection_date`, `category`, `owner`, `gross_loss`, `recoveries`, `net_loss`, `date_creation`,
+`date_mod`.
+
+### Categoria (`/Category`, `/Category/{id}`, somente leitura)
+
+`id`, `name`, `completename` (caminho completo), `plugin_erm_categories_id` (pai, 0 para uma raiz), `level`, `entity`,
+`is_recursive`, `comment`, `appetite_level`, `tolerance_level`, `appetite_statement`, `date_creation`, `date_mod`.
+
+## 10. Limites
+
+- **Parâmetros repetidos na URL não são detectados**: com `?dry_run=true&dry_run=false` o servidor recebe um só valor.
+  Envie cada parâmetro uma vez, e de preferência `dry_run` no corpo.
+- **Um usuário com "Ver próprios" que cria um risco recebe seu `id`** mesmo que depois não o veja (por exemplo, se não se
+  colocou como responsável). A tela permite o mesmo.
+- `is_recursive` é `false` por padrão ao criar.
+- Filtrar por uma propriedade não exposta é ignorado; as listas de revisões e medições não têm `limit` máximo.
+- Um `PATCH` ou `PUT` vazio é `ok` e não salva nem registra nada.
+- Uma **simulação** não desfaz o que sai do banco de dados (ganchos de outros plugins) e consome ids (seção 7).
+- A validação descrita aqui (campos desconhecidos ou somente leitura, valores fora da lista) só vale nas rotas `/ERM`.
+  A tela e a API antiga mantêm seu comportamento, exceto a opção de aceitação e a faixa de `event_review_days`.
+
+## 11. Exemplos
+
+Os exemplos usam `https://glpi.example.com`, um token em `$TOKEN` e, quando necessário, os cabeçalhos
+`GLPI-Profile` e `GLPI-Entity`. Troque os ids pelos da sua instalação.
+
+```bash
+API=https://glpi.example.com/api.php/v2
+AUTH="Authorization: Bearer $TOKEN"
+JSON="Content-Type: application/json"
+```
+
+**Listar riscos (os primeiros 20 em tratamento)**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Risk?filter=status==in_treatment&limit=20"
+```
+
+**Um risco, trabalhando com outro perfil e outra entidade**
+
+```bash
+curl -s -H "$AUTH" -H "GLPI-Profile: 12" -H "GLPI-Entity: 0" -H "GLPI-Entity-Recursive: true" "$API/ERM/Risk/42"
+```
+
+**Criar um risco** (`201`)
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk" \
+  -d '{"name":"Queda de um fornecedor","category":3,"owner":7,"inherent_probability":3,"inherent_impact":4,"treatment":"mitigate"}'
+# {"ok":true,"dryRun":false,"id":42,"errors":[],"warnings":[]}
+```
+
+**Alterar um risco, simulando antes** (`200`, nada é salvo)
+
+```bash
+curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"in_treatment","dry_run":true}'
+# {"ok":true,"dryRun":true,"id":null,"errors":[],"warnings":[]}
+```
+
+**Uma aceitação recusada** (`422`, opção desativada)
+
+```bash
+curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"accepted"}'
+# {"ok":false,"dryRun":false,"id":null,"errors":[{"code":"acceptance_not_allowed","field":"status","message":"..."}],"warnings":[]}
+```
+
+**Registrar uma revisão**
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42/Review" \
+  -d '{"comment":"Controles testados, sem mudanças.","conclusion":"unchanged","participants":"Responsável do risco"}'
+```
+
+**Listar as revisões de um risco**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Risk/42/Review?limit=10"
+```
+
+**Criar uma ação** (o risco vai em `risk`, como número inteiro: `42.0` é recusado com `invalid_value`)
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action" \
+  -d '{"risk":42,"name":"Assinar um segundo fornecedor","owner":7,"due_date":"2027-06-30"}'
+```
+
+**Alterar uma ação**
+
+```bash
+curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Action/17" -d '{"status":"done"}'
+```
+
+**Listar ações, KRIs, eventos e categorias**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Action?filter=status==planned"
+curl -s -H "$AUTH" "$API/ERM/Indicator"
+curl -s -H "$AUTH" "$API/ERM/Event"
+curl -s -H "$AUTH" "$API/ERM/Category/3"
+```
+
+**Medir um KRI**
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Indicator/5/Value" -d '{"value":3.5,"value_date":"2026-12-01"}'
+curl -s -H "$AUTH" "$API/ERM/Indicator/5/Value"
+```
+
+**Cumprimento das revisões**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/ReviewCompliance?entity=0"
+# {"active":24,"current":20,"reviewed":31,"onTime":27,"lateReviewIds":[3,9],"notCurrentIds":[5,11,12,30]}
+```
+
+**Ler a política de revisão e um ponto de partida**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy"
+curl -s -H "$AUTH" "$API/ERM/ReviewPolicy/Preset/standard?entity=0"
+```
+
+**Salvar parte da política, simulando** (as células que não são enviadas não são tocadas)
+
+```bash
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/ReviewPolicy?dry_run=true" \
+  -d '{"cells":{"0":{"low":12,"high":6},"4":{"high":3,"critical":null}},"event_review_days":30}'
+```
+
+**Antecipar revisões: primeiro a simulação (o padrão), depois a real**
+
+```bash
+curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward"
+# {"ok":true,"dryRun":true,"moved":3,"skipped":1,"ids":[4,8,15],"skippedIds":[16],"errors":[]}
+curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward?dry_run=false"
+```

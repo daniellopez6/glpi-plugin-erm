@@ -197,7 +197,7 @@ final class Rights
         if (Session::getLoginUserID() === false || Session::haveAccessToEntity((int) $input['entities_id'])) {
             return true;
         }
-        Session::addMessageAfterRedirect(__('You cannot move this item to an entity you have no access to.', 'erm'), false, ERROR);
+        Issues::error('entity_not_allowed', 'entities_id', __('You cannot move this item to an entity you have no access to.', 'erm'));
         return false;
     }
 

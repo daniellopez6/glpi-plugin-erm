@@ -18,14 +18,13 @@
 use Glpi\Exception\Http\AccessDeniedHttpException;
 use GlpiPlugin\Erm\ReviewPolicy;
 use GlpiPlugin\Erm\ReviewPolicyConfig;
-use GlpiPlugin\Erm\Rights;
 
 // Review policy actions of the entity tab: wizard starting point and bring-forward (CSRF is checked by GLPI on POST)
 $entityId = (int) ($_POST['entities_id'] ?? -1);
 if ($entityId < 0) {
     Html::back();
 }
-if (!Session::haveRight(Rights::CONFIG, UPDATE) || !Session::haveAccessToEntity($entityId)) {
+if (!ReviewPolicyConfig::canConfigure($entityId)) {
     throw new AccessDeniedHttpException();
 }
 

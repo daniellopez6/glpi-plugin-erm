@@ -35,6 +35,8 @@ class EntityConfig extends CommonDBTM
     private static ?array $overrides = null;
     /** @var array<int, array{parent:int, appetite_level:string, tolerance_level:string}>|null */
     private static ?array $categories = null;
+    /** @var array<int, array<int, array<string,mixed>>> */
+    private static array $visibleCategories = [];
     /** @var array<int, array<int,float|null>> impact thresholds by entity */
     private static array $thresholds = [];
 
@@ -54,10 +56,40 @@ class EntityConfig extends CommonDBTM
         return Session::haveRight(self::$rightname, READ);
     }
 
+    public function prepareInputForAdd($input)
+    {
+        return self::checkEventDays($input);
+    }
+
     /** The settings of an entity stay attached to it. */
     public function prepareInputForUpdate($input)
     {
         unset($input['entities_id']);
+        return self::checkEventDays($input);
+    }
+
+    /**
+     * Keeps the event days in range whoever writes them; empty means inherit.
+     *
+     * @param array<string,mixed> $input
+     * @return array<string,mixed>|false
+     */
+    private static function checkEventDays(array $input): array|false
+    {
+        if (!array_key_exists('event_review_days', $input)) {
+            return $input;
+        }
+        $raw = $input['event_review_days'];
+        if ($raw === null || $raw === '' || $raw === 'NULL') {
+            $input['event_review_days'] = 'NULL';
+            return $input;
+        }
+        $days = ReviewPolicy::validDays($raw);
+        if ($days === null) {
+            Issues::error('invalid_days', 'event_review_days', self::policyErrorText(['code' => 'invalid_days', 'cell' => null]));
+            return false;
+        }
+        $input['event_review_days'] = $days;
         return $input;
     }
 
@@ -110,6 +142,7 @@ class EntityConfig extends CommonDBTM
             'eff_prefix' => self::prefixFor($entityId),
             'rows'       => $rows,
             'levels'     => Scale::levels(),
+            'api_acceptance' => ApiSettings::acceptanceAllowed(),
             'can_edit'   => Session::haveRight(self::$rightname, UPDATE),
             'action'     => plugin_erm_url('front/entityconfig.form.php'),
         ]);
@@ -132,7 +165,7 @@ class EntityConfig extends CommonDBTM
         $pendingName = (string) ($state['preset'] ?? '');
         $pending = null;
         if (isset($presetLabels[$pendingName])) {
-            $pending = ReviewPolicyConfig::presetCells($pendingName);
+            $pending = ReviewPolicyConfig::presetCells($pendingName, $entityId);
         }
         $config = new self();
         $ownDays = $config->getFromDBByCrit(['entities_id' => $entityId]) && $config->fields['event_review_days'] !== null
@@ -233,6 +266,31 @@ class EntityConfig extends CommonDBTM
     }
 
     /**
+     * The categories an entity can use: its own and those of its ancestors shared with the child entities.
+     * Same shape as categories(). Categories of other entities are not included, names neither.
+     *
+     * @return array<int, array{name:string, parent:int, key:string, appetite_level:string, tolerance_level:string}>
+     */
+    public static function categoriesVisibleFrom(int $entityId): array
+    {
+        global $DB;
+        if (!isset(self::$visibleCategories[$entityId])) {
+            $ids = [];
+            foreach (
+                $DB->request([
+                'SELECT' => 'id',
+                'FROM' => Category::getTable(),
+                'WHERE' => getEntitiesRestrictCriteria(Category::getTable(), 'entities_id', $entityId, true),
+                ]) as $row
+            ) {
+                $ids[(int) $row['id']] = true;
+            }
+            self::$visibleCategories[$entityId] = array_intersect_key(self::categories(), $ids);
+        }
+        return self::$visibleCategories[$entityId];
+    }
+
+    /**
      * Appetite overrides indexed by category then entity.
      *
      * @return array<int, array<int, array<string,string>>>
@@ -258,6 +316,7 @@ class EntityConfig extends CommonDBTM
     {
         self::$overrides = null;
         self::$categories = null;
+        self::$visibleCategories = [];
         self::$thresholds = [];
         self::$entityChains = [];
     }
@@ -357,6 +416,13 @@ class EntityConfig extends CommonDBTM
                 return false;
             }
         }
+        // One setting for the whole installation, shown on the root entity only
+        if (
+            $entityId === 0 && array_key_exists('api_acceptance', $post)
+            && !ApiSettings::setAcceptanceAllowed((bool) $post['api_acceptance'])
+        ) {
+            return false;
+        }
         $config = new self();
         if ($config->getFromDBByCrit(['entities_id' => $entityId])) {
             $config->update(['id' => $config->getID()] + $values);
@@ -401,7 +467,7 @@ class EntityConfig extends CommonDBTM
         $cells = [];
         foreach ((array) ($post['policy'] ?? []) as $categoryId => $levels) {
             // Only the general row (0) and existing categories
-            if ((int) $categoryId === 0 || isset(self::categories()[(int) $categoryId])) {
+            if ((int) $categoryId === 0 || isset(self::categoriesVisibleFrom($entityId)[(int) $categoryId])) {
                 $cells[(int) $categoryId] = $levels;
             }
         }
@@ -435,9 +501,22 @@ class EntityConfig extends CommonDBTM
         if ($error['code'] === 'invalid_days') {
             return sprintf(__('The number of days for events must be a whole number from %1$d to %2$d.', 'erm'), 1, 365);
         }
+        if ($error['code'] === 'not_allowed') {
+            return __('You are not allowed to change the ERM settings of this entity.', 'erm');
+        }
+        // Screen messages are shown as HTML: names and keys are free text, so escape what is interpolated
+        if ($error['code'] === 'unknown_category') {
+            return sprintf(__('Unknown risk category "%s".', 'erm'), htmlescape((string) $error['cell']));
+        }
         [$categoryId, $level] = array_pad(explode('.', (string) $error['cell'], 2), 2, '');
         $name = (int) $categoryId === 0 ? __('General', 'erm') : (self::categories()[(int) $categoryId]['name'] ?? $categoryId);
-        // Screen messages are shown as HTML: the category name is free text, so escape what is interpolated
+        if ($error['code'] === 'unknown_level') {
+            return sprintf(
+                __('Unknown risk level "%1$s" (category "%2$s").', 'erm'),
+                htmlescape($level),
+                htmlescape((string) $name)
+            );
+        }
         return sprintf(
             __('The months between reviews must be a whole number from %1$d to %2$d (category "%3$s", level %4$s).', 'erm'),
             ReviewPolicy::MIN_MONTHS,

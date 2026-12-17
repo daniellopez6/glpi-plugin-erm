@@ -2,7 +2,7 @@
 
 Autorrevisión de 2.0.2 (22/11/2026) y revisión externa de 2.3.2 hecha por el equipo del catálogo de GLPI
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), con sus correcciones en 2.4.0. Última
-actualización: 16/12/2026 (derechos de la política de revisión, 2.5.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
+actualización: 16/12/2026 (API de alto nivel, 2.6.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
 
 ## Método
 
@@ -78,6 +78,28 @@ así que se cumplen igual cuando el cambio llega por la API de GLPI. Las cuentas
 riesgos o eventos por API **no deben recibir el derecho "Aceptar riesgos"**: la aceptación formal es una decisión humana
 del Comité y la segregación de funciones depende de eso (ver los hallazgos 5 y 6 de la revisión externa). Las
 estadísticas de "Revisiones al día" respetan la visibilidad del usuario, igual que el resto del tablero.
+
+## API de alto nivel (2.6.0)
+
+El plugin agrega rutas bajo `/ERM` a la API de alto nivel de GLPI (vea la [guía de la API](api-guide.md)). Qué se
+verificó:
+
+- **Mismos derechos que la pantalla.** Las lecturas pasan por las condiciones de fila de los esquemas ("ver propios" y
+  entidades, también en GraphQL); un registro que no se ve se responde como uno que no existe, y ninguna respuesta trae
+  ids de riesgos que el usuario no ve (las listas de riesgos movidos u omitidos al adelantar revisiones se filtran; queda
+  solo el total).
+- **Aceptar riesgos por una API está desactivado por defecto.** Todo pedido que entre por la API vieja, la de alto nivel o
+  GraphQL se rechaza si pone o saca el estado "Aceptado" o cambia su vigencia, salvo que se haya activado la opción
+  "Permitir aceptar riesgos por API". La opción se guarda en una tabla propia, solo se cambia en pantalla con el derecho de
+  configuración sobre la entidad raíz y cada cambio queda registrado; ninguna API puede escribirla. Esto **cambia el
+  comportamiento de la API vieja**, que antes podía aceptar. La ruta del pedido se normaliza antes de compararla.
+- **Las escrituras** se validan de forma estricta (campos desconocidos y de solo lectura, valores fuera de lista,
+  registros relacionados que la pantalla no ofrecería) y se pueden simular: la operación real corre en una transacción que
+  se deshace.
+- Corregido en el camino: las categorías de otras entidades se mostraban en la pantalla de la política de revisión y en
+  sus mensajes; ahora solo aparecen las que la entidad puede usar.
+- Recomendación que queda: no dar a las cuentas de servicio o de IA el derecho "Aceptar riesgos", y saber que el perfil
+  Comité de riesgos puede activar la opción.
 
 ## Controles automáticos
 

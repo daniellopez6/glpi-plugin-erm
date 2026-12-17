@@ -261,6 +261,13 @@ function plugin_erm_install(): bool
             PRIMARY KEY (`id`),
             UNIQUE KEY `unicity` (`entities_id`,`plugin_erm_categories_id`,`level`),
             KEY `plugin_erm_categories_id` (`plugin_erm_categories_id`)",
+        // Settings of the whole installation. No itemtype on purpose: only the plugin screens write it (ApiSettings)
+        'glpi_plugin_erm_settings' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `name` varchar(64) NOT NULL DEFAULT '',
+            `value` varchar(255) NOT NULL DEFAULT '',
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `name` (`name`)",
         'glpi_plugin_erm_alerts' => "
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
             `itemtype` varchar(255) NOT NULL DEFAULT '',
@@ -653,7 +660,7 @@ function plugin_erm_uninstall(): bool
               'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
-              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies'] as $table
+              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings'] as $table
     ) {
         $DB->dropTable($table, true);
     }

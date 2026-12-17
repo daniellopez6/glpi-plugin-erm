@@ -1,6 +1,6 @@
 # User manual - ERM (Enterprise Risk Management)
 
-Plugin version: 2.5.x · GLPI 12
+Plugin version: 2.6.x · GLPI 12
 
 This manual explains how to use the corporate risk register day to day. Installation and permissions are covered in the
 [administration guide](admin-guide.md).

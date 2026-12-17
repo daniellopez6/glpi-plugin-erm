@@ -22,6 +22,7 @@ use GlpiPlugin\Erm\EntityConfig;
 use GlpiPlugin\Erm\Onboarding;
 use GlpiPlugin\Erm\ReviewPolicy;
 use GlpiPlugin\Erm\ReviewPolicyConfig;
+use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\Risk;
 
 /** Wizard presets, preview of risks beyond the policy and the confirmed bring-forward. */
@@ -92,7 +93,7 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
     public function testWizardSavesEveryCellExplicitly(): void
     {
         $entity = $this->entity();
-        $cells = ReviewPolicyConfig::presetCells('demanding');
+        $cells = ReviewPolicyConfig::presetCells('demanding', $entity);
         $this->assertTrue(ReviewPolicyConfig::saveMatrix($entity, $cells, null)['ok']);
         ReviewPolicyConfig::resetCache();
 
@@ -113,7 +114,7 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
 
     public function testPresetCellsCoverEveryRootOfTheTaxonomy(): void
     {
-        $cells = ReviewPolicyConfig::presetCells('standard');
+        $cells = ReviewPolicyConfig::presetCells('standard', 0);
         foreach (array_filter(array_keys(Category::TAXONOMY), fn($k) => !str_contains($k, '.')) as $key) {
             $id = Category::idByKey($key);
             if ($id > 0) {
@@ -184,29 +185,37 @@ final class ReviewPolicyWizardTest extends IntegrationTestCase
 
     public function testApplySkipsRisksTheUserCannotUpdateAndReportsHowMany(): void
     {
+        global $DB;
         $entity = $this->entity();
         $owner = $this->createUser('owner');
         $mine = $this->risk($entity, $this->far(), $owner);
         $theirs = $this->risk($entity, $this->far());
         $this->savePolicy($entity);
+        // "See own" profile that may also configure the policy
+        $DB->update('glpi_profilerights', ['rights' => READ | UPDATE], ['profiles_id' => $this->roleProfile('owner'), 'name' => Rights::CONFIG]);
         $this->loginAs($owner);
 
         $dry = ReviewPolicyConfig::applyBringForward($entity);
         $this->assertSame(1, $dry['moved']);
-        $this->assertSame(1, $dry['skipped']);
-        $this->assertSame([$theirs], $dry['skippedIds']);
+        $this->assertSame(1, $dry['skipped'], 'the total counts the risks the user cannot see');
+        $this->assertSame([], $dry['skippedIds'], 'ids of other people are not disclosed');
 
         $res = ReviewPolicyConfig::applyBringForward($entity, false);
-        $this->assertSame(['dryRun' => false, 'moved' => 1, 'skipped' => 1, 'ids' => [$mine], 'skippedIds' => [$theirs]], $res);
+        $this->assertSame(
+            ['ok' => true, 'dryRun' => false, 'moved' => 1, 'skipped' => 1, 'ids' => [$mine], 'skippedIds' => [], 'errors' => []],
+            $res
+        );
         $this->assertSame($this->far(), $this->reviewDate($theirs));
         $this->assertNotSame($this->far(), $this->reviewDate($mine));
 
-        // A read-only user moves nothing and every risk is reported as skipped
+        // A read-only user sees the risks it would skip, and cannot apply
         $this->loginAs($this->createUser('audit'));
+        $seen = ReviewPolicyConfig::applyBringForward($entity);
+        $this->assertSame(0, $seen['moved']);
+        $this->assertSame([$theirs], $seen['skippedIds']);
         $none = ReviewPolicyConfig::applyBringForward($entity, false);
-        $this->assertSame(0, $none['moved']);
-        $this->assertSame(1, $none['skipped']);
-        $this->assertSame([$theirs], $none['skippedIds']);
+        $this->assertFalse($none['ok']);
+        $this->assertSame($this->far(), $this->reviewDate($theirs));
     }
 
     public function testApplyWritesOneHistoryLinePerRisk(): void

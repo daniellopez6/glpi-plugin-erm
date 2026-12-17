@@ -1,6 +1,6 @@
 # Manual do usuário - ERM (Gestão de Riscos Corporativos)
 
-Versão do plugin: 2.5.x · GLPI 12
+Versão do plugin: 2.6.x · GLPI 12
 
 Este manual explica como usar o registro de riscos corporativos no dia a dia. A instalação e as permissões
 estão no [guia de administração](admin-guide.md).
