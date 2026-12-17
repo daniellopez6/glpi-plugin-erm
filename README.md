@@ -76,13 +76,13 @@ Documentation is available in three languages (the Brazilian Portuguese set is a
 English one; the end-to-end case and the security review are only in English and Spanish):
 
 - English: [administration guide](docs/en/admin-guide.md), [user manual](docs/en/user-manual.md),
-  [quick guides by role](docs/en/quick-guides.md), [API guide](docs/en/api-guide.md),
+  [quick guides by role](docs/en/quick-guides.md), [API guide](docs/en/api-guide.md), [change control](docs/en/change-control.md),
   [end-to-end case](docs/en/full-case.md) and [security review](docs/en/security-review.md).
 - Español: [guía de administración](docs/es/admin-guide.md), [manual de usuario](docs/es/user-manual.md),
-  [guías rápidas por rol](docs/es/quick-guides.md), [guía de la API](docs/es/api-guide.md),
+  [guías rápidas por rol](docs/es/quick-guides.md), [guía de la API](docs/es/api-guide.md), [control de cambios](docs/es/change-control.md),
   [caso de punta a punta](docs/es/full-case.md) y [revisión de seguridad](docs/es/security-review.md).
 - Português (Brasil): [guia de administração](docs/pt_BR/admin-guide.md), [manual do usuário](docs/pt_BR/user-manual.md),
-  [guias rápidos por papel](docs/pt_BR/quick-guides.md) e [guia da API](docs/pt_BR/api-guide.md).
+  [guias rápidos por papel](docs/pt_BR/quick-guides.md), [guia da API](docs/pt_BR/api-guide.md) e [controle de mudanças](docs/pt_BR/change-control.md).
 
 ## Development
 
