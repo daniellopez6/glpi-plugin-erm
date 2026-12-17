@@ -79,8 +79,9 @@ tienen su propia tabla (`glpi_plugin_erm_actions_items`); no se usa la tabla de 
   "Ticket #id" (sin título). Al purgar una acción o un riesgo se borran sus vínculos. Al desinstalar el plugin, la tabla
   se elimina con el resto.
 - **API vieja de GLPI**: expone `itemtype` e `items_id` de los vínculos de las acciones visibles, incluso de trabajo que
-  el usuario no puede ver (decisión aceptada; no hay títulos). La API de alto nivel de ERM sí oculta esos datos.
-  Si es un problema, no habilite la API vieja para esos usuarios.
+  el usuario no puede ver (no hay títulos). Es una limitación conocida, pendiente de decisión. La API de alto nivel de
+  ERM sí oculta esos datos. Si es un problema, mantenga apagada la API vieja (**Configuración → General → API**,
+  interruptor "API heredada").
 - **El estado calculado es informativo**: no cambia el estado declarado ni los avisos de acción vencida. No hay avisos
   por correo nuevos.
 

@@ -63,8 +63,8 @@ anterior ao que a regra dá, é porque algo a antecipou; o histórico do risco d
 - Atualizar o status e o andamento de cada ação; anexar a evidência como documento.
 - Registrar o valor de cada indicador na sua data.
 - Avisar o proprietário do risco se uma ação não será cumprida a tempo (e mudar a data com o acordo dele).
-- Vincular a cada ação os **tickets ou tarefas de projeto** que a executam (aba **Trabalho associado**) ou criar o ticket
-  a partir da ação. O status de execução é calculado sozinho; se disser "Atrasada" ou mostrar uma divergência,
+- Vincular a cada ação os **chamados ou tarefas de projeto** que a executam (aba **Trabalho associado**) ou criar o chamado
+  a partir da ação. O status de execução é calculado sozinho; se disser "Atrasado" ou mostrar uma divergência,
   atualizar a ação ou o trabalho.
 
 ## Gestor de riscos (CRO)
@@ -115,7 +115,7 @@ política de revisão** de **Primeiros passos**.
   evidências das ações encerradas, aprovações de IA por terceiros.
 - Evidência para baixar: metodologia em PDF (com a data de geração) e relatórios trimestrais.
 - Confrontar o status declarado das ações com o trabalho associado (execução verificada e divergências); o
-  encerramento de um ticket prova que o trabalho terminou, não a sua qualidade.
+  encerramento de um chamado prova que o trabalho terminou, não a sua qualidade.
 
 ## Responsável por IA
 

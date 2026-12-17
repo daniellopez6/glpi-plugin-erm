@@ -985,7 +985,7 @@ PT = {
  'You are not allowed to change the field "%s".': 'Você não tem permissão para alterar o campo "%s".',
  'You do not have the right to make this change.': 'Você não tem o direito de fazer esta alteração.',
  'Execution': 'Execução',
- 'Delayed': 'Atrasada',
+ 'Delayed': 'Atrasado',
  'No evidence': 'Sem evidência',
  'Declared done, but linked work is still open': 'Declarada como concluída, mas o trabalho vinculado continua aberto',
  'All linked work is closed, but the action is not marked done': 'Todo o trabalho vinculado está fechado, mas a ação não está marcada como concluída',
@@ -1001,7 +1001,7 @@ PT = {
  'Discrepancies between declared and actual work: %d': 'Divergências entre o declarado e o trabalho real: %d',
  'Assigned to': 'Atribuído a',
  'Computed from the linked work. It does not change the status declared in the action.': 'É calculado a partir do trabalho vinculado. Não altera o status declarado na ação.',
- 'No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it.': 'Ainda não há trabalho vinculado. Vincule os tickets ou tarefas de projeto que executam esta ação, ou crie um ticket a partir dela.',
- 'Create ticket': 'Criar ticket',
+ 'No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it.': 'Ainda não há trabalho vinculado. Vincule os chamados ou tarefas de projeto que executam esta ação, ou crie um chamado a partir dela.',
+ 'Create ticket': 'Criar chamado',
  ('%d associated item you cannot see', '%d associated items you cannot see'): ('%d item associado que você não pode ver', '%d itens associados que você não pode ver'),
 }

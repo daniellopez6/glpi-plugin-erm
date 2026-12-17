@@ -359,7 +359,8 @@ is informational: it does not change `status`. No ids or titles of the work.
 **`GET /Action/{id}/Item`** returns `{"items":[{"id","itemtype","items_id","state","dueDate","closedOn","comment"}],"hiddenCount":n}`.
 `id` is the link's, `state` is `missing`, `removed`, `closed`, `started` or `not_started` and the dates are
 `YYYY-MM-DD`. Work the user cannot see is not listed (no `itemtype`, no `items_id`, no title): it is only counted in
-`hiddenCount`. You must be able to see the action (otherwise 404 `not_found`).
+`hiddenCount`. You need the right to view actions (otherwise 403 `not_allowed`); an action or risk the user cannot see gives 404
+`not_found`. Work deleted from GLPI (`state` `missing`) is still listed.
 
 **`POST /Action/{id}/Item`** answers `201` with the link id. You must be able to update the action and see the work. An
 `itemtype` outside the list gives `invalid_itemtype`; an `items_id` that does not exist, that the user cannot see, of a

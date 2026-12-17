@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 06:35+0000\n"
+"POT-Creation-Date: 2026-12-17 06:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -202,7 +202,7 @@ msgstr "Em andamento"
 
 #: src/ActionExecution.php:62
 msgid "Delayed"
-msgstr "Atrasada"
+msgstr "Atrasado"
 
 #: src/ActionExecution.php:63 src/Scale.php:236
 msgid "Done"
@@ -2627,13 +2627,13 @@ msgstr "Desvincular"
 #: templates/action_items_tab.html.twig:71
 msgid "No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it."
 msgstr ""
-"Ainda não há trabalho vinculado. Vincule os tickets ou tarefas de projeto que executam esta ação, ou crie um ticket a"
-" partir dela."
+"Ainda não há trabalho vinculado. Vincule os chamados ou tarefas de projeto que executam esta ação, ou crie um chamado"
+" a partir dela."
 
 #: templates/action_items_tab.html.twig:94 templates/action_items_tab.html.twig:100
 #: templates/action_items_tab.html.twig:107
 msgid "Create ticket"
-msgstr "Criar ticket"
+msgstr "Criar chamado"
 
 #: templates/actions_tab.html.twig:16
 msgid "What is the treatment plan for?"

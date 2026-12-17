@@ -365,7 +365,8 @@ no cambia `status`. Sin ids ni títulos del trabajo.
 **`GET /Action/{id}/Item`** devuelve `{"items":[{"id","itemtype","items_id","state","dueDate","closedOn","comment"}],"hiddenCount":n}`.
 `id` es el del vínculo, `state` es `missing`, `removed`, `closed`, `started` o `not_started` y las fechas son
 `AAAA-MM-DD`. El trabajo que el usuario no ve no se lista (ni `itemtype`, ni `items_id`, ni título): solo se cuenta en
-`hiddenCount`. Hace falta poder ver la acción (si no, 404 `not_found`).
+`hiddenCount`. Hace falta el derecho de ver acciones (si no, 403 `not_allowed`); una acción o un riesgo que el usuario no ve da 404
+`not_found`. El trabajo eliminado de GLPI (`state` `missing`) sí se lista.
 
 **`POST /Action/{id}/Item`** responde `201` con el id del vínculo. Hace falta poder actualizar la acción y ver el
 trabajo. Un `itemtype` fuera de la lista da `invalid_itemtype`; un `items_id` que no existe, que el usuario no ve, de una

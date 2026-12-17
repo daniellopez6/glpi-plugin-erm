@@ -154,7 +154,7 @@ Todas as rotas começam com `/ERM`. Os `{id}` são inteiros.
 | `GET /Risk/{id}` | Um risco | |
 | `GET /Risk/{id}/Review` | Revisões do risco, da mais antiga para a mais recente | `start`, `limit` |
 | `GET /Action`, `GET /Action/{id}` | Ações de tratamento | como `/Risk` |
-| `GET /Action/{id}/Item` | Trabalho associado à ação (tickets e tarefas de projeto) que o usuário vê, mais `hiddenCount` | |
+| `GET /Action/{id}/Item` | Trabalho associado à ação (chamados e tarefas de projeto) que o usuário vê, mais `hiddenCount` | |
 | `GET /Indicator`, `GET /Indicator/{id}` | KRIs | como `/Risk` |
 | `GET /Indicator/{id}/Value` | Medições de um KRI, da mais antiga para a mais recente | `start`, `limit` |
 | `GET /Event`, `GET /Event/{id}` | Eventos de perda | como `/Risk` |
@@ -192,8 +192,8 @@ pode usar. Uma entidade que não existe e uma que o usuário não alcança receb
 | `POST /Risk/{id}/Review` | Registra uma revisão (uma foto do risco; as revisões não se alteram) | `comment` (obrigatório), `review_date`, `next_review_date`, `conclusion`, `participants` |
 | `POST /Action` | Cria uma ação de um risco (toma a entidade do risco) | `risk` (obrigatório, id do risco) e campos da ação |
 | `PATCH /Action/{id}` | Altera os campos enviados (não se mudam o risco nem a entidade) | Campos da ação |
-| `POST /Action/{id}/Item` | Vincula um ticket ou uma tarefa de projeto à ação | `itemtype` (`Ticket` ou `ProjectTask`), `items_id` (obrigatórios), `comment` (até 255 caracteres) |
-| `DELETE /Action/{id}/Item/{linkId}` | Remove um vínculo (não apaga o ticket nem a tarefa) | nenhum |
+| `POST /Action/{id}/Item` | Vincula um chamado ou uma tarefa de projeto à ação | `itemtype` (`Ticket` ou `ProjectTask`), `items_id` (obrigatórios), `comment` (até 255 caracteres) |
+| `DELETE /Action/{id}/Item/{linkId}` | Remove um vínculo (não apaga o chamado nem a tarefa) | nenhum |
 | `POST /Indicator/{id}/Value` | Registra uma medição de um KRI | `value` (obrigatório), `value_date`, `comment` |
 | `PUT /Entity/{id}/ReviewPolicy` | Salva células da política de revisão | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Antecipa a próxima revisão dos riscos que excedem a política | nenhum |
@@ -288,11 +288,11 @@ dados, nem histórico, nem notificações na fila. Vai no corpo (`"dry_run": tru
 | `unknown_category` | 422 | A categoria de uma célula não existe, ou a entidade não pode usá-la |
 | `unknown_preset` | 404 | O ponto de partida não é `standard`, `demanding` nem `annual` (só em `GET /ReviewPolicy/Preset/{name}`) |
 | `invalid_itemtype` | 422 | `itemtype` não é `Ticket` nem `ProjectTask` (somente em `POST /Action/{id}/Item`) |
-| `invalid_target` | 422 | O ticket ou a tarefa não existe, o usuário não o vê, é um modelo ou o id não é um inteiro: a mesma resposta em todos os casos |
+| `invalid_target` | 422 | O chamado ou a tarefa não existe, o usuário não o vê, é um modelo ou o id não é um inteiro: a mesma resposta em todos os casos |
 | `already_linked` | 422 | Esse trabalho já está vinculado à ação |
 | `rule_rejected` | 422 | Uma regra recusou a mudança sem indicar o motivo |
 
-O código `ticket_rejected` existe apenas para a tela (criar um ticket a partir da ação); nenhuma rota da API cria tickets, então a API nunca o devolve. Um `linkId` que não pertence à ação devolve `not_found`.
+O código `ticket_rejected` existe apenas para a tela (criar um chamado a partir da ação); nenhuma rota da API cria chamados, então a API nunca o devolve. Um `linkId` que não pertence à ação devolve `not_found`.
 
 Aviso:
 
@@ -362,7 +362,8 @@ não altera `status`. Sem ids nem títulos do trabalho.
 **`GET /Action/{id}/Item`** devolve `{"items":[{"id","itemtype","items_id","state","dueDate","closedOn","comment"}],"hiddenCount":n}`.
 `id` é o do vínculo, `state` é `missing`, `removed`, `closed`, `started` ou `not_started` e as datas são `AAAA-MM-DD`.
 O trabalho que o usuário não vê não é listado (nem `itemtype`, nem `items_id`, nem título): apenas é contado em
-`hiddenCount`. É preciso poder ver a ação (senão, 404 `not_found`).
+`hiddenCount`. É preciso ter o direito de ver ações (senão, 403 `not_allowed`); uma ação ou um risco que o usuário não vê dá 404
+`not_found`. O trabalho excluído do GLPI (`state` `missing`) continua sendo listado.
 
 **`POST /Action/{id}/Item`** responde `201` com o id do vínculo. É preciso poder atualizar a ação e ver o trabalho. Um
 `itemtype` fora da lista dá `invalid_itemtype`; um `items_id` que não existe, que o usuário não vê, de um modelo ou que
@@ -371,7 +372,7 @@ vezes o mesmo trabalho dá `already_linked`. **`DELETE`** responde `200`; um `li
 `not_found`, e remover um vínculo de trabalho que o usuário não vê dá `not_allowed` (a menos que o trabalho não exista
 mais ou esteja na lixeira). As duas escritas aceitam `dry_run`.
 
-**Não há rota para criar tickets.** Crie o ticket com a API do GLPI e vincule-o depois com
+**Não há rota para criar chamados.** Crie o chamado com a API do GLPI e vincule-o depois com
 `POST /ERM/Action/{id}/Item` (criá-lo a partir da ação na tela tem suas próprias verificações). Os vínculos vistos pela
 API antiga do GLPI se comportam como explica o guia de administração: expõem `itemtype` e `items_id` das ações visíveis.
 
@@ -462,7 +463,7 @@ curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"accepte
 # {"ok":false,"dryRun":false,"id":null,"errors":[{"code":"acceptance_not_allowed","field":"status","message":"..."}],"warnings":[]}
 ```
 
-**Vincular um ticket a uma ação, simulando antes** (`200` e depois `201`)
+**Vincular um chamado a uma ação, simulando antes** (`200` e depois `201`)
 
 ```bash
 curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action/17/Item" -d '{"itemtype":"Ticket","items_id":1234,"dry_run":true}'

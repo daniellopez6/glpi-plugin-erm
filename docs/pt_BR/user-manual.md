@@ -145,25 +145,25 @@ salvas). A partir do painel, "Ver todos os planos de ação" abre as ações atr
 
 ### 5.1 Trabalho associado e execução verificada
 
-Uma ação pode indicar **que trabalho a executa**. Na aba **Trabalho associado** da ação você vincula **tickets** e
+Uma ação pode indicar **que trabalho a executa**. Na aba **Trabalho associado** da ação você vincula **chamados** e
 **tarefas de projeto** do GLPI (tarefas, não projetos inteiros). Assim o status que você declara é confrontado com o
-que realmente aconteceu nesses tickets e tarefas. No ticket ou na tarefa de projeto aparece a aba **Ações ERM** com as
+que realmente aconteceu nesses chamados e tarefas. No chamado ou na tarefa de projeto aparece a aba **Ações ERM** com as
 ações que o utilizam (somente as de riscos que você pode ver).
 
-- **Vincular**: há um seletor de tickets e outro de tarefas de projeto, com um comentário opcional. Eles só oferecem o
+- **Vincular**: há um seletor de chamados e outro de tarefas de projeto, com um comentário opcional. Eles só oferecem o
   que você pode ver, inclusive de outra entidade. Modelos de tarefa não são vinculados e o mesmo trabalho não pode ser
   vinculado duas vezes a uma ação. É preciso poder atualizar a ação.
-- **Remover um vínculo** não apaga o ticket nem a tarefa.
-- **Criar ticket**: o botão abre uma janela com o título (o nome da ação) e a descrição (a da ação, o risco e um link)
-  para editar. O ticket fica em seu nome como requerente, com o responsável da ação como atribuído, na entidade da ação
-  e **sem prazo** (quem o define é o SLA). Se o responsável não puder ser atribuído, o ticket é criado sem atribuído e
-  você recebe um aviso. O ticket e o vínculo são criados juntos ou nada é criado. As regras de negócio de tickets do
-  GLPI são aplicadas depois e podem, por exemplo, mover o ticket para outra entidade. O botão aparece se você pode criar
-  tickets e editar a ação.
+- **Remover um vínculo** não apaga o chamado nem a tarefa.
+- **Criar chamado**: o botão abre uma janela com o título (o nome da ação) e a descrição (a da ação, o risco e um link)
+  para editar. O chamado fica em seu nome como requerente, com o responsável da ação como atribuído, na entidade da ação
+  e **sem prazo** (quem o define é o SLA). Se o responsável não puder ser atribuído, o chamado é criado sem atribuído e
+  você recebe um aviso. O chamado e o vínculo são criados juntos ou nada é criado. As regras de negócio de chamados do
+  GLPI são aplicadas depois e podem, por exemplo, mover o chamado para outra entidade. O botão aparece se você pode criar
+  chamados e editar a ação.
 
 **Status de cada vínculo** (sempre lido do GLPI, nunca guardado):
 
-| Status | Ticket | Tarefa de projeto |
+| Status | Chamado | Tarefa de projeto |
 |---|---|---|
 | Não iniciado | Novo ou em aprovação | Sem andamento e sem data real de início |
 | Em andamento | Atribuído, planejado ou em espera | Andamento maior que 0 ou com data real de início |
@@ -171,8 +171,8 @@ ações que o utilizam (somente as de riscos que você pode ver).
 | Na lixeira | Na lixeira | Na lixeira |
 | Excluído do GLPI | Não existe mais | Não existe mais |
 
-A data de encerramento é a data de solução do ticket (ou, se faltar, a de fechamento) e a data real de término da
-tarefa. Um ticket em espera conta como em andamento e pendente, com o prazo guardado no ticket.
+A data de encerramento é a data de solução do chamado (ou, se faltar, a de fechamento) e a data real de término da
+tarefa. Um chamado em espera conta como em andamento e pendente, com o prazo guardado no chamado.
 
 **Status de execução.** A partir dos vínculos, o ERM calcula um status e o mostra ao lado do declarado. Vale a primeira
 regra que se aplica (vínculos na lixeira ou excluídos não contam como trabalho pendente nem como evidência):
@@ -180,42 +180,42 @@ regra que se aplica (vínculos na lixeira ou excluídos não contam como trabalh
 | Status | Quando |
 |---|---|
 | Sem evidência | Não há vínculos válidos |
-| Concluída | Todo o trabalho válido está encerrado |
-| Atrasada | Há trabalho pendente e venceu o prazo da ação ou o prazo próprio de algum pendente |
+| Concluído | Todo o trabalho válido está encerrado |
+| Atrasado | Há trabalho pendente e venceu o prazo da ação ou o prazo próprio de algum pendente |
 | Em andamento | Há trabalho iniciado ou encerrado e não ocorre nenhum dos casos anteriores |
-| Planejada | Há trabalho vinculado, nada iniciado e nada vencido |
+| Planejado | Há trabalho vinculado, nada iniciado e nada vencido |
 
 **O status calculado é apenas informativo: nunca altera o status declarado da ação**, não deixa histórico e não entra na
 eficácia do tratamento. É calculado para qualquer status declarado, inclusive "Cancelado" (essas ações não contam nos
-indicadores nem nas divergências). Se um ticket é reaberto, a ação deixa de estar "Concluída" sozinha.
+indicadores nem nas divergências). Se um chamado é reaberto, a ação deixa de estar "Concluído" sozinha.
 
 **Avisos.** Ao lado do status aparecem, nesta ordem, os que se aplicam:
 
 | Aviso | Quando |
 |---|---|
 | Declarada como concluída, mas o trabalho vinculado continua aberto | Declarada "Concluído" e há trabalho válido sem encerrar |
-| Todo o trabalho vinculado está fechado, mas a ação não está marcada como concluída | Calculada "Concluída" e declarada "Planejado" ou "Em andamento" |
+| Todo o trabalho vinculado está fechado, mas a ação não está marcada como concluída | Calculada "Concluído" e declarada "Planejado" ou "Em andamento" |
 | Vencida e sem trabalho vinculado | A ação não está concluída nem cancelada, venceu e não tem trabalho |
 | Parte do trabalho vinculado foi excluída ou está na lixeira | Algum vínculo na lixeira ou excluído (informativo) |
-| Parte do trabalho foi fechada sem data registrada | Calculada "Concluída" e algum encerramento sem data |
+| Parte do trabalho foi fechada sem data registrada | Calculada "Concluído" e algum encerramento sem data |
 
 Os três primeiros são **divergências** entre o declarado e o real.
 
-**No prazo.** Para as ações calculadas "Concluída", compara-se a data de encerramento mais tardia do trabalho com o prazo
+**No prazo.** Para as ações calculadas "Concluído", compara-se a data de encerramento mais tardia do trabalho com o prazo
 da ação: "No prazo" ou "Com atraso". Não há resultado se a ação não tem prazo ou se algum encerramento não tem data. É
 independente da data de conclusão que foi declarada.
 
 O que convém ter presente:
 
-- **O encerramento prova que o trabalho terminou, não a sua qualidade.** O GLPI não tem status "cancelado": um ticket
+- **O encerramento prova que o trabalho terminou, não a sua qualidade.** O GLPI não tem status "cancelado": um chamado
   fechado como "não procede" conta como encerrado.
 - **O aviso de ação vencida não muda**: continua saindo (resumo diário, painel) enquanto o status declarado não for
   "Concluído" nem "Cancelado", mesmo que todo o trabalho esteja encerrado. É o que leva a atualizar a ação.
 - **Quem vê o quê**: o status calculado e os contadores são calculados com todos os dados reais e quem vê a ação os vê.
-  O tipo, o título, o status e o prazo de cada vínculo só aparecem se você pode ver esse ticket ou tarefa; do restante
+  O tipo, o título, o status e o prazo de cada vínculo só aparecem se você pode ver esse chamado ou tarefa; do restante
   aparece apenas a quantidade ("N itens associados que você não pode ver").
-- **Histórico**: a ação registra "Trabalho associado: Ticket #123 vinculado", "desvinculado", "criado a partir da ação"
-  ou "excluído do GLPI", com o tipo e o número, nunca o título. Se um ticket ou uma tarefa é expurgado no GLPI, o
+- **Histórico**: a ação registra "Trabalho associado: Chamado #123 vinculado", "desvinculado", "criado a partir da ação"
+  ou "excluído do GLPI", com o tipo e o número, nunca o título. Se um chamado ou uma tarefa é expurgado no GLPI, o
   vínculo é removido sozinho e fica essa linha de histórico.
 - A execução também aparece na coluna **Execução** do plano de tratamento e da lista de ações, no resumo do plano
   (quantidade de divergências) e em **Meu espaço ERM**.

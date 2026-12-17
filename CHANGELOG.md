@@ -4,8 +4,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
-### Added
-- Change control document (`docs/*/change-control.md`): classification of changes, checks before publishing, release, rollback, upgrade guide and compatibility.
 
 ## [2.7.0] - 2026-12-17
 ### Added
@@ -27,8 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - High-level API: `execution` in `GET /Action` and `GET /Action/{id}`, `GET`/`POST /Action/{id}/Item` and
   `DELETE /Action/{id}/Item/{linkId}` (with `dry_run`; `hiddenCount`); new error codes `invalid_itemtype`,
   `invalid_target` and `already_linked`. No route creates tickets.
-- Documentation (user manual, administration guide, API guide, quick guides, security review, change control) in
-  Spanish, English and Brazilian Portuguese.
+- Documentation (user manual, administration guide, API guide, quick guides, security review) in Spanish, English and
+  Brazilian Portuguese.
+- Change control document (`docs/*/change-control.md`): classification of changes, checks before publishing, release, rollback, upgrade guide and compatibility.
 
 ### Changed
 - Purging a ticket or a project task removes its links to actions and leaves a history line (`<Type> #id`, no title)
@@ -38,11 +37,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Who sees what: the computed status and the counters are shown to anyone who sees the action, even if they cannot see
   the linked work; type, title, status and due date of each link only for work they can see, and the high-level API
   hides the rest (it only counts it). The legacy GLPI REST API exposes `itemtype` and `items_id` of the links of
-  visible actions (accepted; no titles).
+  visible actions (no titles); this is a known limitation, pending decision.
 
-### Schema
-- New table `glpi_plugin_erm_actions_items`, created automatically when upgrading; no data migration. It is dropped on
-  uninstall.
+### Upgrade notes
+- New table `glpi_plugin_erm_actions_items`: run `plugin:install --force erm` after replacing the folder. No data
+  migration. It is dropped on uninstall.
 
 ## [2.6.1] - 2026-12-17
 ### Security
