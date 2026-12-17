@@ -142,6 +142,24 @@ class Report extends CommonGLPI
     }
 
     /**
+     * Sentence of the verified execution of actions (plain text, the caller escapes it). "-" when a denominator is 0.
+     *
+     * @param array<string,int> $x summary of ActionExecution::summary()
+     */
+    public static function executionLine(array $x): string
+    {
+        $pct = static fn(int $n, int $of): string => $of > 0 ? (int) round($n * 100 / $of) . '%' : '-';
+        return sprintf(
+            __('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'),
+            $pct((int) $x['withEvidence'], (int) $x['total']),
+            $pct((int) $x['onTime'], (int) $x['onTimeBase']),
+            $x['onTime'],
+            $x['onTimeBase'],
+            sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', (int) $x['discrepancies'], 'erm'), $x['discrepancies'])
+        );
+    }
+
+    /**
      * HTML (TCPDF subset) of the report. All values are escaped.
      *
      * @param array<string,mixed> $d
@@ -203,15 +221,7 @@ class Report extends CommonGLPI
         if ($d['net_loss'] !== null) {
             $out .= '<br>' . $e(sprintf(__('Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d.', 'erm'), Scale::money($d['net_loss']), $d['underestimated']));
         }
-        $x = $d['execution'];
-        $out .= '<br><b>' . $e(__('Verified execution', 'erm')) . '</b>: ' . $e(sprintf(
-            __('%1$d%% of the actions with evidence, %2$s on time (%3$d of %4$d), %5$d discrepancies between declared and actual work.', 'erm'),
-            $x['total'] ? (int) round($x['withEvidence'] * 100 / $x['total']) : 0,
-            $x['onTimeBase'] ? (int) round($x['onTime'] * 100 / $x['onTimeBase']) . '%' : '-',
-            $x['onTime'],
-            $x['onTimeBase'],
-            $x['discrepancies']
-        ));
+        $out .= '<br><b>' . $e(__('Verified execution', 'erm')) . '</b>: ' . $e(self::executionLine($d['execution']));
         $out .= '</p>';
 
         // 2. Changes since the previous snapshot

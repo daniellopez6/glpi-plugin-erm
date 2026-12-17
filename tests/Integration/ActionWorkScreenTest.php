@@ -512,6 +512,9 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $before = ActionExecution::callCount();
         \GlpiPlugin\Erm\Dashboard::execution($risks);
         $this->assertSame($before + 1, ActionExecution::callCount());
+        $fiveQueries = ActionExecution::lastQueryCount();
+        \GlpiPlugin\Erm\Dashboard::execution(array_slice($risks, 0, 1));
+        $this->assertSame($fiveQueries, ActionExecution::lastQueryCount(), 'same queries for 1 risk as for 5');
         $before = ActionExecution::callCount();
         $this->assertSame(['summary' => ['total' => 0, 'withEvidence' => 0, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 0],
             'sets' => ['noevidence' => [], 'latework' => [], 'discrepancy' => []]], \GlpiPlugin\Erm\Dashboard::execution([]));
@@ -522,6 +525,9 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $this->assertStringContainsString(__('With evidence', 'erm'), $card);
         $this->assertStringContainsString(__('Discrepancies', 'erm'), $card);
         $this->assertStringContainsString('discrepancy=1', $card);
+        $all = \GlpiPlugin\Erm\Dashboard::execution(Risk::activeRisks())['summary'];
+        $this->assertStringContainsString((int) round($all['withEvidence'] * 100 / $all['total']) . '%', $card);
+        $this->assertStringContainsString(sprintf(__('On time (%1$d of %2$d)', 'erm'), $all['onTime'], $all['onTimeBase']), $card);
 
         $html = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::showList(['discrepancy' => 1]));
         $this->assertStringContainsString(__('With discrepancies between declared and actual work', 'erm'), $html);
@@ -562,15 +568,42 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $this->assertSame(['noevidence' => [], 'latework' => [], 'discrepancy' => []], $x['sets']);
     }
 
+    public function testDashboardCardWithoutDenominators(): void
+    {
+        ['mine' => $mine] = $this->limitedUser();
+        $this->asAdmin(fn() => $this->linkRaw($mine, \Ticket::class, $this->newTicket(['status' => 2])));
+        $card = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::show());
+        $this->assertStringContainsString('100%', $card);
+        $this->assertStringContainsString(sprintf(__('On time (%1$d of %2$d)', 'erm'), 0, 0), $card);
+        $this->assertMatchesRegularExpression('/<div class="h2 m-0 ">-<\/div><div class="small text-muted">' . preg_quote(sprintf(__('On time (%1$d of %2$d)', 'erm'), 0, 0), '/') . '/', $card);
+    }
+
     public function testReportLine(): void
     {
         $this->loginAsSuperAdmin();
         $this->riskWith('done', ['status' => 2]);
         $d = \GlpiPlugin\Erm\Report::data('');
         $this->assertSame(['total', 'withEvidence', 'onTime', 'onTimeBase', 'discrepancies'], array_keys($d['execution']));
-        $this->assertGreaterThanOrEqual(1, $d['execution']['total']);
         $this->assertGreaterThanOrEqual(1, $d['execution']['discrepancies']);
         $html = \GlpiPlugin\Erm\Report::html($d, 'T');
         $this->assertStringContainsString(htmlescape(__('Verified execution', 'erm')), $html);
+        $this->assertStringContainsString(htmlescape(\GlpiPlugin\Erm\Report::executionLine($d['execution'])), $html);
+    }
+
+    public function testReportLineSentence(): void
+    {
+        $line = fn(array $x) => \GlpiPlugin\Erm\Report::executionLine($x);
+        $this->assertSame(
+            sprintf(__('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'), '100%', '-', 0, 0,
+                sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 1, 'erm'), 1)),
+            $line(['total' => 1, 'withEvidence' => 1, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 1])
+        );
+        $this->assertSame(
+            sprintf(__('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'), '-', '-', 0, 0,
+                sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 0, 'erm'), 0)),
+            $line(['total' => 0, 'withEvidence' => 0, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 0])
+        );
+        $this->assertStringContainsString('75%', $line(['total' => 4, 'withEvidence' => 3, 'onTime' => 1, 'onTimeBase' => 2, 'discrepancies' => 2]));
+        $this->assertStringContainsString('50%', $line(['total' => 4, 'withEvidence' => 3, 'onTime' => 1, 'onTimeBase' => 2, 'discrepancies' => 2]));
     }
 }
