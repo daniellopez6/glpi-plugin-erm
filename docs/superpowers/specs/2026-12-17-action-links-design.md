@@ -259,16 +259,16 @@ administración (permisos sobre tickets y proyectos, sección 3), guía de API (
 (responsable de acciones, CRO, auditoría interna), CHANGELOG, en es, en y pt_BR; cadenas nuevas en `locales`.
 `PLUGIN_ERM_VERSION` 2.7.0 (`setup.php:47`) y `plugin.xml`; sigue `beta`.
 
-## Preguntas abiertas para el responsable
-1. **¿Se muestra el estado calculado aunque quien mira no vea el trabajo?** Recomiendo sí, solo estado y contadores,
-   nunca títulos ni ids: si no, la misma acción tendría estados distintos según quién mire.
-2. **¿Se puede vincular trabajo de otra entidad?** Recomiendo sí, cualquier ticket o tarea que quien vincula pueda ver.
-3. **Ticket creado desde la acción: ¿solicitante y asignado?** Recomiendo solicitante = quien lo crea, asignado =
-   responsable de la acción, entidad de la acción, sin fijar `time_to_resolve`.
-4. **¿El aviso de acción vencida sigue saliendo cuando todo el trabajo ya está cerrado?** Recomiendo sí, sin cambios en
-   2.7.0: el aviso empuja a marcar la acción, y la discrepancia se ve en pantalla.
-5. **Purga del ticket o la tarea: ¿borrar el vínculo o dejarlo como "ya no existe"?** Recomiendo borrarlo y dejar la
-   línea en el historial de la acción, igual que hoy con riesgos y eventos.
+## Decisiones del responsable (2026-12-17)
+Respondidas por el usuario; todas siguen la recomendación del diseño.
+1. **Visibilidad del estado:** se muestra a todos el estado calculado y los contadores, aunque no vean el trabajo;
+   nunca títulos ni ids.
+2. **Entidades:** se puede vincular cualquier ticket o tarea de proyecto que quien vincula pueda ver, también de otra
+   entidad.
+3. **Ticket creado desde la acción:** solicitante = quien lo crea; asignado = responsable de la acción; entidad de la
+   acción; sin fijar `time_to_resolve` (lo define el SLA).
+4. **Aviso de acción vencida:** sigue saliendo aunque todo el trabajo esté cerrado; sin cambios en 2.7.0.
+5. **Purga del ticket o la tarea:** se borra el vínculo y queda una línea en el historial de la acción.
 
 ## Queda a cargo de quien implemente
 Nombres finales de clases y plantillas, id de la opción de búsqueda, diseño visual de insignias y tarjeta, forma exacta
