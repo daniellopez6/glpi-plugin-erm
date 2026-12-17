@@ -18,7 +18,9 @@
 namespace GlpiPlugin\Erm;
 
 use CommonDBTM;
+use GlpiPlugin\Erm\Api\ApiWriter;
 use Log;
+use Session;
 
 /**
  * Link between a treatment action and the GLPI work that carries it out (a ticket or a project task).
@@ -49,5 +51,237 @@ class Action_Item extends CommonDBTM
     public static function logOnAction(int $actionId, string $format, string $label): void
     {
         Log::history($actionId, Action::class, [0, '', sprintf($format, $label)], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+    }
+
+    /** Set while a ticket is being created from an action: its link is the only one that may say so. */
+    private static bool $creatingFromAction = false;
+
+    /** The ticket created a moment ago from the action, which its creator may not be able to read afterwards. */
+    private static ?int $createdTicketId = null;
+
+    // ---- Rights: every check follows the action (and through it the visibility of its risk), denied by default ----
+
+    public static function canView(): bool
+    {
+        return Action::canView();
+    }
+
+    public static function canCreate(): bool
+    {
+        return Action::canUpdate();
+    }
+
+    public static function canUpdate(): bool
+    {
+        return Action::canUpdate();
+    }
+
+    public static function canDelete(): bool
+    {
+        return Action::canUpdate();
+    }
+
+    public static function canPurge(): bool
+    {
+        return Action::canUpdate();
+    }
+
+    /** Linking or unlinking requires the right to update actions and to update this one. */
+    public static function canEditAction(int $actionId): bool
+    {
+        $action = new Action();
+        return Session::getLoginUserID() !== false && Action::canUpdate() && $action->getFromDB($actionId) && $action->canUpdateItem();
+    }
+
+    public function canViewItem(): bool
+    {
+        $action = new Action();
+        return Session::getLoginUserID() !== false
+            && $action->getFromDB((int) ($this->fields['plugin_erm_actions_id'] ?? 0)) && $action->canViewItem();
+    }
+
+    public function canCreateItem(): bool
+    {
+        return self::canEditAction((int) ($this->input['plugin_erm_actions_id'] ?? 0));
+    }
+
+    public function canUpdateItem(): bool
+    {
+        return self::canEditAction((int) ($this->fields['plugin_erm_actions_id'] ?? 0));
+    }
+
+    /** Unlinking also needs to see the work, unless it is in the trash or no longer exists. */
+    public function canPurgeItem(): bool
+    {
+        if (!$this->canUpdateItem()) {
+            return false;
+        }
+        $itemtype = (string) ($this->fields['itemtype'] ?? '');
+        if (!in_array($itemtype, self::getLinkableItemtypes(), true)) {
+            return false;
+        }
+        $work = new $itemtype();
+        if (!$work->getFromDB((int) ($this->fields['items_id'] ?? 0)) || !empty($work->fields['is_deleted'])) {
+            return true;
+        }
+        return $work->can((int) $work->getID(), READ);
+    }
+
+    public function canDeleteItem(): bool
+    {
+        return $this->canPurgeItem();
+    }
+
+    /** The checks above also guard direct calls of delete() (the legacy API runs can() first, code may not). */
+    public function pre_deleteItem()
+    {
+        if (!$this->canPurgeItem()) {
+            Issues::error('not_allowed', null, self::notAllowedText());
+            return false;
+        }
+        return true;
+    }
+
+    private static function notAllowedText(): string
+    {
+        return __('You are not allowed to change the work associated to this action.', 'erm');
+    }
+
+    /** Only the comment of a link can change, and only by who may update the action. */
+    public function prepareInputForUpdate($input)
+    {
+        if (!$this->canUpdateItem()) {
+            Issues::error('not_allowed', null, self::notAllowedText());
+            return false;
+        }
+        $input = array_intersect_key($input, array_flip(['id', 'comment']));
+        if (isset($input['comment'])) {
+            $input['comment'] = mb_substr(trim((string) $input['comment']), 0, 255);
+        }
+        return $input;
+    }
+
+    public function prepareInputForAdd($input)
+    {
+        $actionId = (int) ($input['plugin_erm_actions_id'] ?? 0);
+        if (!self::canEditAction($actionId)) {
+            Issues::error('not_allowed', null, self::notAllowedText());
+            return false;
+        }
+        $itemtype = (string) ($input['itemtype'] ?? '');
+        if (!in_array($itemtype, self::getLinkableItemtypes(), true)) {
+            Issues::error('invalid_itemtype', 'itemtype', __('Select an item to link.', 'erm'));
+            return false;
+        }
+        $itemsId = (int) ($input['items_id'] ?? 0);
+        // The three reasons (missing, not visible, template) share one answer so that existence is not revealed
+        if (!$this->targetAllowed($itemtype, $itemsId)) {
+            Issues::error('invalid_target', 'items_id', __('The item does not exist or you are not allowed to see it.', 'erm'));
+            return false;
+        }
+        if (countElementsInTable(self::getTable(), ['plugin_erm_actions_id' => $actionId, 'itemtype' => $itemtype, 'items_id' => $itemsId]) > 0) {
+            Issues::error('already_linked', 'items_id', __('The item is already linked.', 'erm'));
+            return false;
+        }
+        $clean = ['plugin_erm_actions_id' => $actionId, 'itemtype' => $itemtype, 'items_id' => $itemsId,
+            'comment' => mb_substr(trim((string) ($input['comment'] ?? '')), 0, 255),
+            'users_id' => (int) Session::getLoginUserID(),
+            'date_creation' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s')];
+        if (self::$creatingFromAction) {
+            $clean['_created_from_action'] = 1;
+        }
+        return $clean;
+    }
+
+    private function targetAllowed(string $itemtype, int $itemsId): bool
+    {
+        if ($itemsId <= 0) {
+            return false;
+        }
+        $work = new $itemtype();
+        if (self::$creatingFromAction && $itemtype === \Ticket::class && $itemsId === self::$createdTicketId) {
+            return $work->getFromDB($itemsId);
+        }
+        return $work->can($itemsId, READ) && empty($work->fields['is_template']);
+    }
+
+    public function post_addItem()
+    {
+        $format = empty($this->input['_created_from_action'])
+            ? __('Associated work: %s linked', 'erm')
+            : __('Associated work: %s created from the action', 'erm');
+        $label = self::label((string) $this->fields['itemtype'], (int) $this->fields['items_id']);
+        self::logOnAction((int) $this->fields['plugin_erm_actions_id'], $format, $label);
+    }
+
+    public function post_purgeItem()
+    {
+        $label = self::label((string) $this->fields['itemtype'], (int) $this->fields['items_id']);
+        self::logOnAction((int) $this->fields['plugin_erm_actions_id'], __('Associated work: %s unlinked', 'erm'), $label);
+    }
+
+    // ---- Create a ticket from the action ----
+
+    /** @return array{name:string, content:string, users_id_assign:int} */
+    public static function ticketDefaults(Action $action): array
+    {
+        global $CFG_GLPI;
+        $risk = new Risk();
+        $lines = [trim((string) ($action->fields['comment'] ?? ''))];
+        if ($risk->getFromDB((int) $action->fields['plugin_erm_risks_id'])) {
+            $lines[] = sprintf('%s: %s - %s', __('Risk', 'erm'), $risk->fields['code'], $risk->fields['name']);
+        }
+        $url = rtrim((string) ($CFG_GLPI['url_base'] ?? ''), '/') . Action::getFormURLWithID((int) $action->getID(), false);
+        $lines[] = sprintf('%s: %s', __('Action', 'erm'), $url);
+        return ['name' => (string) $action->fields['name'], 'content' => implode("\n\n", array_filter($lines, fn($l) => $l !== '')),
+            'users_id_assign' => (int) ($action->fields['users_id'] ?? 0)];
+    }
+
+    /**
+     * Creates a ticket for the action and links it, all or nothing.
+     *
+     * @param array<string,mixed> $fields name, content and users_id_assign
+     * @return array{ok:bool, dryRun:bool, id:?int, errors:list<array{code:string, field:?string, message:string}>,
+     *               warnings:list<array{code:string, field:?string, message:string}>}
+     */
+    public static function createTicket(int $actionId, array $fields): array
+    {
+        return ApiWriter::run(false, static function () use ($actionId, $fields): int|false {
+            $action = new Action();
+            if (
+                !\Ticket::canCreate() || !self::canEditAction($actionId) || !$action->getFromDB($actionId)
+                || !Session::haveAccessToEntity((int) $action->fields['entities_id'], (bool) $action->fields['is_recursive'])
+            ) {
+                Issues::error('not_allowed', null, self::notAllowedText());
+                return false;
+            }
+            $uid = (int) Session::getLoginUserID();
+            $assign = (int) ($fields['users_id_assign'] ?? 0);
+            $actors = ['requester' => [['itemtype' => \User::class, 'items_id' => $uid]]];
+            if ($assign > 0) {
+                $actors['assign'] = [['itemtype' => \User::class, 'items_id' => $assign]];
+            }
+            $ticket = new \Ticket();
+            $text = trim((string) ($fields['content'] ?? ''));
+            $ticketId = $ticket->add([
+                'name' => trim((string) ($fields['name'] ?? '')),
+                'content' => $text === '' ? '' : '<p>' . str_replace("\n", '<br>', htmlescape($text)) . '</p>',
+                'entities_id' => (int) $action->fields['entities_id'],
+                '_actors' => $actors,
+            ]);
+            if (!$ticketId) {
+                Issues::error('ticket_rejected', null, __('The ticket could not be created. Create it in GLPI and link it to the action afterwards.', 'erm'));
+                return false;
+            }
+            self::$creatingFromAction = true;
+            self::$createdTicketId = (int) $ticketId;
+            try {
+                $linkId = (new self())->add(['plugin_erm_actions_id' => $actionId, 'itemtype' => \Ticket::class, 'items_id' => (int) $ticketId]);
+            } finally {
+                self::$creatingFromAction = false;
+                self::$createdTicketId = null;
+            }
+            return $linkId ? (int) $ticketId : false;
+        });
     }
 }
