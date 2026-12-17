@@ -21,6 +21,8 @@ use CommonDBTM;
 use CommonGLPI;
 use Dropdown;
 use Glpi\Application\View\TemplateRenderer;
+use Glpi\DBAL\QueryExpression;
+use Glpi\DBAL\QuerySubQuery;
 use GlpiPlugin\Erm\Api\ApiWriter;
 use Log;
 use Session;
@@ -230,14 +232,16 @@ class Action_Item extends CommonDBTM
      * Links of an action as the current user may see them: type, title, state and due date only for work the user can
      * see (or that no longer exists, and has no title to hide); the rest is only counted.
      *
+     * @param list<array<string,mixed>>|null $loaded result of ActionExecution::loadLinks() for this action, when the
+     *                                              caller already has it (so that the work is loaded once)
      * @return array{items: list<array{id:int, itemtype:string, items_id:int, typeName:string, name:?string, url:?string,
      *     state:string, dueDate:?string, closedOn:?string, comment:string, linkedBy:string, date_creation:?string}>, hiddenCount:int}
      */
-    public static function linksForDisplay(int $actionId): array
+    public static function linksForDisplay(int $actionId, ?array $loaded = null): array
     {
         $items = [];
         $hidden = 0;
-        foreach (ActionExecution::loadLinks([$actionId], ActionExecution::now())[$actionId] ?? [] as $l) {
+        foreach ($loaded ?? ActionExecution::loadLinks([$actionId], ActionExecution::now())[$actionId] ?? [] as $l) {
             $itemtype = $l['itemtype'];
             $name = null;
             $url = null;
@@ -341,17 +345,82 @@ class Action_Item extends CommonDBTM
         return false;
     }
 
+    /**
+     * Condition for the project task dropdown: what ProjectTask::canViewItem() lets the user see, as SQL. The generic
+     * dropdown only restricts by entity, so without this a user with "own tasks only" would get the title of any task.
+     * Templates are never offered. Entity access is applied by the dropdown itself.
+     *
+     * @return array{WHERE: array<int|string, mixed>}
+     */
+    public static function projectTaskCondition(): array
+    {
+        $uid = (int) Session::getLoginUserID();
+        $groups = array_map('intval', $_SESSION['glpigroups'] ?? []);
+        $where = ['glpi_projecttasks.is_template' => 0];
+        if (Session::haveRight(\Project::$rightname, \Project::READALL)) {
+            return ['WHERE' => $where];
+        }
+        $ors = [];
+        if (Session::haveRight(\Project::$rightname, \Project::READMY)) {
+            $teamOr = [['itemtype' => 'User', 'items_id' => $uid]];
+            $projectOr = ['users_id' => $uid];
+            if ($groups !== []) {
+                $teamOr[] = ['itemtype' => 'Group', 'items_id' => $groups];
+                $projectOr = [$projectOr, 'groups_id' => $groups];
+            }
+            $ors[] = ['glpi_projecttasks.projects_id' => new QuerySubQuery([
+                'SELECT' => 'id',
+                'FROM'   => 'glpi_projects',
+                'WHERE'  => ['OR' => [
+                    $projectOr,
+                    ['id' => new QuerySubQuery(['SELECT' => 'projects_id', 'FROM' => 'glpi_projectteams', 'WHERE' => ['OR' => $teamOr]])],
+                ]],
+            ])];
+        }
+        if (Session::haveRight(\ProjectTask::$rightname, \ProjectTask::READMY)) {
+            $teamOr = [['itemtype' => 'User', 'items_id' => $uid]];
+            if ($groups !== []) {
+                $teamOr[] = ['itemtype' => 'Group', 'items_id' => $groups];
+            }
+            $ors[] = ['glpi_projecttasks.users_id' => $uid];
+            $ors[] = ['glpi_projecttasks.id' => new QuerySubQuery(['SELECT' => 'projecttasks_id', 'FROM' => 'glpi_projecttaskteams',
+                'WHERE' => ['OR' => $teamOr]])];
+        }
+        $where[] = $ors === [] ? new QueryExpression('0 = 1') : ['OR' => $ors];
+        return ['WHERE' => $where];
+    }
+
+    /**
+     * Pickers of the work to link, only with what the user can see: tickets through the core dropdown (which applies
+     * the visibility of tickets) and project tasks with projectTaskCondition().
+     *
+     * @return list<array{itemtype:string, label:string, html:string}>
+     */
+    public static function pickers(): array
+    {
+        return [
+            ['itemtype' => \Ticket::class, 'label' => \Ticket::getTypeName(1),
+                'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'display' => false, 'width' => '100%'])],
+            ['itemtype' => \ProjectTask::class, 'label' => \ProjectTask::getTypeName(1),
+                'html' => Dropdown::show(\ProjectTask::class, ['name' => 'items_id', 'display' => false, 'width' => '100%',
+                    'condition' => self::projectTaskCondition()])],
+        ];
+    }
+
     /** Tab on the action: the work that carries it out, the computed status and the forms to link or create work. */
     private static function showForAction(Action $action): void
     {
         $id = (int) $action->getID();
-        $exec = ActionExecution::forActions([$id], ActionExecution::now())[$id] ?? [];
-        $links = self::linksForDisplay($id);
+        // One load gives both the computed status and the list of links
+        $now = ActionExecution::now();
+        $loaded = ActionExecution::loadLinks([$id], $now)[$id] ?? [];
+        $exec = ActionExecution::evaluate(['status' => (string) $action->fields['status'], 'due_date' => $action->fields['due_date']], $loaded, $now);
+        $links = self::linksForDisplay($id, $loaded);
         $canEdit = self::canEditAction($id);
-        $selector = '';
+        $pickers = [];
         $defaults = ['name' => '', 'content' => '', 'users_id_assign' => 0];
         if ($canEdit) {
-            $selector = Dropdown::showSelectItemFromItemtypes(['itemtypes' => self::getLinkableItemtypes(), 'checkright' => true, 'display' => false]);
+            $pickers = self::pickers();
             $defaults = self::ticketDefaults($action);
         }
         TemplateRenderer::getInstance()->display('@erm/action_items_tab.html.twig', [
@@ -364,7 +433,7 @@ class Action_Item extends CommonDBTM
             'states'       => self::stateLabels(),
             'can_edit'     => $canEdit,
             'can_create_ticket' => $canEdit && \Ticket::canCreate(),
-            'selector'     => $selector,
+            'pickers'      => $pickers,
             'defaults'     => $defaults,
             'action_id'    => $id,
             'assign_dropdown' => $canEdit && \Ticket::canCreate()

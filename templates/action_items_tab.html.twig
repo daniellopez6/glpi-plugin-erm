@@ -79,14 +79,17 @@
    </div>
    {% if can_edit %}
    <div class="card-footer">
-      <form method="post" action="{{ form }}" class="row g-2 align-items-end">
+      {% for p in pickers %}
+      <form method="post" action="{{ form }}" class="row g-2 align-items-end mb-2">
          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
          <input type="hidden" name="plugin_erm_actions_id" value="{{ action_id }}">
-         {# selector built by Dropdown::showSelectItemFromItemtypes() #}
-         <div class="col-md-7"><label class="form-label">{{ __('Link with', 'erm') }}</label>{{ selector|raw }}</div>
+         <input type="hidden" name="itemtype" value="{{ p.itemtype }}">
+         {# picker built by Dropdown::show() #}
+         <div class="col-md-5"><label class="form-label">{{ __('Link with', 'erm') }}: {{ p.label }}</label>{{ p.html|raw }}</div>
          <div class="col-md-3"><label class="form-label">{{ __('Comment', 'erm') }}</label><input type="text" name="comment" maxlength="255" class="form-control"></div>
          <div class="col-md-2"><button type="submit" name="add" class="btn btn-primary w-100"><i class="ti ti-link"></i> {{ __('Link', 'erm') }}</button></div>
       </form>
+      {% endfor %}
       {% if can_create_ticket %}
       <button type="button" class="btn btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#erm-create-ticket-{{ action_id }}"><i class="ti ti-ticket me-1"></i>{{ __('Create ticket', 'erm') }}</button>
       <div class="modal fade" id="erm-create-ticket-{{ action_id }}" tabindex="-1" aria-hidden="true">

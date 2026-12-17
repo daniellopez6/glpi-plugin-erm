@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 05:44+0000\n"
+"POT-Creation-Date: 2026-12-17 05:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -122,7 +122,7 @@ msgstr "ERM - Gestão de Riscos Corporativos"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:101 src/Action_Item.php:412 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
+#: src/Action.php:101 src/Action_Item.php:481 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
 #: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
 #: templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
@@ -177,7 +177,7 @@ msgstr[1] "Plano de tratamento"
 msgid "Action plans"
 msgstr "Planos de ação"
 
-#: src/Action.php:96 src/Action_Item.php:415 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: src/Action.php:96 src/Action_Item.php:484 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
 #: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Ação"
@@ -196,7 +196,7 @@ msgstr "Prazo"
 msgid "Planned"
 msgstr "Planejado"
 
-#: src/ActionExecution.php:61 src/Action_Item.php:278 src/Scale.php:235
+#: src/ActionExecution.php:61 src/Action_Item.php:282 src/Scale.php:235
 msgid "In progress"
 msgstr "Em andamento"
 
@@ -240,73 +240,73 @@ msgstr "No prazo"
 msgid "Late"
 msgstr "Com atraso"
 
-#: src/Action_Item.php:150
+#: src/Action_Item.php:152
 msgid "You are not allowed to change the work associated to this action."
 msgstr "Você não tem permissão para alterar o trabalho associado a esta ação."
 
-#: src/Action_Item.php:176 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
+#: src/Action_Item.php:178 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
 msgid "Select an item to link."
 msgstr "Selecione um item para vincular."
 
-#: src/Action_Item.php:183 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
+#: src/Action_Item.php:185 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr "O item não existe ou você não tem permissão para vê-lo."
 
-#: src/Action_Item.php:187 src/Event_Item.php:116 src/Risk_Item.php:122
+#: src/Action_Item.php:189 src/Event_Item.php:116 src/Risk_Item.php:122
 msgid "The item is already linked."
 msgstr "O item já está vinculado."
 
-#: src/Action_Item.php:215 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:217 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s linked"
 msgstr "Trabalho associado: %s vinculado"
 
-#: src/Action_Item.php:216 tests/Integration/ActionItemTest.php:436
+#: src/Action_Item.php:218 tests/Integration/ActionItemTest.php:436
 #, python-format
 msgid "Associated work: %s created from the action"
 msgstr "Trabalho associado: %s criado a partir da ação"
 
-#: src/Action_Item.php:224 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:226 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s unlinked"
 msgstr "Trabalho associado: %s desvinculado"
 
-#: src/Action_Item.php:275
+#: src/Action_Item.php:279
 msgid "Deleted from GLPI"
 msgstr "Excluído do GLPI"
 
-#: src/Action_Item.php:276
+#: src/Action_Item.php:280
 msgid "In the trash"
 msgstr "Na lixeira"
 
-#: src/Action_Item.php:277 src/Scale.php:161 src/Scale.php:227
+#: src/Action_Item.php:281 src/Scale.php:161 src/Scale.php:227
 msgid "Closed"
 msgstr "Encerrado"
 
-#: src/Action_Item.php:279
+#: src/Action_Item.php:283
 msgid "Not started"
 msgstr "Não iniciado"
 
-#: src/Action_Item.php:316 tests/Integration/ActionWorkScreenTest.php:117 tests/Integration/ActionWorkScreenTest.php:151
+#: src/Action_Item.php:320 tests/Integration/ActionWorkScreenTest.php:117 tests/Integration/ActionWorkScreenTest.php:151
 msgid "ERM actions"
 msgstr "Ações ERM"
 
-#: src/Action_Item.php:362 tests/Integration/ActionWorkScreenTest.php:98
+#: src/Action_Item.php:40
+msgid "Associated work"
+msgstr "Trabalho associado"
+
+#: src/Action_Item.php:431 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:346
 #, python-format
 msgid "%d associated item you cannot see"
 msgid_plural "%d associated items you cannot see"
 msgstr[0] "%d item associado que você não pode ver"
 msgstr[1] "%d itens associados que você não pode ver"
 
-#: src/Action_Item.php:38
-msgid "Associated work"
-msgstr "Trabalho associado"
-
-#: src/Action_Item.php:461
+#: src/Action_Item.php:530
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
 msgstr "Não foi possível criar o chamado. Crie-o no GLPI e vincule-o à ação depois."
 
-#: src/Action_Item.php:482
+#: src/Action_Item.php:551
 msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr "O chamado foi criado sem responsável porque não foi possível atribuí-lo a esse usuário."
 
@@ -1183,7 +1183,7 @@ msgstr "Relatado por"
 msgid "Root cause"
 msgstr "Causa raiz"
 
-#: src/Event.php:181 src/Risk.php:475 templates/action_items_tab.html.twig:100
+#: src/Event.php:181 src/Risk.php:475 templates/action_items_tab.html.twig:103
 msgid "Description"
 msgstr "Descrição"
 
@@ -2297,7 +2297,7 @@ msgstr "prazo %s"
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Ainda não há ações: adicione-as no plano de tratamento."
 
-#: src/Risk.php:562 tests/Integration/ActionWorkScreenTest.php:221 tests/Integration/ActionWorkScreenTest.php:223
+#: src/Risk.php:562 tests/Integration/ActionWorkScreenTest.php:222 tests/Integration/ActionWorkScreenTest.php:224
 #, python-format
 msgid "Discrepancies between declared and actual work: %d"
 msgstr "Divergências entre o declarado e o trabalho real: %d"
@@ -2376,17 +2376,17 @@ msgstr "Catastrófico: ameaça a continuidade do negócio ou sua licença"
 msgid "from %s"
 msgstr "de %s"
 
-#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:86 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:88 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular com"
 
 #: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:50
-#: templates/action_items_tab.html.twig:87 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
+#: templates/action_items_tab.html.twig:89 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
 #: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr "Comentário"
 
-#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:88
+#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:90
 #: templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr "Vincular"
@@ -2573,7 +2573,7 @@ msgstr "Atrasado"
 msgid "In the currency of the organization."
 msgstr "Na moeda da organização."
 
-#: templates/action_items_tab.html.twig:102
+#: templates/action_items_tab.html.twig:105
 msgid "Assigned to"
 msgstr "Atribuído a"
 
@@ -2585,7 +2585,7 @@ msgstr "É calculado a partir do trabalho vinculado. Não altera o status declar
 msgid "Type"
 msgstr "Tipo"
 
-#: templates/action_items_tab.html.twig:50 templates/action_items_tab.html.twig:99 templates/concern.html.twig:26
+#: templates/action_items_tab.html.twig:50 templates/action_items_tab.html.twig:102 templates/concern.html.twig:26
 #: templates/concern.html.twig:42
 msgid "Title"
 msgstr "Título"
@@ -2601,7 +2601,8 @@ msgstr ""
 "Ainda não há trabalho vinculado. Vincule os tickets ou tarefas de projeto que executam esta ação, ou crie um ticket a"
 " partir dela."
 
-#: templates/action_items_tab.html.twig:91 templates/action_items_tab.html.twig:97 templates/action_items_tab.html.twig:104
+#: templates/action_items_tab.html.twig:94 templates/action_items_tab.html.twig:100
+#: templates/action_items_tab.html.twig:107
 msgid "Create ticket"
 msgstr "Criar ticket"
 

@@ -202,13 +202,14 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $this->assertSame(__('Execution', 'erm'), $found[0]['name']);
         $this->assertTrue($found[0]['nosearch'] && $found[0]['nosort'] && $found[0]['massiveaction'] === false);
 
+        $expected = $this->badgeOf($a);
         ActionExecution::resetCache();
         $before = ActionExecution::callCount();
         $one = \Plugin::doOneHook('erm', 'giveItem', Action::class, 13, ['id' => $a], 'GlpiPlugin\Erm\Action_13');
         $two = plugin_erm_giveItem(Action::class, 13, ['id' => $a], 0);
-        $this->assertSame($this->badgeOf($a), $one);
-        $this->assertSame($one, $two);
-        $this->assertSame(1, ActionExecution::callCount() - $before - 1, 'second call served from the memo');
+        $this->assertSame($expected, $one);
+        $this->assertSame($expected, $two);
+        $this->assertSame(1, ActionExecution::callCount() - $before, 'two calls for the same action load it once');
         $this->assertSame('', plugin_erm_giveItem(Action::class, 1, ['id' => $a], 0));
     }
 
@@ -252,5 +253,137 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $t = new \Ticket();
         $t->getFromDB($ticket);
         $this->assertContains(Action_Item::class, \CommonGLPI::getOtherTabs(\Ticket::class));
+    }
+
+    public function testActionTabLoadsWorkOnce(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $this->linkRaw($a, \Ticket::class, $this->asAdmin(fn() => $this->newTicket(['status' => 2])));
+        $this->linkRaw($a, \ProjectTask::class, $this->asAdmin(fn() => $this->newProjectTask()));
+        $action = new Action();
+        $action->getFromDB($a);
+        $before = ActionExecution::callCount();
+        $this->render(fn() => Action_Item::displayTabContentForItem($action));
+        $this->assertSame(1, ActionExecution::callCount() - $before);
+    }
+
+    /** Names the dropdown of the given itemtype would offer to the current user (through the same code as the ajax page). */
+    private function dropdownOffers(string $itemtype): string
+    {
+        $_SESSION['glpiidortokens'] = [];
+        Action_Item::pickers();
+        $post = null;
+        foreach ($_SESSION['glpiidortokens'] as $token => $data) {
+            // Dropdown::show() registers two tokens; the one with the condition is the one the page uses
+            if ($data['itemtype'] === $itemtype && array_key_exists('condition', $data)) {
+                $post = ['_idor_token' => $token, 'itemtype' => $itemtype, 'page' => 1, 'page_limit' => 100, 'searchText' => '',
+                    'display_emptychoice' => 0] + $data;
+            }
+        }
+        $this->assertNotNull($post, "a picker exists for $itemtype");
+        return (string) \Dropdown::getDropdownValue($post, true);
+    }
+
+    public function testProjectTaskPickerHidesUnreadableTasks(): void
+    {
+        global $DB;
+        ['me' => $me] = $this->limitedUser();
+        [$mine, $foreign, $template] = $this->asAdmin(fn() => [$this->newProjectTask(), $this->newProjectTask(), $this->newProjectTask(['is_template' => 1])]);
+        $DB->update('glpi_projecttasks', ['name' => 'OwnTask' . $mine, 'users_id' => $me], ['id' => $mine]);
+        $DB->update('glpi_projecttasks', ['name' => 'SecretTask' . $foreign], ['id' => $foreign]);
+        $DB->update('glpi_projecttasks', ['name' => 'TemplateTask' . $template], ['id' => $template]);
+        $_SESSION['glpiactiveprofile']['project'] = \Project::READMY;
+        $_SESSION['glpiactiveprofile']['projecttask'] = \ProjectTask::READMY;
+        $this->assertTrue((new \ProjectTask())->can($mine, READ));
+        $this->assertFalse((new \ProjectTask())->can($foreign, READ));
+
+        $json = $this->dropdownOffers(\ProjectTask::class);
+        $this->assertStringContainsString('OwnTask' . $mine, $json);
+        $this->assertStringNotContainsString('SecretTask' . $foreign, $json);
+        $this->assertStringNotContainsString('TemplateTask' . $template, $json);
+        $this->assertStringNotContainsString('"id":' . $foreign . ',', $json);
+
+        // A task of a project the user belongs to (team) is offered too
+        $DB->insert('glpi_projectteams', ['projects_id' => (int) $DB->request(['SELECT' => 'projects_id', 'FROM' => 'glpi_projecttasks', 'WHERE' => ['id' => $foreign]])->current()['projects_id'],
+            'itemtype' => 'User', 'items_id' => $me]);
+        $this->assertStringContainsString('SecretTask' . $foreign, $this->dropdownOffers(\ProjectTask::class));
+
+        // Without any right on projects nothing is offered
+        $_SESSION['glpiactiveprofile']['project'] = 0;
+        $_SESSION['glpiactiveprofile']['projecttask'] = 0;
+        $this->assertStringNotContainsString('OwnTask', $this->dropdownOffers(\ProjectTask::class));
+    }
+
+    public function testTicketPickerHidesUnreadableTickets(): void
+    {
+        global $DB;
+        ['me' => $me] = $this->limitedUser();
+        [$mine, $foreign] = $this->asAdmin(fn() => [$this->newTicket(), $this->newTicket()]);
+        $DB->update('glpi_tickets', ['name' => 'OwnTicket' . $mine], ['id' => $mine]);
+        $DB->update('glpi_tickets', ['name' => 'SecretTicket' . $foreign], ['id' => $foreign]);
+        $DB->insert('glpi_tickets_users', ['tickets_id' => $mine, 'users_id' => $me, 'type' => 1]);
+        $_SESSION['glpiactiveprofile']['ticket'] = \Ticket::READMY;
+        $json = $this->dropdownOffers(\Ticket::class);
+        $this->assertStringContainsString('OwnTicket' . $mine, $json);
+        $this->assertStringNotContainsString('SecretTicket' . $foreign, $json);
+    }
+
+    public function testHiddenProjectTaskIsOnlyCounted(): void
+    {
+        global $DB;
+        ['mine' => $a, 'me' => $me] = $this->limitedUser();
+        [$visible, $hidden] = $this->asAdmin(fn() => [$this->newProjectTask(), $this->newProjectTask()]);
+        $DB->update('glpi_projecttasks', ['name' => 'VisibleTask' . $visible, 'users_id' => $me], ['id' => $visible]);
+        $DB->update('glpi_projecttasks', ['name' => 'HiddenTask' . $hidden], ['id' => $hidden]);
+        $this->linkRaw($a, \ProjectTask::class, $visible);
+        $this->linkRaw($a, \ProjectTask::class, $hidden);
+        $_SESSION['glpiactiveprofile']['project'] = \Project::READMY;
+        $_SESSION['glpiactiveprofile']['projecttask'] = \ProjectTask::READMY;
+        $action = new Action();
+        $action->getFromDB($a);
+        $html = $this->render(fn() => Action_Item::displayTabContentForItem($action));
+        $this->assertStringContainsString('VisibleTask' . $visible, $html);
+        $this->assertStringContainsString(sprintf(_n('%d associated item you cannot see', '%d associated items you cannot see', 1, 'erm'), 1), $html);
+        $this->assertStringNotContainsString('HiddenTask' . $hidden, $html);
+        $this->assertDoesNotMatchRegularExpression('/(#|id=|value="|items_id=)' . $hidden . '(?!\d)/', $html);
+    }
+
+    public function testReverseTabHidesRiskOfAnotherEntity(): void
+    {
+        global $DB;
+        $this->loginAsSuperAdmin();
+        $e1 = (int) (new \Entity())->add(['name' => 'it-e1-' . bin2hex(random_bytes(3)), 'entities_id' => 0]);
+        $e2 = (int) (new \Entity())->add(['name' => 'it-e2-' . bin2hex(random_bytes(3)), 'entities_id' => 0]);
+        $ticket = (int) (new \Ticket())->add(['name' => 'T', 'content' => 'x', 'entities_id' => $e1]);
+        $risk = (int) (new Risk())->add(['name' => 'Foreign risk', 'entities_id' => $e2, 'plugin_erm_categories_id' => $this->categoryId()]);
+        $action = (int) (new Action())->add(['name' => 'Foreign action', 'plugin_erm_risks_id' => $risk]);
+        $this->assertGreaterThan(0, $ticket * $risk * $action);
+        $this->linkRaw($action, \Ticket::class, $ticket);
+        $me = $this->createUser('owner');
+        $DB->update('glpi_profiles_users', ['entities_id' => $e1, 'is_recursive' => 0], ['users_id' => $me]);
+        (new Risk())->update(['id' => $risk, 'users_id' => $me]);
+        $this->loginAs($me);
+        $_SESSION['glpiactiveprofile']['ticket'] = \Ticket::READALL;
+        $t = new \Ticket();
+        $this->assertTrue($t->getFromDB($ticket));
+        $this->assertSame('', (new Action_Item())->getTabNameForItem($t));
+        $this->assertSame('', $this->render(fn() => Action_Item::displayTabContentForItem($t)));
+    }
+
+    public function testMarkupInNamesIsEscaped(): void
+    {
+        global $DB;
+        ['mine' => $a, 'risk' => $risk] = $this->limitedUser();
+        $DB->update(Action::getTable(), ['name' => '<img src=x onerror=alert(1)>Act'], ['id' => $a]);
+        $DB->update(Risk::getTable(), ['name' => '<script>alert(2)</script>Rsk'], ['id' => $risk]);
+        $ticket = $this->asAdmin(fn() => $this->newTicket());
+        $this->linkRaw($a, \Ticket::class, $ticket);
+        $t = new \Ticket();
+        $t->getFromDB($ticket);
+        $html = $this->render(fn() => Action_Item::displayTabContentForItem($t));
+        $this->assertStringContainsString('Act', $html);
+        $this->assertStringContainsString('Rsk', $html);
+        $this->assertStringNotContainsString('<img src=x', $html);
+        $this->assertStringNotContainsString('<script>alert(2)', $html);
     }
 }
