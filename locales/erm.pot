@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-17 04:28+0000\n"
+"POT-Creation-Date: 2026-12-17 05:35+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: front/action_item.form.php:42
+#: front/action_item.form.php:44
 msgid "Ticket created and linked to the action."
 msgstr ""
 
@@ -105,7 +105,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/Action.php:101 src/Action_Item.php:232 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457 templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41 templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
+#: src/Action.php:101 src/Action_Item.php:233 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457 templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41 templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr[1] ""
 msgid "Action plans"
 msgstr ""
 
-#: src/Action.php:96 src/Action_Item.php:235 templates/action_form.html.twig:23 templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
+#: src/Action.php:96 src/Action_Item.php:236 templates/action_form.html.twig:23 templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr ""
 
@@ -167,28 +167,32 @@ msgstr ""
 msgid "Select an item to link."
 msgstr ""
 
-#: src/Action_Item.php:179 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
+#: src/Action_Item.php:180 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr ""
 
-#: src/Action_Item.php:183 src/Event_Item.php:116 src/Risk_Item.php:122
+#: src/Action_Item.php:184 src/Event_Item.php:116 src/Risk_Item.php:122
 msgid "The item is already linked."
 msgstr ""
 
-#: src/Action_Item.php:211 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:212 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
 msgid "Associated work: %s linked"
 msgstr ""
 
-#: src/Action_Item.php:212 tests/Integration/ActionItemTest.php:436
+#: src/Action_Item.php:213 tests/Integration/ActionItemTest.php:436
 msgid "Associated work: %s created from the action"
 msgstr ""
 
-#: src/Action_Item.php:220 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:221 tests/Integration/ActionItemTest.php:282
 msgid "Associated work: %s unlinked"
 msgstr ""
 
-#: src/Action_Item.php:273
+#: src/Action_Item.php:282
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
+msgstr ""
+
+#: src/Action_Item.php:303
+msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr ""
 
 #: src/Action_Item.php:35

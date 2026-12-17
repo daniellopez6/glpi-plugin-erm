@@ -103,6 +103,7 @@ ES = {
  "Associated work: %s created from the action": "Trabajo asociado: %s creado desde la acción",
  "The ticket could not be created. Create it in GLPI and link it to the action afterwards.": "No se pudo crear el ticket. Créelo en GLPI y vincúlelo a la acción después.",
  "Ticket created and linked to the action.": "Ticket creado y vinculado a la acción.",
+ "The ticket was created without an assignee because it could not be assigned to that user.": "El ticket se creó sin asignado porque no se pudo asignar a ese usuario.",
  "Not assessed": "Sin evaluar", "No decision": "Sin decisión", "Mitigate": "Mitigar", "Transfer": "Transferir",
  "Avoid": "Evitar", "Accept": "Aceptar", "Treatment plan": "Plan de tratamiento", "Identified": "Identificado", "Assessed": "Evaluado",
  "In treatment": "En tratamiento", "Accepted": "Aceptado", "Closed": "Cerrado", "None": "Inexistente",

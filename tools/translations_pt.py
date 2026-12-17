@@ -226,6 +226,7 @@ PT = {
  'Associated work: %s created from the action': 'Trabalho associado: %s criado a partir da ação',
  'The ticket could not be created. Create it in GLPI and link it to the action afterwards.': 'Não foi possível criar o chamado. Crie-o no GLPI e vincule-o à ação depois.',
  'Ticket created and linked to the action.': 'Chamado criado e vinculado à ação.',
+ 'The ticket was created without an assignee because it could not be assigned to that user.': 'O chamado foi criado sem responsável porque não foi possível atribuí-lo a esse usuário.',
  'Linked risks and items': 'Riscos e itens vinculados',
  'Help and glossary': 'Ajuda e glossário',
  'Indicators (KRI)': 'Indicadores (KRI)',

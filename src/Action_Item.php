@@ -173,7 +173,8 @@ class Action_Item extends CommonDBTM
             Issues::error('invalid_itemtype', 'itemtype', __('Select an item to link.', 'erm'));
             return false;
         }
-        $itemsId = (int) ($input['items_id'] ?? 0);
+        $rawId = $input['items_id'] ?? '';
+        $itemsId = (is_int($rawId) || (is_string($rawId) && ctype_digit($rawId))) ? (int) $rawId : 0;
         // The three reasons (missing, not visible, template) share one answer so that existence is not revealed
         if (!$this->targetAllowed($itemtype, $itemsId)) {
             Issues::error('invalid_target', 'items_id', __('The item does not exist or you are not allowed to see it.', 'erm'));
@@ -248,27 +249,35 @@ class Action_Item extends CommonDBTM
     {
         return ApiWriter::run(false, static function () use ($actionId, $fields): int|false {
             $action = new Action();
-            if (
-                !\Ticket::canCreate() || !self::canEditAction($actionId) || !$action->getFromDB($actionId)
-                || !Session::haveAccessToEntity((int) $action->fields['entities_id'], (bool) $action->fields['is_recursive'])
-            ) {
+            if (!\Ticket::canCreate() || !self::canEditAction($actionId) || !$action->getFromDB($actionId)) {
                 Issues::error('not_allowed', null, self::notAllowedText());
                 return false;
             }
             $uid = (int) Session::getLoginUserID();
-            $assign = (int) ($fields['users_id_assign'] ?? 0);
-            $actors = ['requester' => [['itemtype' => \User::class, 'items_id' => $uid]]];
-            if ($assign > 0) {
-                $actors['assign'] = [['itemtype' => \User::class, 'items_id' => $assign]];
-            }
+            $entity = (int) $action->fields['entities_id'];
             $ticket = new \Ticket();
             $text = trim((string) ($fields['content'] ?? ''));
-            $ticketId = $ticket->add([
+            $input = [
                 'name' => trim((string) ($fields['name'] ?? '')),
                 'content' => $text === '' ? '' : '<p>' . str_replace("\n", '<br>', htmlescape($text)) . '</p>',
-                'entities_id' => (int) $action->fields['entities_id'],
-                '_actors' => $actors,
-            ]);
+                'entities_id' => $entity,
+                '_actors' => ['requester' => [['itemtype' => \User::class, 'items_id' => $uid]]],
+            ];
+            // GLPI's own rule for creating a ticket in that entity (direct access, not through a recursive action)
+            if (!$ticket->can(-1, CREATE, $input)) {
+                Issues::error('not_allowed', null, self::notAllowedText());
+                return false;
+            }
+            $assign = (int) ($fields['users_id_assign'] ?? 0);
+            if ($assign > 0) {
+                if ($ticket->canAssign() && self::assignable($assign, $entity)) {
+                    $input['_actors']['assign'] = [['itemtype' => \User::class, 'items_id' => $assign]];
+                } else {
+                    $assign = 0;
+                    Issues::warning('assign_dropped', 'users_id_assign', self::assignDroppedText());
+                }
+            }
+            $ticketId = $ticket->add($input);
             if (!$ticketId) {
                 Issues::error('ticket_rejected', null, __('The ticket could not be created. Create it in GLPI and link it to the action afterwards.', 'erm'));
                 return false;
@@ -281,7 +290,24 @@ class Action_Item extends CommonDBTM
                 self::$creatingFromAction = false;
                 self::$createdTicketId = null;
             }
+            $where = ['tickets_id' => (int) $ticketId, 'users_id' => $assign, 'type' => \CommonITILActor::ASSIGN];
+            if ($linkId && $assign > 0 && countElementsInTable('glpi_tickets_users', $where) === 0) {
+                Issues::warning('assign_dropped', 'users_id_assign', self::assignDroppedText());
+            }
             return $linkId ? (int) $ticketId : false;
         });
+    }
+
+    private static function assignDroppedText(): string
+    {
+        return __('The ticket was created without an assignee because it could not be assigned to that user.', 'erm');
+    }
+
+    /** An active user with access to the entity of the ticket. */
+    private static function assignable(int $usersId, int $entity): bool
+    {
+        $user = new \User();
+        return $user->getFromDB($usersId) && (int) $user->fields['is_active'] === 1 && empty($user->fields['is_deleted'])
+            && in_array($entity, array_map('intval', \Profile_User::getUserEntities($usersId, true)), true);
     }
 }

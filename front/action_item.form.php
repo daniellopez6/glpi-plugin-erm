@@ -30,6 +30,7 @@ if (isset($_POST['add'])) {
     $link->delete(['id' => $link->getID()], true);
 } elseif (isset($_POST['create_ticket'])) {
     $actionId = (int) ($_POST['plugin_erm_actions_id'] ?? 0);
+    // The entity rule of GLPI for the ticket is applied by createTicket, which answers with not_allowed
     if (!Action_Item::canEditAction($actionId) || !Ticket::canCreate()) {
         throw new \Glpi\Exception\Http\AccessDeniedHttpException();
     }
@@ -38,7 +39,8 @@ if (isset($_POST['add'])) {
         'content' => (string) ($_POST['content'] ?? ''),
         'users_id_assign' => (int) ($_POST['users_id_assign'] ?? 0),
     ]);
-    if ($result['ok']) {
+    // A warning (for instance a dropped assignee) is already queued and replaces the plain success message
+    if ($result['ok'] && $result['warnings'] === []) {
         Session::addMessageAfterRedirect(__('Ticket created and linked to the action.', 'erm'));
     }
 }

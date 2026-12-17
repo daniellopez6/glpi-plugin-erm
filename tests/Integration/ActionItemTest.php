@@ -466,7 +466,6 @@ final class ActionItemTest extends IntegrationTestCase
         $template = (int) $DB->insertId();
         $DB->insert('glpi_tickettemplatemandatoryfields', ['tickettemplates_id' => $template, 'num' => 7]);
         $DB->update('glpi_entities', ['tickettemplates_id' => $template], ['id' => 0]);
-        $_SESSION['glpiactiveprofile']['tickettemplates_id'] = $template;
         $this->loginAsSuperAdmin();
         $_SESSION['glpiactiveprofile']['tickettemplates_id'] = $template;
         $used = (new \Ticket())->getITILTemplateToUse(0, \Ticket::INCIDENT_TYPE, 0, 0);
@@ -501,5 +500,110 @@ final class ActionItemTest extends IntegrationTestCase
         $this->assertFalse($r['ok']);
         $this->assertSame('not_allowed', $r['errors'][0]['code']);
         $this->assertSame(0, $this->linkCount($other));
+    }
+
+    public function testStrictItemsId(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $t = $this->newTicketAsAdmin();
+        [, $missing] = $this->tryAdd(['plugin_erm_actions_id' => $a, 'itemtype' => \Ticket::class, 'items_id' => 987654321]);
+        foreach ([[$t], "$t abc", '1e2', -3, 0, '', null, 1.5] as $bad) {
+            [$id, $errors] = $this->tryAdd(['plugin_erm_actions_id' => $a, 'itemtype' => \Ticket::class, 'items_id' => $bad]);
+            $this->assertFalse($id, var_export($bad, true));
+            $this->assertSame($missing, $errors, var_export($bad, true));
+        }
+        [$ok] = $this->tryAdd(['plugin_erm_actions_id' => $a, 'itemtype' => \Ticket::class, 'items_id' => (string) $t]);
+        $this->assertGreaterThan(0, (int) $ok);
+    }
+
+    public function testInvisibleDuplicateAnswersLikeAMissingTarget(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $t = $this->newTicketAsAdmin();
+        $this->linkRaw($a, \Ticket::class, $t);
+        $this->hideTickets();
+        [$id, $dup] = $this->tryAdd(['plugin_erm_actions_id' => $a, 'itemtype' => \Ticket::class, 'items_id' => $t]);
+        [, $missing] = $this->tryAdd(['plugin_erm_actions_id' => $a, 'itemtype' => \Ticket::class, 'items_id' => 987654321]);
+        $this->assertFalse($id);
+        $this->assertSame($missing, $dup);
+        $this->assertSame(1, $this->linkCount($a));
+    }
+
+    public function testDeleteWorksWhenTheWorkIsTrashedOrMissing(): void
+    {
+        global $DB;
+        ['mine' => $a] = $this->limitedUser();
+        $t = $this->newTicketAsAdmin();
+        $trashed = $this->linkRaw($a, \Ticket::class, $t);
+        $DB->update('glpi_tickets', ['is_deleted' => 1], ['id' => $t]);
+        $this->hideTickets();
+        $this->assertTrue((new Action_Item())->delete(['id' => $trashed], true));
+        $gone = $this->linkRaw($a, \Ticket::class, 987654321);
+        $this->assertTrue((new Action_Item())->delete(['id' => $gone], true));
+        $this->assertSame(0, $this->linkCount($a));
+    }
+
+    /** A user who creates tickets (own only) but cannot assign them. */
+    private function ticketCreator(): array
+    {
+        $users = $this->limitedUser();
+        $_SESSION['glpiactiveprofile']['ticket'] = CREATE | \Ticket::READMY;
+        return $users;
+    }
+
+    public function testLimitedUserCreatesTicketWithoutAssignee(): void
+    {
+        ['me' => $me, 'mine' => $a] = $this->ticketCreator();
+        $action = new Action();
+        $action->getFromDB($a);
+        $responsible = $this->createUser('manager');
+        $r = Action_Item::createTicket($a, ['name' => 'Limited', 'content' => 'x', 'users_id_assign' => $responsible]);
+        $this->assertTrue($r['ok'], json_encode($r));
+        $this->assertSame(['assign_dropped'], array_column($r['warnings'], 'code'));
+        $ticket = new \Ticket();
+        $this->assertTrue($ticket->getFromDB((int) $r['id']));
+        $this->assertSame((int) $action->fields['entities_id'], (int) $ticket->fields['entities_id']);
+        $this->assertSame(1, countElementsInTable('glpi_tickets_users', ['tickets_id' => $ticket->getID(), 'users_id' => $me, 'type' => \CommonITILActor::REQUESTER]));
+        $this->assertSame(0, countElementsInTable('glpi_tickets_users', ['tickets_id' => $ticket->getID(), 'type' => \CommonITILActor::ASSIGN]));
+        $this->assertSame(1, $this->linkCount($a));
+    }
+
+    public function testAssigneeIsDroppedWhenInvalid(): void
+    {
+        global $DB;
+        $this->loginAsSuperAdmin();
+        ['action' => $a] = $this->newRiskWithAction();
+        $inactive = $this->createUser('manager');
+        $DB->update('glpi_users', ['is_active' => 0], ['id' => $inactive]);
+        foreach ([$inactive, 987654321] as $bad) {
+            $this->loginAsSuperAdmin();
+            $r = Action_Item::createTicket($a, ['name' => 'Bad assignee', 'content' => 'x', 'users_id_assign' => $bad]);
+            $this->assertTrue($r['ok'], json_encode($r));
+            $this->assertSame(['assign_dropped'], array_column($r['warnings'], 'code'), (string) $bad);
+            $this->assertSame(0, countElementsInTable('glpi_tickets_users', ['tickets_id' => $r['id'], 'type' => \CommonITILActor::ASSIGN]));
+        }
+    }
+
+    public function testChildEntityUserCannotCreateTicketInParentEntity(): void
+    {
+        global $DB;
+        $this->loginAsSuperAdmin();
+        $child = (int) (new \Entity())->add(['name' => 'it-child-' . bin2hex(random_bytes(3)), 'entities_id' => 0]);
+        ['risk' => $risk, 'action' => $a] = $this->newRiskWithAction();
+        $DB->update('glpi_plugin_erm_risks', ['is_recursive' => 1], ['id' => $risk]);
+        $DB->update('glpi_plugin_erm_actions', ['is_recursive' => 1], ['id' => $a]);
+        $DB->insert('glpi_users', ['name' => 'it-child-user-' . bin2hex(random_bytes(3)), 'is_active' => 1, 'authtype' => 1]);
+        $uid = (int) $DB->insertId();
+        $DB->insert('glpi_profiles_users', ['users_id' => $uid, 'profiles_id' => $this->roleProfile('owner'),
+            'entities_id' => $child, 'is_recursive' => 0, 'is_dynamic' => 0]);
+        (new Risk())->update(['id' => $risk, 'users_id' => $uid]);
+        $this->loginAs($uid);
+        $_SESSION['glpiactiveprofile']['ticket'] = ALLSTANDARDRIGHT | \Ticket::READALL;
+        $tickets = countElementsInTable('glpi_tickets');
+        $r = Action_Item::createTicket($a, ['name' => 'Parent', 'content' => 'x', 'users_id_assign' => 0]);
+        $this->assertFalse($r['ok'], json_encode($r));
+        $this->assertSame('not_allowed', $r['errors'][0]['code']);
+        $this->assertSame($tickets, countElementsInTable('glpi_tickets'));
+        $this->assertSame(0, $this->linkCount($a));
     }
 }
