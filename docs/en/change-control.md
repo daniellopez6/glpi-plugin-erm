@@ -1,0 +1,104 @@
+# Change control - ERM (Enterprise Risk Management)
+
+This document describes how changes to the plugin are controlled: how they are classified, what is checked before
+they are published, how they are released and what the person administering the installation should do when
+upgrading. It describes what is done today; if the process changes, it is updated here in the same change.
+
+Plugin version: 2.6.x · GLPI 12.0.x · PHP 8.2+ · Status: **beta**
+
+## 1. Scope and responsibilities
+
+- **Maintainer:** `daniellopez6` (owner of the repository and of the published versions). The maintainer is the only
+  one who approves and publishes; `CODEOWNERS` assigns the whole repository to them.
+- **Whoever administers the installation:** decides when to upgrade, takes the backup and follows the guide in
+  section 6.
+- **Vulnerabilities:** reported privately, as described in `SECURITY.md`. Only the latest version receives security
+  fixes.
+
+## 2. Classification of changes
+
+Versions follow semantic versioning (`X.Y.Z`).
+
+| Type | Version | What it includes | What must happen |
+|---|---|---|---|
+| Fix | `Z` | Bugs and adjustments with no change in behaviour. | Automated tests and checks. |
+| Feature | `Y` | New features, new tables, documented behaviour changes. | The above, plus documentation in the three languages and an independent review. |
+| Security | `Z` or `Y` | Changes to rights, risk acceptance, external input or the API. | The above, plus a security review; recorded under `Security` in the changelog. |
+| Behaviour change | `Y` | Something that used to work one way and now works differently. | Highlighted in bold in the changelog, under `Changed`. |
+
+If a change adds or modifies database tables, the version goes up (`Y`) and the plugin creates them on install (see
+section 6).
+
+## 3. What is checked before publishing
+
+Every change enters through a pull request against `main`. The `main` branch is protected: no direct pushes, no
+history rewriting, the branch must be up to date and the `checks` and `integration` jobs must pass (this also applies
+to the repository administrator).
+
+**Automated checks (CI on every pull request):**
+- PHP syntax, unit tests, coding standard (PSR-12) and static analysis (PHPStan).
+- The compiled language catalogues (`.mo`) must match the `.po` files, and the `.po` files must be up to date with
+  the code.
+- The documentation must exist in every language (`tools/check_docs.py`).
+- **Integration** on a real GLPI 12 with MySQL: it installs the plugin, runs the rights and API tests, then
+  uninstalls and reinstalls it.
+- Code quality and security analysis (SonarCloud).
+
+**Review:** the change is reviewed before merging. Feature and security changes also get an independent code review
+and a final review of the whole branch.
+
+**Documentation and texts:** every visible change updates `CHANGELOG.md`, the guides (es, en, pt_BR) and the
+translations in the same change.
+
+**Code rules** (`CONTRIBUTING.md`): database access only through the GLPI iterator, a rights check on every entry
+point, Twig templates without `|raw` on user data, and working without GRC Manager.
+
+## 4. Release
+
+1. The pull request is merged into `main` with every check green.
+2. The version (`setup.php`, `plugin.xml`) and `CHANGELOG.md` are updated with the release date.
+3. A git tag with the version number (for example `2.6.0`) is created on the merged commit.
+4. The GitHub *release* is published with the `glpi-erm-X.Y.Z.tar.bz2` archive and notes taken from the changelog.
+   The archive does not include tests or development tools.
+5. The archive is checked to download from the public URL and to be identical to the one that was built.
+
+The version in `plugin.xml` points to the release archive, which is why publishing is done together with the merge.
+The plugin status (`beta` or stable) is stated in `plugin.xml` and in `README.md`.
+
+## 5. Rollback
+
+- Every published version stays available in the *releases*; to go back, replace the plugin folder with the earlier
+  version.
+- **Back up the database before upgrading.** Upgrades add tables and columns but do not delete data; however, an
+  earlier version does not know the new tables. If you need to go back after using new features, restore the backup.
+- A fix for a serious bug is published as a new `Z` version on top of `main`; versions already published are not
+  rewritten.
+
+## 6. Guide for whoever upgrades
+
+1. Back up the database.
+2. Replace the `glpi/plugins/erm/` folder with the new version.
+3. Run `plugin:install -u glpi --force erm`, `plugin:activate erm` and `cache:clear` (see the
+   [administration guide](admin-guide.md), section 2). The installation is idempotent: it creates what is missing and
+   does not modify existing rights or data.
+4. Read the new version in the [changelog](../../CHANGELOG.md), especially `Changed` (behaviour changes) and
+   `Security`.
+5. Check with two profiles (full access and "own risks only") that the affected screens work.
+
+**Versions with an impact for administrators** (summary; the detail is in the changelog):
+
+| Version | What to check |
+|---|---|
+| 2.6.0 | New table `glpi_plugin_erm_settings`. Accepting, revoking or extending a risk acceptance through any GLPI API is blocked unless the "Allow accepting risks through the API" option is enabled (off by default). The range of `event_review_days` is validated. |
+| 2.5.0 | Review policy: review dates are calculated even without a saved policy. |
+
+## 7. Compatibility
+
+| Component | Support |
+|---|---|
+| GLPI | `~12.0.0` (tested in CI with 12.0.2). |
+| PHP | 8.2 or later. |
+| GLPI GRC Manager | Optional. ERM works without it; if installed, ERM reads its data read-only. |
+
+Compatibility with GLPI is declared in `plugin.xml` and tested in CI. There is no automated test against GRC Manager
+yet: it is checked by hand when upgrading either plugin.
