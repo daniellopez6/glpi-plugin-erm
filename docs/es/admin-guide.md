@@ -244,7 +244,9 @@ Si GRC Manager está activo:
 - los riesgos corporativos se pueden vincular con riesgos, procesos de negocio, controles, objetivos, obligaciones y
   riesgos de proveedores del SGSI;
 - el **mapa integral** y el **informe de Directorio** suman los riesgos del SGSI y de proveedores, sólo lectura y
-  sólo para usuarios con permiso de lectura en GRC Manager.
+  sólo para usuarios que tengan el derecho que el propio GRC Manager exige para cada sección (riesgos del SGSI,
+  riesgos de proveedores, controles); ERM le consulta a GRC Manager, de modo que si GRC Manager divide sus derechos
+  por sección, ERM lo sigue. Quien puede ver sólo algunas secciones ve sólo esas.
 
 ERM nunca escribe en las tablas de GRC Manager.
 

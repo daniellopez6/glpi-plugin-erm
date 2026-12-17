@@ -16,7 +16,7 @@
    <div class="alert alert-info d-flex">
       <i class="ti ti-stack-2 me-2 fs-2"></i>
       <div>{{ __('Corporate risks together with the information security and supplier risks, consolidated by residual level. Both registers keep their own methodology; this view gives the Board and the CRO a single picture.', 'erm') }}
-      {% if not grc %}<br><b>{{ grc_installed ? __('You have no access to GRC Manager: only corporate risks are shown.', 'erm') : __('GRC Manager is not active: only corporate risks are shown.', 'erm') }}</b>{% endif %}</div>
+      {% if not grc %}<br><b>{{ grc_installed ? __('You have no access to GRC Manager: only corporate risks are shown.', 'erm') : __('GRC Manager is not active: only corporate risks are shown.', 'erm') }}</b>{% elseif not grc_readable.isms or not grc_readable.suppliers %}<br><b>{{ not grc_readable.isms ? __('You have no access to the GRC Manager information security risks: they are not included.', 'erm') : __('You have no access to the GRC Manager supplier risks: they are not included.', 'erm') }}</b>{% endif %}</div>
    </div>
 
    <div class="card mb-3">
@@ -28,7 +28,7 @@
          <tbody>
          {% set totals = {} %}
          {% for key, src in sources %}
-            {% if key == 'erm' or grc %}
+            {% if key == 'erm' or grc_readable[key] %}
             <tr>
                <td><b>{{ src.label }}</b>
                   {% if key != 'erm' and grc_urls[key] %}<a href="{{ grc_urls[key] }}" class="ms-2 small">{{ __('Open register', 'erm') }}</a>{% endif %}</td>

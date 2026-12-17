@@ -260,6 +260,9 @@ class Report extends CommonGLPI
             }
             $out .= '<td ' . $th . '>' . $e(__('Total', 'erm')) . '</td></tr>';
             foreach ($int['sources'] as $key => $src) {
+                if ($key !== 'erm' && empty($int['grc_readable'][$key])) {
+                    continue;
+                }
                 $out .= '<tr><td>' . $e($src['label']) . '</td>';
                 foreach (array_reverse(Scale::LEVELS) as $lvl) {
                     $out .= '<td>' . $e($int['counts'][$key][$lvl]) . '</td>';
@@ -267,6 +270,13 @@ class Report extends CommonGLPI
                 $out .= '<td><b>' . $e($int['counts'][$key]['total']) . '</b></td></tr>';
             }
             $out .= '</table>';
+            $notes = ['isms' => __('You have no access to the GRC Manager information security risks: they are not included.', 'erm'),
+                      'suppliers' => __('You have no access to the GRC Manager supplier risks: they are not included.', 'erm')];
+            foreach ($notes as $key => $note) {
+                if (empty($int['grc_readable'][$key])) {
+                    $out .= '<p><i>' . $e($note) . '</i></p>';
+                }
+            }
             if ($int['incoherent']) {
                 $out .= '<p><b>' . $e(__('Corporate risks assessed below their linked risks', 'erm')) . '</b>';
                 foreach ($int['incoherent'] as $i) {

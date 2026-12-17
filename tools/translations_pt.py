@@ -583,6 +583,8 @@ PT = {
  'No pending reports.': 'Nenhum relato pendente.',
  'Corporate risks together with the information security and supplier risks, consolidated by residual level. Both registers keep their own methodology; this view gives the Board and the CRO a single picture.': 'Riscos corporativos junto com os riscos de segurança da informação e de fornecedores, consolidados por nível residual. Cada registro mantém sua própria metodologia; esta visão dá à alta administração e ao CRO um quadro único.',
  'You have no access to GRC Manager: only corporate risks are shown.': 'Você não tem acesso ao GRC Manager: apenas os riscos corporativos são exibidos.',
+ 'You have no access to the GRC Manager information security risks: they are not included.': 'Você não tem acesso aos riscos de segurança da informação do GRC Manager: eles não são incluídos.',
+ 'You have no access to the GRC Manager supplier risks: they are not included.': 'Você não tem acesso aos riscos de fornecedores do GRC Manager: eles não são incluídos.',
  'GRC Manager is not active: only corporate risks are shown.': 'O GRC Manager não está ativo: apenas os riscos corporativos são exibidos.',
  'Risks by source and level': 'Riscos por origem e nível',
  'Open register': 'Abrir registro',

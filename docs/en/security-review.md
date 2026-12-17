@@ -48,7 +48,7 @@ real GLPI 12.0.2 instance with users of different profiles.
 
 | # | Finding | Fix |
 |---|---|---|
-| 1 | The codes and test results of GRC Manager controls were displayed (and sent by e-mail) without requiring the GRC Manager right. | The GRC Manager read right and the visibility of each control are required; e-mails carry only a count. |
+| 1 | The codes and test results of GRC Manager controls were displayed (and sent by e-mail) without requiring the GRC Manager right. | The right GRC Manager itself requires for controls and the visibility of each control are required (since 2.6.1 ERM asks GRC Manager for every section instead of checking one right); e-mails carry only a count. |
 | 2 | The new AI assessment form showed the names of systems from other entities. | It is shown only if the user can see the system. |
 | 3 | Uninstalling left notes, history and profiles behind, and the documentation said it deleted everything. | Notes, history, documents and preferences of all items are deleted; the role profiles are deliberately kept, are documented and recover their rights on reinstalling. |
 | 4 | A migration used hand-written SQL. | It uses GLPI's query builder. |

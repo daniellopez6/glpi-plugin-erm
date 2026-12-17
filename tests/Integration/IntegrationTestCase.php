@@ -33,6 +33,7 @@ abstract class IntegrationTestCase extends TestCase
         global $DB;
         $DB->beginTransaction();
         $_SESSION = [];
+        \GlpiPlugin\Erm\Consolidated::resetCache();
     }
 
     protected function tearDown(): void
@@ -40,6 +41,7 @@ abstract class IntegrationTestCase extends TestCase
         global $DB;
         $DB->rollBack();
         $_SESSION = [];
+        \GlpiPlugin\Erm\Consolidated::resetCache();
     }
 
     /** Profile id of an ERM role profile (manager, owner, treatment, committee, audit, ai). */
