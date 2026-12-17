@@ -25,6 +25,9 @@ use Glpi\Api\HL\RouteVersion;
 use Glpi\Http\JSONResponse;
 use Glpi\Http\Request;
 use Glpi\Http\Response;
+use GlpiPlugin\Erm\Action;
+use GlpiPlugin\Erm\Action_Item;
+use GlpiPlugin\Erm\ActionExecution;
 use GlpiPlugin\Erm\Dashboard;
 use GlpiPlugin\Erm\Indicator;
 use GlpiPlugin\Erm\IndicatorValue;
@@ -57,6 +60,8 @@ final class ReadController extends AbstractController
             'ERMCategory' => Schemas::category(),
             'ERMReview' => Schemas::review(),
             'ERMIndicatorValue' => Schemas::indicatorValue(),
+            'ERMActionExecution' => Schemas::actionExecution(),
+            'ERMActionItem' => Schemas::actionItem(),
         ];
     }
 
@@ -81,7 +86,7 @@ final class ReadController extends AbstractController
     #[Doc\SearchRoute(schema_name: 'ERMAction')]
     public function searchActions(Request $request): Response
     {
-        return $this->search('ERMAction', $request);
+        return $this->withExecution($this->search('ERMAction', $request));
     }
 
     #[Route(path: '/Action/{id}', methods: ['GET'])]
@@ -89,7 +94,51 @@ final class ReadController extends AbstractController
     #[Doc\GetRoute(schema_name: 'ERMAction')]
     public function getAction(Request $request): Response
     {
-        return $this->getOne('ERMAction', $request);
+        return $this->withExecution($this->getOne('ERMAction', $request));
+    }
+
+    #[Route(path: '/Action/{id}/Item', methods: ['GET'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'List the work (tickets and project tasks) associated to an action. Only the work the user can see is listed, the rest is counted in hiddenCount. Each item has the shape of the schema ERMActionItem',
+        responses: [new Doc\Response(new Doc\Schema(type: Doc\Schema::TYPE_OBJECT, properties: [
+            'items' => new Doc\Schema(type: Doc\Schema::TYPE_ARRAY, items: new Doc\Schema(
+                type: Doc\Schema::TYPE_OBJECT,
+                properties: [
+                    'id' => new Doc\Schema(type: Doc\Schema::TYPE_INTEGER),
+                    'itemtype' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
+                    'items_id' => new Doc\Schema(type: Doc\Schema::TYPE_INTEGER),
+                    'state' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
+                    'dueDate' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE),
+                    'closedOn' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE),
+                    'comment' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
+                ]
+            )),
+            'hiddenCount' => new Doc\Schema(type: Doc\Schema::TYPE_INTEGER),
+        ]))]
+    )]
+    public function listActionItems(Request $request): Response
+    {
+        if (!Action::canView()) {
+            return self::getAccessDeniedErrorResponse();
+        }
+        $id = (int) $request->getAttribute('id');
+        $action = new Action();
+        if ($id <= 0 || !$action->getFromDB($id) || !$this->canReadRisk((int) $action->fields['plugin_erm_risks_id']) || !$action->can($id, READ)) {
+            return self::getNotFoundErrorResponse();
+        }
+        // Type, id and state of work the user cannot see are not told either: they are only counted
+        $links = Action_Item::linksForDisplay($id);
+        $keys = array_flip(['id', 'itemtype', 'items_id', 'state', 'dueDate', 'closedOn', 'comment']);
+        // Dates as the documentation says (a ticket's due date and closing time carry a time of day)
+        $day = static fn(?string $date): ?string => $date === null ? null : substr($date, 0, 10);
+        return new JSONResponse([
+            'items' => array_map(static fn(array $item): array => array_intersect_key(
+                array_replace($item, ['dueDate' => $day($item['dueDate']), 'closedOn' => $day($item['closedOn'])]),
+                $keys
+            ), $links['items']),
+            'hiddenCount' => $links['hiddenCount'],
+        ]);
     }
 
     #[Route(path: '/Indicator', methods: ['GET'])]
@@ -228,6 +277,46 @@ final class ReadController extends AbstractController
             $request->getAttributes(),
             $request->getParameters()
         );
+    }
+
+    /**
+     * Adds the execution of each action of a page, computed in one batch for all of them (and not at all for an
+     * empty page). Anything that is not a successful read is returned as it came.
+     */
+    private function withExecution(Response $response): Response
+    {
+        if (!in_array($response->getStatusCode(), [200, 206], true)) {
+            return $response;
+        }
+        $data = json_decode((string) $response->getBody(), true);
+        if (!is_array($data) || $data === []) {
+            return $response;
+        }
+        $isList = array_is_list($data);
+        $rows = $isList ? $data : [$data];
+        $ids = [];
+        foreach ($rows as $row) {
+            if (is_array($row) && isset($row['id'])) {
+                $ids[] = (int) $row['id'];
+            }
+        }
+        if ($ids === []) {
+            return $response;
+        }
+        $executions = ActionExecution::forActions($ids, ActionExecution::now());
+        foreach ($rows as $i => $row) {
+            if (is_array($row) && isset($row['id'])) {
+                $rows[$i]['execution'] = $executions[(int) $row['id']] ?? null;
+            }
+        }
+        // Same status and headers (Content-Range included); only the body is rebuilt
+        $headers = [];
+        foreach ($response->getHeaders() as $name => $values) {
+            if (!in_array(strtolower((string) $name), ['content-type', 'content-length'], true)) {
+                $headers[$name] = $values;
+            }
+        }
+        return new JSONResponse($isList ? $rows : $rows[0], $response->getStatusCode(), $headers);
     }
 
     private function canReadRisk(int $id): bool

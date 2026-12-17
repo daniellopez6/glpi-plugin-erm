@@ -593,14 +593,15 @@ final class ActionWorkScreenTest extends IntegrationTestCase
     public function testReportLineSentence(): void
     {
         $line = fn(array $x) => \GlpiPlugin\Erm\Report::executionLine($x);
+        $sentence = __('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm');
+        $one = sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 1, 'erm'), 1);
+        $none = sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 0, 'erm'), 0);
         $this->assertSame(
-            sprintf(__('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'), '100%', '-', 0, 0,
-                sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 1, 'erm'), 1)),
+            sprintf($sentence, '100%', '-', 0, 0, $one),
             $line(['total' => 1, 'withEvidence' => 1, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 1])
         );
         $this->assertSame(
-            sprintf(__('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'), '-', '-', 0, 0,
-                sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', 0, 'erm'), 0)),
+            sprintf($sentence, '-', '-', 0, 0, $none),
             $line(['total' => 0, 'withEvidence' => 0, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 0])
         );
         $this->assertStringContainsString('75%', $line(['total' => 4, 'withEvidence' => 3, 'onTime' => 1, 'onTimeBase' => 2, 'discrepancies' => 2]));

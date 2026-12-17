@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-17 06:12+0000\n"
+"POT-Creation-Date: 2026-12-17 06:35+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -215,7 +215,7 @@ msgstr ""
 msgid "You are not allowed to change the work associated to this action."
 msgstr ""
 
-#: src/Action_Item.php:178 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
+#: src/Action_Item.php:178 src/Api/WriteController.php:252 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
 msgid "Select an item to link."
 msgstr ""
 
@@ -589,7 +589,7 @@ msgstr ""
 msgid "Invalid value in \"%s\"."
 msgstr ""
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/WriteController.php:235
 msgid "Unknown field: %s"
 msgstr ""
 
@@ -609,7 +609,7 @@ msgstr ""
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/WriteController.php:376
+#: src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/WriteController.php:482
 msgid "You do not have the right to make this change."
 msgstr ""
 
@@ -625,15 +625,15 @@ msgstr ""
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
-#: src/Api/WriteController.php:324
+#: src/Api/WriteController.php:430
 msgid "The item does not exist or you cannot see it."
 msgstr ""
 
-#: src/Api/WriteController.php:343 src/Api/WriteController.php:351
+#: src/Api/WriteController.php:449 src/Api/WriteController.php:457
 msgid "You are not allowed to change the field \"%s\"."
 msgstr ""
 
-#: src/Api/WriteController.php:358 src/Risk.php:273
+#: src/Api/WriteController.php:464 src/Risk.php:273
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr ""
 
@@ -1753,11 +1753,11 @@ msgstr ""
 msgid "Corporate risk report - %s"
 msgstr ""
 
-#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:597 tests/Integration/ActionWorkScreenTest.php:602
+#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:596
 msgid "%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s."
 msgstr ""
 
-#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:598 tests/Integration/ActionWorkScreenTest.php:603
+#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:597 tests/Integration/ActionWorkScreenTest.php:598
 msgid "%d discrepancy between declared and actual work"
 msgid_plural "%d discrepancies between declared and actual work"
 msgstr[0] ""
