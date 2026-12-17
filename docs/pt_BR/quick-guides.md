@@ -1,6 +1,6 @@
 # Guias rápidos por papel - ERM
 
-Versão do plugin: 2.6.x · GLPI 12
+Versão do plugin: 2.7.x · GLPI 12
 
 Uma página por papel: o que fazer, onde e com que frequência. O mesmo conteúdo está dentro da ferramenta em
 **Riscos corporativos (ERM) > Ajuda e glossário** (ou **Guia do meu papel** em "Meu espaço ERM"). O detalhe de cada tela está no
@@ -63,6 +63,9 @@ anterior ao que a regra dá, é porque algo a antecipou; o histórico do risco d
 - Atualizar o status e o andamento de cada ação; anexar a evidência como documento.
 - Registrar o valor de cada indicador na sua data.
 - Avisar o proprietário do risco se uma ação não será cumprida a tempo (e mudar a data com o acordo dele).
+- Vincular a cada ação os **tickets ou tarefas de projeto** que a executam (aba **Trabalho associado**) ou criar o ticket
+  a partir da ação. O status de execução é calculado sozinho; se disser "Atrasada" ou mostrar uma divergência,
+  atualizar a ação ou o trabalho.
 
 ## Gestor de riscos (CRO)
 
@@ -74,6 +77,8 @@ anterior ao que a regra dá, é porque algo a antecipou; o histórico do risco d
 - O cartão **Primeiros passos** do painel indica o que falta para que o processo funcione por completo.
 - Controlar mensalmente o cartão **Revisões em dia** (riscos com revisão vigente e revisões feitas no prazo) e
   a sugestão "data de revisão além da política".
+- Revisar o cartão **Execução verificada** (ações com evidência, concluídas no prazo e divergências entre o declarado e
+  o trabalho real) e abrir o detalhe de cada número.
 
 ### Guia de uma página: configurar a política de revisão em cinco minutos
 
@@ -109,6 +114,8 @@ política de revisão** de **Primeiros passos**.
 - Verificar: aceitações vigentes e não tomadas pelo proprietário, ações atrasadas, riscos sem revisão no ano,
   evidências das ações encerradas, aprovações de IA por terceiros.
 - Evidência para baixar: metodologia em PDF (com a data de geração) e relatórios trimestrais.
+- Confrontar o status declarado das ações com o trabalho associado (execução verificada e divergências); o
+  encerramento de um ticket prova que o trabalho terminou, não a sua qualidade.
 
 ## Responsável por IA
 

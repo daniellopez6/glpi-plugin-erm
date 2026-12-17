@@ -1,6 +1,6 @@
 # Guía de administración - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.6.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalación
 
@@ -55,6 +55,34 @@ los agentes que escriben por la API no deben recibir el permiso de aceptar.
 
 Sin ningún permiso, el usuario no ve el menú, el tablero, el registro ni la pestaña "Riesgos corporativos" en
 otros objetos.
+
+### Trabajo asociado a las acciones (2.7.0)
+
+Las acciones se pueden vincular con tickets y tareas de proyecto de GLPI (no con proyectos enteros). Los vínculos
+tienen su propia tabla (`glpi_plugin_erm_actions_items`); no se usa la tabla de tickets de GLPI y no se toca el núcleo.
+
+- **Para vincular o quitar**: el derecho de actualizar de "Tratamiento y seguimiento", poder actualizar la acción (lo que
+  exige ver el riesgo) y poder **ver** el ticket o la tarea. Se acepta trabajo de **otra entidad** si la persona lo ve.
+  Para quitar un vínculo cuyo trabajo ya no existe o está en la papelera no hace falta verlo. Con derechos limitados
+  ("solo míos") el selector de tareas ofrece solo las que el usuario puede ver por sus derechos sobre proyectos.
+- **Quién ve qué**: el estado calculado y los contadores los ve cualquiera que vea la acción, aunque no tenga derechos
+  sobre los tickets o proyectos; el tipo, título, estado y vencimiento de cada vínculo solo con permiso sobre ese
+  trabajo. Los tableros, el informe y la API de alto nivel cuentan con todos los datos reales (la acción se ve igual
+  para todos); no muestran títulos ni ids del trabajo que el usuario no ve.
+- **Crear un ticket desde la acción** necesita el derecho de crear tickets y acceso a la entidad (la comprobación es la
+  de GLPI). El asignado (responsable de la acción) se omite, con un aviso, si quien crea no tiene el derecho de asignar o
+  el usuario no se puede asignar en esa entidad. Qué conviene saber: GLPI **no exige los campos obligatorios de las
+  plantillas de ticket** cuando el ticket se crea por código desde la acción (se observó con una categoría obligatoria);
+  revise el ticket creado. Y las **reglas de negocio de tickets** (RuleTicket) pueden mover el ticket a otra entidad
+  después de las verificaciones de ERM.
+- **Purga**: al purgar un ticket o una tarea de proyecto se borra el vínculo y la acción deja la línea de historial
+  "Ticket #id" (sin título). Al purgar una acción o un riesgo se borran sus vínculos. Al desinstalar el plugin, la tabla
+  se elimina con el resto.
+- **API vieja de GLPI**: expone `itemtype` e `items_id` de los vínculos de las acciones visibles, incluso de trabajo que
+  el usuario no puede ver (decisión aceptada; no hay títulos). La API de alto nivel de ERM sí oculta esos datos.
+  Si es un problema, no habilite la API vieja para esos usuarios.
+- **El estado calculado es informativo**: no cambia el estado declarado ni los avisos de acción vencida. No hay avisos
+  por correo nuevos.
 
 ### Perfiles listos para asignar
 

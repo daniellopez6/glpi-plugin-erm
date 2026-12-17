@@ -2,7 +2,7 @@
 
 Autorrevisión de 2.0.2 (22/11/2026) y revisión externa de 2.3.2 hecha por el equipo del catálogo de GLPI
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), con sus correcciones en 2.4.0. Última
-actualización: 16/12/2026 (API de alto nivel, 2.6.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
+actualización: 17/12/2026 (trabajo asociado a las acciones, 2.7.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
 
 ## Método
 
@@ -100,6 +100,26 @@ verificó:
   sus mensajes; ahora solo aparecen las que la entidad puede usar.
 - Recomendación que queda: no dar a las cuentas de servicio o de IA el derecho "Aceptar riesgos", y saber que el perfil
   Comité de riesgos puede activar la opción.
+
+## Trabajo asociado a las acciones (2.7.0)
+
+Cada acción puede vincularse con tickets y tareas de proyecto (tabla propia `glpi_plugin_erm_actions_items`). Qué se
+verificó:
+
+- **Vincular, quitar y crear tickets** exigen el derecho de actualizar tratamiento, poder actualizar la acción (que exige
+  ver el riesgo) y, para vincular, ver el trabajo. Los destinos inexistentes, ocultos o plantillas dan la misma respuesta
+  (`invalid_target`), sin revelar si existen. Crear un ticket usa la comprobación de GLPI (derecho de crear y entidad)
+  y es todo o nada.
+- **Qué ve quien no ve el trabajo**: el estado de ejecución calculado y los contadores (decisión del responsable: se
+  calculan con todos los datos reales, de lo contrario la misma acción tendría estados distintos según quién mira). Nunca
+  títulos ni ids del trabajo en pantalla, historial, tablero, informe ni en la API de alto nivel.
+- **Excepción aceptada**: la API REST vieja de GLPI expone `itemtype` e `items_id` de los vínculos de las acciones que el
+  usuario ve, aunque no vea ese trabajo (no expone títulos). Quien deba evitarlo no debe habilitar la API vieja para esos
+  perfiles.
+- El estado calculado es solo informativo: no escribe nada, no deja historial y no cambia los avisos de acción vencida.
+- Los tableros y la API cuentan solo las acciones de los riesgos que el usuario ve.
+- GLPI no exige los campos obligatorios de las plantillas de ticket al crear un ticket por código, y sus reglas de
+  negocio pueden mover el ticket de entidad; se documenta en la guía de administración.
 
 ## Controles automáticos
 

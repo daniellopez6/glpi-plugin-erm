@@ -1,6 +1,6 @@
 # User manual - ERM (Enterprise Risk Management)
 
-Plugin version: 2.6.x · GLPI 12
+Plugin version: 2.7.x · GLPI 12
 
 This manual explains how to use the corporate risk register day to day. Installation and permissions are covered in the
 [administration guide](admin-guide.md).
@@ -141,6 +141,83 @@ responsible, status, due date, entity or risk level; export to Excel/PDF; saved 
 action plans" opens the overdue actions.
 
 ![Action plans](../screenshots/action-plans.png)
+
+### 5.1 Associated work and verified execution
+
+An action can say **what work carries it out**. In the action's **Associated work** tab you link GLPI **tickets** and
+**project tasks** (tasks, not whole projects). That way the status you declare is checked against what really happened
+in those tickets and tasks. On the ticket or project task, the **ERM actions** tab lists the actions that use it (only
+those of risks you can see).
+
+- **Linking**: there is a ticket picker and a project task picker, with an optional comment. They offer only what you
+  can see, including work of another entity. Task templates cannot be linked and the same work cannot be linked twice
+  to one action. You need to be able to update the action.
+- **Unlinking** does not delete the ticket or the task.
+- **Create ticket**: the button opens a window with the title (the action's name) and the description (the action's,
+  the risk and a link) to edit. The ticket is created with you as requester, the action's owner as assignee, in the
+  action's entity and **without a due date** (the SLA defines it). If the owner cannot be assigned, the ticket is
+  created without an assignee and you get a warning. The ticket and the link are created together or not at all.
+  GLPI's ticket business rules run afterwards and may, for example, move the ticket to another entity. The button
+  appears if you can create tickets and edit the action.
+
+**Status of each link** (always read from GLPI, never stored):
+
+| Status | Ticket | Project task |
+|---|---|---|
+| Not started | New or pending approval | No progress and no actual start date |
+| In progress | Assigned, planned or waiting | Progress above 0 or an actual start date |
+| Closed | Solved or closed | Progress 100% or a project state flagged "finished" |
+| In the trash | In the trash | In the trash |
+| Deleted from GLPI | No longer exists | No longer exists |
+
+The closing date is the ticket's solve date (or, if missing, its close date) and the task's actual end date. A waiting
+ticket counts as in progress and pending, with the due date stored in the ticket.
+
+**Execution status.** From the links, ERM computes a status and shows it next to the declared one. The first rule that
+applies wins (links in the trash or deleted count neither as pending work nor as evidence):
+
+| Status | When |
+|---|---|
+| No evidence | There are no valid links |
+| Done | All valid work is closed |
+| Delayed | There is pending work and the action's due date passed, or a pending item's own due date passed |
+| In progress | Some work is started or closed, and none of the above applies |
+| Planned | Work is linked, nothing started and nothing overdue |
+
+**The computed status is informational only: it never changes the action's declared status**, leaves no history and does
+not enter the treatment effectiveness. It is computed for any declared status, "Cancelled" included (those actions do
+not count in the indicators or the discrepancies). If a ticket is reopened, the action stops being "Done" on its own.
+
+**Warnings.** Next to the status, those that apply are shown, in this order:
+
+| Warning | When |
+|---|---|
+| Declared done, but linked work is still open | Declared "Done" and valid work is not closed |
+| All linked work is closed, but the action is not marked done | Computed "Done" and declared "Planned" or "In progress" |
+| Overdue and without linked work | The action is not done or cancelled, is overdue and has no work |
+| Some linked work was deleted or is in the trash | Any link in the trash or deleted (informational) |
+| Some work was closed without a recorded date | Computed "Done" and some closing has no date |
+
+The first three are **discrepancies** between what is declared and what is real.
+
+**On time.** For actions computed "Done", the latest closing date of the work is compared with the action's due date:
+"On time" or "Late". There is no result if the action has no due date or a closing has no date. It is independent of
+the completion date that was declared.
+
+Worth keeping in mind:
+
+- **Closing proves that the work finished, not its quality.** GLPI has no "cancelled" status: a ticket closed as "not
+  applicable" counts as closed.
+- **The overdue action reminder does not change**: it keeps going out (daily summary, dashboard) while the declared
+  status is not "Done" or "Cancelled", even if all the work is closed. It is what prompts you to update the action.
+- **Who sees what**: the computed status and the counters are calculated with all the real data and anyone who can see
+  the action sees them. The type, title, status and due date of each link are shown only if you can see that ticket or
+  task; for the rest only the number appears ("N associated items you cannot see").
+- **History**: the action records "Associated work: Ticket #123 linked", "unlinked", "created from the action" or
+  "deleted from GLPI", with the type and number, never the title. If a ticket or task is purged in GLPI, the link is
+  removed automatically and that history line remains.
+- Execution is also shown in the **Execution** column of the treatment plan and of the action list, in the plan summary
+  (number of discrepancies) and in **My ERM workspace**.
 
 ## 6. Key risk indicators (KRI)
 
@@ -427,6 +504,7 @@ A personal screen with what you have to do:
 
 - **My pending actions**, ordered by due date (overdue ones in red, those due within the next 30 days in orange). You
   can change the status without opening the risk.
+- On each action, next to the status, the **execution** computed from the linked work (see 5.1).
 - **KRIs I measure**: last value, **next measurement** according to the frequency and a field to record the value on
   the spot.
 - **Risks I own** (as owner or through your area), with their level, position against appetite and next review.
@@ -453,6 +531,11 @@ A personal screen with what you have to do:
   it, or are above the target without a plan ("See risks to act on" opens the list).
 - **Reviews up to date**: how many active risks have a current next review and how many reviews of the last 12 months
   were done on time (see 9.5).
+- **Verified execution**: over the non-cancelled actions of the active risks you can see, how many have **evidence**
+  (linked work), how many of the completed ones were closed **on time** ("On time (a of b)") and how many are
+  **discrepancies** between what is declared and what is real. Each number is clickable and opens the list of risks with
+  actions without evidence, with work finished late or with discrepancies. The same figures appear in one line of the
+  Board report.
 - **Risks by entity**: if your profile sees several companies, a table compares their indicators; the name of each
   entity leads to the register filtered by it. To work on a single company, choose it in GLPI's entity selector.
 

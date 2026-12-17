@@ -162,7 +162,7 @@ la búsqueda de GLPI 12 ofrece un punto para precargar la página entera; si exi
   una línea "N elementos asociados que no podés ver". El **estado de ejecución se calcula con todos los datos reales**
   y se muestra entero. Motivo: calcular solo con lo visible daría estados distintos para la misma acción según quién
   mire (una acción "realizada" para uno y "planificada" para otro) y rompería la comparación entre pantalla, tablero,
-  API y pieza 3. Lo que se filtra es poco: un estado agregado y contadores, nunca ids, títulos ni contenido. Es el mismo
+  API y pieza 3. Lo que se filtra es poco: un estado agregado y contadores, nunca ids, títulos ni contenido del trabajo en pantalla, historial, tablero, informe ni API de alto nivel (aclaración: la API REST vieja de GLPI sí expone `itemtype` e `items_id` de los vínculos de las acciones visibles; decisión aceptada, ver la guía de administración). Es el mismo
   criterio que el aviso de controles fallados, que va como cantidad sin códigos (`src/Notifier.php:194`). Pregunta 1.
 - **Historial:** etiqueta "Ticket #123" / "Tarea de proyecto #45", no el título (como `Risk_Item::label`,
   `src/Risk_Item.php:137`), para que el historial de la acción no muestre títulos a quien no ve el trabajo.

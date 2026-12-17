@@ -4,7 +4,7 @@ Este documento descreve como as mudanças do plugin são controladas: como são 
 de publicá-las, como são publicadas e o que deve fazer quem administra a instalação ao atualizar. Descreve o que se
 faz hoje; se o processo mudar, este documento é atualizado na mesma mudança.
 
-Versão do plugin: 2.6.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
+Versão do plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
 
 ## 1. Escopo e responsabilidades
 
@@ -88,6 +88,7 @@ do plugin (`beta` ou estável) consta no `plugin.xml` e no `README.md`.
 
 | Versão | O que revisar |
 |---|---|
+| 2.7.0 | Tabela nova `glpi_plugin_erm_actions_items` (vínculos entre ações e tickets ou tarefas de projeto); criada sozinha ao atualizar, sem migrar dados. Status de execução calculado (informativo), cartão "Execução verificada", `execution` e três rotas novas na API de alto nível. |
 | 2.6.1 | Os dados do GRC Manager no mapa integrado, no relatório para a alta administração e nos controles de cada risco seguem os direitos que o próprio GRC Manager exige para cada seção (riscos, riscos de fornecedores, controles). Sem mudança de esquema. |
 | 2.6.0 | Tabela nova `glpi_plugin_erm_settings`. Aceitar, revogar ou prorrogar a aceitação de um risco por qualquer API do GLPI fica bloqueado, a menos que se habilite a opção "Permitir aceitar riscos pela API" (desligada de fábrica). O intervalo de `event_review_days` é validado. |
 | 2.5.0 | Política de revisão: as datas de revisão são calculadas também sem uma política salva. |

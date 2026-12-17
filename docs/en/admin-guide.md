@@ -1,6 +1,6 @@
 # Administration guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.6.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.7.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Installation
 
@@ -56,6 +56,32 @@ and agents that write through the API must not be given the right to accept.
 
 Without any right, the user does not see the menu, the dashboard, the register or the "Corporate risks" tab on other
 objects.
+
+### Work associated to actions (2.7.0)
+
+Actions can be linked to GLPI tickets and project tasks (not whole projects). The links have their own table
+(`glpi_plugin_erm_actions_items`); GLPI's ticket table is not used and the core is not touched.
+
+- **To link or unlink**: the update right of "Treatment and follow-up", being able to update the action (which requires
+  seeing the risk) and being able to **see** the ticket or task. Work of **another entity** is accepted if the person
+  sees it. Unlinking a link whose work no longer exists or is in the trash does not require seeing it. With limited
+  rights ("own only") the task picker offers only the tasks the user can see through project rights.
+- **Who sees what**: the computed status and the counters are visible to anyone who sees the action, even without
+  rights on tickets or projects; the type, title, status and due date of each link only with permission on that work.
+  The dashboard, the report and the high-level API count with all the real data (the action looks the same to
+  everybody); they do not show titles or ids of work the user cannot see.
+- **Creating a ticket from the action** needs the right to create tickets and access to the entity (GLPI's own check).
+  The assignee (the action's owner) is dropped, with a warning, if the creator lacks the assign right or the user cannot
+  be assigned in that entity. Worth knowing: GLPI does **not enforce the mandatory fields of ticket templates** when the
+  ticket is created by code from the action (observed with a mandatory category); review the created ticket. And the
+  **ticket business rules** (RuleTicket) can move the ticket to another entity after ERM's checks.
+- **Purge**: purging a ticket or a project task deletes the link, and the action keeps the history line "Ticket #id"
+  (no title). Purging an action or a risk deletes its links. Uninstalling the plugin drops the table with the rest.
+- **GLPI's legacy API**: it exposes `itemtype` and `items_id` of the links of visible actions, including work the user
+  cannot see (accepted ruling; no titles). ERM's high-level API does hide that data. If this is a problem, do not
+  enable the legacy API for those users.
+- **The computed status is informational**: it does not change the declared status or the overdue action reminders.
+  There are no new e-mail notifications.
 
 ### Ready-to-assign profiles
 

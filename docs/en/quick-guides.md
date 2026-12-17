@@ -1,6 +1,6 @@
 # Quick guides by role - ERM
 
-Plugin version: 2.6.x · GLPI 12
+Plugin version: 2.7.x · GLPI 12
 
 One page per role: what to do, where and how often. The same content is inside the tool in
 **Corporate risks (ERM) > Help and glossary** (or **Guide for my role** in "My ERM workspace"). The detail of each
@@ -64,6 +64,9 @@ the rule gives, something brought it forward; the risk's history says what and w
 - Update the status and progress of each action; upload the evidence as a document.
 - Record the value of each indicator on its date.
 - Tell the risk owner if an action will not be completed on time (and change the date with their agreement).
+- Link to each action the **tickets or project tasks** that carry it out (**Associated work** tab) or create the ticket
+  from the action. The execution status is computed on its own; if it says "Delayed" or shows a discrepancy, update the
+  action or the work.
 
 ## Risk manager (CRO)
 
@@ -75,6 +78,8 @@ the rule gives, something brought it forward; the risk's history says what and w
 - The **Getting started** card on the dashboard shows what is missing for the process to work completely.
 - Monitor the **Reviews up to date** card monthly (risks with a current review and reviews done on time) and the
   "review date beyond the policy" suggestion.
+- Review the **Verified execution** card (actions with evidence, done on time, and discrepancies between what is declared
+  and the real work) and open the detail of each number.
 
 ### One-page guide: configuring the review policy in five minutes
 
@@ -110,6 +115,8 @@ leads there.
 - Verify: current acceptances not made by the owner, overdue actions, risks not reviewed in the year, evidence of
   closed actions, AI approvals by third parties.
 - Downloadable evidence: methodology PDF (with the generation date) and quarterly reports.
+- Contrast the declared status of actions with the associated work (verified execution and discrepancies); closing a
+  ticket proves that the work finished, not its quality.
 
 ## AI officer
 
