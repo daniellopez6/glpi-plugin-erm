@@ -371,7 +371,7 @@ exists or is in the trash). Both writes accept `dry_run`.
 
 **There is no route to create tickets.** Create the ticket with GLPI's API and link it afterwards with
 `POST /ERM/Action/{id}/Item` (creating it from the action on screen has its own checks). The links as seen by GLPI's
-legacy API behave as explained in the administration guide: they expose `itemtype` and `items_id` of visible actions.
+legacy API follow the same rule: work the user cannot see is returned without `itemtype`, `items_id` or comment.
 
 ### KRI (`/Indicator`, read only)
 

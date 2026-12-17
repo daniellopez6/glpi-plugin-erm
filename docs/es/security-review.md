@@ -112,10 +112,10 @@ verificó:
   y es todo o nada.
 - **Qué ve quien no ve el trabajo**: el estado de ejecución calculado y los contadores (decisión del responsable: se
   calculan con todos los datos reales, de lo contrario la misma acción tendría estados distintos según quién mira). Nunca
-  títulos ni ids del trabajo en pantalla, historial, tablero, informe ni en la API de alto nivel.
-- **Limitación conocida, pendiente de decisión**: la API REST vieja de GLPI expone `itemtype` e `items_id` de los vínculos de las acciones que el
-  usuario ve, aunque no vea ese trabajo (no expone títulos). Hasta que se decida, quien deba evitarlo debe mantener
-  apagada la API vieja.
+  títulos del trabajo (ni en pantalla, historial, tablero, informe, API de alto nivel ni en la API REST vieja de GLPI). Los ids
+  figuran solo en la línea del historial `<Tipo> #id` y para trabajo eliminado de GLPI (ya no hay nada que proteger). La
+  API REST vieja de GLPI tampoco devuelve `itemtype`, `items_id` ni el comentario de los vínculos con trabajo que el
+  usuario no puede ver.
 - El estado calculado es solo informativo: no escribe nada, no deja historial y no cambia los avisos de acción vencida.
 - Los tableros y la API cuentan solo las acciones de los riesgos que el usuario ve.
 - GLPI no exige los campos obligatorios de las plantillas de ticket al crear un ticket por código, y sus reglas de

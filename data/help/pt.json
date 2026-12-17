@@ -29,6 +29,10 @@
     {
      "text": "Mantenha a metodologia atualizada e divulgue-a",
      "link": "methodology"
+    },
+    {
+     "text": "Revisar o cartão Execução verificada (ações com evidência, feitas no prazo e discrepâncias entre o declarado e o trabalho real) e abrir o detalhe de cada número",
+     "link": "dashboard"
     }
    ],
    "when": "Semanal: painel e relatos recebidos. Trimestral: retrato e relatório. Anual: apetite a risco e metodologia."
@@ -77,6 +81,10 @@
     {
      "text": "Avise quando uma ação não for concluída no prazo",
      "link": "actions"
+    },
+    {
+     "text": "Vincular a cada ação os chamados ou tarefas de projeto que a executam (aba Trabalho associado) ou criar o chamado a partir da ação; se o estado de execução disser \"Atrasada\" ou mostrar uma discrepância, atualizar a ação ou o trabalho",
+     "link": "actions"
     }
    ],
    "when": "Quando uma ação for atribuída a você e quando chegar um lembrete."
@@ -121,6 +129,10 @@
     {
      "text": "Baixe a metodologia e o relatório trimestral como evidência",
      "link": "methodology"
+    },
+    {
+     "text": "Comparar o estado declarado das ações com o trabalho associado (execução verificada e discrepâncias); o fechamento de um chamado prova que o trabalho terminou, não a sua qualidade",
+     "link": "dashboard"
     }
    ],
    "when": "Conforme o plano anual de auditoria."
@@ -267,6 +279,16 @@
    "term": "Mapa de calor",
    "definition": "Matriz de probabilidade por impacto que mostra onde os riscos se concentram.",
    "example": "Os riscos críticos ficam no canto superior direito."
+  },
+  {
+   "term": "Trabalho associado",
+   "definition": "Chamados ou tarefas de projeto vinculados a uma ação de tratamento: o trabalho que a executa. Aparece na aba Trabalho associado da ação.",
+   "example": "Um chamado de TI para aplicar o patch, vinculado à ação \"Atualizar o servidor\"."
+  },
+  {
+   "term": "Execução verificada",
+   "definition": "Estado de uma ação calculado a partir do trabalho associado (sem trabalho, concluída, atrasada, em andamento, planejada). Apenas informa: nunca altera o estado declarado da ação.",
+   "example": "Uma ação declarada \"Concluída\" cujo chamado continua aberto aparece com uma discrepância."
   }
  ],
  "faq": [

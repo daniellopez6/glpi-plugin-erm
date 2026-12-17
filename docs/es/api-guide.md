@@ -376,8 +376,8 @@ vincular dos veces lo mismo da `already_linked`. **`DELETE`** responde `200`; un
 esté en la papelera). Las dos escrituras aceptan `dry_run`.
 
 **No hay ruta para crear tickets.** Cree el ticket con la API de GLPI y vincúlelo después con `POST /ERM/Action/{id}/Item`
-(crearlo desde la acción en pantalla tiene sus propias comprobaciones). Los vínculos de la API vieja de GLPI se
-comportan según se explica en la guía de administración: exponen `itemtype` e `items_id` de las acciones visibles.
+(crearlo desde la acción en pantalla tiene sus propias comprobaciones). Los vínculos de la API vieja de GLPI siguen
+la misma regla: el trabajo que el usuario no puede ver se devuelve sin `itemtype`, `items_id` ni comentario.
 
 ### KRI (`/Indicator`, solo lectura)
 

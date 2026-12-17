@@ -77,9 +77,8 @@ Actions can be linked to GLPI tickets and project tasks (not whole projects). Th
   **ticket business rules** (RuleTicket) can move the ticket to another entity after ERM's checks.
 - **Purge**: purging a ticket or a project task deletes the link, and the action keeps the history line "Ticket #id"
   (no title). Purging an action or a risk deletes its links. Uninstalling the plugin drops the table with the rest.
-- **GLPI's legacy API**: it exposes `itemtype` and `items_id` of the links of visible actions, including work the user
-  cannot see (no titles). This is a known limitation, pending decision. ERM's high-level API does hide that data. If it
-  is a problem, keep the legacy API off (**Setup → General → API**, the **Legacy API** switch).
+- **GLPI's legacy API**: like ERM's high-level API, it does not return `itemtype`, `items_id` or the comment of the links
+  to work the user cannot see (and therefore no title either); the link itself is still listed.
 - **The computed status is informational**: it does not change the declared status or the overdue action reminders.
   There are no new e-mail notifications.
 

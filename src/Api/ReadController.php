@@ -109,8 +109,8 @@ final class ReadController extends AbstractController
                     'itemtype' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
                     'items_id' => new Doc\Schema(type: Doc\Schema::TYPE_INTEGER),
                     'state' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
-                    'dueDate' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE),
-                    'closedOn' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE),
+                    'dueDate' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE, extra_data: ['nullable' => true]),
+                    'closedOn' => new Doc\Schema(type: Doc\Schema::TYPE_STRING, format: Doc\Schema::FORMAT_STRING_DATE, extra_data: ['nullable' => true]),
                     'comment' => new Doc\Schema(type: Doc\Schema::TYPE_STRING),
                 ]
             )),

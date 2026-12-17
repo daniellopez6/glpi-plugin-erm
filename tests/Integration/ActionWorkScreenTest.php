@@ -100,6 +100,22 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $this->assertDoesNotMatchRegularExpression('/(#|id=|value="|items_id=)' . $hidden . '(?!\d)/', $html);
     }
 
+    public function testEveryLabelOfTheActionTabNamesAControl(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $_SESSION['glpiactiveprofile']['ticket'] = ALLSTANDARDRIGHT | \Ticket::READALL;
+        $this->linkRaw($a, \Ticket::class, $this->asAdmin(fn() => $this->newTicket()));
+        $action = new Action();
+        $action->getFromDB($a);
+        $html = $this->render(fn() => Action_Item::displayTabContentForItem($action));
+        $this->assertGreaterThan(4, preg_match_all('/<label[^>]*\sfor="([^"]+)"/', $html, $m), 'the forms are rendered');
+        foreach ($m[1] as $for) {
+            $this->assertMatchesRegularExpression('/\sid="' . preg_quote($for, '/') . '"/', $html, "label for=$for has a control");
+        }
+        // Every label of the forms has a "for"
+        $this->assertSame(0, preg_match_all('/<label class="form-label">/', $html));
+    }
+
     public function testReverseTabOnTicket(): void
     {
         ['mine' => $mine, 'other' => $other] = $this->limitedUser();

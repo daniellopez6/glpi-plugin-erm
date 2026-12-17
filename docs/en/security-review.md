@@ -109,10 +109,9 @@ Each action can be linked to tickets and project tasks (own table `glpi_plugin_e
   (create right and entity) and is all or nothing.
 - **What someone who cannot see the work gets**: the computed execution status and the counters (owner's decision: they
   are computed with all the real data, otherwise the same action would have different statuses depending on who looks).
-  Never titles or ids of the work on screen, history, dashboard, report or in the high-level API.
-- **Known limitation, pending decision**: GLPI's legacy REST API exposes `itemtype` and `items_id` of the links of the actions the user
-  sees, even if the user cannot see that work (it does not expose titles). Until it is decided, whoever must avoid this
-  should keep the legacy API off.
+  Never titles of the work (on screen, history, dashboard, report, high-level API or GLPI's legacy API). Ids appear only
+  in the history line `<Type> #id` and for work that was deleted from GLPI (nothing left to protect). GLPI's legacy REST
+  API also omits `itemtype`, `items_id` and the comment of links to work the user cannot see.
 - The computed status is informational only: it writes nothing, leaves no history and does not change the overdue
   action reminders.
 - The dashboard and the API count only the actions of risks the user sees.

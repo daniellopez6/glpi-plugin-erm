@@ -329,11 +329,15 @@ final class ApiActionItemTest extends ApiTestCase
             return $this->linkRaw($second, \Ticket::class, $this->newTicket());
         });
         $before = $this->footprint();
+        $bodies = [];
         foreach ([$foreign, $sibling, 987654] as $linkId) {
             $r = $this->call('DELETE', '/ERM/Action/' . $a . '/Item/' . $linkId);
             $this->assertStatus(404, $r);
             $this->assertSame(['not_found'], $this->codes($r));
+            $bodies[] = $r['body'];
         }
+        $this->assertSame($bodies[0], $bodies[1], 'foreign and sibling links answer alike');
+        $this->assertSame($bodies[0], $bodies[2], 'and like one that does not exist');
         // The action itself is not theirs
         $this->assertStatus(404, $this->call('DELETE', '/ERM/Action/' . $other . '/Item/' . $foreign));
         $this->assertSame($before, $this->footprint());
@@ -355,6 +359,30 @@ final class ApiActionItemTest extends ApiTestCase
 
         $this->loginAs($this->createUser('audit'));
         $this->assertStatus(403, $this->call('DELETE', '/ERM/Action/' . $a . '/Item/' . $link));
+        $this->assertSame(1, countElementsInTable(Action_Item::getTable(), ['id' => $link]));
+    }
+
+    public function testDryRunWithoutRightsIsForbiddenAndLeavesNoTrace(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $ticket = $this->asAdmin(fn(): int => $this->newTicket());
+        $link = $this->asAdmin(fn(): int => $this->linkRaw($a, \Ticket::class, $this->newTicket()));
+        $this->loginAs($this->createUser('audit'));
+        $before = $this->footprint();
+        $post = $this->call('POST', '/ERM/Action/' . $a . '/Item', ['itemtype' => 'Ticket', 'items_id' => $ticket], ['dry_run' => 'true']);
+        $this->assertStatus(403, $post);
+        $this->assertSame(['not_allowed'], $this->codes($post));
+        $this->assertStatus(403, $this->call('DELETE', '/ERM/Action/' . $a . '/Item/' . $link, [], ['dry_run' => 'true']));
+        $this->assertSame($before, $this->footprint());
+    }
+
+    public function testDeleteRefusesABodyField(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $link = $this->asAdmin(fn(): int => $this->linkRaw($a, \Ticket::class, $this->newTicket()));
+        $r = $this->call('DELETE', '/ERM/Action/' . $a . '/Item/' . $link, ['comment' => 'x']);
+        $this->assertStatus(422, $r);
+        $this->assertSame(['unknown_field'], $this->codes($r));
         $this->assertSame(1, countElementsInTable(Action_Item::getTable(), ['id' => $link]));
     }
 

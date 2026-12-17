@@ -152,6 +152,32 @@ class Action_Item extends CommonDBTM
         return __('You are not allowed to change the work associated to this action.', 'erm');
     }
 
+    /**
+     * Fields that the legacy REST API (and anything else built on getItems/getItem) must not return: the type, id and
+     * comment of work the viewer cannot see. The expansion of dropdowns turns them into the title of the work, so
+     * they are removed here, before that happens.
+     *
+     * @param array<string,mixed> $fields
+     */
+    public static function unsetUndisclosedFields(&$fields)
+    {
+        parent::unsetUndisclosedFields($fields);
+        if (!is_array($fields) || (!array_key_exists('itemtype', $fields) && !array_key_exists('items_id', $fields))) {
+            return;
+        }
+        $itemtype = $fields['itemtype'] ?? null;
+        $itemsId = $fields['items_id'] ?? null;
+        $visible = is_string($itemtype) && in_array($itemtype, self::getLinkableItemtypes(), true)
+            && (is_int($itemsId) || (is_string($itemsId) && ctype_digit($itemsId)))
+            && (new $itemtype())->can((int) $itemsId, READ);
+        if (!$visible) {
+            unset($fields['itemtype'], $fields['items_id'], $fields['comment']);
+            if (isset($fields['_keys_names']) && is_array($fields['_keys_names'])) {
+                unset($fields['_keys_names']['items_id'], $fields['_keys_names']['itemtype']);
+            }
+        }
+    }
+
     /** Only the comment of a link can change, and only by who may update the action. */
     public function prepareInputForUpdate($input)
     {
@@ -398,11 +424,14 @@ class Action_Item extends CommonDBTM
      */
     public static function pickers(): array
     {
+        // An explicit "rand" gives the picker a known id (dropdown_items_id<rand>) for the label that names it
+        $ticketRand = mt_rand();
+        $taskRand = mt_rand();
         return [
-            ['itemtype' => \Ticket::class, 'label' => \Ticket::getTypeName(1),
-                'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'display' => false, 'width' => '100%', 'comments' => false])],
-            ['itemtype' => \ProjectTask::class, 'label' => \ProjectTask::getTypeName(1),
-                'html' => Dropdown::show(\ProjectTask::class, ['name' => 'items_id', 'display' => false, 'width' => '100%',
+            ['itemtype' => \Ticket::class, 'label' => \Ticket::getTypeName(1), 'control' => 'dropdown_items_id' . $ticketRand,
+                'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'rand' => $ticketRand, 'display' => false, 'width' => '100%', 'comments' => false])],
+            ['itemtype' => \ProjectTask::class, 'label' => \ProjectTask::getTypeName(1), 'control' => 'dropdown_items_id' . $taskRand,
+                'html' => Dropdown::show(\ProjectTask::class, ['name' => 'items_id', 'rand' => $taskRand, 'display' => false, 'width' => '100%',
                     'condition' => self::projectTaskCondition(),
                     // "comments" makes Dropdown::show() register a second IDOR token without the condition, which
                     // would list every task of the entity
@@ -420,6 +449,7 @@ class Action_Item extends CommonDBTM
         $exec = ActionExecution::evaluate(['status' => (string) $action->fields['status'], 'due_date' => $action->fields['due_date']], $loaded, $now);
         $links = self::linksForDisplay($id, $loaded);
         $canEdit = self::canEditAction($id);
+        $assignRand = mt_rand();
         $pickers = [];
         $defaults = ['name' => '', 'content' => '', 'users_id_assign' => 0];
         if ($canEdit) {
@@ -439,9 +469,10 @@ class Action_Item extends CommonDBTM
             'pickers'      => $pickers,
             'defaults'     => $defaults,
             'action_id'    => $id,
+            'assign_control' => 'dropdown_users_id_assign' . $assignRand,
             'assign_dropdown' => $canEdit && \Ticket::canCreate()
                 ? \User::dropdown(['name' => 'users_id_assign', 'value' => $defaults['users_id_assign'], 'right' => 'all',
-                    'entity' => (int) $action->fields['entities_id'], 'display' => false])
+                    'entity' => (int) $action->fields['entities_id'], 'display' => false, 'rand' => $assignRand])
                 : '',
             'form'         => plugin_erm_url('front/action_item.form.php'),
         ]);

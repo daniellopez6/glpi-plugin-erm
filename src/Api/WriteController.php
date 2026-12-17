@@ -281,7 +281,10 @@ final class WriteController extends AbstractController
         if ($linkId <= 0 || !$link->getFromDB($linkId) || (int) $link->fields['plugin_erm_actions_id'] !== $id) {
             return self::refuse($dryRun, self::notFound());
         }
-        ['errors' => $errors] = ApiInput::body($request);
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        foreach (array_keys($body) as $field) {
+            $errors[] = ApiInput::error('unknown_field', (string) $field, sprintf(__('Unknown field: %s', 'erm'), $field));
+        }
         if ($errors) {
             return self::refuse($dryRun, ...$errors);
         }

@@ -78,10 +78,8 @@ própria tabela (`glpi_plugin_erm_actions_items`); a tabela de chamados do GLPI 
 - **Expurgo**: ao expurgar um chamado ou uma tarefa de projeto, o vínculo é removido e a ação mantém a linha de histórico
   "Chamado #id" (sem título). Ao expurgar uma ação ou um risco, seus vínculos são removidos. Ao desinstalar o plugin, a
   tabela é eliminada junto com o resto.
-- **API antiga do GLPI**: expõe `itemtype` e `items_id` dos vínculos das ações visíveis, inclusive de trabalho que o
-  usuário não pode ver (sem títulos). É uma limitação conhecida, pendente de decisão. A API de alto nível do ERM oculta
-  esses dados. Se isso for um problema, mantenha desligada a API antiga (**Configurar → Geral → API**, chave "API
-  legada").
+- **API antiga do GLPI**: como a API de alto nível do ERM, não devolve `itemtype`, `items_id` nem o comentário dos vínculos
+  com trabalho que o usuário não pode ver (e portanto também não o título); o vínculo continua na lista.
 - **O status calculado é informativo**: não altera o status declarado nem os avisos de ação vencida. Não há novos avisos
   por e-mail.
 

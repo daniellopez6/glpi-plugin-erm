@@ -29,6 +29,10 @@
     {
      "text": "Keep the methodology up to date and share it",
      "link": "methodology"
+    },
+    {
+     "text": "Review the Verified execution card (actions with evidence, done on time, and discrepancies between what is declared and the actual work) and open the detail of each number",
+     "link": "dashboard"
     }
    ],
    "when": "Weekly: dashboard and reports received. Quarterly: snapshot and report. Yearly: appetite and methodology."
@@ -77,6 +81,10 @@
     {
      "text": "Warn when an action will not be done on time",
      "link": "actions"
+    },
+    {
+     "text": "Link the tickets or project tasks that carry out each action (Associated work tab) or create the ticket from the action; if the execution status says \"Delayed\" or shows a discrepancy, update the action or the work",
+     "link": "actions"
     }
    ],
    "when": "When an action is assigned and when a reminder arrives."
@@ -121,6 +129,10 @@
     {
      "text": "Download the methodology and the quarterly report as evidence",
      "link": "methodology"
+    },
+    {
+     "text": "Compare the declared status of the actions with their associated work (verified execution and discrepancies); a closed ticket proves the work was finished, not its quality",
+     "link": "dashboard"
     }
    ],
    "when": "According to the annual audit plan."
@@ -267,6 +279,16 @@
    "term": "Heat map",
    "definition": "Probability by impact matrix that shows where risks concentrate.",
    "example": "Critical risks are at the top right."
+  },
+  {
+   "term": "Associated work",
+   "definition": "Tickets or project tasks linked to a treatment action: the work that carries it out. It is shown in the Associated work tab of the action.",
+   "example": "An IT ticket to apply the patch, linked to the action \"Update the server\"."
+  },
+  {
+   "term": "Verified execution",
+   "definition": "Status of an action computed from its associated work (no work, done, delayed, in progress, planned). It only informs: it never changes the declared status of the action.",
+   "example": "An action declared \"Done\" whose ticket is still open shows a discrepancy."
   }
  ],
  "faq": [

@@ -119,7 +119,7 @@ final class Schemas
     public static function actionExecution(): array
     {
         $count = self::integer(true);
-        $day = self::date(true) + ['description' => 'Y-m-d, or null when there is none'];
+        $day = self::date(true) + ['nullable' => true, 'description' => 'Y-m-d, or null when there is none'];
         return self::child('Status of the work associated to an action, computed and never stored. It does not change the declared status of the action', [
             'status' => self::string(true) + ['enum' => ActionExecution::STATUSES],
             'declared' => self::string(true) + ['description' => 'Declared status of the action'],
@@ -129,7 +129,7 @@ final class Schemas
                 'overdue' => $count, 'unassigned' => $count,
             ]],
             'workClosedOn' => $day,
-            'onTime' => self::boolean(true) + ['description' => 'null when it cannot be told (no date on the action, or the closing date is unknown)'],
+            'onTime' => self::boolean(true) + ['nullable' => true, 'description' => 'null when it cannot be told (no date on the action, or the closing date is unknown)'],
             'nextDue' => $day,
         ]);
     }
@@ -142,7 +142,7 @@ final class Schemas
      */
     public static function actionItem(): array
     {
-        $day = self::date(true) + ['description' => 'Y-m-d, or null when there is none'];
+        $day = self::date(true) + ['nullable' => true, 'description' => 'Y-m-d, or null when there is none'];
         return self::child('Work associated to an action', [
             'id' => self::integer(true) + ['description' => 'Id of the link, the one DELETE /Action/{id}/Item/{linkId} takes'],
             'itemtype' => self::string() + ['enum' => Action_Item::getLinkableItemtypes()],
