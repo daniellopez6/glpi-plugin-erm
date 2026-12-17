@@ -19,7 +19,9 @@ namespace GlpiPlugin\Erm;
 
 /**
  * Computes what the work linked to a corrective action says about its execution.
- * Pure logic (no database) so it can be unit tested; the callers load the linked tickets and tasks.
+ * evaluate() and the link builders are pure logic (no database) so they can be unit tested; loadLinks() and
+ * forActions() read the linked tickets and tasks in a fixed number of queries, without entity or rights
+ * restrictions: the computed status uses the real data whoever looks at it, and visibility is handled by the callers.
  */
 final class ActionExecution
 {
@@ -31,6 +33,173 @@ final class ActionExecution
 
     /** Warnings that mean the declared status and the work disagree. */
     public const DISCREPANCY_FLAGS = ['declared_done_work_pending', 'work_done_not_declared', 'overdue_without_work'];
+
+    private static int $queryCount = 0;
+
+    /** Current time as the session sees it. */
+    public static function now(): string
+    {
+        return $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s');
+    }
+
+    /** Queries made by the last loadLinks() / forActions() call. */
+    public static function lastQueryCount(): int
+    {
+        return self::$queryCount;
+    }
+
+    /**
+     * Links of each action with the state of the work they point to. Every requested id is present in the result
+     * (empty list when it has no links or does not exist).
+     *
+     * @param list<int> $actionIds
+     * @param string $now Y-m-d H:i:s
+     * @return array<int, list<array{id:int, itemtype:string, items_id:int, users_id:int, comment:string,
+     *     date_creation:?string, state:string, due:?string, closedOn:?string, unassigned:bool}>>
+     */
+    public static function loadLinks(array $actionIds, string $now): array
+    {
+        self::$queryCount = 0;
+        return self::load($actionIds)[1];
+    }
+
+    /**
+     * Evaluated execution of each action; ids that do not exist are omitted.
+     *
+     * @param list<int> $actionIds
+     * @param string $now Y-m-d H:i:s
+     * @return array<int, array<string,mixed>> result of evaluate() by action id
+     */
+    public static function forActions(array $actionIds, string $now): array
+    {
+        self::$queryCount = 0;
+        [$actions, $links] = self::load($actionIds);
+        $out = [];
+        foreach ($actions as $id => $action) {
+            $out[$id] = self::evaluate($action, $links[$id], $now);
+        }
+        return $out;
+    }
+
+    /**
+     * @param list<int> $actionIds
+     * @return array{0: array<int, array{status:string, due_date:?string}>, 1: array<int, list<array<string,mixed>>>}
+     */
+    private static function load(array $actionIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $actionIds)));
+        $actions = [];
+        $links = [];
+        foreach ($ids as $id) {
+            $links[$id] = [];
+        }
+        if ($ids === []) {
+            return [$actions, $links];
+        }
+
+        $at = Action::getTable();
+        $lt = Action_Item::getTable();
+        $rows = self::query([
+            'SELECT'    => ["$at.id AS action_id", "$at.status AS action_status", "$at.due_date AS action_due_date",
+                "$lt.id AS link_id", "$lt.itemtype", "$lt.items_id", "$lt.users_id", "$lt.comment", "$lt.date_creation"],
+            'FROM'      => $at,
+            'LEFT JOIN' => [$lt => ['ON' => [$at => 'id', $lt => 'plugin_erm_actions_id']]],
+            'WHERE'     => ["$at.id" => $ids],
+            'ORDER'     => ["$at.id", "$lt.id"],
+        ]);
+        $raw = [];
+        $ticketIds = [];
+        $taskIds = [];
+        foreach ($rows as $r) {
+            $aid = (int) $r['action_id'];
+            $actions[$aid] = ['status' => (string) $r['action_status'], 'due_date' => $r['action_due_date']];
+            if ($r['link_id'] === null) {
+                continue;
+            }
+            $raw[$aid][] = $r;
+            if ($r['itemtype'] === \Ticket::class) {
+                $ticketIds[(int) $r['items_id']] = true;
+            } elseif ($r['itemtype'] === \ProjectTask::class) {
+                $taskIds[(int) $r['items_id']] = true;
+            }
+        }
+
+        $tickets = [];
+        if ($ticketIds !== []) {
+            $found = self::query(['SELECT' => ['id', 'status', 'is_deleted', 'solvedate', 'closedate', 'time_to_resolve'],
+                'FROM' => 'glpi_tickets', 'WHERE' => ['id' => array_keys($ticketIds)]]);
+            foreach ($found as $t) {
+                $tickets[(int) $t['id']] = $t;
+            }
+        }
+        $tasks = [];
+        if ($taskIds !== []) {
+            $found = self::query([
+                'SELECT'    => ['glpi_projecttasks.id', 'glpi_projecttasks.is_deleted', 'glpi_projecttasks.percent_done',
+                    'glpi_projecttasks.real_start_date', 'glpi_projecttasks.real_end_date', 'glpi_projecttasks.plan_end_date',
+                    'glpi_projectstates.is_finished'],
+                'FROM'      => 'glpi_projecttasks',
+                'LEFT JOIN' => ['glpi_projectstates' => ['ON' => ['glpi_projecttasks' => 'projectstates_id', 'glpi_projectstates' => 'id']]],
+                'WHERE'     => ['glpi_projecttasks.id' => array_keys($taskIds)],
+            ]);
+            foreach ($found as $t) {
+                $tasks[(int) $t['id']] = $t;
+            }
+        }
+
+        // Pending tickets (open and not in the trash) are the ones where "unassigned" matters
+        $pending = [];
+        foreach ($tickets as $tid => $t) {
+            if ((int) $t['is_deleted'] === 0 && !in_array((int) $t['status'], [5, 6], true)) {
+                $pending[] = $tid;
+            }
+        }
+        $assigned = [];
+        if ($pending !== []) {
+            foreach (['glpi_tickets_users', 'glpi_groups_tickets'] as $table) {
+                $found = self::query(['SELECT' => ['tickets_id'], 'FROM' => $table,
+                    'WHERE' => ['tickets_id' => $pending, 'type' => 2]]);
+                foreach ($found as $a) {
+                    $assigned[(int) $a['tickets_id']] = true;
+                }
+            }
+        }
+
+        foreach ($raw as $aid => $list) {
+            foreach ($list as $r) {
+                $itemsId = (int) $r['items_id'];
+                if ($r['itemtype'] === \Ticket::class) {
+                    $state = self::ticketLink($tickets[$itemsId] ?? null, isset($assigned[$itemsId]));
+                } elseif ($r['itemtype'] === \ProjectTask::class) {
+                    $state = self::taskLink($tasks[$itemsId] ?? null);
+                } else {
+                    $state = self::link('missing');
+                }
+                $links[$aid][] = [
+                    'id'            => (int) $r['link_id'],
+                    'itemtype'      => (string) $r['itemtype'],
+                    'items_id'      => $itemsId,
+                    'users_id'      => (int) $r['users_id'],
+                    'comment'       => (string) $r['comment'],
+                    'date_creation' => $r['date_creation'],
+                ] + $state;
+            }
+        }
+        return [$actions, $links];
+    }
+
+    /**
+     * The only door to the database: counts each query.
+     *
+     * @param array<string,mixed> $criteria
+     * @return list<array<string,mixed>>
+     */
+    private static function query(array $criteria): array
+    {
+        global $DB;
+        self::$queryCount++;
+        return iterator_to_array($DB->request($criteria), false);
+    }
 
     /**
      * @param array<string,mixed>|null $ticket status, is_deleted, solvedate, closedate, time_to_resolve; null when missing
