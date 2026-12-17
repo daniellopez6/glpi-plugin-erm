@@ -18,6 +18,7 @@
 namespace GlpiPlugin\Erm\Tests\Unit;
 
 use GlpiPlugin\Erm\ActionExecution;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ActionExecutionTest extends TestCase
@@ -107,6 +108,20 @@ final class ActionExecutionTest extends TestCase
             'boundary: own due one second ago' => [['status' => 'planned', 'due_date' => null],
                 [self::link('not_started', '2027-01-10 11:59:59')],
                 ['status' => 'delayed', 'counts' => ['overdue' => 1]]],
+            'cancelled action, overdue, no links' => [['status' => 'cancelled', 'due_date' => '2027-01-05'], [],
+                ['status' => 'no_work', 'flags' => [], 'declared' => 'cancelled']],
+            'empty due date' => [['status' => 'planned', 'due_date' => ''],
+                [self::link('not_started')],
+                ['status' => 'planned', 'flags' => [], 'nextDue' => null, 'counts' => ['overdue' => 0]]],
+            'zero due date' => [['status' => 'done', 'due_date' => '0000-00-00'],
+                [$closed('2027-01-06 00:00:00')],
+                ['status' => 'done', 'onTime' => null, 'flags' => []]],
+            'several flags keep their order' => [['status' => 'in_progress', 'due_date' => '2027-02-01'],
+                [$closed(null), self::link('removed')],
+                ['status' => 'done', 'flags' => ['work_done_not_declared', 'work_removed', 'close_date_unknown']]],
+            'declared done, pending and removed' => [['status' => 'done', 'due_date' => '2027-02-01'],
+                [self::link('started'), self::link('missing')],
+                ['status' => 'in_progress', 'flags' => ['declared_done_work_pending', 'work_removed']]],
             'closed without any date' => [['status' => 'done', 'due_date' => '2027-02-01'],
                 [$closed(null)],
                 ['status' => 'done', 'flags' => ['close_date_unknown'], 'onTime' => null, 'counts' => ['closed' => 1]]],
@@ -114,11 +129,11 @@ final class ActionExecutionTest extends TestCase
     }
 
     /**
-     * @dataProvider cases
      * @param array<string,mixed> $action
      * @param list<array<string,mixed>> $links
      * @param array<string,mixed> $expected
      */
+    #[DataProvider('cases')]
     public function testEvaluate(array $action, array $links, array $expected): void
     {
         $res = ActionExecution::evaluate($action, $links, self::NOW);
@@ -203,6 +218,47 @@ final class ActionExecutionTest extends TestCase
             ['total' => 0, 'withEvidence' => 0, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 0],
             ActionExecution::summary([])
         );
+    }
+
+    public function testEmptyAndZeroDatesAreNull(): void
+    {
+        foreach (['', '0000-00-00 00:00:00'] as $d) {
+            $t = ActionExecution::ticketLink(['status' => 5, 'is_deleted' => 0, 'solvedate' => $d, 'closedate' => $d, 'time_to_resolve' => $d], true);
+            $this->assertNull($t['closedOn']);
+            $this->assertNull($t['due']);
+            $k = ActionExecution::taskLink(['is_deleted' => 0, 'percent_done' => 100, 'real_start_date' => $d,
+                'real_end_date' => $d, 'plan_end_date' => $d, 'is_finished' => null]);
+            $this->assertNull($k['closedOn']);
+            $this->assertNull($k['due']);
+        }
+    }
+
+    public function testReopenedTicketThroughTicketLink(): void
+    {
+        $link = ActionExecution::ticketLink(['status' => 2, 'is_deleted' => 0, 'solvedate' => null, 'closedate' => null,
+            'time_to_resolve' => null], true);
+        $res = ActionExecution::evaluate(['status' => 'done', 'due_date' => '2027-02-01'], [$link], self::NOW);
+        $this->assertSame('in_progress', $res['status']);
+    }
+
+    public function testFullShape(): void
+    {
+        $res = ActionExecution::evaluate(
+            ['status' => 'planned', 'due_date' => '2027-02-01'],
+            [self::link('closed', null, '2027-01-02 00:00:00'), self::link('not_started', '2027-01-20 00:00:00', null, true)],
+            self::NOW
+        );
+        $this->assertSame([
+            'status' => 'in_progress', 'declared' => 'planned', 'flags' => [],
+            'counts' => ['total' => 2, 'closed' => 1, 'started' => 0, 'notStarted' => 1, 'removed' => 0, 'overdue' => 0, 'unassigned' => 1],
+            'workClosedOn' => null, 'onTime' => null, 'nextDue' => '2027-01-20',
+        ], $res);
+        $res = ActionExecution::evaluate(['status' => 'planned', 'due_date' => '2027-01-05'], [self::link('started')], self::NOW);
+        $this->assertSame([
+            'status' => 'delayed', 'declared' => 'planned', 'flags' => [],
+            'counts' => ['total' => 1, 'closed' => 0, 'started' => 1, 'notStarted' => 0, 'removed' => 0, 'overdue' => 1, 'unassigned' => 0],
+            'workClosedOn' => null, 'onTime' => null, 'nextDue' => '2027-01-05',
+        ], $res);
     }
 
     public function testConstants(): void

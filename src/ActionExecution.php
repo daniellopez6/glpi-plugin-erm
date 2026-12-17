@@ -90,8 +90,8 @@ final class ActionExecution
     {
         $declared = (string) ($action['status'] ?? '');
         $actionDue = self::date($action['due_date'] ?? null);
-        $actionDue = $actionDue === null ? null : substr($actionDue, 0, 10);
-        $today = substr($now, 0, 10);
+        $actionDue = $actionDue === null ? null : self::day($actionDue);
+        $today = self::day($now);
         $actionOverdue = $actionDue !== null && $actionDue < $today;
 
         $closed = [];
@@ -101,7 +101,7 @@ final class ActionExecution
         $removed = 0;
         $unassigned = 0;
         foreach ($links as $l) {
-            switch ($l['state']) {
+            switch ($l['state'] ?? '') {
                 case 'closed':
                     $closed[] = $l;
                     break;
@@ -126,7 +126,7 @@ final class ActionExecution
         foreach ($pending as $l) {
             $due = self::date($l['due'] ?? null);
             if ($due !== null) {
-                $ownDues[] = substr($due, 0, 10);
+                $ownDues[] = self::day($due);
             }
             if ($actionOverdue || ($due !== null && $due < $now)) {
                 $overdue++;
@@ -154,7 +154,7 @@ final class ActionExecution
                 $unknownClose = true;
                 continue;
             }
-            $on = substr($on, 0, 10);
+            $on = self::day($on);
             if ($workClosedOn === null || $on > $workClosedOn) {
                 $workClosedOn = $on;
             }
@@ -218,16 +218,16 @@ final class ActionExecution
                 continue;
             }
             $out['total']++;
-            if ($r['status'] !== 'no_work') {
+            if (($r['status'] ?? '') !== 'no_work') {
                 $out['withEvidence']++;
             }
-            if ($r['status'] === 'done' && $r['onTime'] !== null) {
+            if (($r['status'] ?? '') === 'done' && ($r['onTime'] ?? null) !== null) {
                 $out['onTimeBase']++;
-                if ($r['onTime'] === true) {
+                if (($r['onTime'] ?? null) === true) {
                     $out['onTime']++;
                 }
             }
-            if (array_intersect(self::DISCREPANCY_FLAGS, $r['flags']) !== []) {
+            if (array_intersect(self::DISCREPANCY_FLAGS, $r['flags'] ?? []) !== []) {
                 $out['discrepancies']++;
             }
         }
@@ -242,6 +242,11 @@ final class ActionExecution
         $pending = $state === 'started' || $state === 'not_started';
         $valid = $pending || $state === 'closed';
         return ['state' => $state, 'due' => $valid ? $due : null, 'closedOn' => $closedOn, 'unassigned' => $unassigned && $pending];
+    }
+
+    private static function day(string $dateTime): string
+    {
+        return substr($dateTime, 0, 10);
     }
 
     private static function date(mixed $value): ?string
