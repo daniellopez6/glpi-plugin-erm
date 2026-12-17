@@ -103,6 +103,17 @@ final class ActionItemLegacyApiTest extends IntegrationTestCase
         $this->assertSame(array_column($hit, 'id'), array_column($miss, 'id'), 'the search answers the same for a hidden id and for any other');
     }
 
+    public function testSearchCannotFilterHiddenLinksByComment(): void
+    {
+        global $DB;
+        $s = $this->scenario();
+        $DB->update(Action_Item::getTable(), ['comment' => 'zeta-note'], ['id' => $s['hiddenLink']]);
+        $hit = $this->items(['searchText' => ['comment' => 'zeta-note'], 'range' => '0-49']);
+        $miss = $this->items(['searchText' => ['comment' => 'no-such-note'], 'range' => '0-49']);
+        $this->assertSame(array_column($hit, 'id'), array_column($miss, 'id'), 'a hidden comment cannot be matched');
+        $this->assertContains($s['hiddenLink'], array_column($hit, 'id'));
+    }
+
     private function asAdminTicket(): int
     {
         $saved = $_SESSION;

@@ -162,7 +162,7 @@ class Action_Item extends CommonDBTM
     public static function unsetUndisclosedFields(&$fields)
     {
         parent::unsetUndisclosedFields($fields);
-        if (!is_array($fields) || (!array_key_exists('itemtype', $fields) && !array_key_exists('items_id', $fields))) {
+        if (!is_array($fields) || (!array_key_exists('itemtype', $fields) && !array_key_exists('items_id', $fields) && !array_key_exists('comment', $fields))) {
             return;
         }
         $itemtype = $fields['itemtype'] ?? null;
