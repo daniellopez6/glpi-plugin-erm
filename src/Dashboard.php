@@ -156,6 +156,27 @@ class Dashboard extends CommonGLPI
     }
 
     /**
+     * Verified execution of the actions of the given risks (already restricted to the ones the user sees): indicators
+     * and the risks behind each drill-down. A single batch (ActionExecution::forActions) however many actions there are.
+     *
+     * @param list<array<string,mixed>> $risks rows of Risk::activeRisks()
+     * @return array{summary: array<string,int>, sets: array<string, list<int>>}
+     */
+    public static function execution(array $risks): array
+    {
+        global $DB;
+        $ids = array_map('intval', array_column($risks, 'id'));
+        $riskOfAction = [];
+        if ($ids) {
+            foreach ($DB->request(['SELECT' => ['id', 'plugin_erm_risks_id'], 'FROM' => Action::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $ids]]) as $row) {
+                $riskOfAction[(int) $row['id']] = (int) $row['plugin_erm_risks_id'];
+            }
+        }
+        $executions = $riskOfAction ? ActionExecution::forActions(array_keys($riskOfAction), ActionExecution::now()) : [];
+        return ['summary' => ActionExecution::summary(array_values($executions)), 'sets' => ActionExecution::riskSets($executions, $riskOfAction)];
+    }
+
+    /**
      * Risks with methodology quality suggestions (MethodChecks).
      *
      * @param list<array<string,mixed>> $risks rows of Risk::activeRisks()
@@ -461,6 +482,7 @@ class Dashboard extends CommonGLPI
            'acceptances_to_renew' => count(self::acceptancesToRenew($risks)),
            'quality_count' => count(self::qualityIssues($risks)),
            'review_compliance' => self::reviewCompliance($risks),
+           'execution'   => self::execution($risks)['summary'],
            'portfolio_ale' => Scale::money(self::portfolioAle($risks)),
            'ai'          => self::aiGovernance(),
            'ai_url'      => AiSystem::getSearchURL(),
@@ -510,6 +532,9 @@ class Dashboard extends CommonGLPI
             'reviews'    => self::reviewsNotCurrent($risks),
             'late'       => self::reviewsLate($risks),
         ];
+        if (array_intersect(['noevidence', 'latework', 'discrepancy'], array_keys($filters))) {
+            $idSets += self::execution($risks)['sets'];
+        }
         if (isset($filters['history']) && Event::canView()) {
             $idSets['history'] = array_keys(array_filter(Event::historyOf($risks), fn($h) => $h['underestimated']));
         }
@@ -560,6 +585,15 @@ class Dashboard extends CommonGLPI
         }
         if (isset($filters['late'])) {
             $chips[] = __('With a late review in the last 12 months', 'erm');
+        }
+        if (isset($filters['noevidence'])) {
+            $chips[] = __('With actions without evidence', 'erm');
+        }
+        if (isset($filters['latework'])) {
+            $chips[] = __('With work finished late', 'erm');
+        }
+        if (isset($filters['discrepancy'])) {
+            $chips[] = __('With discrepancies between declared and actual work', 'erm');
         }
         if (isset($filters['acceptance'])) {
             $chips[] = __('Acceptance expired or expiring', 'erm');

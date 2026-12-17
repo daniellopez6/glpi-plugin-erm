@@ -477,4 +477,100 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $DB->insert('glpi_projecttaskteams', ['projecttasks_id' => $f, 'itemtype' => 'User', 'items_id' => $me]);
         $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
     }
+
+    /** A risk with one action (declared done) whose only ticket is still open: discrepancy. */
+    private function riskWith(string $declared, ?array $ticket, ?string $due = null): array
+    {
+        ['risk' => $risk, 'action' => $action] = $this->newRiskWithAction(['status' => $declared] + ($due ? ['due_date' => $due] : []));
+        if ($ticket !== null) {
+            $this->linkRaw($action, \Ticket::class, $this->newTicket($ticket));
+        }
+        return ['risk' => $risk, 'action' => $action];
+    }
+
+    public function testDashboardCardAndDrillDown(): void
+    {
+        $this->loginAsSuperAdmin();
+        $yesterday = date('Y-m-d', strtotime('-1 day'));
+        $lastWeek = date('Y-m-d', strtotime('-7 days'));
+        $discrepancy = $this->riskWith('done', ['status' => 2]);
+        $late = $this->riskWith('done', ['status' => 5, 'solvedate' => date('Y-m-d H:i:s')], $lastWeek);
+        $onTime = $this->riskWith('done', ['status' => 5, 'solvedate' => $lastWeek . ' 10:00:00'], $yesterday);
+        $none = $this->riskWith('planned', null);
+        $cancelled = $this->riskWith('cancelled', null);
+
+        $risks = array_values(array_filter(Risk::activeRisks(), fn($r) => in_array((int) $r['id'], [
+            $discrepancy['risk'], $late['risk'], $onTime['risk'], $none['risk'], $cancelled['risk']], true)));
+        $this->assertCount(5, $risks);
+        $x = \GlpiPlugin\Erm\Dashboard::execution($risks);
+        $this->assertSame(['total' => 4, 'withEvidence' => 3, 'onTime' => 1, 'onTimeBase' => 2, 'discrepancies' => 1], $x['summary']);
+        $this->assertSame([$none['risk']], $x['sets']['noevidence']);
+        $this->assertSame([$late['risk']], $x['sets']['latework']);
+        $this->assertSame([$discrepancy['risk']], $x['sets']['discrepancy']);
+
+        // One batch for the whole dashboard, however many risks there are
+        $before = ActionExecution::callCount();
+        \GlpiPlugin\Erm\Dashboard::execution($risks);
+        $this->assertSame($before + 1, ActionExecution::callCount());
+        $before = ActionExecution::callCount();
+        $this->assertSame(['summary' => ['total' => 0, 'withEvidence' => 0, 'onTime' => 0, 'onTimeBase' => 0, 'discrepancies' => 0],
+            'sets' => ['noevidence' => [], 'latework' => [], 'discrepancy' => []]], \GlpiPlugin\Erm\Dashboard::execution([]));
+        $this->assertSame($before, ActionExecution::callCount(), 'no risks, no queries');
+
+        $card = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::show());
+        $this->assertStringContainsString(__('Verified execution', 'erm'), $card);
+        $this->assertStringContainsString(__('With evidence', 'erm'), $card);
+        $this->assertStringContainsString(__('Discrepancies', 'erm'), $card);
+        $this->assertStringContainsString('discrepancy=1', $card);
+
+        $html = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::showList(['discrepancy' => 1]));
+        $this->assertStringContainsString(__('With discrepancies between declared and actual work', 'erm'), $html);
+        $this->assertStringContainsString('Risk', $html);
+        $names = [];
+        foreach ([$discrepancy, $late, $none] as $k => $row) {
+            $r = new Risk();
+            $r->getFromDB($row['risk']);
+            $names[$k] = (string) $r->fields['name'];
+        }
+        $this->assertStringContainsString($names[0], $html);
+        $this->assertStringNotContainsString($names[1], $html);
+        $this->assertStringNotContainsString($names[2], $html);
+        $html = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::showList(['latework' => 1]));
+        $this->assertStringContainsString(__('With work finished late', 'erm'), $html);
+        $this->assertStringContainsString($names[1], $html);
+        $html = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::showList(['noevidence' => 1]));
+        $this->assertStringContainsString(__('With actions without evidence', 'erm'), $html);
+        $this->assertStringContainsString($names[2], $html);
+        $this->assertStringNotContainsString($names[0], $html);
+    }
+
+    public function testDashboardExecutionOnlyCountsVisibleRisks(): void
+    {
+        ['risk' => $risk, 'mine' => $mine] = $this->limitedUser();
+        $hidden = $this->asAdmin(function (): int {
+            ['action' => $a] = $this->newRiskWithAction();
+            return $a;
+        });
+        $this->asAdmin(fn() => $this->linkRaw($hidden, \Ticket::class, $this->newTicket(['status' => 2])));
+        $this->asAdmin(function () use ($mine): void {
+            $this->linkRaw($mine, \Ticket::class, $this->newTicket(['status' => 2]));
+        });
+        $risks = Risk::activeRisks();
+        $this->assertSame([$risk], array_map('intval', array_column($risks, 'id')));
+        $x = \GlpiPlugin\Erm\Dashboard::execution($risks);
+        $this->assertSame(1, $x['summary']['total'], 'the hidden action is not counted');
+        $this->assertSame(['noevidence' => [], 'latework' => [], 'discrepancy' => []], $x['sets']);
+    }
+
+    public function testReportLine(): void
+    {
+        $this->loginAsSuperAdmin();
+        $this->riskWith('done', ['status' => 2]);
+        $d = \GlpiPlugin\Erm\Report::data('');
+        $this->assertSame(['total', 'withEvidence', 'onTime', 'onTimeBase', 'discrepancies'], array_keys($d['execution']));
+        $this->assertGreaterThanOrEqual(1, $d['execution']['total']);
+        $this->assertGreaterThanOrEqual(1, $d['execution']['discrepancies']);
+        $html = \GlpiPlugin\Erm\Report::html($d, 'T');
+        $this->assertStringContainsString(htmlescape(__('Verified execution', 'erm')), $html);
+    }
 }

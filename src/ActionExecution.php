@@ -488,6 +488,35 @@ final class ActionExecution
     }
 
     /**
+     * Risks behind the drill-down of the execution card: at least one action (not declared cancelled) without
+     * work, finished late, or with a discrepancy between what is declared and the work.
+     *
+     * @param array<int, array<string,mixed>> $executions results of forActions() by action id
+     * @param array<int,int> $riskOfAction risk id by action id; actions without risk are ignored
+     * @return array{noevidence:list<int>, latework:list<int>, discrepancy:list<int>}
+     */
+    public static function riskSets(array $executions, array $riskOfAction): array
+    {
+        $sets = ['noevidence' => [], 'latework' => [], 'discrepancy' => []];
+        foreach ($executions as $actionId => $x) {
+            if (($x['declared'] ?? '') === 'cancelled' || !isset($riskOfAction[$actionId])) {
+                continue;
+            }
+            $risk = (int) $riskOfAction[$actionId];
+            if (($x['status'] ?? '') === 'no_work') {
+                $sets['noevidence'][$risk] = $risk;
+            }
+            if (($x['status'] ?? '') === 'done' && ($x['onTime'] ?? null) === false) {
+                $sets['latework'][$risk] = $risk;
+            }
+            if (array_intersect(self::DISCREPANCY_FLAGS, $x['flags'] ?? []) !== []) {
+                $sets['discrepancy'][$risk] = $risk;
+            }
+        }
+        return array_map(static fn(array $ids): array => array_values($ids), $sets);
+    }
+
+    /**
      * @return array{state:string, due:?string, closedOn:?string, unassigned:bool}
      */
     private static function link(string $state, ?string $due = null, ?string $closedOn = null, bool $unassigned = false): array

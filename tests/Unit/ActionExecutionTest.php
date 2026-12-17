@@ -220,6 +220,36 @@ final class ActionExecutionTest extends TestCase
         );
     }
 
+    public function testRiskSets(): void
+    {
+        $ev = fn(string $declared, array $links, ?string $due = '2027-01-05') => ActionExecution::evaluate(
+            ['status' => $declared, 'due_date' => $due],
+            $links,
+            self::NOW
+        );
+        $c = fn(?string $on) => self::link('closed', null, $on);
+        $executions = [
+            1 => $ev('cancelled', []),                                 // ignored: cancelled with discrepancy-like data
+            2 => $ev('done', [$c('2027-01-09 00:00:00')]),             // done late
+            3 => $ev('planned', [], '2027-02-01'),                     // no work
+            4 => $ev('done', [self::link('started')], '2027-02-01'),   // discrepancy
+            5 => $ev('done', [$c(null)]),                              // closed without date: not late
+            6 => $ev('cancelled', [$c('2027-01-09 00:00:00')]),        // ignored late
+            7 => $ev('done', [$c('2027-01-04 00:00:00')]),             // on time: nothing
+        ];
+        $riskOf = [1 => 10, 2 => 20, 3 => 30, 4 => 40, 5 => 50, 6 => 60, 7 => 70, 8 => 80];
+        $sets = ActionExecution::riskSets($executions, $riskOf);
+        // Action 1 is cancelled with no work: it would be no_work and overdue_without_work if counted
+        $this->assertSame([30], $sets['noevidence']);
+        $this->assertSame([20], $sets['latework']);
+        $this->assertSame([40], $sets['discrepancy']);
+
+        // An action with no risk in the map is ignored, a risk with several actions appears once
+        $sets = ActionExecution::riskSets([1 => $ev('planned', [], '2027-02-01'), 2 => $ev('planned', [], '2027-02-01'), 9 => $ev('planned', [], '2027-02-01')], [1 => 5, 2 => 5]);
+        $this->assertSame([5], $sets['noevidence']);
+        $this->assertSame(['noevidence' => [], 'latework' => [], 'discrepancy' => []], ActionExecution::riskSets([], []));
+    }
+
     public function testEmptyAndZeroDatesAreNull(): void
     {
         foreach (['', '0000-00-00 00:00:00'] as $d) {

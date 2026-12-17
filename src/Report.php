@@ -120,6 +120,7 @@ class Report extends CommonGLPI
             'outside'   => array_values(array_filter($risks, fn($r) => in_array($r['appetite'][0], ['above_appetite', 'above_tolerance'], true))),
             'top'       => array_slice($risks, 0, 10),
             'treatment' => array_count_values(Dashboard::treatments($risks)),
+            'execution' => Dashboard::execution($risks)['summary'],
             'overdue'   => $overdue,
             'kris'      => $kris,
             'net_loss'  => Event::canView() ? Event::netLossSince(date('Y-m-d', strtotime('-12 months'))) : null,
@@ -202,6 +203,15 @@ class Report extends CommonGLPI
         if ($d['net_loss'] !== null) {
             $out .= '<br>' . $e(sprintf(__('Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d.', 'erm'), Scale::money($d['net_loss']), $d['underestimated']));
         }
+        $x = $d['execution'];
+        $out .= '<br><b>' . $e(__('Verified execution', 'erm')) . '</b>: ' . $e(sprintf(
+            __('%1$d%% of the actions with evidence, %2$s on time (%3$d of %4$d), %5$d discrepancies between declared and actual work.', 'erm'),
+            $x['total'] ? (int) round($x['withEvidence'] * 100 / $x['total']) : 0,
+            $x['onTimeBase'] ? (int) round($x['onTime'] * 100 / $x['onTimeBase']) . '%' : '-',
+            $x['onTime'],
+            $x['onTimeBase'],
+            $x['discrepancies']
+        ));
         $out .= '</p>';
 
         // 2. Changes since the previous snapshot

@@ -112,4 +112,18 @@ final class DrillFilterTest extends TestCase
         $this->assertSame([3], $this->ids(DrillFilter::apply($this->risks(), ['overdue' => 1], ['overdue' => [3], 'kri' => [1]])));
         $this->assertSame([1], $this->ids(DrillFilter::apply($this->risks(), ['kri' => 1], ['overdue' => [3], 'kri' => [1]])));
     }
+
+    public function testExecutionFilters(): void
+    {
+        $this->assertSame(
+            ['noevidence' => 1, 'latework' => 1, 'discrepancy' => 1],
+            DrillFilter::fromQuery(['noevidence' => 1, 'latework' => '1', 'discrepancy' => 'x'])
+        );
+        $this->assertSame([], DrillFilter::fromQuery(['noevidence' => '0', 'latework' => '', 'discrepancy' => 0]));
+        $sets = ['noevidence' => [1, 2], 'latework' => [2, 3], 'discrepancy' => [3]];
+        $this->assertSame([1, 2], $this->ids(DrillFilter::apply($this->risks(), ['noevidence' => 1], $sets)));
+        $this->assertSame([2], $this->ids(DrillFilter::apply($this->risks(), ['noevidence' => 1, 'latework' => 1], $sets)));
+        $this->assertSame([3], $this->ids(DrillFilter::apply($this->risks(), ['discrepancy' => 1], $sets)));
+        $this->assertSame([], $this->ids(DrillFilter::apply($this->risks(), ['discrepancy' => 1])));
+    }
 }
