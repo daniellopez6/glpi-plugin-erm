@@ -23,6 +23,7 @@
 
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\Erm\Action;
+use GlpiPlugin\Erm\Action_Item;
 use GlpiPlugin\Erm\AiAssessment;
 use GlpiPlugin\Erm\AiSystem;
 use GlpiPlugin\Erm\Api\PolicyController;
@@ -62,6 +63,7 @@ function plugin_init_erm(): void
     Plugin::registerClass(Action::class, ['addtabon' => [Risk::class]]);
     Plugin::registerClass(Indicator::class, ['addtabon' => [Risk::class]]);
     Plugin::registerClass(Risk_Item::class, ['addtabon' => array_merge([Risk::class], Risk_Item::getLinkableItemtypes())]);
+    Plugin::registerClass(Action_Item::class, ['addtabon' => array_merge([Action::class], Action_Item::getLinkableItemtypes())]);
     Plugin::registerClass(Risk::class, ['document_types' => true, 'notificationtemplates_types' => true]);
     Plugin::registerClass(Review::class, ['addtabon' => [Risk::class]]);
     Plugin::registerClass(EntityConfig::class, ['addtabon' => ['Entity']]);
@@ -76,7 +78,7 @@ function plugin_init_erm(): void
     // Always its own top-level menu "Corporate risks (ERM)", never shared with GRC Manager
     $sector = plugin_erm_sector();
     // Remove the links to risks and loss events when a linked GLPI object is purged
-    foreach (array_unique(array_merge(Risk_Item::getLinkableItemtypes(), Event_Item::getLinkableItemtypes())) as $itemtype) {
+    foreach (array_unique(array_merge(Risk_Item::getLinkableItemtypes(), Event_Item::getLinkableItemtypes(), Action_Item::getLinkableItemtypes())) as $itemtype) {
         if (!str_starts_with($itemtype, 'GlpiPlugin\\Erm\\')) {
             $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['erm'][$itemtype] = 'plugin_erm_item_purge';
         }

@@ -39,6 +39,13 @@ class Action extends CommonDBChild
         return Risk::canView();
     }
 
+    public function cleanDBonPurge()
+    {
+        global $DB;
+        // Link table, not a GLPI relation (CommonDBConnexity): clean it explicitly
+        $DB->delete(Action_Item::getTable(), ['plugin_erm_actions_id' => $this->getID()]);
+    }
+
     public static function getTypeName($nb = 0)
     {
         return _n('Treatment action', 'Treatment plan', $nb, 'erm');

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 01:46+0000\n"
+"POT-Creation-Date: 2026-12-17 03:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -80,67 +80,36 @@ msgstr "Biblioteca de riscos"
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr "Risco registrado. Confira as sugestões no formulário para completá-lo."
 
-#: hook.php:413 src/Category.php:243
+#: hook.php:424 src/Category.php:243
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr "Riscos dos sistemas de IA da organização (ISO/IEC 42001, AI Act)."
 
-#: hook.php:599 hook.php:600 src/NotificationTargetRisk.php:129 src/Notifier.php:32
+#: hook.php:610 hook.php:611 src/NotificationTargetRisk.php:129 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr "Alertas de riscos corporativos"
 
-#: hook.php:604 hook.php:605 src/NotificationTargetRisk.php:43
+#: hook.php:615 hook.php:616 src/NotificationTargetRisk.php:43
 msgid "A corporate risk has been assigned to you"
 msgstr "Um risco corporativo foi atribuído a você"
 
-#: hook.php:609 hook.php:610 src/NotificationTargetRisk.php:45
+#: hook.php:620 hook.php:621 src/NotificationTargetRisk.php:45
 msgid "A treatment action of your risk has been completed"
 msgstr "Uma ação de tratamento do seu risco foi concluída"
 
-#: hook.php:614 hook.php:615 src/NotificationTargetRisk.php:44
+#: hook.php:625 hook.php:626 src/NotificationTargetRisk.php:44
 msgid "A treatment action has been assigned to you"
 msgstr "Uma ação de tratamento foi atribuída a você"
 
-#: setup.php:105
+#: hook.php:751 tests/Integration/ActionItemTest.php:38
+#, python-format
+msgid "Associated work: %s deleted from GLPI"
+msgstr "Trabalho associado: %s excluído do GLPI"
+
+#: setup.php:107
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestão de Riscos Corporativos"
 
-#: src/Action.php:153 templates/actions_tab.html.twig:45
-msgid "Treatment plan"
-msgstr "Plano de tratamento"
-
-#: src/Action.php:199
-msgid "The action must have a description."
-msgstr "A ação precisa ter uma descrição."
-
-#: src/Action.php:206
-msgid "The risk of the action is not valid."
-msgstr "O risco da ação não é válido."
-
-#: src/Action.php:44
-msgid "Treatment action"
-msgid_plural "Treatment plan"
-msgstr[0] "Ação de tratamento"
-msgstr[1] "Plano de tratamento"
-
-#: src/Action.php:54 src/Action.php:88 src/Dashboard.php:67
-msgid "Action plans"
-msgstr "Planos de ação"
-
-#: src/Action.php:89 templates/action_form.html.twig:23 templates/actions_tab.html.twig:48 templates/concern.html.twig:57
-#: templates/myspace.html.twig:41
-msgid "Action"
-msgstr "Ação"
-
-#: src/Action.php:91
-msgid "Risk code"
-msgstr "Código do risco"
-
-#: src/Action.php:92 templates/action_form.html.twig:25 templates/actions_tab.html.twig:48
-#: templates/actions_tab.html.twig:94 templates/myspace.html.twig:41 templates/risk_wizard.html.twig:90
-msgid "Due date"
-msgstr "Prazo"
-
-#: src/Action.php:93 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:468 templates/action_form.html.twig:26
+#: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:468 templates/action_form.html.twig:26
 #: templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28
 #: templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33
 #: templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96
@@ -148,7 +117,7 @@ msgstr "Prazo"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:94 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
+#: src/Action.php:101 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
 #: templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41
 #: templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50
@@ -156,23 +125,63 @@ msgstr "Situação"
 msgid "Risk"
 msgstr "Risco"
 
-#: src/Action.php:95 src/NotificationTargetRisk.php:164 templates/action_form.html.twig:24
+#: src/Action.php:102 src/NotificationTargetRisk.php:164 templates/action_form.html.twig:24
 #: templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:93 templates/indicators_tab.html.twig:35
 msgid "Responsible"
 msgstr "Responsável"
 
-#: src/Action.php:96 templates/action_form.html.twig:27 templates/actions_tab.html.twig:48
+#: src/Action.php:103 templates/action_form.html.twig:27 templates/actions_tab.html.twig:48
 msgid "Done on"
 msgstr "Concluída em"
 
-#: src/Action.php:97 templates/action_form.html.twig:28 templates/actions_tab.html.twig:48
+#: src/Action.php:104 templates/action_form.html.twig:28 templates/actions_tab.html.twig:48
 #: templates/actions_tab.html.twig:95
 msgid "Estimated cost"
 msgstr "Custo estimado"
 
-#: src/Action.php:99
+#: src/Action.php:106
 msgid "Residual level of the risk"
 msgstr "Nível residual do risco"
+
+#: src/Action.php:160 templates/actions_tab.html.twig:45
+msgid "Treatment plan"
+msgstr "Plano de tratamento"
+
+#: src/Action.php:206
+msgid "The action must have a description."
+msgstr "A ação precisa ter uma descrição."
+
+#: src/Action.php:213
+msgid "The risk of the action is not valid."
+msgstr "O risco da ação não é válido."
+
+#: src/Action.php:51
+msgid "Treatment action"
+msgid_plural "Treatment plan"
+msgstr[0] "Ação de tratamento"
+msgstr[1] "Plano de tratamento"
+
+#: src/Action.php:61 src/Action.php:95 src/Dashboard.php:67
+msgid "Action plans"
+msgstr "Planos de ação"
+
+#: src/Action.php:96 templates/action_form.html.twig:23 templates/actions_tab.html.twig:48 templates/concern.html.twig:57
+#: templates/myspace.html.twig:41
+msgid "Action"
+msgstr "Ação"
+
+#: src/Action.php:98
+msgid "Risk code"
+msgstr "Código do risco"
+
+#: src/Action.php:99 templates/action_form.html.twig:25 templates/actions_tab.html.twig:48
+#: templates/actions_tab.html.twig:94 templates/myspace.html.twig:41 templates/risk_wizard.html.twig:90
+msgid "Due date"
+msgstr "Prazo"
+
+#: src/Action_Item.php:33
+msgid "Associated work"
+msgstr "Trabalho associado"
 
 #: src/AiAssessment.php:119
 msgid "An approved assessment cannot be modified: create a new one."

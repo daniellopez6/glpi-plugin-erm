@@ -95,6 +95,8 @@ ES = {
  "The item does not exist or you are not allowed to see it.": "El elemento no existe o no tenés permiso para verlo.",
  "The item is already linked.": "El elemento ya está vinculado.",
  "Linked with %s": "Vínculo con %s",
+ "Associated work": "Trabajo asociado",
+ "Associated work: %s deleted from GLPI": "Trabajo asociado: %s eliminado de GLPI",
  "Not assessed": "Sin evaluar", "No decision": "Sin decisión", "Mitigate": "Mitigar", "Transfer": "Transferir",
  "Avoid": "Evitar", "Accept": "Aceptar", "Treatment plan": "Plan de tratamiento", "Identified": "Identificado", "Assessed": "Evaluado",
  "In treatment": "En tratamiento", "Accepted": "Aceptado", "Closed": "Cerrado", "None": "Inexistente",

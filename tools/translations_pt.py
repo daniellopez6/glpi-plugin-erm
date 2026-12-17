@@ -218,6 +218,8 @@ PT = {
  'The item does not exist or you are not allowed to see it.': 'O item não existe ou você não tem permissão para vê-lo.',
  'The item is already linked.': 'O item já está vinculado.',
  'Linked with %s': 'Vinculado a %s',
+ 'Associated work': 'Trabalho associado',
+ 'Associated work: %s deleted from GLPI': 'Trabalho associado: %s excluído do GLPI',
  'Linked risks and items': 'Riscos e itens vinculados',
  'Help and glossary': 'Ajuda e glossário',
  'Indicators (KRI)': 'Indicadores (KRI)',

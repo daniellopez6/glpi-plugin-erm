@@ -20,6 +20,7 @@ mysql_q "INSERT INTO glpi_documents (name, entities_id) VALUES ('ci-doc', 0)"
 mysql_q "INSERT INTO glpi_documents_items (documents_id, items_id, itemtype, date_creation) SELECT MAX(id), 1, 'GlpiPlugin\\\\Erm\\\\Risk', NOW() FROM glpi_documents"
 mysql_q "INSERT INTO glpi_logs (itemtype, items_id, date_mod, id_search_option, linked_action) VALUES ('GlpiPlugin\\\\Erm\\\\Risk', 1, NOW(), 0, 0)"
 
+mysql_q "INSERT INTO glpi_plugin_erm_actions_items (plugin_erm_actions_id, itemtype, items_id) VALUES (1, 'Ticket', 1)"
 mysql_q "INSERT INTO glpi_plugin_erm_settings (name, value) VALUES ('api_acceptance', '1')"
 
 console plugin:deactivate erm || true   # already inactive is fine
