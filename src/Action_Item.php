@@ -165,11 +165,21 @@ class Action_Item extends CommonDBTM
         if (!is_array($fields) || (!array_key_exists('itemtype', $fields) && !array_key_exists('items_id', $fields) && !array_key_exists('comment', $fields))) {
             return;
         }
-        $itemtype = $fields['itemtype'] ?? null;
-        $itemsId = $fields['items_id'] ?? null;
-        $visible = is_string($itemtype) && in_array($itemtype, self::getLinkableItemtypes(), true)
-            && (is_int($itemsId) || (is_string($itemsId) && ctype_digit($itemsId)))
-            && (new $itemtype())->can((int) $itemsId, READ);
+        // Visibility is decided from the stored row only: what the caller supplies (the legacy API also passes its
+        // searchText through here) never proves anything. Anything that is not a stored row fails closed.
+        $visible = false;
+        $id = $fields['id'] ?? null;
+        if (isset($fields['plugin_erm_actions_id']) && (is_int($id) || (is_string($id) && ctype_digit($id)))) {
+            $stored = new self();
+            if ($stored->getFromDB((int) $id)) {
+                $itemtype = (string) $stored->fields['itemtype'];
+                $itemsId = (int) $stored->fields['items_id'];
+                $same = (!array_key_exists('itemtype', $fields) || (string) $fields['itemtype'] === $itemtype)
+                    && (!array_key_exists('items_id', $fields) || (string) $fields['items_id'] === (string) $itemsId);
+                $visible = $same && in_array($itemtype, self::getLinkableItemtypes(), true)
+                    && (new $itemtype())->can($itemsId, READ);
+            }
+        }
         if (!$visible) {
             unset($fields['itemtype'], $fields['items_id'], $fields['comment']);
             if (isset($fields['_keys_names']) && is_array($fields['_keys_names'])) {

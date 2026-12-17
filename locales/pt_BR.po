@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 10:31+0000\n"
+"POT-Creation-Date: 2026-12-17 10:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -122,7 +122,7 @@ msgstr "ERM - Gestão de Riscos Corporativos"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:101 src/Action_Item.php:515 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
+#: src/Action.php:101 src/Action_Item.php:525 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
 #: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
 #: templates/dashboard.html.twig:162 templates/dashboard.html.twig:231 templates/dashboard.html.twig:247
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
@@ -177,7 +177,7 @@ msgstr[1] "Plano de tratamento"
 msgid "Action plans"
 msgstr "Planos de ação"
 
-#: src/Action.php:96 src/Action_Item.php:518 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: src/Action.php:96 src/Action_Item.php:528 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
 #: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Ação"
@@ -196,7 +196,7 @@ msgstr "Prazo"
 msgid "Planned"
 msgstr "Planejado"
 
-#: src/ActionExecution.php:61 src/Action_Item.php:308 src/Scale.php:235
+#: src/ActionExecution.php:61 src/Action_Item.php:318 src/Scale.php:235
 msgid "In progress"
 msgstr "Em andamento"
 
@@ -244,51 +244,51 @@ msgstr "Com atraso"
 msgid "You are not allowed to change the work associated to this action."
 msgstr "Você não tem permissão para alterar o trabalho associado a esta ação."
 
-#: src/Action_Item.php:204 src/Api/WriteController.php:252 src/Event_Item.php:102 src/Event_Item.php:107
+#: src/Action_Item.php:214 src/Api/WriteController.php:252 src/Event_Item.php:102 src/Event_Item.php:107
 #: src/Risk_Item.php:110
 msgid "Select an item to link."
 msgstr "Selecione um item para vincular."
 
-#: src/Action_Item.php:211 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
+#: src/Action_Item.php:221 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr "O item não existe ou você não tem permissão para vê-lo."
 
-#: src/Action_Item.php:215 src/Event_Item.php:116 src/Risk_Item.php:122
+#: src/Action_Item.php:225 src/Event_Item.php:116 src/Risk_Item.php:122
 msgid "The item is already linked."
 msgstr "O item já está vinculado."
 
-#: src/Action_Item.php:243 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:253 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s linked"
 msgstr "Trabalho associado: %s vinculado"
 
-#: src/Action_Item.php:244 tests/Integration/ActionItemTest.php:436
+#: src/Action_Item.php:254 tests/Integration/ActionItemTest.php:436
 #, python-format
 msgid "Associated work: %s created from the action"
 msgstr "Trabalho associado: %s criado a partir da ação"
 
-#: src/Action_Item.php:252 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:262 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s unlinked"
 msgstr "Trabalho associado: %s desvinculado"
 
-#: src/Action_Item.php:305
+#: src/Action_Item.php:315
 msgid "Deleted from GLPI"
 msgstr "Excluído do GLPI"
 
-#: src/Action_Item.php:306
+#: src/Action_Item.php:316
 msgid "In the trash"
 msgstr "Na lixeira"
 
-#: src/Action_Item.php:307 src/Scale.php:161 src/Scale.php:227
+#: src/Action_Item.php:317 src/Scale.php:161 src/Scale.php:227
 msgid "Closed"
 msgstr "Encerrado"
 
-#: src/Action_Item.php:309
+#: src/Action_Item.php:319
 msgid "Not started"
 msgstr "Não iniciado"
 
-#: src/Action_Item.php:346 tests/Integration/ActionWorkScreenTest.php:133 tests/Integration/ActionWorkScreenTest.php:167
+#: src/Action_Item.php:356 tests/Integration/ActionWorkScreenTest.php:133 tests/Integration/ActionWorkScreenTest.php:167
 msgid "ERM actions"
 msgstr "Ações ERM"
 
@@ -296,18 +296,18 @@ msgstr "Ações ERM"
 msgid "Associated work"
 msgstr "Trabalho associado"
 
-#: src/Action_Item.php:464 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
+#: src/Action_Item.php:474 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
 #, python-format
 msgid "%d associated item you cannot see"
 msgid_plural "%d associated items you cannot see"
 msgstr[0] "%d item associado que você não pode ver"
 msgstr[1] "%d itens associados que você não pode ver"
 
-#: src/Action_Item.php:564
+#: src/Action_Item.php:574
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
 msgstr "Não foi possível criar o chamado. Crie-o no GLPI e vincule-o à ação depois."
 
-#: src/Action_Item.php:585
+#: src/Action_Item.php:595
 msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr "O chamado foi criado sem responsável porque não foi possível atribuí-lo a esse usuário."
 

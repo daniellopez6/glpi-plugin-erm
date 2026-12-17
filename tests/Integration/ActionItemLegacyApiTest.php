@@ -114,6 +114,35 @@ final class ActionItemLegacyApiTest extends IntegrationTestCase
         $this->assertContains($s['hiddenLink'], array_column($hit, 'id'));
     }
 
+    public function testSuppliedValuesNeverProveVisibility(): void
+    {
+        global $DB;
+        $s = $this->scenario();
+        // A link to work that is not visible, whose id contains the id of a task the caller can see
+        $ghost = $this->linkRaw($s['action'], \ProjectTask::class, (int) ($s['task'] . '9'));
+        $DB->update(Action_Item::getTable(), ['comment' => 'zeta-note'], ['id' => $ghost]);
+        $DB->update(Action_Item::getTable(), ['comment' => 'zeta-note'], ['id' => $s['hiddenLink']]);
+        $ids = static fn(array $rows): array => array_column($rows, 'id');
+        $pair = fn(array $search): array => [
+            $ids($this->items(['searchText' => $search + ['comment' => 'zeta-note'], 'range' => '0-49'])),
+            $ids($this->items(['searchText' => $search + ['comment' => 'no-such-note'], 'range' => '0-49'])),
+        ];
+
+        // Type and id of visible work, as criteria, do not make the stored (hidden) links visible
+        [$hit, $miss] = $pair(['itemtype' => \ProjectTask::class, 'items_id' => (string) $s['task']]);
+        $this->assertSame($hit, $miss);
+        // A hidden link id with other fields is not taken as a row either
+        [$hit, $miss] = $pair(['id' => (string) $s['hiddenLink'], 'plugin_erm_actions_id' => (string) $s['action']]);
+        $this->assertSame($hit, $miss);
+        [$hit, $miss] = $pair(['id' => (string) $s['hiddenLink'], 'plugin_erm_actions_id' => (string) $s['action'],
+            'itemtype' => \Ticket::class, 'items_id' => (string) $s['ticket']]);
+        $this->assertSame($hit, $miss);
+        // Neither does the id of a link together with the values of visible work
+        [$hit, $miss] = $pair(['id' => (string) $ghost, 'plugin_erm_actions_id' => (string) $s['action'],
+            'itemtype' => \ProjectTask::class, 'items_id' => (string) $s['task']]);
+        $this->assertSame($hit, $miss);
+    }
+
     private function asAdminTicket(): int
     {
         $saved = $_SESSION;
