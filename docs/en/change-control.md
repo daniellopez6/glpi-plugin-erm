@@ -89,6 +89,7 @@ The plugin status (`beta` or stable) is stated in `plugin.xml` and in `README.md
 
 | Version | What to check |
 |---|---|
+| 2.6.1 | GRC Manager data in the integrated map, the Board report and the control feed follows the rights GRC Manager itself requires for each section (risks, supplier risks, controls). No schema change. |
 | 2.6.0 | New table `glpi_plugin_erm_settings`. Accepting, revoking or extending a risk acceptance through any GLPI API is blocked unless the "Allow accepting risks through the API" option is enabled (off by default). The range of `event_review_days` is validated. |
 | 2.5.0 | Review policy: review dates are calculated even without a saved policy. |
 

@@ -372,6 +372,8 @@ ES = {
  'Quarterly snapshot of the corporate risk profile': 'Foto trimestral del perfil de riesgos corporativos',
  'Corporate risks together with the information security and supplier risks, consolidated by residual level. Both registers keep their own methodology; this view gives the Board and the CRO a single picture.': 'Riesgos corporativos junto con los de seguridad de la información y de proveedores, consolidados por nivel residual. Cada registro mantiene su metodología; esta vista da al Directorio y al CRO una única imagen.',
  'You have no access to GRC Manager: only corporate risks are shown.': 'No tenés acceso a GRC Manager: sólo se muestran los riesgos corporativos.',
+ 'You have no access to the GRC Manager information security risks: they are not included.': 'No tenés acceso a los riesgos de seguridad de la información de GRC Manager: no se incluyen.',
+ 'You have no access to the GRC Manager supplier risks: they are not included.': 'No tenés acceso a los riesgos de proveedores de GRC Manager: no se incluyen.',
  'GRC Manager is not active: only corporate risks are shown.': 'GRC Manager no está activo: sólo se muestran los riesgos corporativos.',
  'Risks by source and level': 'Riesgos por origen y nivel',
  'Open register': 'Abrir registro',

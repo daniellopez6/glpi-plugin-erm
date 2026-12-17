@@ -25,7 +25,8 @@ use Session;
 /**
  * Integrated risk map: corporate risks (ERM) together with the information security (ISMS) and supplier risks of
  * GLPI GRC Manager, consolidated by level, and coherence check between a corporate risk and its linked risks.
- * GRC Manager data is only read, and only when the plugin is active and the user may see it.
+ * GRC Manager data is only read, and each source only when the plugin is active and GRC Manager itself lets the user
+ * view it.
  */
 class Consolidated extends CommonGLPI
 {
@@ -71,16 +72,71 @@ class Consolidated extends CommonGLPI
         return class_exists($class);
     }
 
-    /** GRC Manager is installed, active and readable by the current user. */
-    public static function grcAvailable(): bool
+    /**
+     * GRC Manager sources ERM reads: key => [table, class, columns that must exist, columns of which one must exist].
+     *
+     * @return array<string, array{0:string, 1:string, 2:list<string>, 3:list<string>}>
+     */
+    private static function grcSources(): array
     {
-        global $DB;
-        return Plugin::isPluginActive('grcmanager') && $DB->tableExists('glpi_plugin_grcmanager_risks')
-            && Session::haveRight('plugin_grcmanager', READ);
+        $required = ['id', 'title', 'entities_id'];
+        $levels = ['residual_level', 'risk_level'];
+        return [
+            'isms'      => ['glpi_plugin_grcmanager_risks', self::GRC_RISK, $required, $levels],
+            'suppliers' => ['glpi_plugin_grcmanager_supplierrisks', self::GRC_SUPPLIER_RISK, $required, $levels],
+        ];
     }
 
     /**
-     * ISMS and supplier risks of GRC Manager in the visible entities.
+     * The source is present with the columns ERM needs, and the current user may view it in GRC Manager itself.
+     *
+     * @param list<string> $required
+     * @param list<string> $oneOf
+     */
+    private static function grcSourceReadable(string $table, string $class, array $required, array $oneOf): bool
+    {
+        global $DB;
+        if (!$DB->tableExists($table) || !GrcAccess::canRead($class)) {
+            return false;
+        }
+        foreach ($required as $field) {
+            if (!$DB->fieldExists($table, $field)) {
+                return false;
+            }
+        }
+        foreach ($oneOf as $field) {
+            if ($DB->fieldExists($table, $field)) {
+                return true;
+            }
+        }
+        return !$oneOf;
+    }
+
+    /**
+     * Which GRC Manager sources (isms, suppliers) the current user may see in the integrated map.
+     *
+     * @return array<string,bool>
+     */
+    public static function grcReadable(): array
+    {
+        $out = ['isms' => false, 'suppliers' => false];
+        if (!Plugin::isPluginActive('grcmanager')) {
+            return $out;
+        }
+        foreach (self::grcSources() as $key => [$table, $class, $required, $oneOf]) {
+            $out[$key] = self::grcSourceReadable($table, $class, $required, $oneOf);
+        }
+        return $out;
+    }
+
+    /** GRC Manager is installed, active and at least one of its risk sources is readable by the current user. */
+    public static function grcAvailable(): bool
+    {
+        return in_array(true, self::grcReadable(), true);
+    }
+
+    /**
+     * ISMS and supplier risks of GRC Manager in the visible entities, each source only when the user may view it.
      *
      * @return array{isms: list<array<string,mixed>>, suppliers: list<array<string,mixed>>}
      */
@@ -88,13 +144,9 @@ class Consolidated extends CommonGLPI
     {
         global $DB;
         $out = ['isms' => [], 'suppliers' => []];
-        if (!self::grcAvailable()) {
-            return $out;
-        }
-        $sources = ['isms' => ['glpi_plugin_grcmanager_risks', self::GRC_RISK],
-                    'suppliers' => ['glpi_plugin_grcmanager_supplierrisks', self::GRC_SUPPLIER_RISK]];
-        foreach ($sources as $key => [$table, $itemtype]) {
-            if (!$DB->tableExists($table)) {
+        $readable = self::grcReadable();
+        foreach (self::grcSources() as $key => [$table, $itemtype]) {
+            if (!$readable[$key]) {
                 continue;
             }
             foreach ($DB->request(['FROM' => $table, 'WHERE' => getEntitiesRestrictCriteria($table, '', '', true)]) as $r) {
@@ -121,6 +173,7 @@ class Consolidated extends CommonGLPI
         global $DB;
         $erm = Risk::activeRisks();
         $grc = self::grcRisks();
+        $readable = self::grcReadable();
         $sources = [
             'erm'       => ['label' => __('Corporate risks (ERM)', 'erm'), 'rows' => []],
             'isms'      => ['label' => __('Information security risks (ISMS)', 'erm'), 'rows' => $grc['isms']],
@@ -170,7 +223,7 @@ class Consolidated extends CommonGLPI
             }
         }
         return ['sources' => $sources, 'counts' => $counts, 'top' => $top, 'incoherent' => $incoherent,
-                'grc' => self::grcAvailable(), 'grc_installed' => Plugin::isPluginActive('grcmanager')];
+                'grc' => in_array(true, $readable, true), 'grc_readable' => $readable, 'grc_installed' => Plugin::isPluginActive('grcmanager')];
     }
 
     public static function show(): void

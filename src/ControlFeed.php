@@ -18,7 +18,6 @@
 namespace GlpiPlugin\Erm;
 
 use Plugin;
-use Session;
 
 /**
  * Effectiveness of the GLPI GRC Manager controls that protect a corporate risk: controls linked directly to the
@@ -32,14 +31,31 @@ final class ControlFeed
     public static function available(): bool
     {
         global $DB;
-        return Plugin::isPluginActive('grcmanager') && $DB->tableExists('glpi_plugin_grcmanager_controltests')
-            && $DB->tableExists('glpi_plugin_grcmanager_controls_risks');
+        if (!Plugin::isPluginActive('grcmanager')) {
+            return false;
+        }
+        $needed = [
+            'glpi_plugin_grcmanager_controltests'   => ['id', 'plugin_grcmanager_controls_id', 'test_date', 'result'],
+            'glpi_plugin_grcmanager_controls_risks' => ['plugin_grcmanager_controls_id', 'plugin_grcmanager_risks_id'],
+            'glpi_plugin_grcmanager_controls'       => ['id', 'code'],
+        ];
+        foreach ($needed as $table => $fields) {
+            if (!$DB->tableExists($table)) {
+                return false;
+            }
+            foreach ($fields as $field) {
+                if (!$DB->fieldExists($table, $field)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
-    /** The current user holds the GRC Manager read right, as Consolidated::grcAvailable() requires. */
+    /** GRC Manager lets the current user view its controls (the right is the one GRC Manager requires for them). */
     public static function viewerCanRead(): bool
     {
-        return Session::haveRight('plugin_grcmanager', READ);
+        return GrcAccess::canRead(self::GRC_CONTROL);
     }
 
     /** The current user may see this GRC Manager control (entity and rights of GRC Manager itself). */

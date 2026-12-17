@@ -240,8 +240,10 @@ Manager is active:
 - ERM keeps its own top-level menu, separate from GRC Manager's;
 - corporate risks can be linked with ISMS risks, business processes, controls, objectives, obligations and supplier
   risks;
-- the **integrated map** and the **Board report** add the ISMS and supplier risks, read-only and only for users with
-  read permission in GRC Manager.
+- the **integrated map** and the **Board report** add the ISMS and supplier risks, read-only and only for users who
+  have the right GRC Manager itself requires for each section (ISMS risks, supplier risks, controls); ERM asks GRC
+  Manager, so when GRC Manager splits its rights by section, ERM follows. A user who may see only some sections sees
+  only those.
 
 ERM never writes to GRC Manager's tables.
 

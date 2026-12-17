@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:35+0000\n"
+"POT-Creation-Date: 2026-12-17 01:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -823,20 +823,20 @@ msgstr "Considerado"
 msgid "Closed without action"
 msgstr "Encerrado sem ação"
 
-#: src/Consolidated.php:125 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
+#: src/Consolidated.php:178 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
 #: templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr "Riscos corporativos (ERM)"
 
-#: src/Consolidated.php:126
+#: src/Consolidated.php:179
 msgid "Information security risks (ISMS)"
 msgstr "Riscos de segurança da informação (SGSI)"
 
-#: src/Consolidated.php:127
+#: src/Consolidated.php:180
 msgid "Supplier risks"
 msgstr "Riscos de fornecedores"
 
-#: src/Consolidated.php:37
+#: src/Consolidated.php:38
 msgid "Integrated risk map"
 msgstr "Mapa integrado de riscos"
 
@@ -2819,6 +2819,14 @@ msgstr "Você não tem acesso ao GRC Manager: apenas os riscos corporativos são
 #: templates/consolidated.html.twig:19
 msgid "GRC Manager is not active: only corporate risks are shown."
 msgstr "O GRC Manager não está ativo: apenas os riscos corporativos são exibidos."
+
+#: templates/consolidated.html.twig:19
+msgid "You have no access to the GRC Manager information security risks: they are not included."
+msgstr "Você não tem acesso aos riscos de segurança da informação do GRC Manager: eles não são incluídos."
+
+#: templates/consolidated.html.twig:19
+msgid "You have no access to the GRC Manager supplier risks: they are not included."
+msgstr "Você não tem acesso aos riscos de fornecedores do GRC Manager: eles não são incluídos."
 
 #: templates/consolidated.html.twig:23
 msgid "Risks by source and level"

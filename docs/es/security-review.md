@@ -48,7 +48,7 @@ verificados en una instancia real de GLPI 12.0.2 con usuarios de distintos perfi
 
 | # | Hallazgo | Corrección |
 |---|---|---|
-| 1 | Los códigos y resultados de prueba de los controles de GRC Manager se mostraban (y se enviaban por correo) sin exigir el derecho de GRC Manager. | Se exige el derecho de lectura de GRC Manager y la visibilidad de cada control; los correos llevan sólo una cantidad. |
+| 1 | Los códigos y resultados de prueba de los controles de GRC Manager se mostraban (y se enviaban por correo) sin exigir el derecho de GRC Manager. | Se exige el derecho que el propio GRC Manager pide para los controles y la visibilidad de cada control (desde 2.6.1 ERM le consulta a GRC Manager cada sección en lugar de comprobar un solo derecho); los correos llevan sólo una cantidad. |
 | 2 | El formulario de nueva evaluación de IA mostraba el nombre de sistemas de otras entidades. | Se muestra sólo si el usuario puede ver el sistema. |
 | 3 | La desinstalación dejaba notas, historial y perfiles, y la documentación decía que borraba todo. | Se borran notas, historial, documentos y preferencias de todos los elementos; los perfiles de rol se conservan a propósito, están documentados y recuperan sus permisos al reinstalar. |
 | 4 | Una migración usaba SQL escrito a mano. | Usa el constructor de consultas de GLPI. |

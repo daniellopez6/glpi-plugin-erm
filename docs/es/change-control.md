@@ -89,6 +89,7 @@ estado del plugin (`beta` o estable) figura en `plugin.xml` y en el `README.md`.
 
 | Versión | Qué revisar |
 |---|---|
+| 2.6.1 | Los datos de GRC Manager en el mapa integral, el informe de Directorio y los controles de cada riesgo siguen los derechos que el propio GRC Manager exige para cada sección (riesgos, riesgos de proveedores, controles). Sin cambios de esquema. |
 | 2.6.0 | Tabla nueva `glpi_plugin_erm_settings`. Aceptar, revocar o prorrogar la aceptación de un riesgo por cualquier API de GLPI queda bloqueado salvo que se habilite la opción "Permitir aceptar riesgos por API" (apagada de fábrica). El rango de `event_review_days` se valida. |
 | 2.5.0 | Política de revisión: las fechas de revisión se calculan también sin una política guardada. |
 
