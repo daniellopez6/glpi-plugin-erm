@@ -104,6 +104,12 @@ class MySpace extends CommonGLPI
             $a['state'] = Schedule::state($a['due_date'], $today);
             $actions[] = $a;
         }
+        // One load for the whole list
+        $execution = ActionExecution::forActions(array_map(fn($a) => (int) $a['id'], $actions), ActionExecution::now());
+        foreach ($actions as &$a) {
+            $a['execution'] = ActionExecution::badge($execution[(int) $a['id']] ?? []);
+        }
+        unset($a);
 
         // KRIs I measure
         $kris = [];

@@ -18,6 +18,9 @@
 namespace GlpiPlugin\Erm;
 
 use CommonDBTM;
+use CommonGLPI;
+use Dropdown;
+use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Erm\Api\ApiWriter;
 use Log;
 use Session;
@@ -219,6 +222,182 @@ class Action_Item extends CommonDBTM
     {
         $label = self::label((string) $this->fields['itemtype'], (int) $this->fields['items_id']);
         self::logOnAction((int) $this->fields['plugin_erm_actions_id'], __('Associated work: %s unlinked', 'erm'), $label);
+    }
+
+    // ---- Display ----
+
+    /**
+     * Links of an action as the current user may see them: type, title, state and due date only for work the user can
+     * see (or that no longer exists, and has no title to hide); the rest is only counted.
+     *
+     * @return array{items: list<array{id:int, itemtype:string, items_id:int, typeName:string, name:?string, url:?string,
+     *     state:string, dueDate:?string, closedOn:?string, comment:string, linkedBy:string, date_creation:?string}>, hiddenCount:int}
+     */
+    public static function linksForDisplay(int $actionId): array
+    {
+        $items = [];
+        $hidden = 0;
+        foreach (ActionExecution::loadLinks([$actionId], ActionExecution::now())[$actionId] ?? [] as $l) {
+            $itemtype = $l['itemtype'];
+            $name = null;
+            $url = null;
+            if ($l['state'] !== 'missing') {
+                $work = in_array($itemtype, self::getLinkableItemtypes(), true) ? new $itemtype() : null;
+                if ($work === null || !$work->can($l['items_id'], READ)) {
+                    $hidden++;
+                    continue;
+                }
+                $name = (string) ($work->fields['name'] ?? '');
+                $url = $work->getLinkURL();
+            }
+            $items[] = [
+                'id'            => $l['id'],
+                'itemtype'      => $itemtype,
+                'items_id'      => $l['items_id'],
+                'typeName'      => in_array($itemtype, self::getLinkableItemtypes(), true) ? $itemtype::getTypeName(1) : $itemtype,
+                'name'          => $name,
+                'url'           => $url,
+                'state'         => $l['state'],
+                'dueDate'       => $l['due'],
+                'closedOn'      => $l['closedOn'],
+                'comment'       => $l['comment'],
+                'linkedBy'      => $l['users_id'] > 0 ? getUserName($l['users_id']) : '',
+                'date_creation' => $l['date_creation'],
+            ];
+        }
+        return ['items' => $items, 'hiddenCount' => $hidden];
+    }
+
+    /** @return array<string,string> */
+    public static function stateLabels(): array
+    {
+        return [
+            'missing'     => __('Deleted from GLPI', 'erm'),
+            'removed'     => __('In the trash', 'erm'),
+            'closed'      => __('Closed', 'erm'),
+            'started'     => __('In progress', 'erm'),
+            'not_started' => __('Not started', 'erm'),
+        ];
+    }
+
+    /**
+     * Actions that carry out a ticket or a project task, limited to those of the risks the user can see.
+     *
+     * @return list<Action>
+     */
+    private static function visibleActionsOf(CommonDBTM $item): array
+    {
+        global $DB;
+        $out = [];
+        $ids = $DB->request(['SELECT' => 'plugin_erm_actions_id', 'FROM' => self::getTable(),
+            'WHERE' => ['itemtype' => $item::class, 'items_id' => $item->getID()], 'ORDER' => 'plugin_erm_actions_id']);
+        foreach ($ids as $row) {
+            $action = new Action();
+            if ($action->getFromDB((int) $row['plugin_erm_actions_id']) && $action->canViewItem()) {
+                $out[] = $action;
+            }
+        }
+        return $out;
+    }
+
+    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+    {
+        if (!$item instanceof CommonDBTM || $item->isNewItem() || !Risk::canView()) {
+            return '';
+        }
+        if ($item instanceof Action) {
+            $n = countElementsInTable(self::getTable(), ['plugin_erm_actions_id' => $item->getID()]);
+            return self::createTabEntry(self::getTypeName(), $n, null, 'ti ti-link');
+        }
+        if (in_array($item::class, self::getLinkableItemtypes(), true)) {
+            // Only what the user can see is counted, and nothing is shown when there is nothing to show, so that
+            // the tab does not reveal whether there are actions the user cannot see
+            $n = count(self::visibleActionsOf($item));
+            return $n > 0 ? self::createTabEntry(__('ERM actions', 'erm'), $n, null, Action::getIcon()) : '';
+        }
+        return '';
+    }
+
+    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+    {
+        if (!$item instanceof CommonDBTM || $item->isNewItem() || !Risk::canView()) {
+            return false;
+        }
+        if ($item instanceof Action) {
+            if (!$item->canViewItem()) {
+                return false;
+            }
+            self::showForAction($item);
+            return true;
+        }
+        if (in_array($item::class, self::getLinkableItemtypes(), true)) {
+            $actions = self::visibleActionsOf($item);
+            if ($actions === []) {
+                return false;
+            }
+            self::showForWork($actions);
+            return true;
+        }
+        return false;
+    }
+
+    /** Tab on the action: the work that carries it out, the computed status and the forms to link or create work. */
+    private static function showForAction(Action $action): void
+    {
+        $id = (int) $action->getID();
+        $exec = ActionExecution::forActions([$id], ActionExecution::now())[$id] ?? [];
+        $links = self::linksForDisplay($id);
+        $canEdit = self::canEditAction($id);
+        $selector = '';
+        $defaults = ['name' => '', 'content' => '', 'users_id_assign' => 0];
+        if ($canEdit) {
+            $selector = Dropdown::showSelectItemFromItemtypes(['itemtypes' => self::getLinkableItemtypes(), 'checkright' => true, 'display' => false]);
+            $defaults = self::ticketDefaults($action);
+        }
+        TemplateRenderer::getInstance()->display('@erm/action_items_tab.html.twig', [
+            'mode'         => 'action',
+            'badge'        => ActionExecution::badge($exec),
+            'items'        => $links['items'],
+            'hidden_text'  => $links['hiddenCount'] > 0
+                ? sprintf(_n('%d associated item you cannot see', '%d associated items you cannot see', $links['hiddenCount'], 'erm'), $links['hiddenCount'])
+                : '',
+            'states'       => self::stateLabels(),
+            'can_edit'     => $canEdit,
+            'can_create_ticket' => $canEdit && \Ticket::canCreate(),
+            'selector'     => $selector,
+            'defaults'     => $defaults,
+            'action_id'    => $id,
+            'assign_dropdown' => $canEdit && \Ticket::canCreate()
+                ? \User::dropdown(['name' => 'users_id_assign', 'value' => $defaults['users_id_assign'], 'right' => 'all',
+                    'entity' => (int) $action->fields['entities_id'], 'display' => false])
+                : '',
+            'form'         => plugin_erm_url('front/action_item.form.php'),
+        ]);
+    }
+
+    /**
+     * Tab on a ticket or project task: the actions of the risks the user can see that it carries out.
+     *
+     * @param list<Action> $actions
+     */
+    private static function showForWork(array $actions): void
+    {
+        $exec = ActionExecution::forActions(array_map(fn(Action $a): int => (int) $a->getID(), $actions), ActionExecution::now());
+        $statuses = Scale::actionStatuses();
+        $rows = [];
+        foreach ($actions as $a) {
+            $risk = new Risk();
+            $hasRisk = $risk->getFromDB((int) $a->fields['plugin_erm_risks_id']);
+            $rows[] = [
+                'link'      => $a->getLink(),
+                'risk'      => $hasRisk ? $risk->getLink() : '',
+                'owner'     => $a->fields['users_id'] ? getUserName((int) $a->fields['users_id']) : '',
+                'due_date'  => $a->fields['due_date'],
+                'declared'  => $statuses[$a->fields['status']] ?? $a->fields['status'],
+                'execution' => ActionExecution::badge($exec[(int) $a->getID()] ?? []),
+            ];
+        }
+        TemplateRenderer::getInstance()->display('@erm/action_items_tab.html.twig', ['mode' => 'work', 'rows' => $rows]);
     }
 
     // ---- Create a ticket from the action ----

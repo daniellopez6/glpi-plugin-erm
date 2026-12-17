@@ -1,0 +1,112 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{% if mode == 'work' %}
+{# Reverse tab on a ticket or project task: actions of the risks the user can see #}
+<div class="card">
+   <div class="table-responsive">
+      <table class="table table-hover card-table">
+         <thead><tr><th>{{ __('Risk', 'erm') }}</th><th>{{ __('Action', 'erm') }}</th><th>{{ __('Responsible', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th><th>{{ __('Execution', 'erm') }}</th></tr></thead>
+         <tbody>
+         {% for r in rows %}
+            <tr>
+               {# links built by GLPI getLink() (escaped); badge built by ActionExecution::badge() (escaped) #}
+               <td>{{ r.risk|raw }}</td>
+               <td>{{ r.link|raw }}</td>
+               <td>{{ r.owner }}</td>
+               <td>{{ r.due_date }}</td>
+               <td>{{ r.declared }}</td>
+               <td>{{ r.execution|raw }}</td>
+            </tr>
+         {% endfor %}
+         </tbody>
+      </table>
+   </div>
+</div>
+{% else %}
+{# Tab on the action: the work that carries it out #}
+<div class="card mb-3">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-activity me-2"></i>{{ __('Execution', 'erm') }}</h3></div>
+   <div class="card-body">
+      {# built by ActionExecution::badge() (escaped) #}
+      {% if badge %}{{ badge|raw }}{% endif %}
+      <div class="form-text mt-2">{{ __('Computed from the linked work. It does not change the status declared in the action.', 'erm') }}</div>
+   </div>
+</div>
+<div class="card">
+   <div class="table-responsive">
+      <table class="table table-hover card-table">
+         <thead><tr><th>{{ __('Type', 'erm') }}</th><th>{{ __('Title', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Comment', 'erm') }}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+         <tbody>
+         {% for i in items %}
+            <tr>
+               <td>{{ i.typeName }}</td>
+               <td>{% if i.url %}<a href="{{ i.url }}">{{ i.name }}</a>{% else %}<span class="text-muted">{{ i.typeName }} #{{ i.items_id }}</span>{% endif %}</td>
+               <td>{{ states[i.state] ?? i.state }}</td>
+               <td>{{ i.dueDate ? i.dueDate|slice(0, 10) : '' }}</td>
+               <td>{{ i.comment }}</td>
+               {% if can_edit %}
+               <td>
+                  <form method="post" action="{{ form }}">
+                     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                     <input type="hidden" name="id" value="{{ i.id }}">
+                     <button type="submit" name="purge" class="btn btn-sm btn-ghost-danger" title="{{ __('Unlink', 'erm') }}"><i class="ti ti-unlink"></i></button>
+                  </form>
+               </td>
+               {% endif %}
+            </tr>
+         {% else %}
+            {% if not hidden_text %}
+            <tr><td colspan="6" class="text-muted">{{ __('No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it.', 'erm') }}</td></tr>
+            {% endif %}
+         {% endfor %}
+         {% if hidden_text %}
+            <tr><td colspan="6" class="text-muted"><i class="ti ti-eye-off me-1"></i>{{ hidden_text }}</td></tr>
+         {% endif %}
+         </tbody>
+      </table>
+   </div>
+   {% if can_edit %}
+   <div class="card-footer">
+      <form method="post" action="{{ form }}" class="row g-2 align-items-end">
+         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+         <input type="hidden" name="plugin_erm_actions_id" value="{{ action_id }}">
+         {# selector built by Dropdown::showSelectItemFromItemtypes() #}
+         <div class="col-md-7"><label class="form-label">{{ __('Link with', 'erm') }}</label>{{ selector|raw }}</div>
+         <div class="col-md-3"><label class="form-label">{{ __('Comment', 'erm') }}</label><input type="text" name="comment" maxlength="255" class="form-control"></div>
+         <div class="col-md-2"><button type="submit" name="add" class="btn btn-primary w-100"><i class="ti ti-link"></i> {{ __('Link', 'erm') }}</button></div>
+      </form>
+      {% if can_create_ticket %}
+      <button type="button" class="btn btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#erm-create-ticket-{{ action_id }}"><i class="ti ti-ticket me-1"></i>{{ __('Create ticket', 'erm') }}</button>
+      <div class="modal fade" id="erm-create-ticket-{{ action_id }}" tabindex="-1" aria-hidden="true">
+         <div class="modal-dialog modal-lg"><div class="modal-content">
+            <form method="post" action="{{ form }}">
+               <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+               <input type="hidden" name="plugin_erm_actions_id" value="{{ action_id }}">
+               <div class="modal-header"><h4 class="modal-title">{{ __('Create ticket', 'erm') }}</h4><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button></div>
+               <div class="modal-body">
+                  <div class="mb-3"><label class="form-label">{{ __('Title', 'erm') }}</label><input type="text" name="name" class="form-control" value="{{ defaults.name }}" required></div>
+                  <div class="mb-3"><label class="form-label">{{ __('Description', 'erm') }}</label><textarea name="content" class="form-control" rows="6">{{ defaults.content }}</textarea></div>
+                  {# built by User::dropdown() #}
+                  <div class="mb-3"><label class="form-label">{{ __('Assigned to', 'erm') }}</label>{{ assign_dropdown|raw }}</div>
+               </div>
+               <div class="modal-footer"><button type="submit" name="create_ticket" class="btn btn-primary"><i class="ti ti-ticket me-1"></i>{{ __('Create ticket', 'erm') }}</button></div>
+            </form>
+         </div></div>
+      </div>
+      {% endif %}
+   </div>
+   {% endif %}
+</div>
+{% endif %}

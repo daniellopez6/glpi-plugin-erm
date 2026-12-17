@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 05:35+0000\n"
+"POT-Creation-Date: 2026-12-17 05:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -114,32 +114,34 @@ msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestión de Riesgos Corporativos"
 
 #: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:468 templates/action_form.html.twig:26
-#: templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28
-#: templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33
-#: templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:96
-#: templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
+#: templates/action_items_tab.html.twig:20 templates/action_items_tab.html.twig:50 templates/actions_tab.html.twig:48
+#: templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25
+#: templates/concern.html.twig:42 templates/event_form.html.twig:33 templates/events_tab.html.twig:81
+#: templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96
+#: templates/risk_list.html.twig:30
 msgid "Status"
 msgstr "Estado"
 
-#: src/Action.php:101 src/Action_Item.php:233 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
-#: templates/action_form.html.twig:21 templates/consolidated.html.twig:74 templates/dashboard.html.twig:152
-#: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/myspace.html.twig:41
-#: templates/myspace.html.twig:68 templates/myspace.html.twig:96 templates/risk_form.html.twig:50
-#: templates/risk_list.html.twig:26
+#: src/Action.php:101 src/Action_Item.php:412 src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:457
+#: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
+#: templates/dashboard.html.twig:152 templates/dashboard.html.twig:221 templates/dashboard.html.twig:237
+#: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
+#: templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr "Riesgo"
 
 #: src/Action.php:102 src/NotificationTargetRisk.php:164 templates/action_form.html.twig:24
-#: templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:93 templates/indicators_tab.html.twig:35
+#: templates/action_items_tab.html.twig:20 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:95
+#: templates/indicators_tab.html.twig:35
 msgid "Responsible"
 msgstr "Responsable"
 
-#: src/Action.php:103 templates/action_form.html.twig:27 templates/actions_tab.html.twig:48
+#: src/Action.php:103 templates/action_form.html.twig:31 templates/actions_tab.html.twig:48
 msgid "Done on"
 msgstr "Realizada el"
 
-#: src/Action.php:104 templates/action_form.html.twig:28 templates/actions_tab.html.twig:48
-#: templates/actions_tab.html.twig:95
+#: src/Action.php:104 templates/action_form.html.twig:32 templates/actions_tab.html.twig:48
+#: templates/actions_tab.html.twig:97
 msgid "Estimated cost"
 msgstr "Costo estimado"
 
@@ -147,15 +149,21 @@ msgstr "Costo estimado"
 msgid "Residual level of the risk"
 msgstr "Nivel residual del riesgo"
 
-#: src/Action.php:160 templates/actions_tab.html.twig:45
+#: src/Action.php:112 templates/action_form.html.twig:29 templates/action_items_tab.html.twig:20
+#: templates/action_items_tab.html.twig:40 templates/actions_tab.html.twig:48 templates/myspace.html.twig:41
+#: tests/Integration/ActionWorkScreenTest.php:191 tests/Integration/ActionWorkScreenTest.php:202
+msgid "Execution"
+msgstr "Ejecución"
+
+#: src/Action.php:166 templates/actions_tab.html.twig:45
 msgid "Treatment plan"
 msgstr "Plan de tratamiento"
 
-#: src/Action.php:206
+#: src/Action.php:218
 msgid "The action must have a description."
 msgstr "La acción debe tener una descripción."
 
-#: src/Action.php:213
+#: src/Action.php:225
 msgid "The risk of the action is not valid."
 msgstr "El riesgo de la acción no es válido."
 
@@ -169,8 +177,8 @@ msgstr[1] "Plan de tratamiento"
 msgid "Action plans"
 msgstr "Planes de acción"
 
-#: src/Action.php:96 src/Action_Item.php:236 templates/action_form.html.twig:23 templates/actions_tab.html.twig:48
-#: templates/concern.html.twig:57 templates/myspace.html.twig:41
+#: src/Action.php:96 src/Action_Item.php:415 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Acción"
 
@@ -178,53 +186,129 @@ msgstr "Acción"
 msgid "Risk code"
 msgstr "Código del riesgo"
 
-#: src/Action.php:99 templates/action_form.html.twig:25 templates/actions_tab.html.twig:48
-#: templates/actions_tab.html.twig:94 templates/myspace.html.twig:41 templates/risk_wizard.html.twig:90
+#: src/Action.php:99 templates/action_form.html.twig:25 templates/action_items_tab.html.twig:20
+#: templates/action_items_tab.html.twig:50 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:96
+#: templates/myspace.html.twig:41 templates/risk_wizard.html.twig:90
 msgid "Due date"
 msgstr "Vencimiento"
 
-#: src/Action_Item.php:147
+#: src/ActionExecution.php:60 src/AiSystem.php:116 src/Scale.php:234
+msgid "Planned"
+msgstr "Planificada"
+
+#: src/ActionExecution.php:61 src/Action_Item.php:278 src/Scale.php:235
+msgid "In progress"
+msgstr "En curso"
+
+#: src/ActionExecution.php:62
+msgid "Delayed"
+msgstr "Demorada"
+
+#: src/ActionExecution.php:63 src/Scale.php:236
+msgid "Done"
+msgstr "Realizada"
+
+#: src/ActionExecution.php:64
+msgid "No evidence"
+msgstr "Sin evidencia"
+
+#: src/ActionExecution.php:72
+msgid "Declared done, but linked work is still open"
+msgstr "Declarada como realizada, pero el trabajo vinculado sigue abierto"
+
+#: src/ActionExecution.php:73
+msgid "All linked work is closed, but the action is not marked done"
+msgstr "Todo el trabajo vinculado está cerrado, pero la acción no está marcada como realizada"
+
+#: src/ActionExecution.php:74
+msgid "Overdue and without linked work"
+msgstr "Vencida y sin trabajo vinculado"
+
+#: src/ActionExecution.php:75
+msgid "Some linked work was deleted or is in the trash"
+msgstr "Parte del trabajo vinculado fue eliminado o está en la papelera"
+
+#: src/ActionExecution.php:76
+msgid "Some work was closed without a recorded date"
+msgstr "Parte del trabajo se cerró sin una fecha registrada"
+
+#: src/ActionExecution.php:96
+msgid "On time"
+msgstr "A tiempo"
+
+#: src/ActionExecution.php:97
+msgid "Late"
+msgstr "Con retraso"
+
+#: src/Action_Item.php:150
 msgid "You are not allowed to change the work associated to this action."
 msgstr "No tiene permiso para cambiar el trabajo asociado a esta acción."
 
-#: src/Action_Item.php:173 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
+#: src/Action_Item.php:176 src/Event_Item.php:102 src/Event_Item.php:107 src/Risk_Item.php:110
 msgid "Select an item to link."
 msgstr "Elige un elemento para vincular."
 
-#: src/Action_Item.php:180 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
+#: src/Action_Item.php:183 src/Event_Item.php:112 src/Review.php:165 src/Risk_Item.php:115
 msgid "The item does not exist or you are not allowed to see it."
 msgstr "El elemento no existe o no tienes permiso para verlo."
 
-#: src/Action_Item.php:184 src/Event_Item.php:116 src/Risk_Item.php:122
+#: src/Action_Item.php:187 src/Event_Item.php:116 src/Risk_Item.php:122
 msgid "The item is already linked."
 msgstr "El elemento ya está vinculado."
 
-#: src/Action_Item.php:212 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:215 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s linked"
 msgstr "Trabajo asociado: %s vinculado"
 
-#: src/Action_Item.php:213 tests/Integration/ActionItemTest.php:436
+#: src/Action_Item.php:216 tests/Integration/ActionItemTest.php:436
 #, python-format
 msgid "Associated work: %s created from the action"
 msgstr "Trabajo asociado: %s creado desde la acción"
 
-#: src/Action_Item.php:221 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:224 tests/Integration/ActionItemTest.php:282
 #, python-format
 msgid "Associated work: %s unlinked"
 msgstr "Trabajo asociado: %s desvinculado"
 
-#: src/Action_Item.php:282
+#: src/Action_Item.php:275
+msgid "Deleted from GLPI"
+msgstr "Eliminado de GLPI"
+
+#: src/Action_Item.php:276
+msgid "In the trash"
+msgstr "En la papelera"
+
+#: src/Action_Item.php:277 src/Scale.php:161 src/Scale.php:227
+msgid "Closed"
+msgstr "Cerrado"
+
+#: src/Action_Item.php:279
+msgid "Not started"
+msgstr "Sin iniciar"
+
+#: src/Action_Item.php:316 tests/Integration/ActionWorkScreenTest.php:117 tests/Integration/ActionWorkScreenTest.php:151
+msgid "ERM actions"
+msgstr "Acciones ERM"
+
+#: src/Action_Item.php:362 tests/Integration/ActionWorkScreenTest.php:98
+#, python-format
+msgid "%d associated item you cannot see"
+msgid_plural "%d associated items you cannot see"
+msgstr[0] "%d elemento asociado que no puede ver"
+msgstr[1] "%d elementos asociados que no puede ver"
+
+#: src/Action_Item.php:38
+msgid "Associated work"
+msgstr "Trabajo asociado"
+
+#: src/Action_Item.php:461
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
 msgstr "No se pudo crear el ticket. Créelo en GLPI y vincúlelo a la acción después."
 
-#: src/Action_Item.php:303
+#: src/Action_Item.php:482
 msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr "El ticket se creó sin asignado porque no se pudo asignar a ese usuario."
-
-#: src/Action_Item.php:35
-msgid "Associated work"
-msgstr "Trabajo asociado"
 
 #: src/AiAssessment.php:119
 msgid "An approved assessment cannot be modified: create a new one."
@@ -372,10 +456,6 @@ msgstr "Humano supervisando (monitorea y puede intervenir)"
 #: src/AiSystem.php:111
 msgid "No human oversight (fully automated)"
 msgstr "Sin supervisión humana (totalmente automático)"
-
-#: src/AiSystem.php:116 src/Scale.php:234
-msgid "Planned"
-msgstr "Planificada"
 
 #: src/AiSystem.php:116
 msgid "In development / pilot"
@@ -1093,7 +1173,7 @@ msgstr "Pérdida neta"
 
 #: src/Event.php:178 src/Methodology.php:110 src/Risk.php:460 templates/dashboard.html.twig:221
 #: templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/event_form.html.twig:32
-#: templates/myspace.html.twig:96 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr "Categoría"
 
@@ -1105,7 +1185,7 @@ msgstr "Reportado por"
 msgid "Root cause"
 msgstr "Causa raíz"
 
-#: src/Event.php:181 src/Risk.php:475
+#: src/Event.php:181 src/Risk.php:475 templates/action_items_tab.html.twig:100
 msgid "Description"
 msgstr "Descripción"
 
@@ -1489,7 +1569,7 @@ msgstr "Mi espacio ERM"
 
 #: src/NotificationTargetRisk.php:160 src/Report.php:242 src/Risk.php:459 templates/dashboard.html.twig:152
 #: templates/dashboard.html.twig:221 templates/dashboard.html.twig:237 templates/items_tab.html.twig:23
-#: templates/myspace.html.twig:96 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
+#: templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
 
@@ -1852,7 +1932,7 @@ msgstr "No hay una foto anterior para comparar."
 msgid "1. Executive summary"
 msgstr "1. Resumen ejecutivo"
 
-#: src/Report.php:179 templates/myspace.html.twig:68
+#: src/Report.php:179 templates/myspace.html.twig:70
 msgid "Indicator"
 msgstr "Indicador"
 
@@ -1923,12 +2003,12 @@ msgid "3. Residual heat map"
 msgstr "3. Mapa de calor residual"
 
 #: src/Report.php:243 templates/actions_tab.html.twig:33 templates/aiassessments_tab.html.twig:28
-#: templates/dashboard.html.twig:237 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:36
+#: templates/dashboard.html.twig:237 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:36
 #: templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
 msgid "Residual"
 msgstr "Residual"
 
-#: src/Report.php:243 templates/dashboard.html.twig:221 templates/myspace.html.twig:96 templates/risk_list.html.twig:29
+#: src/Report.php:243 templates/dashboard.html.twig:221 templates/myspace.html.twig:98 templates/risk_list.html.twig:29
 msgid "Position"
 msgstr "Posición"
 
@@ -2162,7 +2242,7 @@ msgstr "Velocidad de materialización"
 msgid "Trend"
 msgstr "Tendencia"
 
-#: src/Risk.php:473 templates/myspace.html.twig:96 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
+#: src/Risk.php:473 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75
 #: templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr "Próxima revisión"
@@ -2206,37 +2286,42 @@ msgstr "Responsable del tratamiento: %s (dueño del riesgo)"
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr "Responsable del tratamiento: nadie todavía - asigna un dueño del riesgo"
 
-#: src/Risk.php:549 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:552 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr "vencida"
 
-#: src/Risk.php:550
+#: src/Risk.php:553
 msgid "no responsible"
 msgstr "sin responsable"
 
-#: src/Risk.php:551
+#: src/Risk.php:554
 #, python-format
 msgid "due %s"
 msgstr "vence el %s"
 
-#: src/Risk.php:556
+#: src/Risk.php:559
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Todavía no hay acciones: agrégalas en el plan de tratamiento."
 
-#: src/Risk.php:557
+#: src/Risk.php:562 tests/Integration/ActionWorkScreenTest.php:221 tests/Integration/ActionWorkScreenTest.php:223
+#, python-format
+msgid "Discrepancies between declared and actual work: %d"
+msgstr "Discrepancias entre lo declarado y el trabajo real: %d"
+
+#: src/Risk.php:564
 msgid "Open the treatment plan"
 msgstr "Abrir el plan de tratamiento"
 
-#: src/Risk.php:616
+#: src/Risk.php:623
 msgid "%1$s from %2$s"
 msgstr "%1$s desde %2$s"
 
-#: src/Risk.php:619
+#: src/Risk.php:626
 #, python-format
 msgid "Economic criteria of your company: %s."
 msgstr "Criterios económicos de tu empresa: %s."
 
-#: src/Risk.php:620
+#: src/Risk.php:627
 msgid ""
 "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a "
 "public incident can be \"Major\" even with a small loss."
@@ -2297,16 +2382,18 @@ msgstr "Catastrófico: pone en riesgo la continuidad del negocio o su habilitaci
 msgid "from %s"
 msgstr "desde %s"
 
-#: src/Risk_Item.php:184 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:86 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular con"
 
-#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/event_items_tab.html.twig:18
-#: templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
+#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:50
+#: templates/action_items_tab.html.twig:87 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
+#: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr "Comentario"
 
-#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
+#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:88
+#: templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr "Vincular"
 
@@ -2353,10 +2440,6 @@ msgstr "En tratamiento"
 #: src/Scale.php:160
 msgid "Accepted"
 msgstr "Aceptado"
-
-#: src/Scale.php:161 src/Scale.php:227
-msgid "Closed"
-msgstr "Cerrado"
 
 #: src/Scale.php:174 templates/aisystem_form.html.twig:45
 msgid "None"
@@ -2409,14 +2492,6 @@ msgstr "Abierto"
 #: src/Scale.php:226
 msgid "Under analysis"
 msgstr "En análisis"
-
-#: src/Scale.php:235
-msgid "In progress"
-msgstr "En curso"
-
-#: src/Scale.php:236
-msgid "Done"
-msgstr "Realizada"
 
 #: src/Scale.php:237
 msgid "Cancelled"
@@ -2500,9 +2575,41 @@ msgstr "(haz clic para leer)"
 msgid "Overdue"
 msgstr "Vencida"
 
-#: templates/action_form.html.twig:28 templates/event_form.html.twig:39
+#: templates/action_form.html.twig:32 templates/event_form.html.twig:39
 msgid "In the currency of the organization."
 msgstr "En la moneda de la organización."
+
+#: templates/action_items_tab.html.twig:102
+msgid "Assigned to"
+msgstr "Asignado a"
+
+#: templates/action_items_tab.html.twig:44
+msgid "Computed from the linked work. It does not change the status declared in the action."
+msgstr "Se calcula a partir del trabajo vinculado. No cambia el estado declarado en la acción."
+
+#: templates/action_items_tab.html.twig:50 templates/event_items_tab.html.twig:18 templates/items_tab.html.twig:23
+msgid "Type"
+msgstr "Tipo"
+
+#: templates/action_items_tab.html.twig:50 templates/action_items_tab.html.twig:99 templates/concern.html.twig:26
+#: templates/concern.html.twig:42
+msgid "Title"
+msgstr "Título"
+
+#: templates/action_items_tab.html.twig:64 templates/event_items_tab.html.twig:32 templates/events_tab.html.twig:95
+#: templates/items_tab.html.twig:37
+msgid "Unlink"
+msgstr "Desvincular"
+
+#: templates/action_items_tab.html.twig:71
+msgid "No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it."
+msgstr ""
+"Todavía no hay trabajo vinculado. Vincule los tickets o tareas de proyecto que llevan a cabo esta acción, o cree un "
+"ticket desde ella."
+
+#: templates/action_items_tab.html.twig:91 templates/action_items_tab.html.twig:97 templates/action_items_tab.html.twig:104
+msgid "Create ticket"
+msgstr "Crear ticket"
 
 #: templates/actions_tab.html.twig:16
 msgid "What is the treatment plan for?"
@@ -2576,11 +2683,11 @@ msgstr "%1$d de %2$d acciones cerradas"
 msgid "Save"
 msgstr "Guardar"
 
-#: templates/actions_tab.html.twig:76
+#: templates/actions_tab.html.twig:78
 msgid "Delete"
 msgstr "Eliminar"
 
-#: templates/actions_tab.html.twig:82
+#: templates/actions_tab.html.twig:84
 msgid ""
 "No actions yet. Add what will be done to reduce the risk, who is responsible and by when. A risk to be mitigated or "
 "transferred needs at least one action."
@@ -2588,11 +2695,11 @@ msgstr ""
 "Todavía no hay acciones. Añade qué se va a hacer para reducir el riesgo, quién es responsable y para cuándo. Un "
 "riesgo a mitigar o transferir necesita al menos una acción."
 
-#: templates/actions_tab.html.twig:92
+#: templates/actions_tab.html.twig:94
 msgid "New action"
 msgstr "Nueva acción"
 
-#: templates/actions_tab.html.twig:96
+#: templates/actions_tab.html.twig:98
 msgid "Add"
 msgstr "Agregar"
 
@@ -2791,10 +2898,6 @@ msgstr ""
 #: templates/concern.html.twig:24
 msgid "What do you want to report?"
 msgstr "¿Qué querés reportar?"
-
-#: templates/concern.html.twig:26 templates/concern.html.twig:42
-msgid "Title"
-msgstr "Título"
 
 #: templates/concern.html.twig:27
 msgid "What happened or could happen, and why it matters"
@@ -3339,16 +3442,8 @@ msgid "Calculated: gross loss - recoveries."
 msgstr "Calculada: pérdida bruta - recuperos."
 
 #: templates/event_items_tab.html.twig:18 templates/items_tab.html.twig:23
-msgid "Type"
-msgstr "Tipo"
-
-#: templates/event_items_tab.html.twig:18 templates/items_tab.html.twig:23
 msgid "Item"
 msgstr "Elemento"
-
-#: templates/event_items_tab.html.twig:32 templates/events_tab.html.twig:95 templates/items_tab.html.twig:37
-msgid "Unlink"
-msgstr "Desvincular"
 
 #: templates/event_items_tab.html.twig:38
 msgid ""
@@ -3597,7 +3692,7 @@ msgstr "menor es peor"
 msgid "higher is worse"
 msgstr "mayor es peor"
 
-#: templates/indicators_tab.html.twig:34 templates/indicators_tab.html.twig:84 templates/myspace.html.twig:68
+#: templates/indicators_tab.html.twig:34 templates/indicators_tab.html.twig:84 templates/myspace.html.twig:70
 msgid "Frequency"
 msgstr "Frecuencia"
 
@@ -3638,7 +3733,7 @@ msgstr "Ejemplo: \"Días promedio de cobro de obras sociales\" - alerta 60, crí
 msgid "Value"
 msgstr "Valor"
 
-#: templates/indicators_tab.html.twig:64 templates/myspace.html.twig:68 templates/myspace.html.twig:84
+#: templates/indicators_tab.html.twig:64 templates/myspace.html.twig:70 templates/myspace.html.twig:86
 msgid "Record value"
 msgstr "Registrar valor"
 
@@ -3700,11 +3795,11 @@ msgstr ""
 msgid "No linked items."
 msgstr "Sin elementos vinculados."
 
-#: templates/myspace.html.twig:106
+#: templates/myspace.html.twig:108
 msgid "Not scheduled"
 msgstr "Sin programar"
 
-#: templates/myspace.html.twig:108
+#: templates/myspace.html.twig:110
 msgid "You do not own any risk."
 msgstr "No eres dueño de ningún riesgo."
 
@@ -3736,27 +3831,27 @@ msgstr "Revisiones próximas"
 msgid "My pending actions"
 msgstr "Mis acciones pendientes"
 
-#: templates/myspace.html.twig:61
+#: templates/myspace.html.twig:63
 msgid "You have no pending actions."
 msgstr "No tienes acciones pendientes."
 
-#: templates/myspace.html.twig:66
+#: templates/myspace.html.twig:68
 msgid "KRIs I measure"
 msgstr "KRI a mi cargo"
 
-#: templates/myspace.html.twig:68
+#: templates/myspace.html.twig:70
 msgid "Last value"
 msgstr "Último valor"
 
-#: templates/myspace.html.twig:68
+#: templates/myspace.html.twig:70
 msgid "Next measurement"
 msgstr "Próxima medición"
 
-#: templates/myspace.html.twig:89
+#: templates/myspace.html.twig:91
 msgid "You are not responsible for any KRI."
 msgstr "No tienes indicadores a cargo."
 
-#: templates/myspace.html.twig:94
+#: templates/myspace.html.twig:96
 msgid "Risks I own"
 msgstr "Riesgos a mi cargo"
 

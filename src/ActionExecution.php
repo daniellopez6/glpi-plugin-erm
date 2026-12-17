@@ -36,10 +36,92 @@ final class ActionExecution
 
     private static int $queryCount = 0;
 
+    private static int $calls = 0;
+
+    /** @var array<int, array<string,mixed>> */
+    private static array $cache = [];
+
     /** Current time as the session sees it. */
     public static function now(): string
     {
         return $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s');
+    }
+
+    /** How many times the work was loaded (loadLinks() and forActions() calls), to check that a screen loads it in one batch. */
+    public static function callCount(): int
+    {
+        return self::$calls;
+    }
+
+    /** @return array<string,string> */
+    public static function statusLabels(): array
+    {
+        return [
+            'planned'     => __('Planned', 'erm'),
+            'in_progress' => __('In progress', 'erm'),
+            'delayed'     => __('Delayed', 'erm'),
+            'done'        => __('Done', 'erm'),
+            'no_work'     => __('No evidence', 'erm'),
+        ];
+    }
+
+    /** @return array<string,string> */
+    public static function flagLabels(): array
+    {
+        return [
+            'declared_done_work_pending' => __('Declared done, but linked work is still open', 'erm'),
+            'work_done_not_declared'     => __('All linked work is closed, but the action is not marked done', 'erm'),
+            'overdue_without_work'       => __('Overdue and without linked work', 'erm'),
+            'work_removed'               => __('Some linked work was deleted or is in the trash', 'erm'),
+            'close_date_unknown'         => __('Some work was closed without a recorded date', 'erm'),
+        ];
+    }
+
+    /**
+     * Escaped HTML: the computed status, whether the work closed on time, and the warnings as help text.
+     *
+     * @param array<string,mixed> $execution result of evaluate()
+     */
+    public static function badge(array $execution): string
+    {
+        $status = (string) ($execution['status'] ?? '');
+        if (!in_array($status, self::STATUSES, true)) {
+            return '';
+        }
+        $colors = ['planned' => 'bg-secondary-lt', 'in_progress' => 'bg-blue-lt', 'delayed' => 'bg-red-lt',
+            'done' => 'bg-green-lt', 'no_work' => 'bg-yellow-lt'];
+        $out = '<span class="badge ' . $colors[$status] . ' erm-exec-badge">' . htmlescape(self::statusLabels()[$status]) . '</span>';
+        if (($execution['onTime'] ?? null) !== null) {
+            $out .= $execution['onTime']
+                ? ' <span class="badge bg-green-lt">' . htmlescape(__('On time', 'erm')) . '</span>'
+                : ' <span class="badge bg-red-lt">' . htmlescape(__('Late', 'erm')) . '</span>';
+        }
+        $labels = self::flagLabels();
+        foreach ($execution['flags'] ?? [] as $flag) {
+            if (isset($labels[$flag])) {
+                $out .= '<div class="form-text text-warning"><i class="ti ti-alert-triangle me-1"></i>' . htmlescape($labels[$flag]) . '</div>';
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Execution of one action, loaded at most once per request: for screens that cannot load a whole page at once
+     * (the column of the GLPI search is painted row by row). Empty array when the action does not exist.
+     *
+     * @return array<string,mixed>
+     */
+    public static function cachedFor(int $actionId): array
+    {
+        if (!isset(self::$cache[$actionId])) {
+            self::$cache[$actionId] = self::forActions([$actionId], self::now())[$actionId] ?? [];
+        }
+        return self::$cache[$actionId];
+    }
+
+    public static function resetCache(): void
+    {
+        self::$cache = [];
     }
 
     /** Queries made by the last loadLinks() / forActions() call. */
@@ -60,6 +142,7 @@ final class ActionExecution
     public static function loadLinks(array $actionIds, string $now): array
     {
         self::$queryCount = 0;
+        self::$calls++;
         return self::load($actionIds)[1];
     }
 
@@ -73,6 +156,7 @@ final class ActionExecution
     public static function forActions(array $actionIds, string $now): array
     {
         self::$queryCount = 0;
+        self::$calls++;
         [$actions, $links] = self::load($actionIds);
         $out = [];
         foreach ($actions as $id => $action) {

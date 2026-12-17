@@ -543,7 +543,10 @@ class Risk extends CommonDBTM
         }
         $today = date('Y-m-d');
         $items = [];
-        foreach ($DB->request(['FROM' => Action::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $this->getID()], 'ORDER' => ['due_date', 'id']]) as $a) {
+        $actions = iterator_to_array($DB->request(['FROM' => Action::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $this->getID()], 'ORDER' => ['due_date', 'id']]), false);
+        // The declared status against what the linked work says, in one load
+        $summary = ActionExecution::summary(array_values(ActionExecution::forActions(array_map(fn($a) => (int) $a['id'], $actions), ActionExecution::now())));
+        foreach ($actions as $a) {
             $open = !in_array($a['status'], ['done', 'cancelled'], true);
             $badge = !$open ? '<span class="badge bg-green-lt ms-1">' . htmlescape(Scale::actionStatuses()[$a['status']] ?? $a['status']) . '</span>'
                 : ($a['due_date'] && $a['due_date'] < $today ? '<span class="badge bg-red-lt ms-1">' . htmlescape(__('overdue', 'erm')) . '</span>' : '');
@@ -554,6 +557,10 @@ class Risk extends CommonDBTM
         $out .= $items
             ? '<ul class="mb-1 mt-1">' . implode('', $items) . '</ul>'
             : '<div class="text-danger">' . htmlescape(__('No actions yet: add them in the treatment plan.', 'erm')) . '</div>';
+        if ($summary['discrepancies'] > 0) {
+            $out .= '<div class="text-warning"><i class="ti ti-alert-triangle me-1"></i>'
+                . htmlescape(sprintf(__('Discrepancies between declared and actual work: %d', 'erm'), $summary['discrepancies'])) . '</div>';
+        }
         return $out . '<a href="' . $tab . '"><i class="ti ti-list-check me-1"></i>' . htmlescape(__('Open the treatment plan', 'erm')) . '</a>';
     }
 

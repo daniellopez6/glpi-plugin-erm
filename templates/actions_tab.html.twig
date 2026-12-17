@@ -45,7 +45,7 @@
    <div class="card-header"><h3 class="card-title"><i class="ti ti-list-check me-2"></i>{{ __('Treatment plan', 'erm') }}</h3></div>
    <div class="table-responsive">
       <table class="table table-hover card-table">
-         <thead><tr><th>{{ __('Action', 'erm') }}</th><th>{{ __('Responsible', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Estimated cost', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th><th>{{ __('Done on', 'erm') }}</th>{% if can_purge %}<th></th>{% endif %}</tr></thead>
+         <thead><tr><th>{{ __('Action', 'erm') }}</th><th>{{ __('Responsible', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Estimated cost', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th><th>{{ __('Done on', 'erm') }}</th><th>{{ __('Execution', 'erm') }}</th>{% if can_purge %}<th></th>{% endif %}</tr></thead>
          <tbody>
          {% for r in rows %}
             <tr>
@@ -68,6 +68,8 @@
                {% else %}
                <td>{{ statuses[r.status] ?? r.status }}</td><td>{{ r.completion_date }}</td>
                {% endif %}
+               {# built by ActionExecution::badge() (escaped) #}
+               <td>{{ r.execution|raw }}</td>
                {% if can_purge %}
                <td>
                   <form method="post" action="{{ action }}">
@@ -79,7 +81,7 @@
                {% endif %}
             </tr>
          {% else %}
-            <tr><td colspan="7" class="text-muted">{{ __('No actions yet. Add what will be done to reduce the risk, who is responsible and by when. A risk to be mitigated or transferred needs at least one action.', 'erm') }}</td></tr>
+            <tr><td colspan="8" class="text-muted">{{ __('No actions yet. Add what will be done to reduce the risk, who is responsible and by when. A risk to be mitigated or transferred needs at least one action.', 'erm') }}</td></tr>
          {% endfor %}
          </tbody>
       </table>

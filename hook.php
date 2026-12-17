@@ -754,3 +754,21 @@ function plugin_erm_item_purge(CommonDBTM $item): void
     }
     $DB->delete(GlpiPlugin\Erm\Action_Item::getTable(), ['itemtype' => $item::class, 'items_id' => $item->getID()]);
 }
+
+/**
+ * Column "Execution" (search option 13) of the list of treatment actions (Hooks::AUTO_GIVE_ITEM).
+ * GLPI paints the cells row by row, so the evaluation is memoized per request.
+ *
+ * @param array<string,mixed> $data
+ */
+function plugin_erm_giveItem(string $itemtype, int $ID, array $data, $num): string
+{
+    if ($itemtype !== \GlpiPlugin\Erm\Action::class || $ID !== 13 || empty($data['id'])) {
+        return '';
+    }
+    $execution = \GlpiPlugin\Erm\ActionExecution::cachedFor((int) $data['id']);
+    if (Search::$output_type !== Search::HTML_OUTPUT && Search::$output_type !== Search::GLOBAL_SEARCH) {
+        return \GlpiPlugin\Erm\ActionExecution::statusLabels()[$execution['status'] ?? ''] ?? '';
+    }
+    return \GlpiPlugin\Erm\ActionExecution::badge($execution);
+}
