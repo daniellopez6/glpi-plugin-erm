@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 01:37+0000\n"
+"POT-Creation-Date: 2026-12-17 01:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -825,16 +825,16 @@ msgstr "Tomado en cuenta"
 msgid "Closed without action"
 msgstr "Cerrado sin acción"
 
-#: src/Consolidated.php:178 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
+#: src/Consolidated.php:190 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
 #: templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr "Riesgos corporativos (ERM)"
 
-#: src/Consolidated.php:179
+#: src/Consolidated.php:191
 msgid "Information security risks (ISMS)"
 msgstr "Riesgos de seguridad de la información (SGSI)"
 
-#: src/Consolidated.php:180
+#: src/Consolidated.php:192
 msgid "Supplier risks"
 msgstr "Riesgos de proveedores"
 
@@ -1917,7 +1917,15 @@ msgstr "Origen"
 msgid "Total"
 msgstr "Total"
 
-#: src/Report.php:271
+#: src/Report.php:273 templates/consolidated.html.twig:19
+msgid "You have no access to the GRC Manager information security risks: they are not included."
+msgstr "No tenés acceso a los riesgos de seguridad de la información de GRC Manager: no se incluyen."
+
+#: src/Report.php:274 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:187
+msgid "You have no access to the GRC Manager supplier risks: they are not included."
+msgstr "No tenés acceso a los riesgos de proveedores de GRC Manager: no se incluyen."
+
+#: src/Report.php:281
 msgid "Corporate risks assessed below their linked risks"
 msgstr "Riesgos corporativos evaluados por debajo de sus riesgos vinculados"
 
@@ -2827,14 +2835,6 @@ msgstr "No tenés acceso a GRC Manager: sólo se muestran los riesgos corporativ
 #: templates/consolidated.html.twig:19
 msgid "GRC Manager is not active: only corporate risks are shown."
 msgstr "GRC Manager no está activo: sólo se muestran los riesgos corporativos."
-
-#: templates/consolidated.html.twig:19
-msgid "You have no access to the GRC Manager information security risks: they are not included."
-msgstr "No tenés acceso a los riesgos de seguridad de la información de GRC Manager: no se incluyen."
-
-#: templates/consolidated.html.twig:19
-msgid "You have no access to the GRC Manager supplier risks: they are not included."
-msgstr "No tenés acceso a los riesgos de proveedores de GRC Manager: no se incluyen."
 
 #: templates/consolidated.html.twig:23
 msgid "Risks by source and level"

@@ -38,9 +38,15 @@ final class GrcAccess
     public static function canRead(string $class): bool
     {
         $callable = null;
-        if (class_exists($class) && is_callable([$class, 'canView'])) {
+        if (class_exists($class) && method_exists($class, 'canView') && self::isPublicStatic($class)) {
             $callable = static fn() => $class::canView();
         }
         return self::decide($callable);
+    }
+
+    private static function isPublicStatic(string $class): bool
+    {
+        $method = new \ReflectionMethod($class, 'canView');
+        return $method->isStatic() && $method->isPublic();
     }
 }

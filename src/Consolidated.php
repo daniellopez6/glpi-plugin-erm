@@ -119,14 +119,26 @@ class Consolidated extends CommonGLPI
      */
     public static function grcReadable(): array
     {
+        // Memoized per request, user and active profile (the answer cannot change inside one of those)
+        $key = (int) Session::getLoginUserID() . '/' . (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
+        if (isset(self::$readableCache[$key])) {
+            return self::$readableCache[$key];
+        }
         $out = ['isms' => false, 'suppliers' => false];
-        if (!Plugin::isPluginActive('grcmanager')) {
-            return $out;
+        if (Plugin::isPluginActive('grcmanager')) {
+            foreach (self::grcSources() as $source => [$table, $class, $required, $oneOf]) {
+                $out[$source] = self::grcSourceReadable($table, $class, $required, $oneOf);
+            }
         }
-        foreach (self::grcSources() as $key => [$table, $class, $required, $oneOf]) {
-            $out[$key] = self::grcSourceReadable($table, $class, $required, $oneOf);
-        }
-        return $out;
+        return self::$readableCache[$key] = $out;
+    }
+
+    /** @var array<string, array<string,bool>> */
+    private static array $readableCache = [];
+
+    public static function resetCache(): void
+    {
+        self::$readableCache = [];
     }
 
     /** GRC Manager is installed, active and at least one of its risk sources is readable by the current user. */

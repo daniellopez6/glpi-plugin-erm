@@ -20,6 +20,7 @@ namespace GlpiPlugin\Erm\Tests\Integration;
 use GlpiPlugin\Erm\Consolidated;
 use GlpiPlugin\Erm\ControlEval;
 use GlpiPlugin\Erm\ControlFeed;
+use GlpiPlugin\Erm\Report;
 use GlpiPlugin\Erm\Scale;
 
 /**
@@ -85,9 +86,7 @@ final class GrcContractTest extends IntegrationTestCase
     public function testTestResultValues(): void
     {
         $rules = self::NS . 'Services\\Control\\ControlTestRules';
-        if (!class_exists($rules) || !defined($rules . '::RESULTS')) {
-            $this->markTestSkipped('GRC Manager does not expose its test results as constants; ERM values stay unchecked');
-        }
+        $this->assertTrue(defined($rules . '::RESULTS'), 'GRC Manager ' . $this->version() . ' no longer exposes ControlTestRules::RESULTS, where ERM reads the control test result values from (src/ControlEval.php, src/ControlFeed.php)');
         $message = 'The control test results of GRC Manager ' . $this->version() . ' differ from effective|partial|ineffective, '
             . 'which src/ControlEval.php and src/ControlFeed.php count; a new value would be counted as untested';
         $this->assertEqualsCanonicalizing(ControlEval::RESULTS, constant($rules . '::RESULTS'), $message);
@@ -97,17 +96,18 @@ final class GrcContractTest extends IntegrationTestCase
     {
         $this->assertSame(['low', 'medium', 'high', 'critical'], Scale::LEVELS);
         $scale = self::NS . 'Services\\Risk\\RiskScale';
-        if (class_exists($scale) && defined($scale . '::LEVELS')) {
-            $message = 'GRC Manager ' . $this->version() . ' changed its risk level names; src/Consolidation.php and src/Scale.php '
-                . 'only know low, medium, high and critical';
-            $this->assertSame(Scale::LEVELS, constant($scale . '::LEVELS'), $message);
-        }
+        $this->assertTrue(defined($scale . '::LEVELS'), 'GRC Manager ' . $this->version() . ' no longer exposes RiskScale::LEVELS, where ERM reads the risk level names from (src/Consolidation.php, src/Scale.php)');
+        $message = 'GRC Manager ' . $this->version() . ' changed its risk level names; src/Consolidation.php and src/Scale.php '
+            . 'only know low, medium, high and critical';
+        $this->assertSame(Scale::LEVELS, constant($scale . '::LEVELS'), $message);
     }
 
     public function testCanViewIsAStaticCallable(): void
     {
         foreach (['Risk', 'SupplierRisk', 'Control'] as $c) {
-            $this->assertTrue(is_callable([self::NS . $c, 'canView']), "GRC Manager {$this->version()} no longer offers static $c::canView(), which src/GrcAccess.php asks for the right to read it");
+            $class = self::NS . $c;
+            $ok = method_exists($class, 'canView') && (new \ReflectionMethod($class, 'canView'))->isStatic();
+            $this->assertTrue($ok, "GRC Manager {$this->version()} no longer offers a static $c::canView(), which src/GrcAccess.php asks for the right to read it");
         }
     }
 
@@ -171,5 +171,19 @@ final class GrcContractTest extends IntegrationTestCase
         $this->loginAs($this->userReading([]));
         $this->assertFalse(Consolidated::grcAvailable());
         $this->assertSame(['isms' => [], 'suppliers' => []], Consolidated::grcRisks());
+    }
+
+    public function testBoardReportListsOnlyReadableGrcSources(): void
+    {
+        // Same data the report builds for a viewer who may read the ISMS risks but not the supplier risks
+        $this->loginAsSuperAdmin();
+        $d = Report::data('');
+        $d['integrated']['grc'] = true;
+        $d['integrated']['grc_readable'] = ['isms' => true, 'suppliers' => false];
+        $html = Report::html($d, 'Board');
+        $sources = $d['integrated']['sources'];
+        $this->assertStringContainsString('<td>' . $sources['isms']['label'] . '</td>', $html);
+        $this->assertStringNotContainsString('<td>' . $sources['suppliers']['label'] . '</td>', $html, 'The report must not list a source the viewer cannot read');
+        $this->assertStringContainsString(__('You have no access to the GRC Manager supplier risks: they are not included.', 'erm'), $html);
     }
 }
