@@ -268,7 +268,7 @@ final class ActionWorkScreenTest extends IntegrationTestCase
     }
 
     /** Names the dropdown of the given itemtype would offer to the current user (through the same code as the ajax page). */
-    private function dropdownOffers(string $itemtype): string
+    private function dropdownOffers(string $itemtype, string $search = ''): string
     {
         $_SESSION['glpiidortokens'] = [];
         Action_Item::pickers();
@@ -276,7 +276,7 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         foreach ($_SESSION['glpiidortokens'] as $token => $data) {
             // Dropdown::show() registers two tokens; the one with the condition is the one the page uses
             if ($data['itemtype'] === $itemtype && array_key_exists('condition', $data)) {
-                $post = ['_idor_token' => $token, 'itemtype' => $itemtype, 'page' => 1, 'page_limit' => 100, 'searchText' => '',
+                $post = ['_idor_token' => $token, 'itemtype' => $itemtype, 'page' => 1, 'page_limit' => 100, 'searchText' => $search,
                     'display_emptychoice' => 0] + $data;
             }
         }
@@ -385,5 +385,96 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('Rsk', $html);
         $this->assertStringNotContainsString('<img src=x', $html);
         $this->assertStringNotContainsString('<script>alert(2)', $html);
+    }
+
+    /** Everything the page could post for the itemtype: every registered token, bare or not, and the conditioned one without its condition. */
+    private function allDropdownResponses(string $itemtype): string
+    {
+        $_SESSION['glpiidortokens'] = [];
+        Action_Item::pickers();
+        $out = '';
+        $count = 0;
+        foreach ($_SESSION['glpiidortokens'] as $token => $data) {
+            if ($data['itemtype'] !== $itemtype) {
+                continue;
+            }
+            $count++;
+            $post = ['_idor_token' => $token, 'itemtype' => $itemtype, 'page' => 1, 'page_limit' => 500, 'searchText' => '',
+                'display_emptychoice' => 0] + $data;
+            $out .= (string) \Dropdown::getDropdownValue($post, true);
+            unset($post['condition']);
+            $out .= (string) \Dropdown::getDropdownValue($post, true);
+        }
+        $this->assertSame(1, $count, "exactly one token is registered for $itemtype, and it carries the condition");
+        return $out;
+    }
+
+    public function testNoUnconditionedTokenForTheProjectTaskPicker(): void
+    {
+        global $DB;
+        ['me' => $me] = $this->limitedUser();
+        [$mine, $foreign] = $this->asAdmin(fn() => [$this->newProjectTask(), $this->newProjectTask()]);
+        $DB->update('glpi_projecttasks', ['name' => 'OwnTask' . $mine, 'users_id' => $me], ['id' => $mine]);
+        $DB->update('glpi_projecttasks', ['name' => 'SecretTask' . $foreign], ['id' => $foreign]);
+        $_SESSION['glpiactiveprofile']['project'] = \Project::READMY;
+        $_SESSION['glpiactiveprofile']['projecttask'] = \ProjectTask::READMY;
+        $all = $this->allDropdownResponses(\ProjectTask::class);
+        $this->assertStringNotContainsString('SecretTask' . $foreign, $all);
+        $this->assertStringNotContainsString('"id":' . $foreign . ',', $all);
+    }
+
+    /** @return array{me:int, foreign:int, projects_id:int} a task the user does not own, in a project that is not the user's */
+    private function foreignTask(): array
+    {
+        global $DB;
+        ['me' => $me] = $this->limitedUser();
+        $foreign = $this->asAdmin(fn() => $this->newProjectTask());
+        $DB->update('glpi_projecttasks', ['name' => 'SecretTask' . $foreign], ['id' => $foreign]);
+        $project = (int) $DB->request(['SELECT' => 'projects_id', 'FROM' => 'glpi_projecttasks', 'WHERE' => ['id' => $foreign]])->current()['projects_id'];
+        return ['me' => $me, 'foreign' => $foreign, 'projects_id' => $project];
+    }
+
+    public function testPickerReadAllShowsEveryTask(): void
+    {
+        ['foreign' => $f] = $this->foreignTask();
+        $_SESSION['glpiactiveprofile']['project'] = \Project::READALL;
+        $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class, 'SecretTask'));
+    }
+
+    public function testPickerProjectManagerGroupAndTeamGroup(): void
+    {
+        global $DB;
+        ['me' => $me, 'foreign' => $f, 'projects_id' => $project] = $this->foreignTask();
+        $group = $this->createGroup([$me]);
+        \Session::loadGroups();
+        $_SESSION['glpiactiveprofile']['project'] = \Project::READMY;
+        $_SESSION['glpiactiveprofile']['projecttask'] = 0;
+        $this->assertStringNotContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+
+        // The group manages the project
+        $DB->update('glpi_projects', ['groups_id' => $group], ['id' => $project]);
+        $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+        $DB->update('glpi_projects', ['groups_id' => 0], ['id' => $project]);
+        $this->assertStringNotContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+
+        // The group is in the team of the project
+        $DB->insert('glpi_projectteams', ['projects_id' => $project, 'itemtype' => 'Group', 'items_id' => $group]);
+        $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+    }
+
+    public function testPickerTaskTeam(): void
+    {
+        global $DB;
+        ['me' => $me, 'foreign' => $f] = $this->foreignTask();
+        $group = $this->createGroup([$me]);
+        \Session::loadGroups();
+        $_SESSION['glpiactiveprofile']['project'] = 0;
+        $_SESSION['glpiactiveprofile']['projecttask'] = \ProjectTask::READMY;
+        $this->assertStringNotContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+        $DB->insert('glpi_projecttaskteams', ['projecttasks_id' => $f, 'itemtype' => 'Group', 'items_id' => $group]);
+        $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
+        $DB->delete('glpi_projecttaskteams', ['projecttasks_id' => $f]);
+        $DB->insert('glpi_projecttaskteams', ['projecttasks_id' => $f, 'itemtype' => 'User', 'items_id' => $me]);
+        $this->assertStringContainsString('SecretTask' . $f, $this->dropdownOffers(\ProjectTask::class));
     }
 }

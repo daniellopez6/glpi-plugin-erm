@@ -366,7 +366,7 @@ class Action_Item extends CommonDBTM
             $projectOr = ['users_id' => $uid];
             if ($groups !== []) {
                 $teamOr[] = ['itemtype' => 'Group', 'items_id' => $groups];
-                $projectOr = [$projectOr, 'groups_id' => $groups];
+                $projectOr = ['OR' => ['users_id' => $uid, 'groups_id' => $groups]];
             }
             $ors[] = ['glpi_projecttasks.projects_id' => new QuerySubQuery([
                 'SELECT' => 'id',
@@ -400,10 +400,13 @@ class Action_Item extends CommonDBTM
     {
         return [
             ['itemtype' => \Ticket::class, 'label' => \Ticket::getTypeName(1),
-                'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'display' => false, 'width' => '100%'])],
+                'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'display' => false, 'width' => '100%', 'comments' => false])],
             ['itemtype' => \ProjectTask::class, 'label' => \ProjectTask::getTypeName(1),
                 'html' => Dropdown::show(\ProjectTask::class, ['name' => 'items_id', 'display' => false, 'width' => '100%',
-                    'condition' => self::projectTaskCondition()])],
+                    'condition' => self::projectTaskCondition(),
+                    // "comments" makes Dropdown::show() register a second IDOR token without the condition, which
+                    // would list every task of the entity
+                    'comments' => false])],
         ];
     }
 
