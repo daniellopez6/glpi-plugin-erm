@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-18 23:18+0000\n"
+"POT-Creation-Date: 2026-12-18 23:23+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1025,15 +1025,15 @@ msgstr ""
 msgid "With a late review in the last 12 months"
 msgstr ""
 
-#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:574
+#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:612
 msgid "With actions without evidence"
 msgstr ""
 
-#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:571
+#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:609
 msgid "With work finished late"
 msgstr ""
 
-#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:559
+#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:597
 msgid "With discrepancies between declared and actual work"
 msgstr ""
 
@@ -1753,11 +1753,11 @@ msgstr ""
 msgid "Corporate risk report - %s"
 msgstr ""
 
-#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:622
+#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:660
 msgid "%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s."
 msgstr ""
 
-#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:623 tests/Integration/ActionWorkScreenTest.php:624
+#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:661 tests/Integration/ActionWorkScreenTest.php:662
 msgid "%d discrepancy between declared and actual work"
 msgid_plural "%d discrepancies between declared and actual work"
 msgstr[0] ""
@@ -1811,7 +1811,7 @@ msgstr ""
 msgid "Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d."
 msgstr ""
 
-#: src/Report.php:224 templates/dashboard.html.twig:147 tests/Integration/ActionWorkScreenTest.php:550 tests/Integration/ActionWorkScreenTest.php:615
+#: src/Report.php:224 templates/dashboard.html.twig:147 tests/Integration/ActionWorkScreenTest.php:588 tests/Integration/ActionWorkScreenTest.php:653
 msgid "Verified execution"
 msgstr ""
 
@@ -2405,7 +2405,7 @@ msgstr ""
 msgid "Create ticket"
 msgstr ""
 
-#: templates/action_items_tab.html.twig:114
+#: templates/action_items_tab.html.twig:114 tests/Integration/ActionWorkScreenTest.php:531
 msgid "The requester is you and the assignee is the action owner (left out, with a warning, if they cannot be assigned). The ticket takes the action's entity. The ticket and the link are created together or not at all."
 msgstr ""
 
@@ -2417,11 +2417,11 @@ msgstr ""
 msgid "Actions of corporate risk treatment plans that this project task carries out. Informational only: nothing here changes the task."
 msgstr ""
 
-#: templates/action_items_tab.html.twig:17
+#: templates/action_items_tab.html.twig:17 tests/Integration/ActionWorkScreenTest.php:542
 msgid "Actions of corporate risk treatment plans that this ticket carries out. Informational only: nothing here changes the ticket."
 msgstr ""
 
-#: templates/action_items_tab.html.twig:41
+#: templates/action_items_tab.html.twig:41 tests/Integration/ActionWorkScreenTest.php:524
 msgid "How associated work works"
 msgstr ""
 
@@ -2446,11 +2446,11 @@ msgid "Planned: the linked work has not started."
 msgstr ""
 
 #: templates/action_items_tab.html.twig:47
-msgid "In progress: some linked work is being done."
+msgid "In progress: some linked work has started or is closed, but not all of it."
 msgstr ""
 
 #: templates/action_items_tab.html.twig:48
-msgid "Delayed: the due date has passed and the linked work is not finished."
+msgid "Delayed: some open linked work is past its due date."
 msgstr ""
 
 #: templates/action_items_tab.html.twig:49
@@ -2895,7 +2895,7 @@ msgstr ""
 msgid "Reviews in the last 12 months done on time"
 msgstr ""
 
-#: templates/dashboard.html.twig:149
+#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:550
 msgid "How to read this card"
 msgstr ""
 
@@ -2911,19 +2911,19 @@ msgstr ""
 msgid "Discrepancies: the declared status and the real work disagree: declared done but work still pending, work done but not declared, or overdue without work. Click to see those risks."
 msgstr ""
 
-#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:551
+#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:589
 msgid "With evidence"
 msgstr ""
 
-#: templates/dashboard.html.twig:156
+#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:551
 msgid "Click: risks with actions without evidence"
 msgstr ""
 
-#: templates/dashboard.html.twig:157 tests/Integration/ActionWorkScreenTest.php:556 tests/Integration/ActionWorkScreenTest.php:603 tests/Integration/ActionWorkScreenTest.php:604
+#: templates/dashboard.html.twig:157 tests/Integration/ActionWorkScreenTest.php:594 tests/Integration/ActionWorkScreenTest.php:641 tests/Integration/ActionWorkScreenTest.php:642
 msgid "On time (%1$d of %2$d)"
 msgstr ""
 
-#: templates/dashboard.html.twig:158 tests/Integration/ActionWorkScreenTest.php:552
+#: templates/dashboard.html.twig:158 tests/Integration/ActionWorkScreenTest.php:590
 msgid "Discrepancies"
 msgstr ""
 

@@ -523,7 +523,7 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $html = $this->render(fn() => Action_Item::displayTabContentForItem($action));
         $this->assertStringContainsString(htmlescape(__('How associated work works', 'erm')), $html);
         $lines = ['No evidence: no work is linked.', 'Planned: the linked work has not started.',
-            'In progress: some linked work is being done.', 'Delayed: the due date has passed and the linked work is not finished.',
+            'In progress: some linked work has started or is closed, but not all of it.', 'Delayed: some open linked work is past its due date.',
             'Done: all the linked work is closed.'];
         foreach ($lines as $line) {
             $this->assertStringContainsString(htmlescape(__($line, 'erm')), $html);
@@ -540,7 +540,7 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         $t->getFromDB($ticket);
         $html = $this->render(fn() => Action_Item::displayTabContentForItem($t));
         $this->assertStringContainsString(htmlescape(__('Actions of corporate risk treatment plans that this ticket carries out. Informational only: nothing here changes the ticket.', 'erm')), $html);
-        $this->assertStringNotContainsString(htmlescape(__('that this project task carries out', 'erm')), $html);
+        $this->assertStringNotContainsString('that this project task carries out', $html);
     }
 
     public function testDashboardCardExplainsItsFigures(): void
