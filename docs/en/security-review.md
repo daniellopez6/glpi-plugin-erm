@@ -113,7 +113,8 @@ Each action can be linked to tickets and project tasks (own table `glpi_plugin_e
   in the history line `<Type> #id` and for work that was deleted from GLPI (nothing left to protect). GLPI's legacy REST
   API lists only the links to work the user can read: links to work they cannot see (and to templates or work that no
   longer exists) are neither listed nor counted, so filtering or sorting that list cannot reveal them. As defense in
-  depth, a single link read directly also omits `itemtype`, `items_id` and the comment when the work is not readable.
+  depth, a single link read directly also omits `itemtype`, `items_id` and the comment when the work is not readable. The list mirrors GLPI's core visibility rules only: restrictions that other plugins add
+  through the item-can hook are not mirrored in it (a link read directly is still not disclosed, because that check uses `can()`).
 - The computed status is informational only: it writes nothing, leaves no history and does not change the overdue
   action reminders.
 - The dashboard and the API count only the actions of risks the user sees.

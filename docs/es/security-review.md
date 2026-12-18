@@ -117,7 +117,9 @@ verificó:
   API REST vieja de GLPI lista solo los vínculos con trabajo que el usuario puede leer: los vínculos con trabajo que no
   ve (o con plantillas o trabajo que ya no existe) no se listan ni se cuentan, así que filtrar u ordenar esa lista no los
   revela. Como defensa adicional, un vínculo leído directamente también omite `itemtype`, `items_id` y el comentario
-  cuando el trabajo no es legible.
+  cuando el trabajo no es legible. La lista replica solo las reglas de visibilidad del núcleo de GLPI: las restricciones que
+  otros plugins agregan con el gancho de permisos del ítem no se replican en ella (un vínculo leído directamente sigue sin
+  revelarse, porque esa comprobación usa `can()`).
 - El estado calculado es solo informativo: no escribe nada, no deja historial y no cambia los avisos de acción vencida.
 - Los tableros y la API cuentan solo las acciones de los riesgos que el usuario ve.
 - GLPI no exige los campos obligatorios de las plantillas de ticket al crear un ticket por código, y sus reglas de

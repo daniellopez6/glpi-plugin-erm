@@ -163,8 +163,9 @@ la búsqueda de GLPI 12 ofrece un punto para precargar la página entera; si exi
   y se muestra entero. Motivo: calcular solo con lo visible daría estados distintos para la misma acción según quién
   mire (una acción "realizada" para uno y "planificada" para otro) y rompería la comparación entre pantalla, tablero,
   API y pieza 3. Lo que se filtra es poco: un estado agregado y contadores, nunca ids, títulos ni contenido del trabajo en
-  pantalla, historial, tablero, informe ni API de alto nivel. La API REST vieja de GLPI aplica la misma regla
-  (sin `itemtype`, `items_id` ni comentario del vínculo de trabajo que no se ve). Es el mismo
+  pantalla, historial, tablero, informe ni API de alto nivel. La API REST vieja de GLPI aplica la misma regla:
+  su lista excluye los vínculos con trabajo que el usuario no puede leer (no se listan ni se cuentan) y la lectura directa
+  de un vínculo omite `itemtype`, `items_id` y comentario cuando el trabajo no es legible. Es el mismo
   criterio que el aviso de controles fallados, que va como cantidad sin códigos (`src/Notifier.php:194`). Pregunta 1.
 - **Historial:** etiqueta "Ticket #123" / "Tarea de proyecto #45", no el título (como `Risk_Item::label`,
   `src/Risk_Item.php:137`), para que el historial de la acción no muestre títulos a quien no ve el trabajo.

@@ -271,6 +271,77 @@ final class ActionItemLegacyApiTest extends IntegrationTestCase
         }
     }
 
+    /** The SQL visibility of project tasks answers like ProjectTask::can(READ), and the count matches the rows. */
+    public function testListedTasksMatchTheTaskReadRight(): void
+    {
+        global $DB;
+        $s = $this->scenario();
+        $me = (int) Session::getLoginUserID();
+        $group = $this->createGroup([$me]);
+        $child = $this->asAdminEntity();
+        $saved = $_SESSION;
+        $this->loginAsSuperAdmin();
+        $project = function (array $f = []) use ($DB): int {
+            $id = (int) (new \Project())->add(['name' => 'P' . bin2hex(random_bytes(3)), 'entities_id' => 0] + $f);
+            $this->assertGreaterThan(0, $id);
+            return $id;
+        };
+        $task = fn(int $p, array $f = []): int => $this->newProjectTask(['projects_id' => $p] + $f);
+        $team = static function (string $table, string $fk, int $id, string $type, int $who) use ($DB): void {
+            $DB->insert($table, [$fk => $id, 'itemtype' => $type, 'items_id' => $who]);
+        };
+        $c = [];
+        $c['plain'] = $task($project());
+        $pOwner = $project(['users_id' => $me]);
+        $c['project_owner'] = $task($pOwner);
+        $c['manager_group'] = $task($project(['groups_id' => $group]));
+        $pTeamU = $project();
+        $team('glpi_projectteams', 'projects_id', $pTeamU, 'User', $me);
+        $c['project_team_user'] = $task($pTeamU);
+        $pTeamG = $project();
+        $team('glpi_projectteams', 'projects_id', $pTeamG, 'Group', $group);
+        $c['project_team_group'] = $task($pTeamG);
+        $c['task_owner'] = $task($project(), ['users_id' => $me]);
+        foreach (['User' => $me, 'Group' => $group, 'Supplier' => 1] as $type => $who) {
+            $t = $task($project());
+            $team('glpi_projecttaskteams', 'projecttasks_id', $t, $type, $who);
+            $c['task_team_' . strtolower($type)] = $t;
+        }
+        $c['child_entity'] = $this->newProjectTask(['projects_id' => $project(['entities_id' => $child]), 'entities_id' => $child]);
+        $c['child_recursive'] = $this->newProjectTask(['projects_id' => $project(['entities_id' => $child]), 'entities_id' => $child, 'is_recursive' => 1]);
+        $c['root_recursive'] = $this->newProjectTask(['projects_id' => $project(), 'is_recursive' => 1]);
+        $c['no_project'] = $task($project());
+        $DB->update('glpi_projecttasks', ['projects_id' => 987654], ['id' => $c['no_project']]);
+        $_SESSION = $saved;
+
+        $links = [];
+        foreach ($c as $k => $t) {
+            $links[$k] = $this->linkRaw($s['action'], \ProjectTask::class, $t);
+        }
+        $_SESSION['glpigroups'] = [$group];
+        $_SESSION['glpishowallentities'] = 0;
+        $profiles = [
+            'none' => [0, 0], 'project_all' => [\Project::READALL, 0], 'project_my' => [\Project::READMY, 0],
+            'task_my' => [0, \ProjectTask::READMY], 'both' => [\Project::READMY, \ProjectTask::READMY],
+        ];
+        foreach ([[0], [$child], [0, $child]] as $active) {
+            $_SESSION['glpiactiveentities'] = $active;
+            foreach ($profiles as $name => [$project, $taskRight]) {
+                $_SESSION['glpiactiveprofile']['project'] = $project;
+                $_SESSION['glpiactiveprofile']['projecttask'] = $taskRight;
+                $count = 0;
+                $rows = (array) (new \ReflectionMethod(\Glpi\Api\API::class, 'getItems'))
+                    ->invokeArgs($this->api, [Action_Item::class, ['range' => '0-199'], &$count]);
+                $listed = array_column($rows, 'id');
+                foreach ($c as $k => $t) {
+                    $item = new \ProjectTask();
+                    $this->assertSame($item->can($t, READ), in_array($links[$k], $listed, true), "$name / $k / " . implode(',', $active));
+                }
+                $this->assertSame(count($rows), $count, "total count equals the rows listed ($name)");
+            }
+        }
+    }
+
     /** @param array<string,mixed> $fields */
     private function asAdminTask(array $fields): int
     {
