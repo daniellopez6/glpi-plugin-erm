@@ -514,6 +514,44 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         return ['risk' => $risk, 'action' => $action];
     }
 
+    public function testContextualHelpOnTheActionTabAndTheModal(): void
+    {
+        ['mine' => $a] = $this->limitedUser();
+        $_SESSION['glpiactiveprofile']['ticket'] = ALLSTANDARDRIGHT | \Ticket::READALL;
+        $action = new Action();
+        $action->getFromDB($a);
+        $html = $this->render(fn() => Action_Item::displayTabContentForItem($action));
+        $this->assertStringContainsString(htmlescape(__('How associated work works', 'erm')), $html);
+        $lines = ['No evidence: no work is linked.', 'Planned: the linked work has not started.',
+            'In progress: some linked work is being done.', 'Delayed: the due date has passed and the linked work is not finished.',
+            'Done: all the linked work is closed.'];
+        foreach ($lines as $line) {
+            $this->assertStringContainsString(htmlescape(__($line, 'erm')), $html);
+        }
+        $this->assertStringContainsString(htmlescape(__('The requester is you and the assignee is the action owner (left out, with a warning, if they cannot be assigned). The ticket takes the action\'s entity. The ticket and the link are created together or not at all.', 'erm')), $html);
+    }
+
+    public function testContextualHelpOnTheReverseTabs(): void
+    {
+        ['mine' => $mine] = $this->limitedUser();
+        $ticket = $this->asAdmin(fn() => $this->newTicket(['status' => 2]));
+        $this->linkRaw($mine, \Ticket::class, $ticket);
+        $t = new \Ticket();
+        $t->getFromDB($ticket);
+        $html = $this->render(fn() => Action_Item::displayTabContentForItem($t));
+        $this->assertStringContainsString(htmlescape(__('Actions of corporate risk treatment plans that this ticket carries out. Informational only: nothing here changes the ticket.', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('that this project task carries out', 'erm')), $html);
+    }
+
+    public function testDashboardCardExplainsItsFigures(): void
+    {
+        $this->loginAsSuperAdmin();
+        $card = $this->render(fn() => \GlpiPlugin\Erm\Dashboard::show());
+        $this->assertStringContainsString(htmlescape(__('How to read this card', 'erm')), $card);
+        $this->assertStringContainsString(htmlescape(__('Click: risks with actions without evidence', 'erm')), $card);
+        $this->assertStringContainsString('noevidence=1', $card);
+    }
+
     public function testDashboardCardAndDrillDown(): void
     {
         $this->loginAsSuperAdmin();

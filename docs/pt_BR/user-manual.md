@@ -148,7 +148,7 @@ salvas). A partir do painel, "Ver todos os planos de ação" abre as ações atr
 Uma ação pode indicar **que trabalho a executa**. Na aba **Trabalho associado** da ação você vincula **chamados** e
 **tarefas de projeto** do GLPI (tarefas, não projetos inteiros). Assim o status que você declara é confrontado com o
 que realmente aconteceu nesses chamados e tarefas. No chamado ou na tarefa de projeto aparece a aba **Ações ERM** com as
-ações que o utilizam (somente as de riscos que você pode ver).
+ações que o utilizam (somente as de riscos que você pode ver). Cada uma dessas telas, e o cartão do painel, tem um texto de ajuda breve sobre como lê-la.
 
 - **Vincular**: há um seletor de chamados e outro de tarefas de projeto, com um comentário opcional. Eles só oferecem o
   que você pode ver, inclusive de outra entidade. Modelos de tarefa não são vinculados e o mesmo trabalho não pode ser

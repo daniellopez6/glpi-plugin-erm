@@ -375,7 +375,7 @@ class Action_Item extends CommonDBTM
             if ($actions === []) {
                 return false;
             }
-            self::showForWork($actions);
+            self::showForWork($actions, $item instanceof \ProjectTask);
             return true;
         }
         return false;
@@ -575,7 +575,7 @@ class Action_Item extends CommonDBTM
      *
      * @param list<Action> $actions
      */
-    private static function showForWork(array $actions): void
+    private static function showForWork(array $actions, bool $isTask = false): void
     {
         $exec = ActionExecution::forActions(array_map(fn(Action $a): int => (int) $a->getID(), $actions), ActionExecution::now());
         $statuses = Scale::actionStatuses();
@@ -592,7 +592,7 @@ class Action_Item extends CommonDBTM
                 'execution' => ActionExecution::badge($exec[(int) $a->getID()] ?? []),
             ];
         }
-        TemplateRenderer::getInstance()->display('@erm/action_items_tab.html.twig', ['mode' => 'work', 'rows' => $rows]);
+        TemplateRenderer::getInstance()->display('@erm/action_items_tab.html.twig', ['mode' => 'work', 'rows' => $rows, 'is_task' => $isTask]);
     }
 
     // ---- Create a ticket from the action ----

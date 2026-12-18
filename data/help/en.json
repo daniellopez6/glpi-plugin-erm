@@ -323,6 +323,22 @@
   {
    "q": "Where do I see what I have to do?",
    "a": "In My ERM workspace: your pending actions, your indicators and your risks with their next review."
+  },
+  {
+   "q": "Why does my action say Delayed if I marked it Done?",
+   "a": "The execution status is computed from the linked tickets and project tasks, not from what you declared. If the linked work is still open after the due date, it shows Delayed. Finish or close the work, or check that the right work is linked."
+  },
+  {
+   "q": "Does the execution status change what I declare?",
+   "a": "No. The status you declare in the action stays as you set it. The execution status is only information to compare what is declared with the real work."
+  },
+  {
+   "q": "What do I do for an action with no linked work?",
+   "a": "Open the Associated work tab of the action and link the existing tickets or project tasks that carry it out, or create a ticket from the action. Until then it shows No evidence."
+  },
+  {
+   "q": "Who is the requester and the assignee when I create a ticket from an action?",
+   "a": "You are the requester and the action owner is the assignee. If the owner cannot be assigned, the ticket is created without an assignee and you get a warning. The ticket takes the entity of the action."
   }
  ]
 }

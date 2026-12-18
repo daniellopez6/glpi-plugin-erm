@@ -12,7 +12,9 @@
  # (at your option) any later version. See LICENSE for the full text.
  # -------------------------------------------------------------------------
  #}
+{% import '@erm/_help.html.twig' as help %}
 {% if mode == 'work' %}
+<p class="text-muted small mb-2"><i class="ti ti-info-circle me-1"></i>{{ is_task ? __('Actions of corporate risk treatment plans that this project task carries out. Informational only: nothing here changes the task.', 'erm') : __('Actions of corporate risk treatment plans that this ticket carries out. Informational only: nothing here changes the ticket.', 'erm') }}</p>
 {# Reverse tab on a ticket or project task: actions of the risks the user can see #}
 <div class="card">
    <div class="table-responsive">
@@ -36,6 +38,16 @@
 </div>
 {% else %}
 {# Tab on the action: the work that carries it out #}
+{{ help.box(__('How associated work works', 'erm'), [
+   __('Step 1: link the existing tickets or project tasks that carry out this action, or create a ticket from the action.', 'erm'),
+   __('Step 2: ERM computes the execution status from that work.', 'erm'),
+   __('Step 3: the execution status is only information: it never changes the status declared in the action.', 'erm'),
+   __('No evidence: no work is linked.', 'erm'),
+   __('Planned: the linked work has not started.', 'erm'),
+   __('In progress: some linked work is being done.', 'erm'),
+   __('Delayed: the due date has passed and the linked work is not finished.', 'erm'),
+   __('Done: all the linked work is closed.', 'erm')
+]) }}
 <div class="card mb-3">
    <div class="card-header"><h3 class="card-title"><i class="ti ti-activity me-2"></i>{{ __('Execution', 'erm') }}</h3></div>
    <div class="card-body">
@@ -99,6 +111,7 @@
                <input type="hidden" name="plugin_erm_actions_id" value="{{ action_id }}">
                <div class="modal-header"><h4 class="modal-title">{{ __('Create ticket', 'erm') }}</h4><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button></div>
                <div class="modal-body">
+                  <div class="form-hint mb-3">{{ __('The requester is you and the assignee is the action owner (left out, with a warning, if they cannot be assigned). The ticket takes the action\'s entity. The ticket and the link are created together or not at all.', 'erm') }}</div>
                   <div class="mb-3"><label class="form-label" for="erm_ticket_name_{{ action_id }}">{{ __('Title', 'erm') }}</label><input type="text" id="erm_ticket_name_{{ action_id }}" name="name" class="form-control" value="{{ defaults.name }}" required></div>
                   <div class="mb-3"><label class="form-label" for="erm_ticket_content_{{ action_id }}">{{ __('Description', 'erm') }}</label><textarea id="erm_ticket_content_{{ action_id }}" name="content" class="form-control" rows="6">{{ defaults.content }}</textarea></div>
                   {# built by User::dropdown() #}
