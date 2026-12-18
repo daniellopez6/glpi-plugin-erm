@@ -79,7 +79,7 @@ própria tabela (`glpi_plugin_erm_actions_items`); a tabela de chamados do GLPI 
   "Chamado #id" (sem título). Ao expurgar uma ação ou um risco, seus vínculos são removidos. Ao desinstalar o plugin, a
   tabela é eliminada junto com o resto.
 - **API antiga do GLPI**: como a API de alto nível do ERM, não devolve `itemtype`, `items_id` nem o comentário dos vínculos
-  com trabalho que o usuário não pode ver (e portanto também não o título); o vínculo continua na lista. Ordenar por esses campos na lista da API antiga é um canal lateral fraco conhecido (ver a revisão de segurança).
+  com trabalho que o usuário não pode ver (e portanto também não o título); a lista da API antiga só devolve os vínculos com trabalho que o usuário pode ler; os demais não são listados nem contados.
 - **O status calculado é informativo**: não altera o status declarado nem os avisos de ação vencida. Não há novos avisos
   por e-mail.
 

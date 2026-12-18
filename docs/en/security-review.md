@@ -111,10 +111,9 @@ Each action can be linked to tickets and project tasks (own table `glpi_plugin_e
   are computed with all the real data, otherwise the same action would have different statuses depending on who looks).
   Never titles of the work (on screen, history, dashboard, report, high-level API or GLPI's legacy API). Ids appear only
   in the history line `<Type> #id` and for work that was deleted from GLPI (nothing left to protect). GLPI's legacy REST
-  API also omits `itemtype`, `items_id` and the comment of links to work the user cannot see.
-  Residual: GLPI's legacy list accepts `sort=comment|items_id|itemtype`, so a user who can edit a visible action could
-  use the ordering as a weak side channel on links to hidden work. Closing it completely needs row-level visibility in
-  the SQL conditions of the legacy search (`plugin_erm_addDefaultWhere`); it is a follow-up.
+  API lists only the links to work the user can read: links to work they cannot see (and to templates or work that no
+  longer exists) are neither listed nor counted, so filtering or sorting that list cannot reveal them. As defense in
+  depth, a single link read directly also omits `itemtype`, `items_id` and the comment when the work is not readable.
 - The computed status is informational only: it writes nothing, leaves no history and does not change the overdue
   action reminders.
 - The dashboard and the API count only the actions of risks the user sees.

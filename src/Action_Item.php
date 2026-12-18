@@ -382,6 +382,77 @@ class Action_Item extends CommonDBTM
     }
 
     /**
+     * SQL condition on the links table: only links to work the current user can read. It mirrors Ticket::canViewItem
+     * and ProjectTask::canViewItem as subqueries (no per-row work), and leaves out templates and work that no longer
+     * exists. Used by the default WHERE of the legacy API and of GLPI's search, so what a caller filters or sorts on
+     * can only be the columns of links to visible work.
+     *
+     * @return array<string,mixed>
+     */
+    public static function visibleWorkCriteria(): array
+    {
+        $table = self::getTable();
+        return ['OR' => [
+            ["$table.itemtype" => \Ticket::class, "$table.items_id" => new QuerySubQuery([
+                'SELECT' => 'glpi_tickets.id', 'FROM' => 'glpi_tickets', 'WHERE' => self::visibleTicketsCriteria(),
+            ])],
+            ["$table.itemtype" => \ProjectTask::class, "$table.items_id" => new QuerySubQuery([
+                'SELECT' => 'glpi_projecttasks.id', 'FROM' => 'glpi_projecttasks', 'WHERE' => self::visibleTasksCriteria(),
+            ])],
+        ]];
+    }
+
+    /** @return array<array-key,mixed> */
+    private static function visibleTicketsCriteria(): array
+    {
+        $where = [getEntitiesRestrictCriteria('glpi_tickets', '', '', false)];
+        if (Session::haveRight(\Ticket::$rightname, \Ticket::READALL)) {
+            return $where;
+        }
+        $uid = (int) Session::getLoginUserID();
+        $groups = array_map('intval', $_SESSION['glpigroups'] ?? []);
+        $users = static fn(array $types): QuerySubQuery => new QuerySubQuery([
+            'SELECT' => 'tickets_id', 'FROM' => 'glpi_tickets_users', 'WHERE' => ['users_id' => $uid, 'type' => $types]]);
+        $byGroups = static fn(array $types): QuerySubQuery => new QuerySubQuery([
+            'SELECT' => 'tickets_id', 'FROM' => 'glpi_groups_tickets', 'WHERE' => ['groups_id' => $groups, 'type' => $types]]);
+        $ors = [];
+        if (Session::haveRight(\Ticket::$rightname, \Ticket::READMY)) {
+            $ors[] = ['glpi_tickets.users_id_recipient' => $uid];
+            $ors[] = ['glpi_tickets.id' => $users([\CommonITILActor::REQUESTER, \CommonITILActor::OBSERVER])];
+        }
+        if ($groups !== [] && Session::haveRight(\Ticket::$rightname, \Ticket::READGROUP)) {
+            $ors[] = ['glpi_tickets.id' => $byGroups([\CommonITILActor::REQUESTER, \CommonITILActor::OBSERVER])];
+        }
+        if (Session::haveRight(\Ticket::$rightname, \Ticket::READNEWTICKET)) {
+            $ors[] = ['glpi_tickets.status' => \Ticket::INCOMING];
+        }
+        if (Session::haveRight(\Ticket::$rightname, \Ticket::READASSIGN)) {
+            $ors[] = ['glpi_tickets.id' => $users([\CommonITILActor::ASSIGN])];
+            if ($groups !== []) {
+                $ors[] = ['glpi_tickets.id' => $byGroups([\CommonITILActor::ASSIGN])];
+            }
+        }
+        if (Session::haveRightsOr(\TicketValidation::$rightname, \TicketValidation::getValidateRights())) {
+            $ors[] = ['glpi_tickets.id' => new QuerySubQuery([
+                'SELECT' => 'tickets_id', 'FROM' => 'glpi_ticketvalidations',
+                'WHERE' => [\TicketValidation::getTargetCriteriaForUser($uid)],
+            ])];
+        }
+        $where[] = $ors === [] ? new QueryExpression('0 = 1') : ['OR' => $ors];
+        return $where;
+    }
+
+    /** @return array<array-key,mixed> */
+    private static function visibleTasksCriteria(): array
+    {
+        return [
+            getEntitiesRestrictCriteria('glpi_projecttasks', '', '', true),
+            ['glpi_projecttasks.projects_id' => new QuerySubQuery(['SELECT' => 'id', 'FROM' => 'glpi_projects'])],
+            self::projectTaskCondition()['WHERE'],
+        ];
+    }
+
+    /**
      * Condition for the project task dropdown: what ProjectTask::canViewItem() lets the user see, as SQL. The generic
      * dropdown only restricts by entity, so without this a user with "own tasks only" would get the title of any task.
      * Templates are never offered. Entity access is applied by the dropdown itself.

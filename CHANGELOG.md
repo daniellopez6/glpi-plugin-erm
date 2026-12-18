@@ -36,8 +36,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Security
 - Who sees what: the computed status and the counters are shown to anyone who sees the action, even if they cannot see
   the linked work; type, title, status and due date of each link only for work they can see, and the high-level API
-  hides the rest (it only counts it). The legacy GLPI REST API does the same: for work the user cannot see it returns no
-  `itemtype`, `items_id`, comment or title.
+  hides the rest (it only counts it). The legacy GLPI REST API does the same: its list only has links to work the user can read
+  (the others are neither listed nor counted, so they cannot be probed by filtering or sorting), and a link read directly
+  omits `itemtype`, `items_id` and the comment of work that is not readable.
 
 ### Upgrade notes
 - New table `glpi_plugin_erm_actions_items`: run `plugin:install --force erm` after replacing the folder. No data

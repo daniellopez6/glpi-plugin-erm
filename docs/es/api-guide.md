@@ -377,7 +377,7 @@ esté en la papelera). Las dos escrituras aceptan `dry_run`.
 
 **No hay ruta para crear tickets.** Cree el ticket con la API de GLPI y vincúlelo después con `POST /ERM/Action/{id}/Item`
 (crearlo desde la acción en pantalla tiene sus propias comprobaciones). Los vínculos de la API vieja de GLPI siguen
-la misma regla: el trabajo que el usuario no puede ver se devuelve sin `itemtype`, `items_id` ni comentario.
+la misma regla: la lista de la API vieja solo devuelve los vínculos con trabajo que el usuario puede leer (los demás no se listan ni se cuentan).
 
 ### KRI (`/Indicator`, solo lectura)
 

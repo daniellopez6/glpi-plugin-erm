@@ -117,6 +117,7 @@ final class ActionItemTest extends IntegrationTestCase
 
         $this->loginAs($me);
         $_SESSION['glpiactiveprofile'][\GlpiPlugin\Erm\Rights::RISK] = READ_OWNED;
+        $_SESSION['glpiactiveprofile']['ticket'] = \Ticket::READALL; // the legacy listing also needs to read the work
         $rows = $DB->request(['FROM' => Action_Item::getTable(), 'WHERE' => plugin_erm_addDefaultWhere(Action_Item::class)]);
         $this->assertSame([$aMine], array_map(fn($r) => (int) $r['plugin_erm_actions_id'], iterator_to_array($rows, false)));
     }

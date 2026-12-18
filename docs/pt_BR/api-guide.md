@@ -374,7 +374,7 @@ mais ou esteja na lixeira). As duas escritas aceitam `dry_run`.
 
 **Não há rota para criar chamados.** Crie o chamado com a API do GLPI e vincule-o depois com
 `POST /ERM/Action/{id}/Item` (criá-lo a partir da ação na tela tem suas próprias verificações). Os vínculos vistos pela
-API antiga do GLPI seguem a mesma regra: o trabalho que o usuário não pode ver é devolvido sem `itemtype`, `items_id` nem comentário.
+API antiga do GLPI seguem a mesma regra: a lista da API antiga só devolve os vínculos com trabalho que o usuário pode ler (os demais não são listados nem contados).
 
 ### KRI (`/Indicator`, somente leitura)
 

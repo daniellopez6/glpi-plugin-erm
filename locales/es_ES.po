@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 10:37+0000\n"
+"POT-Creation-Date: 2026-12-18 19:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -104,7 +104,7 @@ msgstr "Se cumplió una acción de tratamiento de tu riesgo"
 msgid "A treatment action has been assigned to you"
 msgstr "Se te asignó una acción de tratamiento"
 
-#: hook.php:751 tests/Integration/ActionItemTest.php:40
+#: hook.php:752 tests/Integration/ActionItemTest.php:40
 #, python-format
 msgid "Associated work: %s deleted from GLPI"
 msgstr "Trabajo asociado: %s eliminado de GLPI"
@@ -122,7 +122,7 @@ msgstr "ERM - Gestión de Riesgos Corporativos"
 msgid "Status"
 msgstr "Estado"
 
-#: src/Action.php:101 src/Action_Item.php:525 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
+#: src/Action.php:101 src/Action_Item.php:596 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
 #: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
 #: templates/dashboard.html.twig:162 templates/dashboard.html.twig:231 templates/dashboard.html.twig:247
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
@@ -177,7 +177,7 @@ msgstr[1] "Plan de tratamiento"
 msgid "Action plans"
 msgstr "Planes de acción"
 
-#: src/Action.php:96 src/Action_Item.php:528 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: src/Action.php:96 src/Action_Item.php:599 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
 #: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Acción"
@@ -257,17 +257,17 @@ msgstr "El elemento no existe o no tienes permiso para verlo."
 msgid "The item is already linked."
 msgstr "El elemento ya está vinculado."
 
-#: src/Action_Item.php:253 tests/Integration/ActionItemTest.php:278 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:253 tests/Integration/ActionItemTest.php:279 tests/Integration/ActionItemTest.php:283
 #, python-format
 msgid "Associated work: %s linked"
 msgstr "Trabajo asociado: %s vinculado"
 
-#: src/Action_Item.php:254 tests/Integration/ActionItemTest.php:436
+#: src/Action_Item.php:254 tests/Integration/ActionItemTest.php:437
 #, python-format
 msgid "Associated work: %s created from the action"
 msgstr "Trabajo asociado: %s creado desde la acción"
 
-#: src/Action_Item.php:262 tests/Integration/ActionItemTest.php:282
+#: src/Action_Item.php:262 tests/Integration/ActionItemTest.php:283
 #, python-format
 msgid "Associated work: %s unlinked"
 msgstr "Trabajo asociado: %s desvinculado"
@@ -296,18 +296,18 @@ msgstr "Acciones ERM"
 msgid "Associated work"
 msgstr "Trabajo asociado"
 
-#: src/Action_Item.php:474 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
+#: src/Action_Item.php:545 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
 #, python-format
 msgid "%d associated item you cannot see"
 msgid_plural "%d associated items you cannot see"
 msgstr[0] "%d elemento asociado que no puede ver"
 msgstr[1] "%d elementos asociados que no puede ver"
 
-#: src/Action_Item.php:574
+#: src/Action_Item.php:645
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
 msgstr "No se pudo crear el ticket. Créelo en GLPI y vincúlelo a la acción después."
 
-#: src/Action_Item.php:595
+#: src/Action_Item.php:666
 msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr "El ticket se creó sin asignado porque no se pudo asignar a ese usuario."
 

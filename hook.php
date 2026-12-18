@@ -710,10 +710,11 @@ function plugin_erm_addDefaultWhere($itemtype)
         ])]];
     }
     if ($itemtype === GlpiPlugin\Erm\Action_Item::class) {
-        // Links of the actions of the risks the user can see
+        // Links of the actions of the risks the user can see, and only to work the user can read (a caller that
+        // filters or sorts the legacy list must not be able to tell apart the links to work it cannot see)
         return [[GlpiPlugin\Erm\Action_Item::getTable() . '.plugin_erm_actions_id' => new QuerySubQuery([
             'SELECT' => 'id', 'FROM' => Action::getTable(), 'WHERE' => ['plugin_erm_risks_id' => Rights::visibleRisksSubQuery()],
-        ])]];
+        ])], GlpiPlugin\Erm\Action_Item::visibleWorkCriteria()];
     }
     if ($itemtype === GlpiPlugin\Erm\Event_Item::class) {
         $events = GlpiPlugin\Erm\Event::getTable();
