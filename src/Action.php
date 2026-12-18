@@ -178,6 +178,8 @@ class Action extends CommonDBChild
         $today = date('Y-m-d');
         foreach ($DB->request(['FROM' => self::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $item->getID()], 'ORDER' => ['due_date', 'id']]) as $r) {
             $r['owner'] = $r['users_id'] ? getUserName($r['users_id']) : '';
+            // The name opens the action, where its associated work is
+            $r['url'] = self::getFormURLWithID((int) $r['id']);
             $r['overdue'] = $r['due_date'] && $r['due_date'] < $today && !in_array($r['status'], ['done', 'cancelled'], true);
             $rows[] = $r;
         }

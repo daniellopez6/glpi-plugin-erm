@@ -49,7 +49,7 @@
          <tbody>
          {% for r in rows %}
             <tr>
-               <td>{{ r.name }}</td>
+               <td><a href="{{ r.url }}">{{ r.name }}</a></td>
                <td>{{ r.owner }}</td>
                <td>{% if r.overdue %}<span class="badge bg-red-lt"><i class="ti ti-alarm"></i> {{ r.due_date }} {{ __('overdue', 'erm') }}</span>{% else %}{{ r.due_date }}{% endif %}</td>
                <td>{{ r.cost is not null ? r.cost|formatted_number : '-' }}</td>

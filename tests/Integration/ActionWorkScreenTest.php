@@ -70,6 +70,16 @@ final class ActionWorkScreenTest extends IntegrationTestCase
         return ActionExecution::badge(ActionExecution::forActions([$actionId], ActionExecution::now())[$actionId]);
     }
 
+    public function testTreatmentPlanNamesOpenTheAction(): void
+    {
+        ['risk' => $riskId, 'action' => $a] = $this->newRiskWithAction();
+        $this->loginAsSuperAdmin();
+        $risk = new Risk();
+        $risk->getFromDB($riskId);
+        $html = $this->render(fn() => Action::displayTabContentForItem($risk));
+        $this->assertMatchesRegularExpression('#<a href="[^"]*front/action\.form\.php\?id=' . $a . '">#', $html);
+    }
+
     public function testActionTabShowsBadgeAndHiddenCount(): void
     {
         ['mine' => $a, 'me' => $me] = $this->limitedUser();

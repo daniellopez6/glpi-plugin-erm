@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 19:37+0000\n"
+"POT-Creation-Date: 2026-12-18 19:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -151,7 +151,7 @@ msgstr "Nivel residual del riesgo"
 
 #: src/Action.php:112 templates/action_form.html.twig:29 templates/action_items_tab.html.twig:20
 #: templates/action_items_tab.html.twig:40 templates/actions_tab.html.twig:48 templates/myspace.html.twig:41
-#: tests/Integration/ActionWorkScreenTest.php:207 tests/Integration/ActionWorkScreenTest.php:218
+#: tests/Integration/ActionWorkScreenTest.php:217 tests/Integration/ActionWorkScreenTest.php:228
 msgid "Execution"
 msgstr "Ejecución"
 
@@ -159,11 +159,11 @@ msgstr "Ejecución"
 msgid "Treatment plan"
 msgstr "Plan de tratamiento"
 
-#: src/Action.php:218
+#: src/Action.php:220
 msgid "The action must have a description."
 msgstr "La acción debe tener una descripción."
 
-#: src/Action.php:225
+#: src/Action.php:227
 msgid "The risk of the action is not valid."
 msgstr "El riesgo de la acción no es válido."
 
@@ -288,7 +288,7 @@ msgstr "Cerrado"
 msgid "Not started"
 msgstr "Sin iniciar"
 
-#: src/Action_Item.php:356 tests/Integration/ActionWorkScreenTest.php:133 tests/Integration/ActionWorkScreenTest.php:167
+#: src/Action_Item.php:356 tests/Integration/ActionWorkScreenTest.php:143 tests/Integration/ActionWorkScreenTest.php:177
 msgid "ERM actions"
 msgstr "Acciones ERM"
 
@@ -296,7 +296,7 @@ msgstr "Acciones ERM"
 msgid "Associated work"
 msgstr "Trabajo asociado"
 
-#: src/Action_Item.php:556 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
+#: src/Action_Item.php:556 tests/Integration/ActionWorkScreenTest.php:108 tests/Integration/ActionWorkScreenTest.php:372
 #, python-format
 msgid "%d associated item you cannot see"
 msgid_plural "%d associated items you cannot see"
@@ -1089,15 +1089,15 @@ msgstr "Sin fecha de revisión vigente"
 msgid "With a late review in the last 12 months"
 msgstr "Con una revisión fuera de plazo en los últimos 12 meses"
 
-#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:564
+#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:574
 msgid "With actions without evidence"
 msgstr "Con acciones sin evidencia"
 
-#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:561
+#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:571
 msgid "With work finished late"
 msgstr "Con trabajo terminado fuera de plazo"
 
-#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:549
+#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:559
 msgid "With discrepancies between declared and actual work"
 msgstr "Con discrepancias entre el trabajo declarado y el real"
 
@@ -1928,11 +1928,11 @@ msgstr "Aceptar o revocar la aceptación de un riesgo (nunca el propio)"
 msgid "Corporate risk report - %s"
 msgstr "Informe de riesgos corporativos - %s"
 
-#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:612
+#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:622
 msgid "%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s."
 msgstr "%1$s de las acciones con evidencia, %2$s a tiempo (%3$d de %4$d), %5$s."
 
-#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:613 tests/Integration/ActionWorkScreenTest.php:614
+#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:623 tests/Integration/ActionWorkScreenTest.php:624
 #, python-format
 msgid "%d discrepancy between declared and actual work"
 msgid_plural "%d discrepancies between declared and actual work"
@@ -1993,8 +1993,8 @@ msgstr ""
 msgid "Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d."
 msgstr "Pérdidas netas de los últimos 12 meses: %1$s. Riesgos subestimados según su historial de pérdidas: %2$d."
 
-#: src/Report.php:224 templates/dashboard.html.twig:146 tests/Integration/ActionWorkScreenTest.php:540
-#: tests/Integration/ActionWorkScreenTest.php:605
+#: src/Report.php:224 templates/dashboard.html.twig:146 tests/Integration/ActionWorkScreenTest.php:550
+#: tests/Integration/ActionWorkScreenTest.php:615
 msgid "Verified execution"
 msgstr "Ejecución verificada"
 
@@ -2332,7 +2332,7 @@ msgstr "vence el %s"
 msgid "No actions yet: add them in the treatment plan."
 msgstr "Todavía no hay acciones: agrégalas en el plan de tratamiento."
 
-#: src/Risk.php:562 tests/Integration/ActionWorkScreenTest.php:238 tests/Integration/ActionWorkScreenTest.php:240
+#: src/Risk.php:562 tests/Integration/ActionWorkScreenTest.php:248 tests/Integration/ActionWorkScreenTest.php:250
 #, python-format
 msgid "Discrepancies between declared and actual work: %d"
 msgstr "Discrepancias entre lo declarado y el trabajo real: %d"
@@ -3112,16 +3112,16 @@ msgstr "Riesgos activos con fecha de revisión vigente"
 msgid "Reviews in the last 12 months done on time"
 msgstr "Revisiones de los últimos 12 meses hechas a tiempo"
 
-#: templates/dashboard.html.twig:148 tests/Integration/ActionWorkScreenTest.php:541
+#: templates/dashboard.html.twig:148 tests/Integration/ActionWorkScreenTest.php:551
 msgid "With evidence"
 msgstr "Con evidencia"
 
-#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:546
-#: tests/Integration/ActionWorkScreenTest.php:593 tests/Integration/ActionWorkScreenTest.php:594
+#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:556
+#: tests/Integration/ActionWorkScreenTest.php:603 tests/Integration/ActionWorkScreenTest.php:604
 msgid "On time (%1$d of %2$d)"
 msgstr "A tiempo (%1$d de %2$d)"
 
-#: templates/dashboard.html.twig:150 tests/Integration/ActionWorkScreenTest.php:542
+#: templates/dashboard.html.twig:150 tests/Integration/ActionWorkScreenTest.php:552
 msgid "Discrepancies"
 msgstr "Discrepancias"
 
