@@ -4,11 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [2.7.0] - 2026-12-18
 ### Added
 - Contextual help on the associated-work screens, the verified-execution card and the FAQ.
-
-## [2.7.0] - 2026-12-17
-### Added
 - **Work associated to actions.** An action can be linked to GLPI tickets and project tasks (tasks, not whole
   projects) in a new **Associated work** tab; tickets and tasks get an **ERM actions** tab. Links have their own table
   and are listed with their status (not started, in progress, closed, in the trash, deleted from GLPI), due date and
