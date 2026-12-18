@@ -24,6 +24,10 @@
    {{ fields.dropdownField('User', 'users_id', item.fields['users_id'], __('Responsible', 'erm'), {'right': 'all', 'entity': item.fields['entities_id']}) }}
    {{ fields.dateField('due_date', item.fields['due_date'], __('Due date', 'erm'), {'helper': overdue ? __('Overdue', 'erm') : ''}) }}
    {{ fields.dropdownArrayField('status', item.fields['status'], statuses, __('Status', 'erm')) }}
+   {% if execution_badge %}
+   {# built by ActionExecution::badge() (escaped) #}
+   {{ fields.htmlField('', execution_badge, __('Execution', 'erm')) }}
+   {% endif %}
    {{ fields.dateField('completion_date', item.fields['completion_date'], __('Done on', 'erm')) }}
    {{ fields.textField('cost', item.fields['cost'], __('Estimated cost', 'erm'), {'helper': __('In the currency of the organization.', 'erm')}) }}
    {{ fields.textareaField('comment', item.fields['comment'], __('Comments'), {'full_width': true}) }}

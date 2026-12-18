@@ -39,6 +39,13 @@ class Action extends CommonDBChild
         return Risk::canView();
     }
 
+    public function cleanDBonPurge()
+    {
+        global $DB;
+        // Link table, not a GLPI relation (CommonDBConnexity): clean it explicitly
+        $DB->delete(Action_Item::getTable(), ['plugin_erm_actions_id' => $this->getID()]);
+    }
+
     public static function getTypeName($nb = 0)
     {
         return _n('Treatment action', 'Treatment plan', $nb, 'erm');
@@ -99,6 +106,11 @@ class Action extends CommonDBChild
         $tab[] = ['id' => 11, 'table' => $r, 'field' => 'residual_level', 'name' => __('Residual level of the risk', 'erm'), 'datatype' => 'specific',
                   'additionalfields' => ['residual_score'], 'massiveaction' => false];
         $tab[] = ['id' => 12, 'table' => $t, 'field' => 'date_mod', 'name' => __('Last update'), 'datatype' => 'datetime', 'massiveaction' => false];
+        // Painted row by row by plugin_erm_giveItem(): GLPI 12 has no hook that receives the whole page of results
+        // (PRE_ITEM_LIST and POST_ITEM_LIST get only the itemtype), so each row costs one load of its links, memoized
+        // for the request. Display only: no filter and no sorting.
+        $tab[] = ['id' => 13, 'table' => $t, 'field' => 'id', 'name' => __('Execution', 'erm'), 'datatype' => 'specific',
+                  'nosearch' => true, 'nosort' => true, 'massiveaction' => false];
         $tab[] = ['id' => 80, 'table' => 'glpi_entities', 'field' => 'completename', 'name' => \Entity::getTypeName(1), 'datatype' => 'dropdown',
                   'massiveaction' => false];
         return $tab;
@@ -140,6 +152,7 @@ class Action extends CommonDBChild
            'params'   => $options,
            'risk'     => $hasRisk ? $risk : null,
            'statuses' => Scale::actionStatuses(),
+           'execution_badge' => $this->isNewItem() ? '' : ActionExecution::badge(ActionExecution::cachedFor((int) $this->getID())),
            'overdue'  => !empty($this->fields['due_date']) && $this->fields['due_date'] < $today
                && !in_array($this->fields['status'] ?? '', ['done', 'cancelled'], true),
         ]);
@@ -165,9 +178,17 @@ class Action extends CommonDBChild
         $today = date('Y-m-d');
         foreach ($DB->request(['FROM' => self::getTable(), 'WHERE' => ['plugin_erm_risks_id' => $item->getID()], 'ORDER' => ['due_date', 'id']]) as $r) {
             $r['owner'] = $r['users_id'] ? getUserName($r['users_id']) : '';
+            // The name opens the action, where its associated work is
+            $r['url'] = self::getFormURLWithID((int) $r['id']);
             $r['overdue'] = $r['due_date'] && $r['due_date'] < $today && !in_array($r['status'], ['done', 'cancelled'], true);
             $rows[] = $r;
         }
+        // One load for the whole tab
+        $execution = ActionExecution::forActions(array_map(fn($r) => (int) $r['id'], $rows), ActionExecution::now());
+        foreach ($rows as &$row) {
+            $row['execution'] = ActionExecution::badge($execution[(int) $row['id']] ?? []);
+        }
+        unset($row);
         $closed = count(array_filter($rows, fn($r) => in_array($r['status'], ['done', 'cancelled'], true)));
         $residual = (int) ($item->fields['residual_score'] ?: $item->fields['inherent_score']);
         $evalKey = TreatmentEval::evaluate(count($rows), $closed, $residual, (int) $item->fields['target_score']);

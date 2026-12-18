@@ -21,6 +21,8 @@ use Entity;
 use Glpi\Api\HL\Controller\AbstractController;
 use Glpi\Api\HL\Doc\Schema;
 use GlpiPlugin\Erm\Action;
+use GlpiPlugin\Erm\Action_Item;
+use GlpiPlugin\Erm\ActionExecution;
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Event;
 use GlpiPlugin\Erm\Indicator;
@@ -90,7 +92,9 @@ final class Schemas
     /** @return array<string,mixed> */
     public static function action(): array
     {
-        return self::searchable(Action::class, self::ofVisibleRisks(), [
+        return ['description' => 'Treatment action of a risk. Reads (list and detail) also carry "execution", read only and computed '
+            . 'from the work associated to the action: see ERMActionExecution. It is not a property to filter or sort on, and GraphQL does not return it.']
+            + self::searchable(Action::class, self::ofVisibleRisks(), [
             'id' => self::id(),
             'plugin_erm_risks_id' => self::integer(),
             'entity' => self::entity(),
@@ -103,6 +107,50 @@ final class Schemas
             'comment' => self::string(),
             'date_creation' => self::dateTime(),
             'date_mod' => self::dateTime(),
+        ]);
+    }
+
+    /**
+     * The "execution" of an action: documentation only (no itemtype, so it is not searched). The reads of the
+     * actions add it from one batch for the whole page, as the search would otherwise compute it row by row.
+     *
+     * @return array<string,mixed>
+     */
+    public static function actionExecution(): array
+    {
+        $count = self::integer(true);
+        $day = self::date(true) + ['nullable' => true, 'description' => 'Y-m-d, or null when there is none'];
+        return self::child('Status of the work associated to an action, computed and never stored. It does not change the declared status of the action', [
+            'status' => self::string(true) + ['enum' => ActionExecution::STATUSES],
+            'declared' => self::string(true) + ['description' => 'Declared status of the action'],
+            'flags' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => self::string(true) + ['enum' => ActionExecution::FLAGS]],
+            'counts' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
+                'total' => $count, 'closed' => $count, 'started' => $count, 'notStarted' => $count, 'removed' => $count,
+                'overdue' => $count, 'unassigned' => $count,
+            ]],
+            'workClosedOn' => $day,
+            'onTime' => self::boolean(true) + ['nullable' => true, 'description' => 'null when it cannot be told (no date on the action, or the closing date is unknown)'],
+            'nextDue' => $day,
+        ]);
+    }
+
+    /**
+     * A link of an action with a ticket or a project task. Documentation of GET /Action/{id}/Item, which only lists
+     * the links of work the user can see.
+     *
+     * @return array<string,mixed>
+     */
+    public static function actionItem(): array
+    {
+        $day = self::date(true) + ['nullable' => true, 'description' => 'Y-m-d, or null when there is none'];
+        return self::child('Work associated to an action', [
+            'id' => self::integer(true) + ['description' => 'Id of the link, the one DELETE /Action/{id}/Item/{linkId} takes'],
+            'itemtype' => self::string() + ['enum' => Action_Item::getLinkableItemtypes()],
+            'items_id' => self::integer(),
+            'state' => self::string(true) + ['enum' => ['missing', 'removed', 'closed', 'started', 'not_started']],
+            'dueDate' => $day,
+            'closedOn' => $day,
+            'comment' => self::string(),
         ]);
     }
 

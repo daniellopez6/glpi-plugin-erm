@@ -141,6 +141,16 @@
       </div>
    </div>
 
+   {% set ex = execution %}
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-checklist me-2"></i>{{ __('Verified execution', 'erm') }}</h3></div>
+      <div class="card-body row text-center g-2">
+         <div class="col"><a href="{{ drill_url }}&noevidence=1" class="text-reset text-decoration-none"><div class="h2 m-0 {{ ex.withEvidence < ex.total ? 'text-warning' : '' }}">{{ ex.total ? (ex.withEvidence * 100 / ex.total)|round : '-' }}{{ ex.total ? '%' : '' }}</div><div class="small text-muted">{{ __('With evidence', 'erm') }}</div></a></div>
+         <div class="col">{% if ex.onTime < ex.onTimeBase %}<a href="{{ drill_url }}&latework=1" class="text-reset text-decoration-none">{% endif %}<div class="h2 m-0 {{ ex.onTime < ex.onTimeBase ? 'text-warning' : '' }}">{{ ex.onTimeBase ? (ex.onTime * 100 / ex.onTimeBase)|round : '-' }}{{ ex.onTimeBase ? '%' : '' }}</div><div class="small text-muted">{{ __('On time (%1$d of %2$d)', 'erm')|format(ex.onTime, ex.onTimeBase) }}</div>{% if ex.onTime < ex.onTimeBase %}</a>{% endif %}</div>
+         <div class="col"><a href="{{ drill_url }}&discrepancy=1" class="text-reset text-decoration-none"><div class="h2 m-0 {{ ex.discrepancies ? 'text-danger' : '' }}">{{ ex.discrepancies }}</div><div class="small text-muted">{{ __('Discrepancies', 'erm') }}</div></a></div>
+      </div>
+   </div>
+
    {% if events %}
    <div class="card mb-3 {{ underestimated|length ? 'border-danger' : '' }}">
       <div class="card-header">

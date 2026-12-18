@@ -382,6 +382,17 @@ function plugin_erm_install(): bool
             PRIMARY KEY (`id`),
             UNIQUE KEY `unicity` (`plugin_erm_risks_id`,`itemtype`,`items_id`),
             KEY `item` (`itemtype`,`items_id`)",
+        'glpi_plugin_erm_actions_items' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `plugin_erm_actions_id` int {$sign} NOT NULL DEFAULT '0',
+            `itemtype` varchar(100) NOT NULL DEFAULT '',
+            `items_id` int {$sign} NOT NULL DEFAULT '0',
+            `users_id` int {$sign} NOT NULL DEFAULT '0',
+            `comment` varchar(255) NOT NULL DEFAULT '',
+            `date_creation` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`plugin_erm_actions_id`,`itemtype`,`items_id`),
+            KEY `item` (`itemtype`,`items_id`)",
     ];
     foreach ($tables as $table => $columns) {
         if (!$DB->tableExists($table)) {
@@ -657,7 +668,7 @@ function plugin_erm_uninstall(): bool
     foreach (
         ['glpi_plugin_erm_categories', 'glpi_plugin_erm_risks', 'glpi_plugin_erm_actions', 'glpi_plugin_erm_indicators',
               'glpi_plugin_erm_indicatorvalues', 'glpi_plugin_erm_risks_items',
-              'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
+              'glpi_plugin_erm_actions_items', 'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
               'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings'] as $table
@@ -698,6 +709,13 @@ function plugin_erm_addDefaultWhere($itemtype)
             'SELECT' => 'id', 'FROM' => GlpiPlugin\Erm\Indicator::getTable(), 'WHERE' => ['plugin_erm_risks_id' => Rights::visibleRisksSubQuery()],
         ])]];
     }
+    if ($itemtype === GlpiPlugin\Erm\Action_Item::class) {
+        // Links of the actions of the risks the user can see, and only to work the user can read (a caller that
+        // filters or sorts the legacy list must not be able to tell apart the links to work it cannot see)
+        return [[GlpiPlugin\Erm\Action_Item::getTable() . '.plugin_erm_actions_id' => new QuerySubQuery([
+            'SELECT' => 'id', 'FROM' => Action::getTable(), 'WHERE' => ['plugin_erm_risks_id' => Rights::visibleRisksSubQuery()],
+        ])], GlpiPlugin\Erm\Action_Item::visibleWorkCriteria()];
+    }
     if ($itemtype === GlpiPlugin\Erm\Event_Item::class) {
         $events = GlpiPlugin\Erm\Event::getTable();
         return [[GlpiPlugin\Erm\Event_Item::getTable() . '.plugin_erm_events_id' => new QuerySubQuery([
@@ -724,4 +742,34 @@ function plugin_erm_item_purge(CommonDBTM $item): void
     global $DB;
     $DB->delete(GlpiPlugin\Erm\Risk_Item::getTable(), ['itemtype' => $item::class, 'items_id' => $item->getID()]);
     $DB->delete(GlpiPlugin\Erm\Event_Item::getTable(), ['itemtype' => $item::class, 'items_id' => $item->getID()]);
+
+    // Work associated to actions: one history line in every action that had it, then the links go
+    $links = $DB->request(['FROM' => GlpiPlugin\Erm\Action_Item::getTable(),
+        'WHERE' => ['itemtype' => $item::class, 'items_id' => $item->getID()]]);
+    foreach ($links as $link) {
+        GlpiPlugin\Erm\Action_Item::logOnAction(
+            (int) $link['plugin_erm_actions_id'],
+            __('Associated work: %s deleted from GLPI', 'erm'),
+            GlpiPlugin\Erm\Action_Item::label($item::class, (int) $item->getID())
+        );
+    }
+    $DB->delete(GlpiPlugin\Erm\Action_Item::getTable(), ['itemtype' => $item::class, 'items_id' => $item->getID()]);
+}
+
+/**
+ * Column "Execution" (search option 13) of the list of treatment actions (Hooks::AUTO_GIVE_ITEM).
+ * GLPI paints the cells row by row, so the evaluation is memoized per request.
+ *
+ * @param array<string,mixed> $data
+ */
+function plugin_erm_giveItem(string $itemtype, int $ID, array $data, $num): string
+{
+    if ($itemtype !== \GlpiPlugin\Erm\Action::class || $ID !== 13 || empty($data['id'])) {
+        return '';
+    }
+    $execution = \GlpiPlugin\Erm\ActionExecution::cachedFor((int) $data['id']);
+    if (Search::$output_type !== Search::HTML_OUTPUT && Search::$output_type !== Search::GLOBAL_SEARCH) {
+        return \GlpiPlugin\Erm\ActionExecution::statusLabels()[$execution['status'] ?? ''] ?? '';
+    }
+    return \GlpiPlugin\Erm\ActionExecution::badge($execution);
 }

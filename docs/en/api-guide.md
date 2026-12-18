@@ -1,6 +1,6 @@
 # API guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.6.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.7.x · GLPI 12.0.x · PHP 8.2+
 
 Since 2.6.0 the plugin publishes its data and operations in GLPI's **high-level API** (the one with OpenAPI and OAuth 2),
 under the prefix `/ERM`. It is meant for integrations and AI agents: it follows the same rights, entities and rules as
@@ -150,6 +150,7 @@ All the routes start with `/ERM`. The `{id}` are integers.
 | `GET /Risk/{id}` | A risk | |
 | `GET /Risk/{id}/Review` | Reviews of the risk, oldest first | `start`, `limit` |
 | `GET /Action`, `GET /Action/{id}` | Treatment actions | as in `/Risk` |
+| `GET /Action/{id}/Item` | Work associated to the action (tickets and project tasks) that the user can see, plus `hiddenCount` | |
 | `GET /Indicator`, `GET /Indicator/{id}` | KRIs | as in `/Risk` |
 | `GET /Indicator/{id}/Value` | Measurements of a KRI, oldest first | `start`, `limit` |
 | `GET /Event`, `GET /Event/{id}` | Loss events | as in `/Risk` |
@@ -187,12 +188,14 @@ are included. An entity that does not exist and one the user cannot reach receiv
 | `POST /Risk/{id}/Review` | Records a review (a snapshot of the risk; reviews cannot be changed) | `comment` (mandatory), `review_date`, `next_review_date`, `conclusion`, `participants` |
 | `POST /Action` | Creates an action of a risk (it takes the risk's entity) | `risk` (mandatory, id of the risk) and fields of the action |
 | `PATCH /Action/{id}` | Changes the fields sent (risk and entity cannot be changed) | Fields of the action |
+| `POST /Action/{id}/Item` | Links a ticket or a project task to the action | `itemtype` (`Ticket` or `ProjectTask`), `items_id` (both required), `comment` (up to 255 characters) |
+| `DELETE /Action/{id}/Item/{linkId}` | Removes a link (the ticket or task is not deleted) | none |
 | `POST /Indicator/{id}/Value` | Records a measurement of a KRI | `value` (mandatory), `value_date`, `comment` |
 | `PUT /Entity/{id}/ReviewPolicy` | Saves cells of the review policy | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Brings forward the next review of the risks beyond the policy | none |
 
 All of them accept `dry_run` (section 7). It defaults to `false`, except in `BringForward`, where it defaults to `true`.
-Deleting, purging, writing events, defining KRIs and links, documents, AI systems and reports are **not** available
+Deleting, purging, writing events, defining KRIs and links of a risk to other items (except the work of an action), documents, AI systems and reports are **not** available
 through the API.
 
 **`PUT /Entity/{id}/ReviewPolicy`**
@@ -281,7 +284,12 @@ data, no history, no queued notifications. It goes in the body (`"dry_run": true
 | `unknown_level` | 422 | The level of a cell is not `low`, `medium`, `high` or `critical` |
 | `unknown_category` | 422 | The category of a cell does not exist, or the entity cannot use it |
 | `unknown_preset` | 404 | The starting point is not `standard`, `demanding` or `annual` (only in `GET /ReviewPolicy/Preset/{name}`) |
+| `invalid_itemtype` | 422 | `itemtype` is neither `Ticket` nor `ProjectTask` (only in `POST /Action/{id}/Item`) |
+| `invalid_target` | 422 | The ticket or task does not exist, the user cannot see it, it is a template or the id is not an integer: the same answer in every case |
+| `already_linked` | 422 | That work is already linked to the action |
 | `rule_rejected` | 422 | A rule refused the change without giving its reason |
+
+The `ticket_rejected` code exists only for the screen (creating a ticket from the action); no API route creates tickets, so the API never returns it. A `linkId` that does not belong to the action returns `not_found`.
 
 Warning:
 
@@ -330,6 +338,40 @@ Reads return all of these. Writes accept the ones that are not read-only.
 risk), `name` (mandatory), `owner`, `due_date`, `status` (`planned`, `in_progress`, `done`, `cancelled`),
 `completion_date`, `cost`, `comment`, `date_creation`, `date_mod`. An action created already `done` does not get a
 completion date by itself (as on screen); one changed to `done` does, if it has none.
+
+### Associated work and execution (`/Action/{id}/Item`, `execution`)
+
+**`execution`** comes in `GET /Action` and `GET /Action/{id}` (read only). It is the computed status of the action from
+the linked work, calculated with all the real data:
+
+```json
+{"status":"delayed","declared":"in_progress","flags":["declared_done_work_pending"],
+ "counts":{"total":3,"closed":1,"started":1,"notStarted":1,"removed":0,"overdue":1,"unassigned":0},
+ "workClosedOn":null,"onTime":null,"nextDue":"2027-01-15"}
+```
+
+`status` is `no_work`, `done`, `delayed`, `in_progress` or `planned`; `flags`, from `declared_done_work_pending`,
+`work_done_not_declared`, `overdue_without_work`, `work_removed` and `close_date_unknown` (the first three are
+discrepancies); `workClosedOn` and `nextDue` are `YYYY-MM-DD` dates or `null`; `onTime` is `true`, `false` or `null`.
+The rules are those of the user manual (5.1). **It is not searchable or filterable and GraphQL does not return it.** It
+is informational: it does not change `status`. No ids or titles of the work.
+
+**`GET /Action/{id}/Item`** returns `{"items":[{"id","itemtype","items_id","state","dueDate","closedOn","comment"}],"hiddenCount":n}`.
+`id` is the link's, `state` is `missing`, `removed`, `closed`, `started` or `not_started` and the dates are
+`YYYY-MM-DD`. Work the user cannot see is not listed (no `itemtype`, no `items_id`, no title): it is only counted in
+`hiddenCount`. You need the right to view actions (otherwise 403 `not_allowed`); an action or risk the user cannot see gives 404
+`not_found`. Work deleted from GLPI (`state` `missing`) is still listed.
+
+**`POST /Action/{id}/Item`** answers `201` with the link id. You must be able to update the action and see the work. An
+`itemtype` outside the list gives `invalid_itemtype`; an `items_id` that does not exist, that the user cannot see, of a
+template or that is not an integer gives `invalid_target` (the same answer in every case, so as not to reveal whether it
+exists); linking the same work twice gives `already_linked`. **`DELETE`** answers `200`; a `linkId` that is not of that
+action gives `not_found`, and removing a link to work the user cannot see gives `not_allowed` (unless the work no longer
+exists or is in the trash). Both writes accept `dry_run`.
+
+**There is no route to create tickets.** Create the ticket with GLPI's API and link it afterwards with
+`POST /ERM/Action/{id}/Item` (creating it from the action on screen has its own checks). The links as seen by GLPI's
+legacy API follow the same rule: the legacy list only returns links to work the user can read (the others are not listed or counted), and a link read directly omits `itemtype`, `items_id` and the comment of work that is not readable.
 
 ### KRI (`/Indicator`, read only)
 
@@ -416,6 +458,17 @@ curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"in_trea
 ```bash
 curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"accepted"}'
 # {"ok":false,"dryRun":false,"id":null,"errors":[{"code":"acceptance_not_allowed","field":"status","message":"..."}],"warnings":[]}
+```
+
+**Link a ticket to an action, simulating first** (`200`, then `201`)
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action/17/Item" -d '{"itemtype":"Ticket","items_id":1234,"dry_run":true}'
+# {"ok":true,"dryRun":true,"id":null,"errors":[],"warnings":[]}
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action/17/Item" -d '{"itemtype":"Ticket","items_id":1234}'
+# {"ok":true,"dryRun":false,"id":9,"errors":[],"warnings":[]}
+curl -s -H "$AUTH" "$API/ERM/Action/17/Item"
+# {"items":[{"id":9,"itemtype":"Ticket","items_id":1234,"state":"started","dueDate":"2027-01-15","closedOn":null,"comment":""}],"hiddenCount":0}
 ```
 
 **Record a review**

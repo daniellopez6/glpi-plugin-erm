@@ -2,7 +2,7 @@
 
 Self-review of 2.0.2 (2026-11-22) and external review of 2.3.2 carried out by the GLPI catalog team
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), with its fixes in 2.4.0. Last updated:
-2026-12-16 (high-level API, 2.6.0). Scope: all of the plugin's code (`setup.php`, `hook.php`, `src/`, `front/`,
+2026-12-17 (work associated to actions, 2.7.0). Scope: all of the plugin's code (`setup.php`, `hook.php`, `src/`, `front/`,
 `templates/`).
 
 ## Method
@@ -98,6 +98,28 @@ The plugin adds routes under `/ERM` to GLPI's high-level API (see the [API guide
   only those the entity can use are.
 - Remaining recommendation: do not give service or AI accounts the "Accept risks" right, and know that the Risk
   Committee profile can turn the option on.
+
+## Work associated to actions (2.7.0)
+
+Each action can be linked to tickets and project tasks (own table `glpi_plugin_erm_actions_items`). What was checked:
+
+- **Linking, unlinking and creating tickets** require the treatment update right, being able to update the action (which
+  requires seeing the risk) and, to link, seeing the work. Targets that do not exist, are hidden or are templates give
+  the same answer (`invalid_target`), without revealing whether they exist. Creating a ticket uses GLPI's own check
+  (create right and entity) and is all or nothing.
+- **What someone who cannot see the work gets**: the computed execution status and the counters (owner's decision: they
+  are computed with all the real data, otherwise the same action would have different statuses depending on who looks).
+  Never titles of the work (on screen, history, dashboard, report, high-level API or GLPI's legacy API). Ids appear only
+  in the history line `<Type> #id` and for work that was deleted from GLPI (nothing left to protect). GLPI's legacy REST
+  API lists only the links to work the user can read: links to work they cannot see (and to templates or work that no
+  longer exists) are neither listed nor counted, so filtering or sorting that list cannot reveal them. As defense in
+  depth, a single link read directly also omits `itemtype`, `items_id` and the comment when the work is not readable. The list mirrors GLPI's core visibility rules only: restrictions that other plugins add
+  through the item-can hook are not mirrored in it (a link read directly is still not disclosed, because that check uses `can()`).
+- The computed status is informational only: it writes nothing, leaves no history and does not change the overdue
+  action reminders.
+- The dashboard and the API count only the actions of risks the user sees.
+- GLPI does not enforce the mandatory fields of ticket templates when a ticket is created by code, and its business
+  rules may move the ticket to another entity; this is documented in the administration guide.
 
 ## Automated controls
 

@@ -1,6 +1,6 @@
 # Guías rápidas por rol - ERM
 
-Versión del plugin: 2.6.x · GLPI 12
+Versión del plugin: 2.7.x · GLPI 12
 
 Una página por rol: qué hacer, dónde y cada cuánto. Lo mismo está dentro de la herramienta en
 **Riesgos corporativos (ERM) > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en
@@ -63,6 +63,9 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
 - Actualizar el estado y el avance de cada acción; cargar la evidencia como documento.
 - Registrar el valor de cada indicador en su fecha.
 - Avisar al dueño del riesgo si una acción no se va a cumplir a tiempo (y cambiar la fecha con su acuerdo).
+- Vincular a cada acción los **tickets o tareas de proyecto** que la llevan a cabo (pestaña **Trabajo asociado**) o crear el
+  ticket desde la acción. El estado de ejecución se calcula solo; si dice "Demorada" o muestra una discrepancia, actualizar
+  la acción o el trabajo.
 
 ## Gestor de riesgos (CRO)
 
@@ -74,6 +77,8 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
 - La tarjeta **Primeros pasos** del tablero indica qué falta para que el proceso funcione completo.
 - Controlar mensualmente la tarjeta **Revisiones al día** (riesgos con revisión vigente y revisiones hechas a tiempo) y
   la sugerencia "fecha de revisión más allá de la política".
+- Revisar la tarjeta **Ejecución verificada** (acciones con evidencia, hechas a tiempo y discrepancias entre lo declarado
+  y el trabajo real) y abrir el detalle de cada número.
 
 ### Guía de una página: configurar la política de revisión en cinco minutos
 
@@ -109,6 +114,8 @@ política de revisión** de **Primeros pasos**.
 - Verificar: aceptaciones vigentes y no tomadas por el dueño, acciones vencidas, riesgos sin revisar en el año,
   evidencias de las acciones cerradas, aprobaciones de IA por terceros.
 - Evidencia descargable: metodología en PDF (con la fecha de generación) e informes trimestrales.
+- Contrastar el estado declarado de las acciones con el trabajo asociado (ejecución verificada y discrepancias); el cierre
+  de un ticket prueba que el trabajo terminó, no su calidad.
 
 ## Responsable de IA
 

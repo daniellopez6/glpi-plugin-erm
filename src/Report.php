@@ -120,6 +120,7 @@ class Report extends CommonGLPI
             'outside'   => array_values(array_filter($risks, fn($r) => in_array($r['appetite'][0], ['above_appetite', 'above_tolerance'], true))),
             'top'       => array_slice($risks, 0, 10),
             'treatment' => array_count_values(Dashboard::treatments($risks)),
+            'execution' => Dashboard::execution($risks)['summary'],
             'overdue'   => $overdue,
             'kris'      => $kris,
             'net_loss'  => Event::canView() ? Event::netLossSince(date('Y-m-d', strtotime('-12 months'))) : null,
@@ -138,6 +139,24 @@ class Report extends CommonGLPI
         $pdf->SetTitle($title);
         $pdf->writeHTML(self::html($d, $title), true, false, true, false, '');
         $pdf->Output('erm-board-report-' . date('Y-m-d') . '.pdf', 'D');
+    }
+
+    /**
+     * Sentence of the verified execution of actions (plain text, the caller escapes it). "-" when a denominator is 0.
+     *
+     * @param array<string,int> $x summary of ActionExecution::summary()
+     */
+    public static function executionLine(array $x): string
+    {
+        $pct = static fn(int $n, int $of): string => $of > 0 ? (int) round($n * 100 / $of) . '%' : '-';
+        return sprintf(
+            __('%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s.', 'erm'),
+            $pct((int) $x['withEvidence'], (int) $x['total']),
+            $pct((int) $x['onTime'], (int) $x['onTimeBase']),
+            $x['onTime'],
+            $x['onTimeBase'],
+            sprintf(_n('%d discrepancy between declared and actual work', '%d discrepancies between declared and actual work', (int) $x['discrepancies'], 'erm'), $x['discrepancies'])
+        );
     }
 
     /**
@@ -202,6 +221,7 @@ class Report extends CommonGLPI
         if ($d['net_loss'] !== null) {
             $out .= '<br>' . $e(sprintf(__('Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d.', 'erm'), Scale::money($d['net_loss']), $d['underestimated']));
         }
+        $out .= '<br><b>' . $e(__('Verified execution', 'erm')) . '</b>: ' . $e(self::executionLine($d['execution']));
         $out .= '</p>';
 
         // 2. Changes since the previous snapshot

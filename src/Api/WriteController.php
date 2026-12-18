@@ -24,6 +24,7 @@ use Glpi\Api\HL\RouteVersion;
 use Glpi\Http\Request;
 use Glpi\Http\Response;
 use GlpiPlugin\Erm\Action;
+use GlpiPlugin\Erm\Action_Item;
 use GlpiPlugin\Erm\Indicator;
 use GlpiPlugin\Erm\IndicatorValue;
 use GlpiPlugin\Erm\Issues;
@@ -205,6 +206,114 @@ final class WriteController extends AbstractController
             // An empty change is not saved at all
             return $input === [] || $action->update(['id' => $id] + $input) ? $id : false;
         }), 200);
+    }
+
+    #[Route(path: '/Action/{id}/Item', methods: ['POST'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Associate a ticket or a project task to an action. Sent as itemtype (Ticket or ProjectTask), items_id and an optional comment. '
+            . 'The work must be visible to the user; a work that does not exist, cannot be seen or is a template is answered the same (invalid_target). '
+            . 'Tickets are not created through this API. With dry_run it is validated and nothing is stored',
+        parameters: [
+            new Doc\Parameter(name: '_', schema: new Doc\SchemaReference('ERMActionItem'), location: Doc\Parameter::LOCATION_BODY),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function linkWork(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        $id = self::workActionOrRefusal($dryRun, $request);
+        if ($id instanceof Response) {
+            return $id;
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        foreach (array_keys($body) as $field) {
+            if (!in_array((string) $field, ['itemtype', 'items_id', 'comment'], true)) {
+                $errors[] = ApiInput::error('unknown_field', (string) $field, sprintf(__('Unknown field: %s', 'erm'), $field));
+            }
+        }
+        $comment = $body['comment'] ?? '';
+        if (!is_string($comment) || mb_strlen($comment) > 255) {
+            $errors[] = ApiInput::invalid('comment');
+        }
+        if ($errors) {
+            return self::refuse($dryRun, ...$errors);
+        }
+        // The kind of work and its id are judged by the model, with the answers of the screen (a bad one is
+        // invalid_itemtype or invalid_target, the same for work that does not exist, is not visible or is a template)
+        $input = ['plugin_erm_actions_id' => $id, 'itemtype' => $body['itemtype'] ?? '', 'items_id' => $body['items_id'] ?? '',
+            'comment' => (string) $comment];
+
+        return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($input): int|false {
+            if (!is_string($input['itemtype'])) {
+                return self::record(ApiInput::error('invalid_itemtype', 'itemtype', __('Select an item to link.', 'erm')));
+            }
+            return (new Action_Item())->add($input);
+        }), 201);
+    }
+
+    #[Route(path: '/Action/{id}/Item/{linkId}', methods: ['DELETE'], requirements: ['linkId' => '\d+'])]
+    #[RouteVersion(introduced: '2.0')]
+    #[Doc\Route(
+        description: 'Remove the association of a ticket or project task with an action. The ticket or task is not touched. '
+            . 'Work the user cannot see cannot be unlinked, unless it is in the trash or no longer exists. With dry_run nothing is removed',
+        parameters: [
+            new Doc\Parameter(name: 'linkId', schema: new Doc\Schema(type: Doc\Schema::TYPE_INTEGER), location: Doc\Parameter::LOCATION_PATH),
+            new Doc\Parameter(name: 'dry_run', schema: new Doc\Schema(type: Doc\Schema::TYPE_BOOLEAN)),
+        ]
+    )]
+    public function unlinkWork(Request $request): Response
+    {
+        $dryRun = ApiInput::dryRun($request);
+        if ($dryRun === null) {
+            return self::refuse(true, ApiInput::invalid('dry_run'));
+        }
+        $id = self::workActionOrRefusal($dryRun, $request);
+        if ($id instanceof Response) {
+            return $id;
+        }
+        $linkId = (int) $request->getAttribute('linkId');
+        $link = new Action_Item();
+        // A link of another action is not found, as one that does not exist
+        if ($linkId <= 0 || !$link->getFromDB($linkId) || (int) $link->fields['plugin_erm_actions_id'] !== $id) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        ['body' => $body, 'errors' => $errors] = ApiInput::body($request);
+        foreach (array_keys($body) as $field) {
+            $errors[] = ApiInput::error('unknown_field', (string) $field, sprintf(__('Unknown field: %s', 'erm'), $field));
+        }
+        if ($errors) {
+            return self::refuse($dryRun, ...$errors);
+        }
+
+        return ApiWriter::response(ApiWriter::run($dryRun, static function () use ($link, $linkId): int|false {
+            if (!$link->canPurgeItem()) {
+                return self::record(self::forbidden());
+            }
+            return $link->delete(['id' => $linkId], true) ? $linkId : false;
+        }), 200);
+    }
+
+    /**
+     * The checks that come before anything else on the routes of the work of an action, the same as updateAction:
+     * the right to see and change actions (403), then an action that exists and whose risk is visible (404).
+     *
+     * @return int|Response the id of the action, or the refusal
+     */
+    private static function workActionOrRefusal(bool $dryRun, Request $request): int|Response
+    {
+        if (!Action::canView() || !Action::canUpdate()) {
+            return self::refuse($dryRun, self::forbidden());
+        }
+        $id = (int) $request->getAttribute('id');
+        $action = new Action();
+        if ($id <= 0 || !$action->getFromDB($id) || !self::canSeeRisk((int) $action->fields['plugin_erm_risks_id']) || !$action->can($id, READ)) {
+            return self::refuse($dryRun, self::notFound());
+        }
+        return $id;
     }
 
     #[Route(path: '/Indicator/{id}/Value', methods: ['POST'])]

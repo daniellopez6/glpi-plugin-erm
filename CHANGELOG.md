@@ -4,8 +4,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [2.7.0] - 2026-12-17
 ### Added
+- **Work associated to actions.** An action can be linked to GLPI tickets and project tasks (tasks, not whole
+  projects) in a new **Associated work** tab; tickets and tasks get an **ERM actions** tab. Links have their own table
+  and are listed with their status (not started, in progress, closed, in the trash, deleted from GLPI), due date and
+  closing date.
+- **Verified execution.** From the linked work ERM computes an execution status (no evidence, planned, in progress,
+  delayed, done), five warnings (three of them discrepancies between declared and real work) and whether the work was
+  closed on time. It is informational only: it never changes the declared status, writes nothing and leaves no history,
+  and the overdue action reminders do not change. It is shown on the action, in the treatment plan, in the action list,
+  in the risk's plan summary and in My ERM workspace.
+- **Create a ticket from the action**: requester is the creator, assignee the action's owner (dropped with a warning
+  if it cannot be assigned), entity of the action, no due date. The ticket and the link are created together or not at
+  all. GLPI does not enforce ticket template mandatory fields when the ticket is created by code, and ticket business
+  rules can still move it to another entity.
+- Dashboard card **Verified execution** (actions with evidence, done on time, discrepancies) with three drill-down
+  filters, and a line in the Board report.
+- High-level API: `execution` in `GET /Action` and `GET /Action/{id}`, `GET`/`POST /Action/{id}/Item` and
+  `DELETE /Action/{id}/Item/{linkId}` (with `dry_run`; `hiddenCount`); new error codes `invalid_itemtype`,
+  `invalid_target` and `already_linked`. No route creates tickets.
+- Documentation (user manual, administration guide, API guide, quick guides, security review) in Spanish, English and
+  Brazilian Portuguese.
 - Change control document (`docs/*/change-control.md`): classification of changes, checks before publishing, release, rollback, upgrade guide and compatibility.
+
+### Changed
+- Purging a ticket or a project task removes its links to actions and leaves a history line (`<Type> #id`, no title)
+  in the action.
+
+### Security
+- Who sees what: the computed status and the counters are shown to anyone who sees the action, even if they cannot see
+  the linked work; type, title, status and due date of each link only for work they can see, and the high-level API
+  hides the rest (it only counts it). The legacy GLPI REST API does the same: its list only has links to work the user can read
+  (the others are neither listed nor counted, so they cannot be probed by filtering or sorting), and a link read directly
+  omits `itemtype`, `items_id` and the comment of work that is not readable.
+
+### Upgrade notes
+- New table `glpi_plugin_erm_actions_items`: run `plugin:install --force erm` after replacing the folder. No data
+  migration. It is dropped on uninstall.
 
 ## [2.6.1] - 2026-12-17
 ### Security

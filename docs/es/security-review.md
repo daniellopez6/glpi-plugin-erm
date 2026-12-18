@@ -2,7 +2,7 @@
 
 Autorrevisión de 2.0.2 (22/11/2026) y revisión externa de 2.3.2 hecha por el equipo del catálogo de GLPI
 ([issue #1](https://github.com/daniellopez6/glpi-plugin-erm/issues/1)), con sus correcciones en 2.4.0. Última
-actualización: 16/12/2026 (API de alto nivel, 2.6.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
+actualización: 17/12/2026 (trabajo asociado a las acciones, 2.7.0). Alcance: todo el código del plugin (`setup.php`, `hook.php`, `src/`, `front/`, `templates/`).
 
 ## Método
 
@@ -100,6 +100,30 @@ verificó:
   sus mensajes; ahora solo aparecen las que la entidad puede usar.
 - Recomendación que queda: no dar a las cuentas de servicio o de IA el derecho "Aceptar riesgos", y saber que el perfil
   Comité de riesgos puede activar la opción.
+
+## Trabajo asociado a las acciones (2.7.0)
+
+Cada acción puede vincularse con tickets y tareas de proyecto (tabla propia `glpi_plugin_erm_actions_items`). Qué se
+verificó:
+
+- **Vincular, quitar y crear tickets** exigen el derecho de actualizar tratamiento, poder actualizar la acción (que exige
+  ver el riesgo) y, para vincular, ver el trabajo. Los destinos inexistentes, ocultos o plantillas dan la misma respuesta
+  (`invalid_target`), sin revelar si existen. Crear un ticket usa la comprobación de GLPI (derecho de crear y entidad)
+  y es todo o nada.
+- **Qué ve quien no ve el trabajo**: el estado de ejecución calculado y los contadores (decisión del responsable: se
+  calculan con todos los datos reales, de lo contrario la misma acción tendría estados distintos según quién mira). Nunca
+  títulos del trabajo (ni en pantalla, historial, tablero, informe, API de alto nivel ni en la API REST vieja de GLPI). Los ids
+  figuran solo en la línea del historial `<Tipo> #id` y para trabajo eliminado de GLPI (ya no hay nada que proteger). La
+  API REST vieja de GLPI lista solo los vínculos con trabajo que el usuario puede leer: los vínculos con trabajo que no
+  ve (o con plantillas o trabajo que ya no existe) no se listan ni se cuentan, así que filtrar u ordenar esa lista no los
+  revela. Como defensa adicional, un vínculo leído directamente también omite `itemtype`, `items_id` y el comentario
+  cuando el trabajo no es legible. La lista replica solo las reglas de visibilidad del núcleo de GLPI: las restricciones que
+  otros plugins agregan con el gancho de permisos del ítem no se replican en ella (un vínculo leído directamente sigue sin
+  revelarse, porque esa comprobación usa `can()`).
+- El estado calculado es solo informativo: no escribe nada, no deja historial y no cambia los avisos de acción vencida.
+- Los tableros y la API cuentan solo las acciones de los riesgos que el usuario ve.
+- GLPI no exige los campos obligatorios de las plantillas de ticket al crear un ticket por código, y sus reglas de
+  negocio pueden mover el ticket de entidad; se documenta en la guía de administración.
 
 ## Controles automáticos
 

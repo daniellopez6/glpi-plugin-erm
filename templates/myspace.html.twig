@@ -38,7 +38,7 @@
    <div class="card mb-3" id="erm-actions">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-list-check me-2"></i>{{ __('My pending actions', 'erm') }}</h3></div>
       <div class="table-responsive"><table class="table card-table table-vcenter">
-         <thead><tr><th>{{ __('Risk', 'erm') }}</th><th>{{ __('Action', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th></tr></thead>
+         <thead><tr><th>{{ __('Risk', 'erm') }}</th><th>{{ __('Action', 'erm') }}</th><th>{{ __('Due date', 'erm') }}</th><th>{{ __('Status', 'erm') }}</th><th>{{ __('Execution', 'erm') }}</th></tr></thead>
          <tbody>
          {% for a in actions %}
             <tr>
@@ -57,8 +57,10 @@
                   </form>
                {% else %}{{ statuses[a.status] ?? a.status }}{% endif %}
                </td>
+               {# built by ActionExecution::badge() (escaped) #}
+               <td>{{ a.execution|raw }}</td>
             </tr>
-         {% else %}<tr><td colspan="4" class="text-muted">{{ __('You have no pending actions.', 'erm') }}</td></tr>{% endfor %}
+         {% else %}<tr><td colspan="5" class="text-muted">{{ __('You have no pending actions.', 'erm') }}</td></tr>{% endfor %}
          </tbody></table></div>
    </div>
 

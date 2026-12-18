@@ -1,6 +1,6 @@
 # Guia da API - ERM (Gestão de riscos corporativos)
 
-Versão do plugin: 2.6.x · GLPI 12.0.x · PHP 8.2+
+Versão do plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+
 
 Desde a 2.6.0 o plugin publica seus dados e operações na **API de alto nível** do GLPI (a que tem OpenAPI e OAuth 2),
 sob o prefixo `/ERM`. Foi pensada para integrações e agentes de IA: segue os mesmos direitos, entidades e regras da
@@ -154,6 +154,7 @@ Todas as rotas começam com `/ERM`. Os `{id}` são inteiros.
 | `GET /Risk/{id}` | Um risco | |
 | `GET /Risk/{id}/Review` | Revisões do risco, da mais antiga para a mais recente | `start`, `limit` |
 | `GET /Action`, `GET /Action/{id}` | Ações de tratamento | como `/Risk` |
+| `GET /Action/{id}/Item` | Trabalho associado à ação (chamados e tarefas de projeto) que o usuário vê, mais `hiddenCount` | |
 | `GET /Indicator`, `GET /Indicator/{id}` | KRIs | como `/Risk` |
 | `GET /Indicator/{id}/Value` | Medições de um KRI, da mais antiga para a mais recente | `start`, `limit` |
 | `GET /Event`, `GET /Event/{id}` | Eventos de perda | como `/Risk` |
@@ -191,12 +192,14 @@ pode usar. Uma entidade que não existe e uma que o usuário não alcança receb
 | `POST /Risk/{id}/Review` | Registra uma revisão (uma foto do risco; as revisões não se alteram) | `comment` (obrigatório), `review_date`, `next_review_date`, `conclusion`, `participants` |
 | `POST /Action` | Cria uma ação de um risco (toma a entidade do risco) | `risk` (obrigatório, id do risco) e campos da ação |
 | `PATCH /Action/{id}` | Altera os campos enviados (não se mudam o risco nem a entidade) | Campos da ação |
+| `POST /Action/{id}/Item` | Vincula um chamado ou uma tarefa de projeto à ação | `itemtype` (`Ticket` ou `ProjectTask`), `items_id` (obrigatórios), `comment` (até 255 caracteres) |
+| `DELETE /Action/{id}/Item/{linkId}` | Remove um vínculo (não apaga o chamado nem a tarefa) | nenhum |
 | `POST /Indicator/{id}/Value` | Registra uma medição de um KRI | `value` (obrigatório), `value_date`, `comment` |
 | `PUT /Entity/{id}/ReviewPolicy` | Salva células da política de revisão | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Antecipa a próxima revisão dos riscos que excedem a política | nenhum |
 
 Todas aceitam `dry_run` (seção 7), por padrão `false`, exceto em `BringForward`, onde é `true`. **Não** é possível pela API excluir nem expurgar, escrever eventos, definir KRIs,
-vínculos, documentos, sistemas de IA nem relatórios.
+vínculos de um risco com outros itens (exceto o trabalho de uma ação), documentos, sistemas de IA nem relatórios.
 
 **`PUT /Entity/{id}/ReviewPolicy`**
 - `cells` deve ser um objeto JSON (um array JSON é rejeitado com `invalid_value`) `{"<categoryId>": {"<level>": meses|null}}`. A categoria `0` é a linha geral. Os meses são
@@ -284,7 +287,12 @@ dados, nem histórico, nem notificações na fila. Vai no corpo (`"dry_run": tru
 | `unknown_level` | 422 | O nível de uma célula não é `low`, `medium`, `high` nem `critical` |
 | `unknown_category` | 422 | A categoria de uma célula não existe, ou a entidade não pode usá-la |
 | `unknown_preset` | 404 | O ponto de partida não é `standard`, `demanding` nem `annual` (só em `GET /ReviewPolicy/Preset/{name}`) |
+| `invalid_itemtype` | 422 | `itemtype` não é `Ticket` nem `ProjectTask` (somente em `POST /Action/{id}/Item`) |
+| `invalid_target` | 422 | O chamado ou a tarefa não existe, o usuário não o vê, é um modelo ou o id não é um inteiro: a mesma resposta em todos os casos |
+| `already_linked` | 422 | Esse trabalho já está vinculado à ação |
 | `rule_rejected` | 422 | Uma regra recusou a mudança sem indicar o motivo |
+
+O código `ticket_rejected` existe apenas para a tela (criar um chamado a partir da ação); nenhuma rota da API cria chamados, então a API nunca o devolve. Um `linkId` que não pertence à ação devolve `not_found`.
 
 Aviso:
 
@@ -333,6 +341,40 @@ A leitura devolve todos estes. A escrita aceita os que não são somente leitura
 risco), `name` (obrigatório), `owner`, `due_date`, `status` (`planned`, `in_progress`, `done`, `cancelled`),
 `completion_date`, `cost`, `comment`, `date_creation`, `date_mod`. Uma ação criada já em `done` não recebe sozinha a
 data de conclusão (como na tela); uma que passa a `done` recebe, se não tinha.
+
+### Trabalho associado e execução (`/Action/{id}/Item`, `execution`)
+
+**`execution`** vem em `GET /Action` e `GET /Action/{id}` (somente leitura). É o status calculado da ação a partir do
+trabalho vinculado, calculado com todos os dados reais:
+
+```json
+{"status":"delayed","declared":"in_progress","flags":["declared_done_work_pending"],
+ "counts":{"total":3,"closed":1,"started":1,"notStarted":1,"removed":0,"overdue":1,"unassigned":0},
+ "workClosedOn":null,"onTime":null,"nextDue":"2027-01-15"}
+```
+
+`status` é `no_work`, `done`, `delayed`, `in_progress` ou `planned`; `flags`, entre `declared_done_work_pending`,
+`work_done_not_declared`, `overdue_without_work`, `work_removed` e `close_date_unknown` (os três primeiros são
+divergências); `workClosedOn` e `nextDue` são datas `AAAA-MM-DD` ou `null`; `onTime` é `true`, `false` ou `null`. As
+regras são as do manual do usuário (5.1). **Não é pesquisável nem filtrável e o GraphQL não o devolve.** É informativo:
+não altera `status`. Sem ids nem títulos do trabalho.
+
+**`GET /Action/{id}/Item`** devolve `{"items":[{"id","itemtype","items_id","state","dueDate","closedOn","comment"}],"hiddenCount":n}`.
+`id` é o do vínculo, `state` é `missing`, `removed`, `closed`, `started` ou `not_started` e as datas são `AAAA-MM-DD`.
+O trabalho que o usuário não vê não é listado (nem `itemtype`, nem `items_id`, nem título): apenas é contado em
+`hiddenCount`. É preciso ter o direito de ver ações (senão, 403 `not_allowed`); uma ação ou um risco que o usuário não vê dá 404
+`not_found`. O trabalho excluído do GLPI (`state` `missing`) continua sendo listado.
+
+**`POST /Action/{id}/Item`** responde `201` com o id do vínculo. É preciso poder atualizar a ação e ver o trabalho. Um
+`itemtype` fora da lista dá `invalid_itemtype`; um `items_id` que não existe, que o usuário não vê, de um modelo ou que
+não é um inteiro dá `invalid_target` (a mesma resposta em todos os casos, para não revelar se existe); vincular duas
+vezes o mesmo trabalho dá `already_linked`. **`DELETE`** responde `200`; um `linkId` que não é dessa ação dá
+`not_found`, e remover um vínculo de trabalho que o usuário não vê dá `not_allowed` (a menos que o trabalho não exista
+mais ou esteja na lixeira). As duas escritas aceitam `dry_run`.
+
+**Não há rota para criar chamados.** Crie o chamado com a API do GLPI e vincule-o depois com
+`POST /ERM/Action/{id}/Item` (criá-lo a partir da ação na tela tem suas próprias verificações). Os vínculos vistos pela
+API antiga do GLPI seguem a mesma regra: a lista da API antiga só devolve os vínculos com trabalho que o usuário pode ler (os demais não são listados nem contados), e um vínculo lido diretamente omite `itemtype`, `items_id` e o comentário do trabalho que não é legível.
 
 ### KRI (`/Indicator`, somente leitura)
 
@@ -419,6 +461,17 @@ curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"in_trea
 ```bash
 curl -s -X PATCH -H "$AUTH" -H "$JSON" "$API/ERM/Risk/42" -d '{"status":"accepted"}'
 # {"ok":false,"dryRun":false,"id":null,"errors":[{"code":"acceptance_not_allowed","field":"status","message":"..."}],"warnings":[]}
+```
+
+**Vincular um chamado a uma ação, simulando antes** (`200` e depois `201`)
+
+```bash
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action/17/Item" -d '{"itemtype":"Ticket","items_id":1234,"dry_run":true}'
+# {"ok":true,"dryRun":true,"id":null,"errors":[],"warnings":[]}
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Action/17/Item" -d '{"itemtype":"Ticket","items_id":1234}'
+# {"ok":true,"dryRun":false,"id":9,"errors":[],"warnings":[]}
+curl -s -H "$AUTH" "$API/ERM/Action/17/Item"
+# {"items":[{"id":9,"itemtype":"Ticket","items_id":1234,"state":"started","dueDate":"2027-01-15","closedOn":null,"comment":""}],"hiddenCount":0}
 ```
 
 **Registrar uma revisão**

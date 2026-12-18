@@ -29,6 +29,10 @@
     {
      "text": "Mantener actualizada la metodología y compartirla",
      "link": "methodology"
+    },
+    {
+     "text": "Revisar la tarjeta Ejecución verificada (acciones con evidencia, hechas a tiempo y discrepancias entre lo declarado y el trabajo real) y abrir el detalle de cada número",
+     "link": "dashboard"
     }
    ],
    "when": "Semanal: tablero y reportes recibidos. Trimestral: foto e informe. Anual: apetito y metodología."
@@ -77,6 +81,10 @@
     {
      "text": "Avisar si una acción no se va a poder cumplir a tiempo",
      "link": "actions"
+    },
+    {
+     "text": "Vincular a cada acción los tickets o tareas de proyecto que la llevan a cabo (pestaña Trabajo asociado) o crear el ticket desde la acción; si el estado de ejecución dice \"Demorada\" o muestra una discrepancia, actualizar la acción o el trabajo",
+     "link": "actions"
     }
    ],
    "when": "Cuando se te asigna una acción y cuando llega un recordatorio."
@@ -121,6 +129,10 @@
     {
      "text": "Descargar la metodología y el informe trimestral como evidencia",
      "link": "methodology"
+    },
+    {
+     "text": "Contrastar el estado declarado de las acciones con el trabajo asociado (ejecución verificada y discrepancias); el cierre de un ticket prueba que el trabajo terminó, no su calidad",
+     "link": "dashboard"
     }
    ],
    "when": "Según el plan anual de auditoría."
@@ -267,6 +279,16 @@
    "term": "Mapa de calor",
    "definition": "Matriz de probabilidad por impacto que muestra dónde se concentran los riesgos.",
    "example": "Arriba a la derecha están los críticos."
+  },
+  {
+   "term": "Trabajo asociado",
+   "definition": "Tickets o tareas de proyecto vinculados a una acción de tratamiento: el trabajo que la lleva a cabo. Se ve en la pestaña Trabajo asociado de la acción.",
+   "example": "Un ticket de TI para aplicar el parche, vinculado a la acción \"Actualizar el servidor\"."
+  },
+  {
+   "term": "Ejecución verificada",
+   "definition": "Estado de una acción calculado a partir del trabajo asociado (sin trabajo, hecha, demorada, en curso, planificada). Solo informa: no cambia el estado declarado de la acción.",
+   "example": "Una acción declarada \"Hecha\" cuyo ticket sigue abierto aparece con una discrepancia."
   }
  ],
  "faq": [

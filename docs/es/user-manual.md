@@ -1,6 +1,6 @@
 # Manual de usuario - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.6.x · GLPI 12
+Versión del plugin: 2.7.x · GLPI 12
 
 Este manual explica cómo usar el registro de riesgos corporativos día a día. La instalación y los permisos
 están en la [guía de administración](admin-guide.md).
@@ -138,6 +138,84 @@ objetivo, el avance del plan (acciones cerradas) y el estado:
 guardadas). Desde el tablero, "Ver todos los planes de acción" abre las acciones vencidas.
 
 ![Planes de acción](../screenshots/action-plans.png)
+
+### 5.1 Trabajo asociado y ejecución verificada
+
+Una acción puede indicar **qué trabajo la lleva a cabo**. En la pestaña **Trabajo asociado** de la acción vinculás
+**tickets** y **tareas de proyecto** de GLPI (tareas, no proyectos enteros). Así el estado que declarás se contrasta con
+lo que realmente pasó en esos tickets y tareas. En el ticket o la tarea de proyecto aparece la pestaña **Acciones ERM**
+con las acciones que lo usan (solo las de riesgos que podés ver).
+
+- **Vincular**: hay un selector de tickets y otro de tareas de proyecto, con un comentario opcional. Solo ofrecen lo
+  que podés ver, también de otra entidad. No se vinculan plantillas de tarea y el mismo trabajo no se puede vincular
+  dos veces a una acción. Hace falta poder actualizar la acción.
+- **Quitar un vínculo** no borra el ticket ni la tarea.
+- **Crear ticket**: el botón abre una ventana con el título (el nombre de la acción) y la descripción (la de la acción,
+  el riesgo y un enlace) para editar. El ticket queda a tu nombre como solicitante, con el responsable de la acción como
+  asignado, en la entidad de la acción y **sin fecha de vencimiento** (la define el SLA). Si el responsable no se puede
+  asignar, el ticket se crea sin asignado y se avisa. El ticket y el vínculo se crean juntos o no se crea nada. Las
+  reglas de negocio de tickets de GLPI se aplican después y pueden, por ejemplo, mover el ticket a otra entidad.
+  El botón aparece si podés crear tickets y editar la acción.
+
+**Estado de cada vínculo** (se lee siempre de GLPI, no se guarda):
+
+| Estado | Ticket | Tarea de proyecto |
+|---|---|---|
+| Sin iniciar | Nuevo o en aprobación | Sin avance ni fecha real de inicio |
+| En curso | Asignado, planificado o en espera | Con avance mayor que 0 o con fecha real de inicio |
+| Cerrado | Resuelto o cerrado | Avance 100 % o un estado de proyecto "terminado" |
+| En la papelera | En la papelera | En la papelera |
+| Eliminado de GLPI | Ya no existe | Ya no existe |
+
+La fecha de cierre es la de resolución del ticket (o, si falta, la de cierre) y la fecha real de fin de la tarea. Un
+ticket en espera cuenta como en curso y pendiente, con el vencimiento guardado en el ticket.
+
+**Estado de ejecución.** A partir de los vínculos, ERM calcula un estado y lo muestra junto al estado declarado. Se
+aplica la primera regla que corresponde (los vínculos en la papelera o eliminados no cuentan como trabajo pendiente ni
+como evidencia):
+
+| Estado | Cuándo |
+|---|---|
+| Sin evidencia | No hay vínculos válidos |
+| Realizada | Todo el trabajo válido está cerrado |
+| Demorada | Hay trabajo pendiente y venció la fecha de la acción o el vencimiento propio de algún pendiente |
+| En curso | Hay trabajo iniciado o cerrado, y no se dan los casos anteriores |
+| Planificada | Hay trabajo vinculado, nada iniciado y nada vencido |
+
+**El estado calculado es solo informativo: nunca cambia el estado declarado de la acción**, no deja historial ni entra
+en la eficacia del tratamiento. Se calcula para cualquier estado declarado, incluso "Cancelada" (esas acciones no
+cuentan en los indicadores ni en las discrepancias). Si se reabre un ticket, la acción deja de estar "Realizada" sola.
+
+**Avisos.** Junto al estado aparecen, en este orden, los que correspondan:
+
+| Aviso | Cuándo |
+|---|---|
+| Declarada como realizada, pero el trabajo vinculado sigue abierto | Estado declarado "Realizada" y hay trabajo válido sin cerrar |
+| Todo el trabajo vinculado está cerrado, pero la acción no está marcada como realizada | Calculada "Realizada" y declarada "Planificada" o "En curso" |
+| Vencida y sin trabajo vinculado | La acción no está realizada ni cancelada, venció y no tiene trabajo |
+| Parte del trabajo vinculado fue eliminado o está en la papelera | Algún vínculo en la papelera o eliminado (informativo) |
+| Parte del trabajo se cerró sin una fecha registrada | Calculada "Realizada" y algún cierre sin fecha |
+
+Los tres primeros son **discrepancias** entre lo declarado y lo real.
+
+**A tiempo.** Para las acciones calculadas "Realizada" se compara la fecha de cierre más tardía del trabajo con el
+vencimiento de la acción: "A tiempo" o "Con retraso". No hay resultado si la acción no tiene vencimiento o si algún
+cierre no tiene fecha. Es independiente de la fecha de realización que se declaró.
+
+Qué conviene tener presente:
+
+- **El cierre prueba que el trabajo terminó, no su calidad.** GLPI no tiene un estado "cancelado": un ticket cerrado por
+  "no corresponde" cuenta como cerrado.
+- **El aviso de acción vencida no cambia**: sigue saliendo (resumen diario, tablero) mientras el estado declarado no sea
+  "Realizada" ni "Cancelada", aunque todo el trabajo esté cerrado. Es lo que lleva a actualizar la acción.
+- **Quién ve qué**: el estado calculado y los contadores se calculan con todos los datos reales y los ve cualquiera que
+  vea la acción. El tipo, el título, el estado y el vencimiento de cada vínculo se muestran solo si podés ver ese ticket
+  o tarea; del resto solo aparece la cantidad ("N elementos asociados que no podés ver").
+- **Historial**: la acción registra "Trabajo asociado: Ticket #123 vinculado", "desvinculado", "creado desde la acción" o
+  "eliminado de GLPI", con el tipo y el número, nunca el título. Si un ticket o una tarea se purga en GLPI, el vínculo
+  se borra solo y queda esa línea de historial.
+- También se ve la ejecución en la columna **Ejecución** del plan de tratamiento y de la lista de acciones, en el resumen
+  del plan (cantidad de discrepancias) y en **Mi espacio ERM**.
 
 ## 6. Indicadores clave de riesgo (KRI)
 
@@ -423,6 +501,7 @@ Pantalla personal con lo que tenés que hacer:
 
 - **Mis acciones pendientes**, ordenadas por vencimiento (en rojo las vencidas, en naranja las que vencen en
   los próximos 30 días). Podés cambiar el estado sin abrir el riesgo.
+- En cada acción, junto al estado, la **ejecución** calculada a partir del trabajo vinculado (ver 5.1).
 - **KRI a mi cargo**: último valor, **próxima medición** según la frecuencia y un campo para registrar el valor
   en el momento.
 - **Riesgos a mi cargo** (como dueño o por tu área), con su nivel, la posición frente al apetito y la próxima
@@ -450,6 +529,11 @@ Pantalla personal con lo que tenés que hacer:
   alcanzarlo o están sobre el objetivo sin plan ("Ver riesgos a atender" abre la lista).
 - **Revisiones al día**: cuántos riesgos activos tienen la próxima revisión vigente y cuántas revisiones de los
   últimos 12 meses se hicieron a tiempo (ver 9.5).
+- **Ejecución verificada**: sobre las acciones no canceladas de los riesgos activos que podés ver, cuántas tienen
+  **evidencia** (trabajo vinculado), cuántas de las realizadas se cerraron **a tiempo** ("A tiempo (a de b)") y cuántas
+  son **discrepancias** entre lo declarado y lo real. Cada número se puede cliquear y abre la lista de los riesgos con
+  acciones sin evidencia, con trabajo terminado fuera de plazo o con discrepancias. Las mismas cifras van en una línea
+  del informe de Directorio.
 - **Riesgos por entidad**: si tu perfil ve varias empresas, una tabla compara sus indicadores; el nombre de cada
   entidad lleva al registro filtrado. Para trabajar sobre una sola empresa, elegila en el selector de entidad de GLPI.
 

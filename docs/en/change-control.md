@@ -4,7 +4,7 @@ This document describes how changes to the plugin are controlled: how they are c
 they are published, how they are released and what the person administering the installation should do when
 upgrading. It describes what is done today; if the process changes, it is updated here in the same change.
 
-Plugin version: 2.6.x · GLPI 12.0.x · PHP 8.2+ · Status: **beta**
+Plugin version: 2.7.x · GLPI 12.0.x · PHP 8.2+ · Status: **beta**
 
 ## 1. Scope and responsibilities
 
@@ -89,6 +89,7 @@ The plugin status (`beta` or stable) is stated in `plugin.xml` and in `README.md
 
 | Version | What to check |
 |---|---|
+| 2.7.0 | New table `glpi_plugin_erm_actions_items` (links between actions and tickets or project tasks); run `plugin:install --force erm` after replacing the folder to create it; no data migration; dropped on uninstall. Computed execution status (informational), "Verified execution" card, `execution` and three new routes in the high-level API. |
 | 2.6.1 | GRC Manager data in the integrated map, the Board report and the control feed follows the rights GRC Manager itself requires for each section (risks, supplier risks, controls). No schema change. |
 | 2.6.0 | New table `glpi_plugin_erm_settings`. Accepting, revoking or extending a risk acceptance through any GLPI API is blocked unless the "Allow accepting risks through the API" option is enabled (off by default). The range of `event_review_days` is validated. |
 | 2.5.0 | Review policy: review dates are calculated even without a saved policy. |
