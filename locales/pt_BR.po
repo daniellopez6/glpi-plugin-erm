@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 19:56+0000\n"
+"POT-Creation-Date: 2026-12-18 21:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -2058,11 +2058,13 @@ msgstr "Origem"
 msgid "Total"
 msgstr "Total"
 
-#: src/Report.php:293 templates/consolidated.html.twig:19
+#: src/Report.php:293 templates/consolidated.html.twig:19 tests/Integration/GrcSplitRightsTest.php:114
+#: tests/Integration/GrcSplitRightsTest.php:133
 msgid "You have no access to the GRC Manager information security risks: they are not included."
 msgstr "Você não tem acesso aos riscos de segurança da informação do GRC Manager: eles não são incluídos."
 
 #: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:187
+#: tests/Integration/GrcSplitRightsTest.php:113 tests/Integration/GrcSplitRightsTest.php:134
 msgid "You have no access to the GRC Manager supplier risks: they are not included."
 msgstr "Você não tem acesso aos riscos de fornecedores do GRC Manager: eles não são incluídos."
 
