@@ -498,6 +498,17 @@ class Action_Item extends CommonDBTM
     }
 
     /**
+     * Unique number for the ids of the pickers and their labels (HTML ids only, nothing security related): the
+     * clock plus a counter, so two tabs loaded in the same page never share an id.
+     */
+    private static function uniqueRand(): int
+    {
+        static $counter = 0;
+        $counter++;
+        return ((int) (hrtime(true) / 1000) % 100000000) * 10 + ($counter % 10);
+    }
+
+    /**
      * Pickers of the work to link, only with what the user can see: tickets through the core dropdown (which applies
      * the visibility of tickets) and project tasks with projectTaskCondition().
      *
@@ -506,8 +517,8 @@ class Action_Item extends CommonDBTM
     public static function pickers(): array
     {
         // An explicit "rand" gives the picker a known id (dropdown_items_id<rand>) for the label that names it
-        $ticketRand = mt_rand();
-        $taskRand = mt_rand();
+        $ticketRand = self::uniqueRand();
+        $taskRand = self::uniqueRand();
         return [
             ['itemtype' => \Ticket::class, 'label' => \Ticket::getTypeName(1), 'control' => 'dropdown_items_id' . $ticketRand,
                 'html' => Dropdown::show(\Ticket::class, ['name' => 'items_id', 'rand' => $ticketRand, 'display' => false, 'width' => '100%', 'comments' => false])],
@@ -530,7 +541,7 @@ class Action_Item extends CommonDBTM
         $exec = ActionExecution::evaluate(['status' => (string) $action->fields['status'], 'due_date' => $action->fields['due_date']], $loaded, $now);
         $links = self::linksForDisplay($id, $loaded);
         $canEdit = self::canEditAction($id);
-        $assignRand = mt_rand();
+        $assignRand = self::uniqueRand();
         $pickers = [];
         $defaults = ['name' => '', 'content' => '', 'users_id_assign' => 0];
         if ($canEdit) {

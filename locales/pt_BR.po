@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 19:31+0000\n"
+"POT-Creation-Date: 2026-12-18 19:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -122,7 +122,7 @@ msgstr "ERM - Gestão de Riscos Corporativos"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:101 src/Action_Item.php:596 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
+#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
 #: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
 #: templates/dashboard.html.twig:162 templates/dashboard.html.twig:231 templates/dashboard.html.twig:247
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
@@ -177,7 +177,7 @@ msgstr[1] "Plano de tratamento"
 msgid "Action plans"
 msgstr "Planos de ação"
 
-#: src/Action.php:96 src/Action_Item.php:599 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: src/Action.php:96 src/Action_Item.php:610 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
 #: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Ação"
@@ -296,18 +296,18 @@ msgstr "Ações ERM"
 msgid "Associated work"
 msgstr "Trabalho associado"
 
-#: src/Action_Item.php:545 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
+#: src/Action_Item.php:556 tests/Integration/ActionWorkScreenTest.php:98 tests/Integration/ActionWorkScreenTest.php:362
 #, python-format
 msgid "%d associated item you cannot see"
 msgid_plural "%d associated items you cannot see"
 msgstr[0] "%d item associado que você não pode ver"
 msgstr[1] "%d itens associados que você não pode ver"
 
-#: src/Action_Item.php:645
+#: src/Action_Item.php:656
 msgid "The ticket could not be created. Create it in GLPI and link it to the action afterwards."
 msgstr "Não foi possível criar o chamado. Crie-o no GLPI e vincule-o à ação depois."
 
-#: src/Action_Item.php:666
+#: src/Action_Item.php:677
 msgid "The ticket was created without an assignee because it could not be assigned to that user."
 msgstr "O chamado foi criado sem responsável porque não foi possível atribuí-lo a esse usuário."
 
