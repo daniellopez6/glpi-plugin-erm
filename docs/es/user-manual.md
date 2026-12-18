@@ -144,7 +144,7 @@ guardadas). Desde el tablero, "Ver todos los planes de acción" abre las accione
 Una acción puede indicar **qué trabajo la lleva a cabo**. En la pestaña **Trabajo asociado** de la acción vinculás
 **tickets** y **tareas de proyecto** de GLPI (tareas, no proyectos enteros). Así el estado que declarás se contrasta con
 lo que realmente pasó en esos tickets y tareas. En el ticket o la tarea de proyecto aparece la pestaña **Acciones ERM**
-con las acciones que lo usan (solo las de riesgos que podés ver).
+con las acciones que lo usan (solo las de riesgos que podés ver). Cada una de estas pantallas, y la tarjeta del tablero, tiene un texto de ayuda breve sobre cómo leerla.
 
 - **Vincular**: hay un selector de tickets y otro de tareas de proyecto, con un comentario opcional. Solo ofrecen lo
   que podés ver, también de otra entidad. No se vinculan plantillas de tarea y el mismo trabajo no se puede vincular

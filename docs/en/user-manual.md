@@ -147,7 +147,7 @@ action plans" opens the overdue actions.
 An action can say **what work carries it out**. In the action's **Associated work** tab you link GLPI **tickets** and
 **project tasks** (tasks, not whole projects). That way the status you declare is checked against what really happened
 in those tickets and tasks. On the ticket or project task, the **ERM actions** tab lists the actions that use it (only
-those of risks you can see).
+those of risks you can see). Each of these screens, and the dashboard card, has a short help text on how to read it.
 
 - **Linking**: there is a ticket picker and a project task picker, with an optional comment. They offer only what you
   can see, including work of another entity. Task templates cannot be linked and the same work cannot be linked twice

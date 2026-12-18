@@ -323,6 +323,22 @@
   {
    "q": "¿Dónde veo lo que tengo que hacer?",
    "a": "En Mi espacio ERM: tus acciones pendientes, tus indicadores y tus riesgos con la próxima revisión."
+  },
+  {
+   "q": "¿Por qué mi acción dice Demorada si la marqué como Realizada?",
+   "a": "El estado de ejecución se calcula con los tickets y tareas de proyecto vinculados, no con lo que declaraste. Si el trabajo vinculado sigue abierto después de la fecha de vencimiento, se muestra Demorada. Terminá o cerrá el trabajo, o revisá que esté vinculado el trabajo correcto."
+  },
+  {
+   "q": "¿El estado de ejecución cambia lo que declaro?",
+   "a": "No. El estado que declarás en la acción queda como lo dejaste. El estado de ejecución es solo información para comparar lo declarado con el trabajo real."
+  },
+  {
+   "q": "¿Qué hago con una acción sin trabajo vinculado?",
+   "a": "Abrí la pestaña Trabajo asociado de la acción y vinculá los tickets o tareas de proyecto que la llevan a cabo, o creá un ticket desde la acción. Hasta entonces se muestra Sin evidencia."
+  },
+  {
+   "q": "¿Quién es el solicitante y el asignado cuando creo un ticket desde una acción?",
+   "a": "El solicitante sos vos y el asignado es el responsable de la acción. Si el responsable no puede ser asignado, el ticket se crea sin asignado y recibís un aviso. El ticket toma la entidad de la acción."
   }
  ]
 }

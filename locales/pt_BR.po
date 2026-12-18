@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 21:02+0000\n"
+"POT-Creation-Date: 2026-12-18 23:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -114,7 +114,7 @@ msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestão de Riscos Corporativos"
 
 #: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:468 templates/action_form.html.twig:26
-#: templates/action_items_tab.html.twig:20 templates/action_items_tab.html.twig:50 templates/actions_tab.html.twig:48
+#: templates/action_items_tab.html.twig:22 templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48
 #: templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25
 #: templates/concern.html.twig:42 templates/event_form.html.twig:33 templates/events_tab.html.twig:81
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96
@@ -123,15 +123,15 @@ msgid "Status"
 msgstr "Situação"
 
 #: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:457
-#: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:20 templates/consolidated.html.twig:74
-#: templates/dashboard.html.twig:162 templates/dashboard.html.twig:231 templates/dashboard.html.twig:247
+#: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74
+#: templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
 #: templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr "Risco"
 
 #: src/Action.php:102 src/NotificationTargetRisk.php:164 templates/action_form.html.twig:24
-#: templates/action_items_tab.html.twig:20 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:95
+#: templates/action_items_tab.html.twig:22 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:95
 #: templates/indicators_tab.html.twig:35
 msgid "Responsible"
 msgstr "Responsável"
@@ -149,8 +149,8 @@ msgstr "Custo estimado"
 msgid "Residual level of the risk"
 msgstr "Nível residual do risco"
 
-#: src/Action.php:112 templates/action_form.html.twig:29 templates/action_items_tab.html.twig:20
-#: templates/action_items_tab.html.twig:40 templates/actions_tab.html.twig:48 templates/myspace.html.twig:41
+#: src/Action.php:112 templates/action_form.html.twig:29 templates/action_items_tab.html.twig:22
+#: templates/action_items_tab.html.twig:52 templates/actions_tab.html.twig:48 templates/myspace.html.twig:41
 #: tests/Integration/ActionWorkScreenTest.php:217 tests/Integration/ActionWorkScreenTest.php:228
 msgid "Execution"
 msgstr "Execução"
@@ -177,7 +177,7 @@ msgstr[1] "Plano de tratamento"
 msgid "Action plans"
 msgstr "Planos de ação"
 
-#: src/Action.php:96 src/Action_Item.php:610 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:20
+#: src/Action.php:96 src/Action_Item.php:610 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:22
 #: templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
 msgid "Action"
 msgstr "Ação"
@@ -186,8 +186,8 @@ msgstr "Ação"
 msgid "Risk code"
 msgstr "Código do risco"
 
-#: src/Action.php:99 templates/action_form.html.twig:25 templates/action_items_tab.html.twig:20
-#: templates/action_items_tab.html.twig:50 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:96
+#: src/Action.php:99 templates/action_form.html.twig:25 templates/action_items_tab.html.twig:22
+#: templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:96
 #: templates/myspace.html.twig:41 templates/risk_wizard.html.twig:90
 msgid "Due date"
 msgstr "Prazo"
@@ -1055,15 +1055,15 @@ msgstr "Acima da tolerância"
 msgid "Above appetite"
 msgstr "Acima do apetite"
 
-#: src/Dashboard.php:565 templates/dashboard.html.twig:182
+#: src/Dashboard.php:565 templates/dashboard.html.twig:190
 msgid "Outside appetite"
 msgstr "Fora do apetite"
 
-#: src/Dashboard.php:569 templates/dashboard.html.twig:182
+#: src/Dashboard.php:569 templates/dashboard.html.twig:190
 msgid "With overdue actions"
 msgstr "Com ações atrasadas"
 
-#: src/Dashboard.php:572 templates/dashboard.html.twig:183
+#: src/Dashboard.php:572 templates/dashboard.html.twig:191
 msgid "With KRIs in alert"
 msgstr "Com KRIs em alerta"
 
@@ -1087,15 +1087,15 @@ msgstr "Sem data de revisão vigente"
 msgid "With a late review in the last 12 months"
 msgstr "Com uma revisão fora do prazo nos últimos 12 meses"
 
-#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:574
+#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:612
 msgid "With actions without evidence"
 msgstr "Com ações sem evidência"
 
-#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:571
+#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:609
 msgid "With work finished late"
 msgstr "Com trabalho concluído fora do prazo"
 
-#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:559
+#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:597
 msgid "With discrepancies between declared and actual work"
 msgstr "Com discrepâncias entre o trabalho declarado e o real"
 
@@ -1182,7 +1182,7 @@ msgstr "Recuperações"
 msgid "Net loss"
 msgstr "Perda líquida"
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:460 templates/dashboard.html.twig:231
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:460 templates/dashboard.html.twig:239
 #: templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/event_form.html.twig:32
 #: templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
@@ -1196,7 +1196,7 @@ msgstr "Relatado por"
 msgid "Root cause"
 msgstr "Causa raiz"
 
-#: src/Event.php:181 src/Risk.php:475 templates/action_items_tab.html.twig:103
+#: src/Event.php:181 src/Risk.php:475 templates/action_items_tab.html.twig:116
 msgid "Description"
 msgstr "Descrição"
 
@@ -1572,8 +1572,8 @@ msgstr "Impacto"
 msgid "My ERM workspace"
 msgstr "Meu espaço ERM"
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:459 templates/dashboard.html.twig:162
-#: templates/dashboard.html.twig:231 templates/dashboard.html.twig:247 templates/items_tab.html.twig:23
+#: src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:459 templates/dashboard.html.twig:170
+#: templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/items_tab.html.twig:23
 #: templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
@@ -1920,11 +1920,11 @@ msgstr "Aceitar ou revogar a aceitação de um risco (nunca um risco próprio)"
 msgid "Corporate risk report - %s"
 msgstr "Relatório de riscos corporativos - %s"
 
-#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:622
+#: src/Report.php:153 tests/Integration/ActionWorkScreenTest.php:660
 msgid "%1$s of the actions with evidence, %2$s on time (%3$d of %4$d), %5$s."
 msgstr "%1$s das ações com evidência, %2$s no prazo (%3$d de %4$d), %5$s."
 
-#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:623 tests/Integration/ActionWorkScreenTest.php:624
+#: src/Report.php:158 tests/Integration/ActionWorkScreenTest.php:661 tests/Integration/ActionWorkScreenTest.php:662
 #, python-format
 msgid "%d discrepancy between declared and actual work"
 msgid_plural "%d discrepancies between declared and actual work"
@@ -1956,7 +1956,7 @@ msgstr "Indicador"
 msgid "Current"
 msgstr "Atual"
 
-#: src/Report.php:200 templates/dashboard.html.twig:92 templates/dashboard.html.twig:180
+#: src/Report.php:200 templates/dashboard.html.twig:92 templates/dashboard.html.twig:188
 msgid "Active risks"
 msgstr "Riscos ativos"
 
@@ -1965,11 +1965,11 @@ msgstr "Riscos ativos"
 msgid "Residual %s"
 msgstr "Residual %s"
 
-#: src/Report.php:204 templates/dashboard.html.twig:229
+#: src/Report.php:204 templates/dashboard.html.twig:237
 msgid "Outside risk appetite"
 msgstr "Fora do apetite a risco"
 
-#: src/Report.php:205 templates/dashboard.html.twig:96 templates/dashboard.html.twig:183 templates/risk_list.html.twig:20
+#: src/Report.php:205 templates/dashboard.html.twig:96 templates/dashboard.html.twig:191 templates/risk_list.html.twig:20
 msgid "Maximum economic exposure"
 msgstr "Exposição econômica máxima"
 
@@ -1985,8 +1985,8 @@ msgstr ""
 msgid "Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d."
 msgstr "Perdas líquidas dos últimos 12 meses: %1$s. Riscos subestimados segundo o histórico de perdas: %2$d."
 
-#: src/Report.php:224 templates/dashboard.html.twig:146 tests/Integration/ActionWorkScreenTest.php:550
-#: tests/Integration/ActionWorkScreenTest.php:615
+#: src/Report.php:224 templates/dashboard.html.twig:147 tests/Integration/ActionWorkScreenTest.php:588
+#: tests/Integration/ActionWorkScreenTest.php:653
 msgid "Verified execution"
 msgstr "Execução verificada"
 
@@ -2024,12 +2024,12 @@ msgid "3. Residual heat map"
 msgstr "3. Mapa de calor residual"
 
 #: src/Report.php:263 templates/actions_tab.html.twig:33 templates/aiassessments_tab.html.twig:28
-#: templates/dashboard.html.twig:247 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:36
+#: templates/dashboard.html.twig:255 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:36
 #: templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
 msgid "Residual"
 msgstr "Residual"
 
-#: src/Report.php:263 templates/dashboard.html.twig:231 templates/myspace.html.twig:98 templates/risk_list.html.twig:29
+#: src/Report.php:263 templates/dashboard.html.twig:239 templates/myspace.html.twig:98 templates/risk_list.html.twig:29
 msgid "Position"
 msgstr "Posição"
 
@@ -2037,7 +2037,7 @@ msgstr "Posição"
 msgid "4. Risks outside the appetite"
 msgstr "4. Riscos fora do apetite"
 
-#: src/Report.php:270 templates/dashboard.html.twig:236
+#: src/Report.php:270 templates/dashboard.html.twig:244
 msgid "All residual risks are within appetite."
 msgstr "Todos os riscos residuais estão dentro do apetite."
 
@@ -2407,17 +2407,17 @@ msgstr "Catastrófico: ameaça a continuidade do negócio ou sua licença"
 msgid "from %s"
 msgstr "de %s"
 
-#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:88 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular com"
 
-#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:50
-#: templates/action_items_tab.html.twig:89 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
+#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:62
+#: templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
 #: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr "Comentário"
 
-#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:90
+#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:102
 #: templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr "Vincular"
@@ -2604,38 +2604,100 @@ msgstr "Atrasado"
 msgid "In the currency of the organization."
 msgstr "Na moeda da organização."
 
-#: templates/action_items_tab.html.twig:105
+#: templates/action_items_tab.html.twig:106 templates/action_items_tab.html.twig:112
+#: templates/action_items_tab.html.twig:120
+msgid "Create ticket"
+msgstr "Criar chamado"
+
+#: templates/action_items_tab.html.twig:114 tests/Integration/ActionWorkScreenTest.php:531
+msgid ""
+"The requester is you and the assignee is the action owner (left out, with a warning, if they cannot be assigned). The"
+" ticket takes the action's entity. The ticket and the link are created together or not at all."
+msgstr ""
+"O solicitante é você e o atribuído é o responsável pela ação (omitido, com um aviso, se não puder ser atribuído). O "
+"chamado assume a entidade da ação. O chamado e o vínculo são criados juntos ou nenhum é criado."
+
+#: templates/action_items_tab.html.twig:118
 msgid "Assigned to"
 msgstr "Atribuído a"
 
+#: templates/action_items_tab.html.twig:17
+msgid ""
+"Actions of corporate risk treatment plans that this project task carries out. Informational only: nothing here "
+"changes the task."
+msgstr ""
+"Ações de planos de tratamento de riscos corporativos que esta tarefa do projeto executa. Apenas informativo: nada "
+"aqui altera a tarefa."
+
+#: templates/action_items_tab.html.twig:17 tests/Integration/ActionWorkScreenTest.php:542
+msgid ""
+"Actions of corporate risk treatment plans that this ticket carries out. Informational only: nothing here changes the "
+"ticket."
+msgstr ""
+"Ações de planos de tratamento de riscos corporativos que este chamado executa. Apenas informativo: nada aqui altera o"
+" chamado."
+
+#: templates/action_items_tab.html.twig:41 tests/Integration/ActionWorkScreenTest.php:524
+msgid "How associated work works"
+msgstr "Como funciona o trabalho associado"
+
+#: templates/action_items_tab.html.twig:42
+msgid "Step 1: link the existing tickets or project tasks that carry out this action, or create a ticket from the action."
+msgstr ""
+"Passo 1: vincule os chamados ou tarefas do projeto existentes que executam esta ação, ou crie um chamado a partir da "
+"ação."
+
+#: templates/action_items_tab.html.twig:43
+msgid "Step 2: ERM computes the execution status from that work."
+msgstr "Passo 2: o ERM calcula o estado de execução a partir desse trabalho."
+
 #: templates/action_items_tab.html.twig:44
+msgid "Step 3: the execution status is only information: it never changes the status declared in the action."
+msgstr "Passo 3: o estado de execução é apenas informativo: nunca altera o status declarado na ação."
+
+#: templates/action_items_tab.html.twig:45
+msgid "No evidence: no work is linked."
+msgstr "Sem evidência: não há trabalho vinculado."
+
+#: templates/action_items_tab.html.twig:46
+msgid "Planned: the linked work has not started."
+msgstr "Planejada: o trabalho vinculado ainda não começou."
+
+#: templates/action_items_tab.html.twig:47
+msgid "In progress: some linked work has started or is closed, but not all of it."
+msgstr "Em andamento: parte do trabalho vinculado começou ou está encerrada, mas não todo."
+
+#: templates/action_items_tab.html.twig:48
+msgid "Delayed: some open linked work is past its due date."
+msgstr "Atrasada: algum trabalho vinculado em aberto passou da data de vencimento."
+
+#: templates/action_items_tab.html.twig:49
+msgid "Done: all the linked work is closed."
+msgstr "Concluída: todo o trabalho vinculado está fechado."
+
+#: templates/action_items_tab.html.twig:56
 msgid "Computed from the linked work. It does not change the status declared in the action."
 msgstr "É calculado a partir do trabalho vinculado. Não altera o status declarado na ação."
 
-#: templates/action_items_tab.html.twig:50 templates/event_items_tab.html.twig:18 templates/items_tab.html.twig:23
+#: templates/action_items_tab.html.twig:62 templates/event_items_tab.html.twig:18 templates/items_tab.html.twig:23
 msgid "Type"
 msgstr "Tipo"
 
-#: templates/action_items_tab.html.twig:50 templates/action_items_tab.html.twig:102 templates/concern.html.twig:26
+#: templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:115 templates/concern.html.twig:26
 #: templates/concern.html.twig:42
 msgid "Title"
 msgstr "Título"
 
-#: templates/action_items_tab.html.twig:64 templates/event_items_tab.html.twig:32 templates/events_tab.html.twig:95
+#: templates/action_items_tab.html.twig:76 templates/event_items_tab.html.twig:32 templates/events_tab.html.twig:95
 #: templates/items_tab.html.twig:37
 msgid "Unlink"
 msgstr "Desvincular"
 
-#: templates/action_items_tab.html.twig:71
+#: templates/action_items_tab.html.twig:83
 msgid "No work is linked yet. Link the tickets or project tasks that carry out this action, or create a ticket from it."
 msgstr ""
 "Ainda não há trabalho vinculado. Vincule os chamados ou tarefas de projeto que executam esta ação, ou crie um chamado"
 " a partir dela."
-
-#: templates/action_items_tab.html.twig:94 templates/action_items_tab.html.twig:100
-#: templates/action_items_tab.html.twig:107
-msgid "Create ticket"
-msgstr "Criar chamado"
 
 #: templates/actions_tab.html.twig:16
 msgid "What is the treatment plan for?"
@@ -2691,7 +2753,7 @@ msgstr "Defina o risco-alvo na aba principal para medir a eficácia do tratament
 msgid "Treatment effectiveness"
 msgstr "Eficácia do tratamento"
 
-#: templates/actions_tab.html.twig:32 templates/dashboard.html.twig:247 templates/reviews_tab.html.twig:35
+#: templates/actions_tab.html.twig:32 templates/dashboard.html.twig:255 templates/reviews_tab.html.twig:35
 #: templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
 msgid "Inherent"
 msgstr "Inerente"
@@ -3043,7 +3105,7 @@ msgstr "Todos os riscos corporativos estão pelo menos no nível de seus riscos 
 msgid "High and critical risks of all sources"
 msgstr "Riscos altos e críticos de todas as origens"
 
-#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:180 templates/risk_list.html.twig:27
+#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:188 templates/risk_list.html.twig:27
 msgid "Entity"
 msgstr "Entidade"
 
@@ -3106,103 +3168,135 @@ msgstr "Riscos ativos com data de revisão vigente"
 msgid "Reviews in the last 12 months done on time"
 msgstr "Revisões dos últimos 12 meses feitas no prazo"
 
-#: templates/dashboard.html.twig:148 tests/Integration/ActionWorkScreenTest.php:551
+#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:550
+msgid "How to read this card"
+msgstr "Como ler este cartão"
+
+#: templates/dashboard.html.twig:150
+msgid ""
+"With evidence: actions that have linked work (tickets or project tasks). Click the figure to see the risks that have "
+"actions without evidence."
+msgstr ""
+"Com evidência: ações que têm trabalho vinculado (chamados ou tarefas do projeto). Clique no número para ver os riscos"
+" com ações sem evidência."
+
+#: templates/dashboard.html.twig:151
+msgid ""
+"Done on time: of the actions whose linked work is closed, those closed on or before the due date. Click to see the "
+"risks with late work."
+msgstr ""
+"No prazo: das ações com trabalho vinculado fechado, as fechadas até a data de vencimento. Clique para ver os riscos "
+"com trabalho atrasado."
+
+#: templates/dashboard.html.twig:152
+msgid ""
+"Discrepancies: the declared status and the real work disagree: declared done but work still pending, work done but "
+"not declared, or overdue without work. Click to see those risks."
+msgstr ""
+"Discrepâncias: o status declarado e o trabalho real não coincidem: declarada concluída com trabalho pendente, "
+"trabalho concluído sem declarar, ou vencida sem trabalho. Clique para ver esses riscos."
+
+#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:589
 msgid "With evidence"
 msgstr "Com evidência"
 
-#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:556
-#: tests/Integration/ActionWorkScreenTest.php:603 tests/Integration/ActionWorkScreenTest.php:604
+#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:551
+msgid "Click: risks with actions without evidence"
+msgstr "Clique: riscos com ações sem evidência"
+
+#: templates/dashboard.html.twig:157 tests/Integration/ActionWorkScreenTest.php:594
+#: tests/Integration/ActionWorkScreenTest.php:641 tests/Integration/ActionWorkScreenTest.php:642
 msgid "On time (%1$d of %2$d)"
 msgstr "No prazo (%1$d de %2$d)"
 
-#: templates/dashboard.html.twig:150 tests/Integration/ActionWorkScreenTest.php:552
+#: templates/dashboard.html.twig:158 tests/Integration/ActionWorkScreenTest.php:590
 msgid "Discrepancies"
 msgstr "Discrepâncias"
 
-#: templates/dashboard.html.twig:157
+#: templates/dashboard.html.twig:165
 msgid "Assessment vs. loss history"
 msgstr "Avaliação × histórico de perdas"
 
-#: templates/dashboard.html.twig:159
+#: templates/dashboard.html.twig:167
 msgid "Net losses, last 12 months"
 msgstr "Perdas líquidas, últimos 12 meses"
 
-#: templates/dashboard.html.twig:159
+#: templates/dashboard.html.twig:167
 msgid "Loss event register"
 msgstr "Registro de eventos de perda"
 
-#: templates/dashboard.html.twig:162 templates/events_tab.html.twig:36 templates/events_tab.html.twig:76
+#: templates/dashboard.html.twig:170 templates/events_tab.html.twig:36 templates/events_tab.html.twig:76
 msgid "Loss events"
 msgstr "Eventos de perda"
 
-#: templates/dashboard.html.twig:162
+#: templates/dashboard.html.twig:170
 msgid "Probability (assessed → history)"
 msgstr "Probabilidade (avaliada → histórico)"
 
-#: templates/dashboard.html.twig:162
+#: templates/dashboard.html.twig:170
 msgid "Impact (assessed → history)"
 msgstr "Impacto (avaliado → histórico)"
 
-#: templates/dashboard.html.twig:170
+#: templates/dashboard.html.twig:178
 msgid "No risk is underestimated according to its loss history."
 msgstr "Nenhum risco está subestimado segundo seu histórico de perdas."
 
-#: templates/dashboard.html.twig:177
+#: templates/dashboard.html.twig:185
 msgid "Risks by entity"
 msgstr "Riscos por entidade"
 
-#: templates/dashboard.html.twig:206
+#: templates/dashboard.html.twig:214
 msgid "Heat map - inherent risk"
 msgstr "Mapa de calor - risco inerente"
 
-#: templates/dashboard.html.twig:207
+#: templates/dashboard.html.twig:215
 msgid "Heat map - residual risk"
 msgstr "Mapa de calor - risco residual"
 
-#: templates/dashboard.html.twig:213
+#: templates/dashboard.html.twig:221
 msgid "Risks and exposure by category"
 msgstr "Riscos e exposição por categoria"
 
-#: templates/dashboard.html.twig:217 templates/report.html.twig:28 templates/risk_list.html.twig:18
+#: templates/dashboard.html.twig:225 templates/report.html.twig:28 templates/risk_list.html.twig:18
 #, python-format
 msgid "%d risk"
 msgid_plural "%d risks"
 msgstr[0] "%d risco"
 msgstr[1] "%d riscos"
 
-#: templates/dashboard.html.twig:223
+#: templates/dashboard.html.twig:231
 msgid "Bar length is proportional to the maximum exposure of the category; colours show the residual level."
 msgstr "O comprimento da barra é proporcional à exposição máxima da categoria; as cores indicam o nível residual."
 
-#: templates/dashboard.html.twig:245
+#: templates/dashboard.html.twig:253
 msgid "Top 10 residual risks"
 msgstr "10 maiores riscos residuais"
 
-#: templates/dashboard.html.twig:245
+#: templates/dashboard.html.twig:253
 msgid "See full register"
 msgstr "Ver registro completo"
 
-#: templates/dashboard.html.twig:247 templates/risk_list.html.twig:30
+#: templates/dashboard.html.twig:255 templates/risk_list.html.twig:30
 msgid "Max. impact"
 msgstr "Impacto máx."
 
-#: templates/dashboard.html.twig:260
+#: templates/dashboard.html.twig:268
 msgid "Overdue treatment actions"
 msgstr "Ações de tratamento atrasadas"
 
-#: templates/dashboard.html.twig:261
+#: templates/dashboard.html.twig:269
 msgid "See all action plans"
 msgstr "Ver todos os planos de ação"
 
-#: templates/dashboard.html.twig:266
+#: templates/dashboard.html.twig:274
 msgid "No overdue actions."
 msgstr "Nenhuma ação atrasada."
 
-#: templates/dashboard.html.twig:270
+#: templates/dashboard.html.twig:278
 msgid "KRIs in alert"
 msgstr "KRIs em alerta"
 
-#: templates/dashboard.html.twig:276
+#: templates/dashboard.html.twig:284
 msgid "No KRI in alert."
 msgstr "Nenhum KRI em alerta."
 

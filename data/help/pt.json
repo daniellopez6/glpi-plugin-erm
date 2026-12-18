@@ -323,6 +323,22 @@
   {
    "q": "Onde vejo o que preciso fazer?",
    "a": "No Meu espaço ERM: suas ações pendentes, seus indicadores e seus riscos com a próxima revisão."
+  },
+  {
+   "q": "Por que minha ação diz Atrasado se eu a marquei como Concluído?",
+   "a": "O estado de execução é calculado a partir dos chamados e tarefas do projeto vinculados, não do que você declarou. Se o trabalho vinculado continua aberto após a data de vencimento, aparece Atrasado. Conclua ou feche o trabalho, ou confira se o trabalho correto está vinculado."
+  },
+  {
+   "q": "O estado de execução muda o que eu declaro?",
+   "a": "Não. O estado que você declara na ação permanece como você o definiu. O estado de execução é apenas informação para comparar o declarado com o trabalho real."
+  },
+  {
+   "q": "O que faço com uma ação sem trabalho vinculado?",
+   "a": "Abra a aba Trabalho associado da ação e vincule os chamados ou tarefas do projeto que a executam, ou crie um chamado a partir da ação. Até lá aparece Sem evidência."
+  },
+  {
+   "q": "Quem é o solicitante e o atribuído quando crio um chamado a partir de uma ação?",
+   "a": "O solicitante é você e o atribuído é o responsável da ação. Se o responsável não puder ser atribuído, o chamado é criado sem atribuído e você recebe um aviso. O chamado assume a entidade da ação."
   }
  ]
 }
