@@ -225,7 +225,8 @@ class Notifier extends CommonGLPI
      * Runs $fn with the GLPI session of a user (the way cronErmkri runs a saved search), then restores the session
      * that was there. A user that is missing, disabled or deleted never gets a session: null. A failure inside $fn
      * is logged and also gives null, so one owner cannot stop the others. If the user has no active profile or
-     * entity after Session::init, GRC Manager shows nothing to them and no alert comes out (fail closed).
+     * entity after Session::init, GRC Manager shows nothing to them and no alert comes out (fail closed). The profile
+     * is the owner's default one: the alert depends on that profile giving access to the controls.
      *
      * @template T
      * @param callable():T $fn
@@ -242,7 +243,14 @@ class Notifier extends CommonGLPI
             $auth = new \Auth();
             $auth->user = $user;
             $auth->auth_succeded = true;
-            \Session::init($auth);
+            // Temporary: no destroy/regenerate of the PHP session and no recorded login, so whoever runs the action
+            // (cron or a person from the UI) keeps its own session once $_SESSION is restored
+            \Session::init($auth, true);
+            if (!$auth->auth_succeded || (int) \Session::getLoginUserID() !== $userId) {
+                return null;
+            }
+            // Init only activates the default entity of the default profile: widen to every entity of its rights
+            \Session::changeActiveEntities('all', true);
             Consolidated::resetCache();
             return $fn();
         } catch (\Throwable $e) {

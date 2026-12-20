@@ -33,15 +33,29 @@ final class GrcReaderTest extends TestCase
 
     /**
      * ERM reads GRC Manager through its classes only. This is a safety net: it only detects the literal table prefix
-     * glpi_plugin_grcmanager_ in src/, not a table name built at runtime.
+     * glpi_plugin_grcmanager_ in the plugin's code (src/, front/, ajax/, hook.php, setup.php), not a table name built
+     * at runtime. No file is exempt today: ERM's own installer and migrations never touch GRC Manager tables.
      */
     public function testNoGrcTableIsReadBySource(): void
     {
+        $root = dirname(__DIR__, 2);
+        $paths = [];
+        foreach (['src', 'front', 'ajax'] as $dir) {
+            if (!is_dir($root . '/' . $dir)) {
+                continue;
+            }
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $dir, \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if ($file->getExtension() === 'php') {
+                    $paths[] = $file->getPathname();
+                }
+            }
+        }
+        $paths = array_merge($paths, [$root . '/hook.php', $root . '/setup.php']);
         $offenders = [];
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/src', \FilesystemIterator::SKIP_DOTS));
-        foreach ($files as $file) {
-            if ($file->getExtension() === 'php' && preg_match('/glpi_plugin_grcmanager_/', (string) file_get_contents($file->getPathname()))) {
-                $offenders[] = $file->getFilename();
+        foreach ($paths as $path) {
+            if (is_file($path) && preg_match('/glpi_plugin_grcmanager_/', (string) file_get_contents($path))) {
+                $offenders[] = substr($path, strlen($root) + 1);
             }
         }
         $this->assertSame([], $offenders, 'These files name a GRC Manager table; read it through its classes instead');

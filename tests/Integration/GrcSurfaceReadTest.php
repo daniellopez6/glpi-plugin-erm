@@ -261,4 +261,32 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         \GlpiPlugin\Erm\GrcReader::resetCache();
         $this->assertSame([], \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]));
     }
+
+    public function testAsOwnerKeepsThePhpSessionOfTheCaller(): void
+    {
+        $owner = $this->userReading(['Control']);
+        $_SESSION = ['valid_id' => 'caller-session', 'marker' => 'caller'];
+        $phpSession = session_id();
+        $seen = Notifier::asOwner($owner, fn() => [(int) \Session::getLoginUserID(), $_SESSION['valid_id'] ?? null]);
+        $this->assertSame($owner, $seen[0]);
+        $this->assertSame(['valid_id' => 'caller-session', 'marker' => 'caller'], $_SESSION, 'The caller session, valid_id included, is back untouched');
+        $this->assertSame($phpSession, session_id(), 'The PHP session id did not change (temporary init: no regeneration)');
+    }
+
+    public function testOwnerWhoseDefaultEntityIsASiblingStillGetsTheAlert(): void
+    {
+        global $DB;
+        $a = $this->entity('Surface A');
+        $b = $this->entity('Surface B');
+        $isms = $this->grcRisk('Surface ISMS in A', $a);
+        $this->grcControl('SRF-1', ['ineffective'], [$isms]);
+        $owner = $this->userReading(['Risk', 'Control', 'ControlTest'], $a, false);
+        // Same profile also in B, and B is the owner's default entity
+        $profile = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $owner]])->current()['profiles_id'];
+        $DB->insert('glpi_profiles_users', ['users_id' => $owner, 'profiles_id' => $profile, 'entities_id' => $b, 'is_recursive' => 0, 'is_dynamic' => 0]);
+        $DB->update('glpi_users', ['entities_id' => $b], ['id' => $owner]);
+        $risk = $this->ermRisk([[Consolidated::GRC_RISK, $isms]], $owner, $a);
+        $alerts = $this->failedAlerts($risk);
+        $this->assertCount(1, $alerts, 'The owner reaches the controls through entity A even though the default entity is B');
+    }
 }
