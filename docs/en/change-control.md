@@ -89,6 +89,7 @@ The plugin status (`beta` or stable) is stated in `plugin.xml` and in `README.md
 
 | Version | What to check |
 |---|---|
+| 2.8.0 | No schema change. ERM reads GRC Manager only through its documented surface and requires GRC Manager 2.113.0 or later for risks and controls (earlier versions: those sections are hidden). The owner of supplier risks is no longer shown; the failed-controls e-mail alert uses the risk owner's session. |
 | 2.7.0 | New table `glpi_plugin_erm_actions_items` (links between actions and tickets or project tasks); run `plugin:install --force erm` after replacing the folder to create it; no data migration; dropped on uninstall. Computed execution status (informational), "Verified execution" card, `execution` and three new routes in the high-level API. |
 | 2.6.1 | GRC Manager data in the integrated map, the Board report and the control feed follows the rights GRC Manager itself requires for each section (risks, supplier risks, controls). No schema change. |
 | 2.6.0 | New table `glpi_plugin_erm_settings`. Accepting, revoking or extending a risk acceptance through any GLPI API is blocked unless the "Allow accepting risks through the API" option is enabled (off by default). The range of `event_review_days` is validated. |

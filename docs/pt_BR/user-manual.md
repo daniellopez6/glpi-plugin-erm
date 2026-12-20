@@ -272,6 +272,10 @@ contrato, aplicação, equipamento, projeto, grupo, mudança) e o item. A partir
 **Riscos corporativos** mostra o caminho inverso. Exemplo: o risco de ciberataque corporativo vinculado aos
 riscos de ransomware e phishing do SGSI.
 
+Quando o item é um processo de negócio do GRC Manager que você pode ver, a aba mostra sob o nome a categoria e o RTO,
+RPO e MTPD em horas (os que valem 0 são omitidos; "Não definido" se nenhum estiver definido). O ERM apenas os lê; são
+mantidos no GRC Manager.
+
 ## 9. Revisões do risco
 
 Aba **Revisões**: cada revisão periódica (oficina, comitê) fica registrada como evidência.

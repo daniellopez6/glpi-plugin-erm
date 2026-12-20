@@ -269,6 +269,10 @@ contrato, aplicación, equipo, proyecto, grupo, cambio) y el elemento. Desde eso
 **Riesgos corporativos** muestra el camino inverso. Ejemplo: el riesgo de ciberataque corporativo vinculado a los
 riesgos de ransomware y phishing del SGSI.
 
+Cuando el elemento es un proceso de negocio de GRC Manager que podés ver, la pestaña muestra bajo el nombre la
+categoría y el RTO, RPO y MTPD en horas (los que valen 0 se omiten; "Sin definir" si ninguno está definido). ERM sólo
+los lee; se mantienen en GRC Manager.
+
 ## 9. Revisiones del riesgo
 
 Pestaña **Revisiones**: cada revisión periódica (taller, comité) queda registrada como evidencia.

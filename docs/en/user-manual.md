@@ -271,6 +271,10 @@ Rules:
 equipment, project, group, change) and the item. From those objects, the **Corporate risks** tab shows the reverse
 path. Example: the corporate cyberattack risk linked to the ransomware and phishing risks of the ISMS.
 
+When the item is a GRC Manager business process you may see, the tab shows under its name the category and the RTO, RPO
+and MTPD in hours (those that are 0 are omitted; "Not set" if none is defined). ERM only reads them; they are kept in
+GRC Manager.
+
 ## 9. Risk reviews
 
 **Reviews** tab: each periodic review (workshop, committee) is recorded as evidence.

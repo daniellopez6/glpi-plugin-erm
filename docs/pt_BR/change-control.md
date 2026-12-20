@@ -88,6 +88,7 @@ do plugin (`beta` ou estável) consta no `plugin.xml` e no `README.md`.
 
 | Versão | O que revisar |
 |---|---|
+| 2.8.0 | Sem mudança de esquema. O ERM lê o GRC Manager somente pela sua superfície documentada e exige o GRC Manager 2.113.0 ou superior para riscos e controles (versões anteriores: essas seções ficam ocultas). O titular dos riscos de fornecedores deixou de aparecer; o aviso por e-mail de controles com falha usa a sessão do proprietário do risco. |
 | 2.7.0 | Tabela nova `glpi_plugin_erm_actions_items` (vínculos entre ações e chamados ou tarefas de projeto); criada com `plugin:install --force erm` depois de substituir a pasta; sem migração de dados; removida na desinstalação. Status de execução calculado (informativo), cartão "Execução verificada", `execution` e três rotas novas na API de alto nível. |
 | 2.6.1 | Os dados do GRC Manager no mapa integrado, no relatório para a alta administração e nos controles de cada risco seguem os direitos que o próprio GRC Manager exige para cada seção (riscos, riscos de fornecedores, controles). Sem mudança de esquema. |
 | 2.6.0 | Tabela nova `glpi_plugin_erm_settings`. Aceitar, revogar ou prorrogar a aceitação de um risco por qualquer API do GLPI fica bloqueado, a menos que se habilite a opção "Permitir aceitar riscos pela API" (desligada de fábrica). O intervalo de `event_review_days` é validado. |
