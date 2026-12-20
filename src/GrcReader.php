@@ -47,6 +47,26 @@ final class GrcReader
         self::$cache = [];
     }
 
+    /**
+     * Name of a business process category, only for a user who may see categories (canView() is asked before the
+     * memoized answer is used, so a cached name never reaches someone who did not pass it).
+     */
+    public static function categoryName(int $id): ?string
+    {
+        $class = self::NS . 'BusinessProcessCategory';
+        if ($id <= 0 || !GrcAccess::canRead($class)) {
+            return null;
+        }
+        $key = self::cacheKey('category', (string) $id);
+        if (!array_key_exists($key, self::$cache)) {
+            $category = getItemForItemtype($class);
+            $name = $category && $category->getFromDB($id) ? (string) ($category->fields['name'] ?? '') : '';
+            self::$cache[$key] = $name !== '' ? $name : null;
+        }
+        $cached = self::$cache[$key];
+        return is_string($cached) ? $cached : null;
+    }
+
     private static function cacheKey(string ...$parts): string
     {
         return (int) \Session::getLoginUserID() . '/' . (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0) . '/'

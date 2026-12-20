@@ -17,6 +17,7 @@
 
 namespace GlpiPlugin\Erm\Tests\Integration;
 
+use GlpiPlugin\Erm\GrcReader;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
@@ -92,18 +93,29 @@ final class GrcContinuityTabTest extends IntegrationTestCase
         $this->assertSame([], Risk_Item::continuityDetails(new Risk()));
     }
 
-    public function testWithoutContinuityRightTheLinkIsNotListed(): void
+    /** User of the audit role whose profile has exactly these GRC Manager rights (class short name => rights). */
+    private function userWith(array $rights): int
     {
         global $DB;
-        [$risk, $process] = $this->linkedProcess(['rto_hours' => 4]);
-        $details = Risk_Item::continuityDetails($this->process($process));
         $uid = $this->createUser('audit');
         $pid = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $uid]])->current()['profiles_id'];
-        $name = (self::NS . 'BusinessProcess')::$rightname;
-        $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name]);
-        $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name, 'rights' => 0]);
-        $this->loginAs($uid);
+        // ::$rightname is not listed as stable by GRC Manager: read only to build test profiles
+        foreach ($rights as $class => $value) {
+            $name = (self::NS . $class)::$rightname;
+            $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name]);
+            $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name, 'rights' => $value]);
+        }
+        return $uid;
+    }
+
+    public function testWithoutContinuityRightTheLinkIsNotListed(): void
+    {
+        [$risk, $process] = $this->linkedProcess(['rto_hours' => 4]);
+        $details = Risk_Item::continuityDetails($this->process($process));
+        $this->assertNotSame([], $details);
+        $this->loginAs($this->userWith(['BusinessProcess' => 0, 'BusinessProcessCategory' => 0]));
         $html = $this->tabHtml($risk);
+        $this->assertStringContainsString('<table', $html, 'The tab itself must still be drawn for this user, otherwise the test proves nothing');
         $this->assertStringNotContainsString('Tab process', $html);
         foreach ($details as $line) {
             $this->assertStringNotContainsString($line, $html);
@@ -112,14 +124,57 @@ final class GrcContinuityTabTest extends IntegrationTestCase
 
     public function testCategoryIsHiddenWhenTheReaderCannotSeeCategories(): void
     {
-        [, $process] = $this->linkedProcess(['rto_hours' => 4]);
+        $process = self::NS . 'BusinessProcess';
+        $category = self::NS . 'BusinessProcessCategory';
+        if ($process::$rightname === $category::$rightname) {
+            $this->markTestSkipped('Same GRC Manager right for processes and categories: the case cannot happen');
+        }
+        [$risk, $id] = $this->linkedProcess(['rto_hours' => 4]);
         $this->loginAsSuperAdmin();
-        $with = Risk_Item::continuityDetails($this->process($process));
-        $this->assertStringContainsString('Continuity category', $with[0]);
-        $this->loginAs($this->createUser('audit'));
-        $this->assertSame(
-            (self::NS . 'BusinessProcessCategory')::canView(),
-            (bool) array_filter(Risk_Item::continuityDetails($this->process($process)), fn($l) => str_contains($l, 'Continuity category'))
-        );
+        $this->assertStringContainsString('Continuity category', implode('|', Risk_Item::continuityDetails($this->process($id))));
+        $this->loginAs($this->userWith(['BusinessProcess' => READ, 'BusinessProcessCategory' => 0]));
+        $details = Risk_Item::continuityDetails($this->process($id));
+        $this->assertCount(1, $details, 'Only the RTO line is left');
+        $html = $this->tabHtml($risk);
+        $this->assertStringContainsString('Tab process', $html, 'The process is still listed');
+        $this->assertStringContainsString($details[0], $html);
+        $this->assertStringNotContainsString('Continuity category', $html);
+    }
+
+    public function testCategoryNameIsEscaped(): void
+    {
+        [$risk] = $this->linkedProcess(['rto_hours' => 4], '<b>bold</b><script>x</script>');
+        $html = $this->tabHtml($risk);
+        $this->assertStringNotContainsString('<b>bold</b>', $html);
+        $this->assertStringNotContainsString('<script>x</script>', $html);
+        $this->assertStringContainsString('&lt;b&gt;bold&lt;/b&gt;', $html);
+    }
+
+    public function testCategoryAndNotSetTogether(): void
+    {
+        [$risk, $id] = $this->linkedProcess([]);
+        $details = Risk_Item::continuityDetails($this->process($id));
+        $this->assertCount(2, $details, 'category, then Not set');
+        $html = $this->tabHtml($risk);
+        foreach ($details as $line) {
+            $this->assertStringContainsString($line, $html);
+        }
+    }
+
+    public function testCategoryNameIsMemoizedButNeverGivenToWhoCannotSeeIt(): void
+    {
+        $category = self::NS . 'BusinessProcessCategory';
+        [, $id] = $this->linkedProcess([]);
+        global $DB;
+        $catId = (int) $this->process($id)->fields['plugin_grcmanager_businessprocesscategories_id'];
+        $this->loginAsSuperAdmin();
+        $this->assertSame('Continuity category', GrcReader::categoryName($catId));
+        $DB->update($category::getTable(), ['name' => 'Renamed'], ['id' => $catId]);
+        $this->assertSame('Continuity category', GrcReader::categoryName($catId), 'Second read in the request comes from the cache');
+        $this->loginAs($this->userWith(['BusinessProcess' => 0, 'BusinessProcessCategory' => 0]));
+        $this->assertNull(GrcReader::categoryName($catId), 'A user without the category right never gets the cached name');
+        GrcReader::resetCache();
+        $this->loginAsSuperAdmin();
+        $this->assertSame('Renamed', GrcReader::categoryName($catId));
     }
 }

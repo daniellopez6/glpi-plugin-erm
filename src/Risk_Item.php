@@ -161,6 +161,8 @@ class Risk_Item extends CommonDBTM
      * its recovery objectives in hours, read from the fields of the already loaded, already authorized object. A
      * missing class or field only drops its own line; nothing is stored.
      *
+     * Do not call it without having applied can($id, READ) to the process: it trusts that check.
+     *
      * @return list<string> plain text (escaped by the template); empty for any other object
      */
     public static function continuityDetails(CommonDBTM $obj): array
@@ -171,13 +173,9 @@ class Risk_Item extends CommonDBTM
             return [];
         }
         $out = [];
-        $categoryClass = $ns . 'BusinessProcessCategory';
-        $categoryId = (int) ($fields['plugin_grcmanager_businessprocesscategories_id'] ?? 0);
-        if ($categoryId > 0 && GrcAccess::canRead($categoryClass)) {
-            $category = getItemForItemtype($categoryClass);
-            if ($category && $category->getFromDB($categoryId) && ($category->fields['name'] ?? '') !== '') {
-                $out[] = sprintf(__('Category: %s', 'erm'), $category->fields['name']);
-            }
+        $categoryName = GrcReader::categoryName((int) ($fields['plugin_grcmanager_businessprocesscategories_id'] ?? 0));
+        if ($categoryName !== null) {
+            $out[] = sprintf(__('Category: %s', 'erm'), $categoryName);
         }
         $objectives = [];
         foreach (['rto_hours' => __('RTO: %d h', 'erm'), 'rpo_hours' => __('RPO: %d h', 'erm'), 'mtpd_hours' => __('MTPD: %d h', 'erm')] as $field => $format) {
