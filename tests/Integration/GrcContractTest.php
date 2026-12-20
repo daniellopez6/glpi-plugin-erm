@@ -124,8 +124,9 @@ final class GrcContractTest extends IntegrationTestCase
         $this->loginAsSuperAdmin();
         $process = new (self::NS . 'BusinessProcess')();
         $this->assertTrue($process->can($ids['BusinessProcess'], READ), 'A super-admin can no longer read a process (src/Risk_Item.php)');
-        $this->assertSame([8, 4, 2], [(int) $process->fields['mtpd_hours'], (int) $process->fields['rto_hours'], (int) $process->fields['rpo_hours']],
-            'GRC Manager ' . $this->version() . ' no longer gives MTPD, RTO and RPO as integer hours in BusinessProcess fields (src/Risk_Item.php)');
+        $hours = [(int) $process->fields['mtpd_hours'], (int) $process->fields['rto_hours'], (int) $process->fields['rpo_hours']];
+        $message = 'GRC Manager ' . $this->version() . ' no longer gives MTPD, RTO and RPO as integer hours in BusinessProcess fields (src/Risk_Item.php)';
+        $this->assertSame([8, 4, 2], $hours, $message);
         $this->assertTrue((self::NS . 'BusinessProcessCategory')::canView(), 'BusinessProcessCategory::canView() is false for a super-admin (src/Risk_Item.php)');
         $category = new (self::NS . 'BusinessProcessCategory')();
         $this->assertTrue($category->getFromDB((int) $process->fields['plugin_grcmanager_businessprocesscategories_id']));
@@ -155,8 +156,8 @@ final class GrcContractTest extends IntegrationTestCase
         global $DB;
         $DB->insert('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id' => $ids['Control'], 'plugin_grcmanager_risks_id' => $ids['Risk']]);
         $this->loginAsSuperAdmin();
-        $this->assertSame([$ids['Risk'] => 'ERM contract risk'], (self::NS . 'Control')::getLinkedRisks($ids['Control']),
-            'Control::getLinkedRisks() no longer returns [risk id => title] (src/GrcReader.php)');
+        $linked = (self::NS . 'Control')::getLinkedRisks($ids['Control']);
+        $this->assertSame([$ids['Risk'] => 'ERM contract risk'], $linked, 'Control::getLinkedRisks() no longer returns [risk id => title] (src/GrcReader.php)');
         $tests = (self::NS . 'ControlTest')::getForControl($ids['Control']);
         $this->assertCount(1, $tests);
         $this->assertSame('partial', $tests[0]['result'], 'ControlTest::getForControl() rows no longer carry result (src/GrcReader.php)');
