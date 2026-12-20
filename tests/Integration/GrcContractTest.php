@@ -44,15 +44,26 @@ final class GrcContractTest extends IntegrationTestCase
         return defined('PLUGIN_GRCMANAGER_VERSION') ? PLUGIN_GRCMANAGER_VERSION : 'unknown version';
     }
 
-    /** @param list<string> $fields */
-    private function assertColumns(string $table, array $fields, string $file): void
-    {
-        global $DB;
-        $this->assertTrue($DB->tableExists($table), "GRC Manager {$this->version()} no longer has table $table, which ERM reads ($file)");
-        foreach ($fields as $f) {
-            $this->assertTrue($DB->fieldExists($table, $f), "GRC Manager {$this->version()} no longer has column $table.$f, which ERM reads ($file)");
-        }
-    }
+    /** ERM files that read each class (named in the failure messages). */
+    private const USED_BY = [
+        'Risk'                    => 'src/GrcReader.php, src/Consolidated.php, src/ControlFeed.php',
+        'SupplierRisk'            => 'src/GrcReader.php, src/Consolidated.php',
+        'Control'                 => 'src/GrcReader.php, src/ControlFeed.php',
+        'ControlTest'             => 'src/GrcReader.php, src/ControlFeed.php',
+        'BusinessProcess'         => 'src/Risk_Item.php',
+        'BusinessProcessCategory' => 'src/Risk_Item.php',
+    ];
+
+    /** Stable fields of the documented surface, per class. */
+    private const FIELDS = [
+        'Risk'                    => ['id', 'entities_id', 'title', 'users_id', 'risk_level', 'residual_level'],
+        'SupplierRisk'            => ['id', 'entities_id', 'title', 'suppliers_id', 'risk_level'],
+        'Control'                 => ['id', 'code'],
+        'ControlTest'             => ['id', 'plugin_grcmanager_controls_id', 'test_date', 'result'],
+        'BusinessProcess'         => ['id', 'entities_id', 'name', 'users_id', 'groups_id', 'businesscriticities_id',
+                                      'plugin_grcmanager_businessprocesscategories_id', 'mtpd_hours', 'rto_hours', 'rpo_hours'],
+        'BusinessProcessCategory' => ['id', 'name', 'comment'],
+    ];
 
     public function testPluginKey(): void
     {
@@ -61,26 +72,96 @@ final class GrcContractTest extends IntegrationTestCase
 
     public function testLinkableClassesExist(): void
     {
-        foreach (['Risk', 'BusinessProcess', 'SupplierRisk', 'ComplianceObligation', 'Control', 'Objective'] as $c) {
-            $this->assertTrue(class_exists(self::NS . $c), "GRC Manager {$this->version()} no longer has class " . self::NS . "$c, which ERM offers as a link target and stores by name (src/Risk_Item.php)");
+        foreach (['Risk', 'BusinessProcess', 'SupplierRisk', 'ComplianceObligation', 'Control', 'Objective', 'ControlTest', 'BusinessProcessCategory'] as $c) {
+            $this->assertTrue(class_exists(self::NS . $c), "GRC Manager {$this->version()} no longer has class " . self::NS . "$c, which ERM reads or offers as a link target and stores by name (src/Risk_Item.php, " . (self::USED_BY[$c] ?? 'src/Risk_Item.php') . ')');
         }
     }
 
-    public function testTablesAndColumnsReadByConsolidated(): void
+    public function testEveryReadClassOffersAStaticPublicCanView(): void
     {
-        foreach (['glpi_plugin_grcmanager_risks', 'glpi_plugin_grcmanager_supplierrisks'] as $t) {
-            $this->assertColumns($t, ['id', 'title', 'users_id', 'entities_id', 'risk_level'], 'src/Consolidated.php');
+        foreach (array_keys(self::FIELDS) as $c) {
+            $class = self::NS . $c;
+            $this->assertTrue(is_subclass_of($class, \CommonDBTM::class), "GRC Manager {$this->version()}: $class is no longer a CommonDBTM, which ERM instantiates and asks can(\$id, READ) (" . self::USED_BY[$c] . ')');
+            $ok = method_exists($class, 'canView') && (new \ReflectionMethod($class, 'canView'))->isStatic() && (new \ReflectionMethod($class, 'canView'))->isPublic();
+            $this->assertTrue($ok, "GRC Manager {$this->version()} no longer offers a public static $c::canView(), which src/GrcAccess.php asks for the section right (" . self::USED_BY[$c] . ')');
         }
-        $this->assertSame('glpi_plugin_grcmanager_risks', (self::NS . 'Risk')::getTable(), 'Risk no longer maps to the table src/Consolidated.php reads');
-        $this->assertSame('glpi_plugin_grcmanager_supplierrisks', (self::NS . 'SupplierRisk')::getTable(), 'SupplierRisk no longer maps to the table src/Consolidated.php reads');
     }
 
-    public function testTablesAndColumnsReadByControlFeed(): void
+    /** @return array<string, int> id of one seeded object per class */
+    private function seedAll(): array
     {
-        $this->assertColumns('glpi_plugin_grcmanager_controls', ['id', 'code'], 'src/ControlFeed.php');
-        $this->assertColumns('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id', 'plugin_grcmanager_risks_id'], 'src/ControlFeed.php');
-        $this->assertColumns('glpi_plugin_grcmanager_controltests', ['id', 'plugin_grcmanager_controls_id', 'test_date', 'result'], 'src/ControlFeed.php');
-        $this->assertTrue(ControlFeed::available(), 'ControlFeed::available() is false against this GRC Manager: some table or column it needs changed');
+        global $DB;
+        $ids = [];
+        $insert = function (string $c, array $row) use (&$ids, $DB): void {
+            $DB->insert((self::NS . $c)::getTable(), $row);
+            $ids[$c] = (int) $DB->insertId();
+        };
+        $insert('Risk', ['title' => 'ERM contract risk', 'entities_id' => 0, 'is_recursive' => 1, 'risk_level' => 'high']);
+        $insert('SupplierRisk', ['title' => 'ERM contract supplier risk', 'entities_id' => 0, 'is_recursive' => 1, 'risk_level' => 'low']);
+        $insert('Control', ['code' => 'ERM-C1', 'theme' => 'organizational']);
+        $insert('ControlTest', ['plugin_grcmanager_controls_id' => $ids['Control'], 'test_date' => '2026-02-01', 'result' => 'partial']);
+        $insert('BusinessProcessCategory', ['name' => 'ERM contract category']);
+        $insert('BusinessProcess', ['name' => 'ERM contract process', 'entities_id' => 0, 'is_recursive' => 1,
+            'plugin_grcmanager_businessprocesscategories_id' => $ids['BusinessProcessCategory'], 'mtpd_hours' => 8, 'rto_hours' => 4, 'rpo_hours' => 2]);
+        return $ids;
+    }
+
+    public function testStableFieldsArePresentOnALoadedObject(): void
+    {
+        $ids = $this->seedAll();
+        foreach (self::FIELDS as $c => $fields) {
+            $obj = new (self::NS . $c)();
+            $this->assertTrue($obj->getFromDB($ids[$c]), "A seeded $c could not be loaded");
+            foreach ($fields as $f) {
+                $this->assertArrayHasKey($f, $obj->fields, "GRC Manager {$this->version()} no longer gives $c the stable field $f, which ERM reads (" . self::USED_BY[$c] . ')');
+            }
+        }
+    }
+
+    public function testContinuityObjectivesAndCategoryAreReadable(): void
+    {
+        $ids = $this->seedAll();
+        $this->loginAsSuperAdmin();
+        $process = new (self::NS . 'BusinessProcess')();
+        $this->assertTrue($process->can($ids['BusinessProcess'], READ), 'A super-admin can no longer read a process (src/Risk_Item.php)');
+        $this->assertSame([8, 4, 2], [(int) $process->fields['mtpd_hours'], (int) $process->fields['rto_hours'], (int) $process->fields['rpo_hours']],
+            'GRC Manager ' . $this->version() . ' no longer gives MTPD, RTO and RPO as integer hours in BusinessProcess fields (src/Risk_Item.php)');
+        $this->assertTrue((self::NS . 'BusinessProcessCategory')::canView(), 'BusinessProcessCategory::canView() is false for a super-admin (src/Risk_Item.php)');
+        $category = new (self::NS . 'BusinessProcessCategory')();
+        $this->assertTrue($category->getFromDB((int) $process->fields['plugin_grcmanager_businessprocesscategories_id']));
+        $this->assertSame('ERM contract category', $category->fields['name'], 'The category of a process is no longer read with getFromDB() (src/Risk_Item.php)');
+    }
+
+    /** Both read methods must stay static, public, take the control id and return a list. */
+    public function testReadMethodSignatures(): void
+    {
+        foreach ([['Control', 'getLinkedRisks'], ['ControlTest', 'getForControl']] as [$c, $m]) {
+            $class = self::NS . $c;
+            $this->assertTrue(method_exists($class, $m), "GRC Manager {$this->version()} no longer has $c::$m(), which src/GrcReader.php and src/ControlFeed.php call; ERM hides the controls without it");
+            $ref = new \ReflectionMethod($class, $m);
+            $this->assertTrue($ref->isStatic() && $ref->isPublic(), "$c::$m() is no longer public static (src/GrcReader.php)");
+            $this->assertGreaterThanOrEqual(1, $ref->getNumberOfParameters(), "$c::$m() no longer takes the control id (src/GrcReader.php)");
+            $this->assertSame(1, $ref->getNumberOfRequiredParameters(), "$c::$m() needs more than the control id (src/GrcReader.php)");
+            $type = $ref->getParameters()[0]->getType();
+            $this->assertSame('int', $type instanceof \ReflectionNamedType ? $type->getName() : null, "$c::$m() no longer takes an int control id (src/GrcReader.php)");
+            $ret = $ref->getReturnType();
+            $this->assertSame('array', $ret instanceof \ReflectionNamedType ? $ret->getName() : null, "$c::$m() no longer returns an array (src/GrcReader.php)");
+        }
+    }
+
+    public function testReadMethodResults(): void
+    {
+        $ids = $this->seedAll();
+        global $DB;
+        $DB->insert('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id' => $ids['Control'], 'plugin_grcmanager_risks_id' => $ids['Risk']]);
+        $this->loginAsSuperAdmin();
+        $this->assertSame([$ids['Risk'] => 'ERM contract risk'], (self::NS . 'Control')::getLinkedRisks($ids['Control']),
+            'Control::getLinkedRisks() no longer returns [risk id => title] (src/GrcReader.php)');
+        $tests = (self::NS . 'ControlTest')::getForControl($ids['Control']);
+        $this->assertCount(1, $tests);
+        $this->assertSame('partial', $tests[0]['result'], 'ControlTest::getForControl() rows no longer carry result (src/GrcReader.php)');
+        $this->assertSame('2026-02-01', $tests[0]['test_date'], 'ControlTest::getForControl() rows no longer carry test_date (src/GrcReader.php)');
+        $this->assertTrue(ControlFeed::available(), 'ControlFeed::available() is false against this GRC Manager (src/ControlFeed.php)');
     }
 
     public function testTestResultValues(): void
@@ -100,15 +181,6 @@ final class GrcContractTest extends IntegrationTestCase
         $message = 'GRC Manager ' . $this->version() . ' changed its risk level names; src/Consolidation.php and src/Scale.php '
             . 'only know low, medium, high and critical';
         $this->assertSame(Scale::LEVELS, constant($scale . '::LEVELS'), $message);
-    }
-
-    public function testCanViewIsAStaticCallable(): void
-    {
-        foreach (['Risk', 'SupplierRisk', 'Control'] as $c) {
-            $class = self::NS . $c;
-            $ok = method_exists($class, 'canView') && (new \ReflectionMethod($class, 'canView'))->isStatic();
-            $this->assertTrue($ok, "GRC Manager {$this->version()} no longer offers a static $c::canView(), which src/GrcAccess.php asks for the right to read it");
-        }
     }
 
     /** Profile of a user with the given GRC Manager classes readable and the others not; returns the user id. */
