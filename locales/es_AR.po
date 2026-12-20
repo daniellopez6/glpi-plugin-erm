@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 20:53+0000\n"
+"POT-Creation-Date: 2026-12-20 22:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -2071,7 +2071,7 @@ msgstr "Total"
 msgid "You have no access to the GRC Manager information security risks: they are not included."
 msgstr "No tenés acceso a los riesgos de seguridad de la información de GRC Manager: no se incluyen."
 
-#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:259
+#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:359
 #: tests/Integration/GrcSplitRightsTest.php:113 tests/Integration/GrcSplitRightsTest.php:134
 msgid "You have no access to the GRC Manager supplier risks: they are not included."
 msgstr "No tenés acceso a los riesgos de proveedores de GRC Manager: no se incluyen."
@@ -2215,7 +2215,7 @@ msgstr "el nivel aumentó"
 msgid "first evaluation"
 msgstr "primera evaluación"
 
-#: src/Risk.php:40 src/Risk_Item.php:255 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
+#: src/Risk.php:40 src/Risk_Item.php:254 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
 msgid "Corporate risk"
 msgid_plural "Corporate risks"
 msgstr[0] "Riesgo corporativo"
@@ -2413,36 +2413,36 @@ msgstr "Catastrófico: pone en riesgo la continuidad del negocio o su habilitaci
 msgid "from %s"
 msgstr "desde %s"
 
-#: src/Risk_Item.php:182
+#: src/Risk_Item.php:181
 #, python-format
 msgid "RTO: %d h"
 msgstr "RTO: %d h"
 
-#: src/Risk_Item.php:182
+#: src/Risk_Item.php:181
 #, python-format
 msgid "RPO: %d h"
 msgstr "RPO: %d h"
 
-#: src/Risk_Item.php:182
+#: src/Risk_Item.php:181
 #, python-format
 msgid "MTPD: %d h"
 msgstr "MTPD: %d h"
 
-#: src/Risk_Item.php:192
+#: src/Risk_Item.php:191
 msgid "Not set"
 msgstr "Sin definir"
 
-#: src/Risk_Item.php:222 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:221 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular con"
 
-#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:62
+#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62
 #: templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
 #: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr "Comentario"
 
-#: src/Risk_Item.php:225 src/Risk_Item.php:259 templates/action_items_tab.html.twig:102
+#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:102
 #: templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr "Vincular"
