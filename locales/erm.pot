@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-18 23:23+0000\n"
+"POT-Creation-Date: 2026-12-20 20:53+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -901,15 +901,15 @@ msgstr ""
 msgid "Closed without action"
 msgstr ""
 
-#: src/Consolidated.php:190 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36 templates/profile_rights.html.twig:20
+#: src/Consolidated.php:165 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36 templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr ""
 
-#: src/Consolidated.php:191
+#: src/Consolidated.php:166
 msgid "Information security risks (ISMS)"
 msgstr ""
 
-#: src/Consolidated.php:192
+#: src/Consolidated.php:167
 msgid "Supplier risks"
 msgstr ""
 
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:556
+#: src/Dashboard.php:556 src/Risk_Item.php:178
 msgid "Category: %s"
 msgstr ""
 
@@ -1577,15 +1577,15 @@ msgstr ""
 msgid "Formal acceptance of the risk"
 msgstr ""
 
-#: src/Notifier.php:197
+#: src/Notifier.php:205
 msgid "%d linked control(s) failed their last test"
 msgstr ""
 
-#: src/Notifier.php:203
+#: src/Notifier.php:212
 msgid "All actions are closed but the residual risk is above the target"
 msgstr ""
 
-#: src/Notifier.php:209
+#: src/Notifier.php:218
 msgid "%d loss events in %d years"
 msgstr ""
 
@@ -1883,7 +1883,7 @@ msgstr ""
 msgid "You have no access to the GRC Manager information security risks: they are not included."
 msgstr ""
 
-#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:187 tests/Integration/GrcSplitRightsTest.php:113 tests/Integration/GrcSplitRightsTest.php:134
+#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:259 tests/Integration/GrcSplitRightsTest.php:113 tests/Integration/GrcSplitRightsTest.php:134
 msgid "You have no access to the GRC Manager supplier risks: they are not included."
 msgstr ""
 
@@ -2203,19 +2203,35 @@ msgstr ""
 msgid "from %s"
 msgstr ""
 
-#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:182
+msgid "RTO: %d h"
+msgstr ""
+
+#: src/Risk_Item.php:182
+msgid "RPO: %d h"
+msgstr ""
+
+#: src/Risk_Item.php:182
+msgid "MTPD: %d h"
+msgstr ""
+
+#: src/Risk_Item.php:192
+msgid "Not set"
+msgstr ""
+
+#: src/Risk_Item.php:222 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr ""
 
-#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
+#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr ""
 
-#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:102 templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
+#: src/Risk_Item.php:225 src/Risk_Item.php:259 templates/action_items_tab.html.twig:102 templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr ""
 
-#: src/Risk_Item.php:217 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
+#: src/Risk_Item.php:255 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
 msgid "Corporate risk"
 msgstr ""
 
