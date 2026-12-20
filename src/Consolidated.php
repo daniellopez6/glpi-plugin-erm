@@ -73,43 +73,13 @@ class Consolidated extends CommonGLPI
     }
 
     /**
-     * GRC Manager sources ERM reads: key => [table, class, columns that must exist, columns of which one must exist].
+     * GRC Manager sources ERM reads: key => class.
      *
-     * @return array<string, array{0:string, 1:string, 2:list<string>, 3:list<string>}>
+     * @return array<string, string>
      */
     private static function grcSources(): array
     {
-        $required = ['id', 'title', 'entities_id'];
-        $levels = ['residual_level', 'risk_level'];
-        return [
-            'isms'      => ['glpi_plugin_grcmanager_risks', self::GRC_RISK, $required, $levels],
-            'suppliers' => ['glpi_plugin_grcmanager_supplierrisks', self::GRC_SUPPLIER_RISK, $required, $levels],
-        ];
-    }
-
-    /**
-     * The source is present with the columns ERM needs, and the current user may view it in GRC Manager itself.
-     *
-     * @param list<string> $required
-     * @param list<string> $oneOf
-     */
-    private static function grcSourceReadable(string $table, string $class, array $required, array $oneOf): bool
-    {
-        global $DB;
-        if (!$DB->tableExists($table) || !GrcAccess::canRead($class)) {
-            return false;
-        }
-        foreach ($required as $field) {
-            if (!$DB->fieldExists($table, $field)) {
-                return false;
-            }
-        }
-        foreach ($oneOf as $field) {
-            if ($DB->fieldExists($table, $field)) {
-                return true;
-            }
-        }
-        return !$oneOf;
+        return ['isms' => self::GRC_RISK, 'suppliers' => self::GRC_SUPPLIER_RISK];
     }
 
     /**
@@ -126,8 +96,8 @@ class Consolidated extends CommonGLPI
         }
         $out = ['isms' => false, 'suppliers' => false];
         if (Plugin::isPluginActive('grcmanager')) {
-            foreach (self::grcSources() as $source => [$table, $class, $required, $oneOf]) {
-                $out[$source] = self::grcSourceReadable($table, $class, $required, $oneOf);
+            foreach (self::grcSources() as $source => $class) {
+                $out[$source] = GrcAccess::canRead($class);
             }
         }
         return self::$readableCache[$key] = $out;
@@ -154,14 +124,18 @@ class Consolidated extends CommonGLPI
      */
     public static function grcRisks(): array
     {
-        global $DB;
         $out = ['isms' => [], 'suppliers' => []];
         $readable = self::grcReadable();
-        foreach (self::grcSources() as $key => [$table, $itemtype]) {
+        $fields = [
+            'isms'      => ['id', 'entities_id', 'title', 'users_id', 'risk_level', 'residual_level'],
+            'suppliers' => ['id', 'entities_id', 'title', 'suppliers_id', 'risk_level'],
+        ];
+        foreach (self::grcSources() as $key => $itemtype) {
             if (!$readable[$key]) {
                 continue;
             }
-            foreach ($DB->request(['FROM' => $table, 'WHERE' => getEntitiesRestrictCriteria($table, '', '', true)]) as $r) {
+            // Supplier risks have no owner field in the documented surface: the owner is not shown
+            foreach (GrcReader::visibleRows($itemtype, $fields[$key]) as $r) {
                 $out[$key][] = [
                     'id'       => (int) $r['id'],
                     'title'    => (string) $r['title'],

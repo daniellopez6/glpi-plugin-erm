@@ -190,11 +190,20 @@ class Notifier extends CommonGLPI
                 $add($id, 'acceptance_' . $state, __('Formal acceptance of the risk', 'erm'), $r['acceptance_valid_until'], (int) $r['users_id'], Risk::class, $id);
             }
         }
-        // ISMS controls protecting the risk that failed their last test (GRC Manager)
-        // (cron has no user, so the mail only carries a count: control codes need the GRC Manager right of the reader)
-        foreach (ControlFeed::summaryByRisk(array_keys($byId), false) as $id => $c) {
-            if ($c['ineffective'] > 0) {
-                $add($id, 'control_failed', sprintf(__('%d linked control(s) failed their last test', 'erm'), $c['ineffective']), null, (int) $byId[$id]['users_id'], Risk::class, $id);
+        // ISMS controls protecting the risk that failed their last test (GRC Manager). The cron has no user, so each
+        // owner's risks are read in that owner's session: no GRC Manager visibility, no alert. The mail only carries a count.
+        $byOwner = [];
+        foreach ($byId as $id => $r) {
+            if ((int) $r['users_id'] > 0) {
+                $byOwner[(int) $r['users_id']][] = (int) $id;
+            }
+        }
+        foreach ($byOwner as $owner => $ids) {
+            $summaries = self::asOwner($owner, fn() => ControlFeed::summaryByRisk($ids)) ?? [];
+            foreach ($summaries as $id => $c) {
+                if ($c['ineffective'] > 0) {
+                    $add($id, 'control_failed', sprintf(__('%d linked control(s) failed their last test', 'erm'), $c['ineffective']), null, $owner, Risk::class, $id);
+                }
             }
         }
         // Treatment completed without reaching the target
@@ -210,6 +219,34 @@ class Notifier extends CommonGLPI
             }
         }
         return $out;
+    }
+
+    /**
+     * Runs $fn with the GLPI session of a user (the way cronErmkri runs a saved search), then restores the session
+     * that was there. A user that is missing, disabled or deleted never gets a session: null.
+     *
+     * @template T
+     * @param callable():T $fn
+     * @return T|null
+     */
+    public static function asOwner(int $userId, callable $fn)
+    {
+        $user = new \User();
+        if ($userId <= 0 || !$user->getFromDB($userId) || !$user->fields['is_active'] || $user->fields['is_deleted']) {
+            return null;
+        }
+        $session = $_SESSION;
+        try {
+            $auth = new \Auth();
+            $auth->user = $user;
+            $auth->auth_succeded = true;
+            \Session::init($auth);
+            Consolidated::resetCache();
+            return $fn();
+        } finally {
+            $_SESSION = $session;
+            Consolidated::resetCache();
+        }
     }
 
     private static function lastSent(array $alert): ?string
