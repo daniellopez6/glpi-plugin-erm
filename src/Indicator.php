@@ -123,7 +123,7 @@ class Indicator extends CommonDBChild
             $auth = new \Auth();
             $auth->user = $owner;
             $auth->auth_succeded = true;
-            \Session::init($auth);
+            \Session::init($auth, true); // temporary: keep the PHP session of whoever runs the action
             if (self::recordAutomatic($kri)) {
                 $done++;
             }

@@ -1021,4 +1021,8 @@ PT = {
  'Done on time: of the actions whose linked work is closed, those closed on or before the due date. Click to see the risks with late work.': 'No prazo: das ações com trabalho vinculado fechado, as fechadas até a data de vencimento. Clique para ver os riscos com trabalho atrasado.',
  'Discrepancies: the declared status and the real work disagree: declared done but work still pending, work done but not declared, or overdue without work. Click to see those risks.': 'Discrepâncias: o status declarado e o trabalho real não coincidem: declarada concluída com trabalho pendente, trabalho concluído sem declarar, ou vencida sem trabalho. Clique para ver esses riscos.',
  'Click: risks with actions without evidence': 'Clique: riscos com ações sem evidência',
+ "RTO: %d h": "RTO: %d h",
+ "RPO: %d h": "RPO: %d h",
+ "MTPD: %d h": "MTPD: %d h",
+ "Not set": "Não definido",
 }

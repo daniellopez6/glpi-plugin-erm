@@ -275,7 +275,19 @@ Se o GRC Manager estiver ativo:
   riscos de fornecedores, controles); o ERM consulta o GRC Manager, de modo que, se o GRC Manager dividir seus direitos
   por seção, o ERM acompanha. Quem pode ver apenas algumas seções vê somente essas.
 
-O ERM nunca escreve nas tabelas do GRC Manager.
+O ERM lê o GRC Manager **somente pela sua superfície de integração documentada**: suas classes, seus direitos
+(`canView()` e `can(READ)` em cada objeto) e seus métodos de leitura documentados; nunca pelas tabelas. É somente
+leitura e nunca escreve no GRC Manager. Os controles de cada risco exigem o **GRC Manager 2.113.0 ou superior**;
+com uma versão anterior esses controles ficam ocultos, enquanto o mapa integrado e os riscos do GRC Manager continuam funcionando.
+
+- O **titular dos riscos de fornecedores** deixou de aparecer no mapa integrado, porque o GRC Manager não o declara
+  como campo estável.
+- O **aviso por e-mail de controles com falha** roda com a sessão do proprietário do risco corporativo: se o risco não
+  tem proprietário, ou o proprietário não tem acesso aos controles no GRC Manager, o aviso não é enviado. O e-mail
+  continua levando apenas a contagem. O aviso depende de o perfil padrão do proprietário (o ativo nessa sessão) dar
+  acesso aos controles, em qualquer uma das entidades dos seus direitos.
+- Os vínculos a processos do GRC mostram, sob o nome, a categoria do processo e o RTO, RPO e MTPD em horas (valor 0
+  não é exibido; "Não definido" se nenhum estiver definido).
 
 A ação automática **ermkri** (diária, entre 1 e 5 horas) mede os KRIs automáticos cuja próxima medição
 é devida, executando a sua pesquisa salva com as permissões do proprietário da pesquisa (igual aos alertas de

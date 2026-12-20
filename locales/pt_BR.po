@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 23:23+0000\n"
+"POT-Creation-Date: 2026-12-20 22:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -956,16 +956,16 @@ msgstr "Considerado"
 msgid "Closed without action"
 msgstr "Encerrado sem ação"
 
-#: src/Consolidated.php:190 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
+#: src/Consolidated.php:165 src/Dashboard.php:38 src/EntityConfig.php:99 src/Profile.php:36
 #: templates/profile_rights.html.twig:20
 msgid "Corporate risks (ERM)"
 msgstr "Riscos corporativos (ERM)"
 
-#: src/Consolidated.php:191
+#: src/Consolidated.php:166
 msgid "Information security risks (ISMS)"
 msgstr "Riscos de segurança da informação (SGSI)"
 
-#: src/Consolidated.php:192
+#: src/Consolidated.php:167
 msgid "Supplier risks"
 msgstr "Riscos de fornecedores"
 
@@ -1036,7 +1036,7 @@ msgstr "Inerente: probabilidade %1$s × impacto %2$s"
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr "Residual: probabilidade %1$s × impacto %2$s"
 
-#: src/Dashboard.php:556
+#: src/Dashboard.php:556 src/Risk_Item.php:178
 #, python-format
 msgid "Category: %s"
 msgstr "Categoria: %s"
@@ -1717,16 +1717,16 @@ msgstr "Revisão do risco"
 msgid "Formal acceptance of the risk"
 msgstr "Aceitação formal do risco"
 
-#: src/Notifier.php:197
+#: src/Notifier.php:205
 #, python-format
 msgid "%d linked control(s) failed their last test"
 msgstr "%d controle(s) vinculado(s) falharam no último teste"
 
-#: src/Notifier.php:203
+#: src/Notifier.php:212
 msgid "All actions are closed but the residual risk is above the target"
 msgstr "Todas as ações estão encerradas, mas o risco residual está acima do alvo"
 
-#: src/Notifier.php:209
+#: src/Notifier.php:218
 #, python-format
 msgid "%d loss events in %d years"
 msgstr "%d eventos de perda em %d anos"
@@ -2063,7 +2063,7 @@ msgstr "Total"
 msgid "You have no access to the GRC Manager information security risks: they are not included."
 msgstr "Você não tem acesso aos riscos de segurança da informação do GRC Manager: eles não são incluídos."
 
-#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:187
+#: src/Report.php:294 templates/consolidated.html.twig:19 tests/Integration/GrcContractTest.php:359
 #: tests/Integration/GrcSplitRightsTest.php:113 tests/Integration/GrcSplitRightsTest.php:134
 msgid "You have no access to the GRC Manager supplier risks: they are not included."
 msgstr "Você não tem acesso aos riscos de fornecedores do GRC Manager: eles não são incluídos."
@@ -2207,7 +2207,7 @@ msgstr "o nível aumentou"
 msgid "first evaluation"
 msgstr "primeira avaliação"
 
-#: src/Risk.php:40 src/Risk_Item.php:217 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
+#: src/Risk.php:40 src/Risk_Item.php:254 templates/consolidated.html.twig:57 templates/items_tab.html.twig:23
 msgid "Corporate risk"
 msgid_plural "Corporate risks"
 msgstr[0] "Risco corporativo"
@@ -2407,17 +2407,36 @@ msgstr "Catastrófico: ameaça a continuidade do negócio ou sua licença"
 msgid "from %s"
 msgstr "de %s"
 
-#: src/Risk_Item.php:184 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
+#: src/Risk_Item.php:181
+#, python-format
+msgid "RTO: %d h"
+msgstr "RTO: %d h"
+
+#: src/Risk_Item.php:181
+#, python-format
+msgid "RPO: %d h"
+msgstr "RPO: %d h"
+
+#: src/Risk_Item.php:181
+#, python-format
+msgid "MTPD: %d h"
+msgstr "MTPD: %d h"
+
+#: src/Risk_Item.php:191
+msgid "Not set"
+msgstr "Não definido"
+
+#: src/Risk_Item.php:221 templates/action_items_tab.html.twig:100 templates/event_items_tab.html.twig:48
 msgid "Link with"
 msgstr "Vincular com"
 
-#: src/Risk_Item.php:186 src/Risk_Item.php:220 templates/action_items_tab.html.twig:62
+#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62
 #: templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
 #: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
 msgid "Comment"
 msgstr "Comentário"
 
-#: src/Risk_Item.php:187 src/Risk_Item.php:221 templates/action_items_tab.html.twig:102
+#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:102
 #: templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
 msgid "Link"
 msgstr "Vincular"

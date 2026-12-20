@@ -270,7 +270,19 @@ Manager is active:
   Manager, so when GRC Manager splits its rights by section, ERM follows. A user who may see only some sections sees
   only those.
 
-ERM never writes to GRC Manager's tables.
+ERM reads GRC Manager **only through its documented integration surface**: its classes, their rights (`canView()` and
+`can(READ)` on each object) and its documented read methods; never through its tables. It is read-only and never writes
+to GRC Manager. The controls of each risk require **GRC Manager 2.113.0 or later**; with an earlier version those
+controls are hidden, while the integrated map and the GRC Manager risks keep working.
+
+- The **owner of supplier risks** is no longer shown in the integrated map, because GRC Manager does not list it as a
+  stable field.
+- The **e-mail alert about failed controls** runs with the session of the corporate risk's owner: if the risk has no
+  owner, or its owner has no access to the controls in GRC Manager, no alert is sent. The e-mail still carries only the
+  count. The alert depends on the owner's default profile (the one active in that session) giving access to the
+  controls, in any of the entities of its rights.
+- Links to GRC business processes show, under the name, the process category and the RTO, RPO and MTPD in hours (a
+  value of 0 is not shown; "Not set" if none is defined).
 
 The automatic action **ermkri** (daily, between 1 and 5) measures the automatic KRIs whose next measurement is due,
 running their saved search with the permissions of the search's owner (just like GLPI's saved-search alerts).

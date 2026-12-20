@@ -156,6 +156,43 @@ class Risk_Item extends CommonDBTM
         return '';
     }
 
+    /**
+     * Lines shown under a linked GRC Manager business process: its category (when the user may see categories) and
+     * its recovery objectives in hours, read from the fields of the already loaded, already authorized object. A
+     * missing class or field only drops its own line; nothing is stored.
+     *
+     * Do not call it without having applied can($id, READ) to the process: it trusts that check.
+     *
+     * @return list<string> plain text (escaped by the template); empty for any other object
+     */
+    public static function continuityDetails(CommonDBTM $obj): array
+    {
+        $ns = 'GlpiPlugin\\Grcmanager\\';
+        $fields = $obj->fields;
+        if ($obj::class !== $ns . 'BusinessProcess') {
+            return [];
+        }
+        $out = [];
+        $categoryName = GrcReader::categoryName((int) ($fields['plugin_grcmanager_businessprocesscategories_id'] ?? 0));
+        if ($categoryName !== null) {
+            $out[] = sprintf(__('Category: %s', 'erm'), $categoryName);
+        }
+        $objectives = [];
+        foreach (['rto_hours' => __('RTO: %d h', 'erm'), 'rpo_hours' => __('RPO: %d h', 'erm'), 'mtpd_hours' => __('MTPD: %d h', 'erm')] as $field => $format) {
+            if (array_key_exists($field, $fields)) {
+                $objectives[] = [(int) $fields[$field], $format];
+            }
+        }
+        $set = array_filter($objectives, fn($o) => $o[0] > 0);
+        foreach ($set as [$hours, $format]) {
+            $out[] = sprintf($format, $hours);
+        }
+        if ($objectives && !$set) {
+            $out[] = __('Not set', 'erm');
+        }
+        return $out;
+    }
+
     public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
     {
         global $DB;
@@ -174,7 +211,7 @@ class Risk_Item extends CommonDBTM
                     continue;
                 }
                 $rows[] = ['id' => $r['id'], 'type' => $obj::getTypeName(1), 'link' => $obj->getLink(), 'comment' => $r['comment'],
-                       'icon' => $obj::getIcon()];
+                       'icon' => $obj::getIcon(), 'details' => self::continuityDetails($obj)];
             }
             TemplateRenderer::getInstance()->display('@erm/items_tab.html.twig', ['rows' => $rows, 'can_edit' => $canEdit, 'action' => $action]);
             if ($canEdit) {

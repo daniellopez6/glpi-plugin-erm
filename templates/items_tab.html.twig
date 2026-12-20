@@ -26,7 +26,7 @@
             <tr>
                <td><i class="{{ r.icon }} me-1"></i>{{ r.type }}</td>
                {# link: built by GLPI getLink() (escaped); level: Scale::badge() (escaped) #}
-               <td>{{ r.link|raw }}</td>
+               <td>{{ r.link|raw }}{% for d in r.details|default([]) %}<div class="text-muted small">{{ d }}</div>{% endfor %}</td>
                {% if reverse %}<td>{{ r.level|raw }}</td>{% endif %}
                <td>{{ r.comment }}</td>
                {% if can_edit %}

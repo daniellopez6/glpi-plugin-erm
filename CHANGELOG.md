@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-20
+### Changed
+- ERM now reads GRC Manager only through its documented integration surface (its classes, `canView()` and
+  `can(READ)`, `Control::getLinkedRisks()` and `ControlTest::getForControl()`), never through its tables. The
+  controls of each risk need **GRC Manager 2.113.0 or later**; with an earlier version those controls are hidden, while
+  the integrated map and the GRC Manager risks keep working.
+- The owner of supplier risks is no longer shown in the integrated map (it is not a stable GRC Manager field).
+- The e-mail alert about failed controls runs with the session of the corporate risk's owner. Risks without an owner
+  no longer raise the `control_failed` alert, and neither do risks whose owner cannot see the controls in GRC Manager. The alert depends on the owner's default profile (the one that is
+  active in that session) giving access to the controls, in any of the entities of its rights.
+- The contract test checks the documented surface (classes, rights, stable fields, values and read methods) instead of
+  tables and columns.
+
+### Added
+- Links to a GRC Manager business process show its category and its RTO, RPO and MTPD in hours (omitted when 0;
+  "Not set" when none is defined). Nothing new is stored in ERM.
+
 ## [2.7.0] - 2026-12-18
 ### Added
 - Contextual help on the associated-work screens, the verified-execution card and the FAQ.
