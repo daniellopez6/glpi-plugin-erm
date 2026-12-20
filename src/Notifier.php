@@ -223,7 +223,9 @@ class Notifier extends CommonGLPI
 
     /**
      * Runs $fn with the GLPI session of a user (the way cronErmkri runs a saved search), then restores the session
-     * that was there. A user that is missing, disabled or deleted never gets a session: null.
+     * that was there. A user that is missing, disabled or deleted never gets a session: null. A failure inside $fn
+     * is logged and also gives null, so one owner cannot stop the others. If the user has no active profile or
+     * entity after Session::init, GRC Manager shows nothing to them and no alert comes out (fail closed).
      *
      * @template T
      * @param callable():T $fn
@@ -243,6 +245,9 @@ class Notifier extends CommonGLPI
             \Session::init($auth);
             Consolidated::resetCache();
             return $fn();
+        } catch (\Throwable $e) {
+            \Toolbox::logInFile('erm', 'Alert of owner ' . $userId . ' skipped: ' . $e->getMessage() . "\n");
+            return null;
         } finally {
             $_SESSION = $session;
             Consolidated::resetCache();

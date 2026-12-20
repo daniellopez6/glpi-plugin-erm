@@ -109,6 +109,7 @@ class Consolidated extends CommonGLPI
     public static function resetCache(): void
     {
         self::$readableCache = [];
+        GrcReader::resetCache();
     }
 
     /** GRC Manager is installed, active and at least one of its risk sources is readable by the current user. */

@@ -117,7 +117,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
     {
         $isms = $this->grcRisk('Surface ISMS');
         $direct = $this->grcControl('SRF-1', ['effective', 'ineffective']);
-        $viaRisk = $this->grcControl('SRF-2', ['partial'], [$isms]);
+        $this->grcControl('SRF-2', ['partial'], [$isms]);
         $risk = $this->ermRisk([[ControlFeed::GRC_CONTROL, $direct], [Consolidated::GRC_RISK, $isms]]);
         $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest']));
         $this->assertTrue(ControlFeed::available());
@@ -125,7 +125,6 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $this->assertSame(['SRF-1', 'SRF-2'], array_column($feed, 'code'));
         $this->assertSame(['ineffective', 'partial'], array_column($feed, 'result'));
         $this->assertSame(1, ControlFeed::summaryByRisk([$risk])[$risk]['ineffective']);
-        $this->assertGreaterThan(0, $viaRisk);
     }
 
     public function testControlRightWithoutRiskRightHidesTheControlsOfLinkedRisks(): void
@@ -170,12 +169,15 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $mine = $this->entity('Surface mine');
         $other = $this->entity('Surface other');
         $seen = $this->grcRisk('Surface seen', $mine);
+        $this->grcControl('SRF-9', ['effective'], [$seen]);
         $unseen = $this->grcRisk('Surface unseen', $other);
         $this->grcControl('SRF-1', ['effective'], [$unseen]);
         $risk = $this->ermRisk([[Consolidated::GRC_RISK, $unseen]]);
         $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest'], $mine, false));
         $this->assertSame([], $this->codes($risk));
-        $this->assertGreaterThan(0, $seen);
+        $seenRisk = $this->ermRisk([[Consolidated::GRC_RISK, $seen]]);
+        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest'], $mine, false));
+        $this->assertSame(['SRF-9'], $this->codes($seenRisk), 'The visible linked risk does list its control');
     }
 
     public function testGrcRisksAreReadByTheirClassAndSupplierRisksHaveNoOwner(): void
@@ -232,5 +234,31 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $this->assertSame([], $this->failedAlerts($risk));
         $DB->update('glpi_users', ['is_active' => 1, 'is_deleted' => 1], ['id' => $owner]);
         $this->assertSame([], $this->failedAlerts($risk));
+    }
+
+    public function testAsOwnerRestoresTheSessionAndAFailureDoesNotBlockTheNextOwner(): void
+    {
+        $first = $this->userReading(['Control']);
+        $second = $this->userReading(['Control']);
+        $_SESSION = ['marker' => 'before'];
+        $this->assertNull(Notifier::asOwner($first, function () {
+            throw new \RuntimeException('boom');
+        }));
+        $this->assertSame(['marker' => 'before'], $_SESSION, 'The session is restored after a failure');
+        $this->assertSame($second, Notifier::asOwner($second, fn() => (int) \Session::getLoginUserID()));
+        $this->assertSame(['marker' => 'before'], $_SESSION);
+    }
+
+    public function testControlRisksAreMemoizedPerRequestAndResetClearsThem(): void
+    {
+        global $DB;
+        $isms = $this->grcRisk('Surface ISMS');
+        $this->grcControl('SRF-1', ['effective'], [$isms]);
+        $this->loginAs($this->userReading(['Risk', 'Control']));
+        $this->assertCount(1, \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]));
+        $DB->delete('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_risks_id' => $isms]);
+        $this->assertCount(1, \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]), 'Second read comes from the cache');
+        \GlpiPlugin\Erm\GrcReader::resetCache();
+        $this->assertSame([], \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]));
     }
 }

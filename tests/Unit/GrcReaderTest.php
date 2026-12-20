@@ -31,7 +31,10 @@ final class GrcReaderTest extends TestCase
         $this->assertSame([], GrcReader::stableFields(GrcReader::NS . 'Unknown', ['id']));
     }
 
-    /** ERM reads GRC Manager through its classes only: no source file may name a GRC Manager table. */
+    /**
+     * ERM reads GRC Manager through its classes only. This is a safety net: it only detects the literal table prefix
+     * glpi_plugin_grcmanager_ in src/, not a table name built at runtime.
+     */
     public function testNoGrcTableIsReadBySource(): void
     {
         $offenders = [];

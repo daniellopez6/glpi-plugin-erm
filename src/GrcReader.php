@@ -39,6 +39,20 @@ final class GrcReader
         'BusinessProcessCategory' => ['id', 'name', 'comment'],
     ];
 
+    /** @var array<string, mixed> memoized answers of this request, per user, profile and active entities */
+    private static array $cache = [];
+
+    public static function resetCache(): void
+    {
+        self::$cache = [];
+    }
+
+    private static function cacheKey(string ...$parts): string
+    {
+        return (int) \Session::getLoginUserID() . '/' . (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0) . '/'
+            . ($_SESSION['glpiactiveentities_string'] ?? '') . '|' . implode('|', $parts);
+    }
+
     /**
      * Requested fields that are on the stable list of the class (unknown ones are dropped).
      *
@@ -59,6 +73,17 @@ final class GrcReader
      * @return list<array<string,mixed>>
      */
     public static function visibleRows(string $class, array $fields, ?array $ids = null): array
+    {
+        $key = self::cacheKey('rows', $class, implode(',', $fields), $ids === null ? '*' : implode(',', $ids));
+        return self::$cache[$key] ??= self::readVisibleRows($class, $fields, $ids);
+    }
+
+    /**
+     * @param list<string> $fields
+     * @param list<int>|null $ids
+     * @return list<array<string,mixed>>
+     */
+    private static function readVisibleRows(string $class, array $fields, ?array $ids): array
     {
         if (!Plugin::isPluginActive('grcmanager') || !GrcAccess::canRead($class) || !is_a($class, \CommonDBTM::class, true)) {
             return [];
@@ -87,6 +112,13 @@ final class GrcReader
      * GRC Manager risks linked to each control the user may see: control id => [risk id => title]. Only risks the
      * user may see; with no right on the risks, or without the method, nothing.
      *
+     * The stable surface has no way to ask "which controls protect these risks", so every visible control is asked
+     * once for its linked risks; the full map is memoized per request (user, profile, entities) and $riskIds only
+     * filters it. getLinkedRisks() limits itself to the session entities but does not check each risk, so the
+     * risks are also intersected with the ones the user may read (can($id, READ)); a risk rejected only by a
+     * per-risk rule cannot be seeded with the real GRC Manager (its can() looks at entities alone), so that branch
+     * is covered by the intersection itself, not by a dedicated test.
+     *
      * @param list<int>|null $riskIds only these risks (null: all)
      * @return array<int, array<int, string>>
      */
@@ -96,7 +128,28 @@ final class GrcReader
         if (!is_callable($method) || !GrcAccess::canRead(self::NS . 'Risk') || ($riskIds !== null && !$riskIds)) {
             return [];
         }
-        $visibleRisks = array_flip(array_column(self::visibleRows(self::NS . 'Risk', ['id'], $riskIds), 'id'));
+        $map = self::$cache[self::cacheKey('controlrisks')] ??= self::readControlRisks($method);
+        if ($riskIds === null) {
+            return $map;
+        }
+        $wanted = array_flip($riskIds);
+        $out = [];
+        foreach ($map as $controlId => $risks) {
+            $kept = array_intersect_key($risks, $wanted);
+            if ($kept) {
+                $out[$controlId] = $kept;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * @param callable $method Control::getLinkedRisks
+     * @return array<int, array<int, string>>
+     */
+    private static function readControlRisks(callable $method): array
+    {
+        $visibleRisks = array_flip(array_column(self::visibleRows(self::NS . 'Risk', ['id']), 'id'));
         if (!$visibleRisks) {
             return [];
         }
