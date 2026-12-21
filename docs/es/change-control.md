@@ -4,7 +4,7 @@ Este documento describe cómo se controlan los cambios del plugin: cómo se clas
 publicarlos, cómo se publican y qué debe hacer quien administra la instalación al actualizar. Describe lo que se
 hace hoy; si el proceso cambia, se actualiza acá en el mismo cambio.
 
-Versión del plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
+Versión del plugin: 2.10.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
 
 ## 1. Alcance y responsabilidades
 
@@ -89,6 +89,7 @@ estado del plugin (`beta` o estable) figura en `plugin.xml` y en el `README.md`.
 
 | Versión | Qué revisar |
 |---|---|
+| 2.10.0 | Cuatro tablas nuevas: `glpi_plugin_erm_standards` y `glpi_plugin_erm_standardareas` (normas propias y sus áreas), `glpi_plugin_erm_standardsactive` (activación por entidad) y `glpi_plugin_erm_risks_standardareas` (vínculos entre riesgos y áreas); las crea la actualización del plugin (`plugin:install --force erm` después de reemplazar la carpeta), no se modifica ni se borra nada existente y se eliminan al desinstalar. **Todas las normas empiezan inactivas**: no se ve nada nuevo hasta que quien administra activa normas en la pestaña de la entidad. Sin derecho de perfil nuevo ni migración de datos. Pantalla nueva **Normas**, pestaña **Normas** en el riesgo, sección en la pestaña de la entidad y cinco rutas de la API de alto nivel. El contenido que trae el plugin (ISO 9001, 37001, 37301, 26000) es un borrador a validar por quien conozca la norma. |
 | 2.9.1 | Columna nueva, que admite nulos, `glpi_plugin_erm_concerns.category_key` (tipo de riesgo elegido en el reporte de autoservicio); la agrega automáticamente la actualización del plugin (`plugin:install --force erm` después de reemplazar la carpeta), se puede repetir sin riesgo y se elimina con la tabla al desinstalar. Los reportes existentes quedan vacíos. Sin derecho nuevo ni otra migración de datos. |
 | 2.9.0 | Tablas nuevas `glpi_plugin_erm_neglectpolicies` (plazos por entidad, categoría y nivel) y `glpi_plugin_erm_escalations` (avisos enviados); las crea la actualización del plugin (`plugin:install --force erm` después de reemplazar la carpeta) y se eliminan al desinstalar. Acción automática nueva `ermescalate` (diaria) y evento de notificación nuevo `erm_escalation`, **creado inactivo**: un administrador debe activarlo (y las notificaciones de GLPI) para que salgan correos; mientras está inactivo no se registra nada como enviado, y la primera ejecución después de activarlo puede avisar de todo el atraso. Sin derecho de perfil nuevo ni migración de datos. Pantalla nueva **Riesgos desatendidos**, sección de plazos en la pestaña de la entidad y cuatro rutas nuevas de la API de alto nivel. |
 | 2.8.0 | Sin cambios de esquema. ERM lee GRC Manager sólo por su superficie documentada y requiere GRC Manager 2.113.0 o superior para los controles de cada riesgo (versiones anteriores: esos controles se ocultan; el mapa integral y los riesgos de GRC siguen funcionando). Ya no se muestra el titular de los riesgos de proveedores; el aviso por correo de controles fallidos usa la sesión del dueño del riesgo. |

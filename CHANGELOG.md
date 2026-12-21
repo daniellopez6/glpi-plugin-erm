@@ -5,6 +5,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-21
+### Added
+- **Standards catalogue.** New screen **Corporate risks (ERM) > Standards**: for each standard active in the entity, a card
+  with the number of areas uncovered, at risk and covered, and a table of areas with their linked risks and how many are
+  treated, untreated or pending. It answers which areas of ISO 9001, 37001, 37301 and 26000 (and your own standards) are
+  covered by treated risks and which are left uncovered. Only risks the user can read are counted or listed. Filter by
+  entity.
+- **Shipped content** in Spanish, English and Brazilian Portuguese: 10 to 11 thematic areas for each of the four standards,
+  with summaries in our own wording. **ERM stores no text of any standard**: only the number and public title are quoted,
+  no clause numbering is used (an automated test enforces it) and the screens and documentation say that the content is a
+  draft to be validated by someone who knows the standard and a guide that does not replace it. ISO/IEC 27001 appears as
+  a card **Managed in GRC Manager**, with no areas of its own and a link to GRC Manager only if it is active and the user
+  may view it.
+- **Standards tab in each risk.** Linked areas (removable), areas suggested from the category of the risk (a proposal:
+  nothing is linked until the person confirms it) and a manual picker. Changing links needs the right to update the risk.
+- **Activation by entity** in the "Corporate risks (ERM)" tab of the entity, with inheritance (Inherit, On, Off): a
+  sub-entity can switch off a standard its parent switched on. Standards start inactive. Same right as the review policy
+  (no new right); each change is logged in the entity history.
+- **Own standards** (for example occupational safety): key, name, comment and up to 40 areas with a summary of up to 280
+  characters and suggested categories, shared with sub-entities if wished; the key is unique along the entity tree.
+  Deleting one removes its areas, activations and risk links, after a confirmation.
+- Coverage rules: a risk is treated when it is closed, accepted with a valid acceptance, or in treatment with at least one
+  action; untreated when it is in treatment without actions, has an expired acceptance, or is identified or assessed with a
+  high or critical level; otherwise pending. An area is uncovered (no risks), at risk (some untreated) or covered.
+- High-level API: `GET /Standards`, `GET /Standards/{key}/Coverage`, `GET`/`PUT /Risk/{id}/StandardAreas` (replaces the
+  set; a simulation by default) and `GET`/`PUT /Entity/{id}/Standards`. Own standards are not managed through the API.
+- Four new tables: `glpi_plugin_erm_standards`, `glpi_plugin_erm_standardareas`, `glpi_plugin_erm_standardsactive` and
+  `glpi_plugin_erm_risks_standardareas`. The update creates them and changes nothing existing.
+- Contextual help and documentation (user manual, administration guide, API guide, quick guides, change control,
+  security review) in Spanish, English and Brazilian Portuguese.
+
+### Security
+- No new profile right: seeing the screen needs to read risks, linking a risk needs the right to update it, activating
+  standards and defining own ones needs the ERM configuration right on the entity. Service and AI accounts are not given
+  anything to accept risks through these routes.
+
 ## [2.9.1] - 2026-12-21
 ### Added
 - **Type of risk in the self-service report.** The "Report a risk or an incident" form has a new optional list "Type

@@ -1,6 +1,6 @@
 # Guía de la API - ERM (Gestión de riesgos corporativos)
 
-Versión del plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.10.x · GLPI 12.0.x · PHP 8.2+
 
 Desde la 2.6.0 el plugin publica sus datos y operaciones en la **API de alto nivel** de GLPI (la que tiene OpenAPI y
 OAuth 2), bajo el prefijo `/ERM`. Está pensada para integraciones y agentes de IA: sigue los mismos derechos, entidades
@@ -277,6 +277,63 @@ entidad; una entidad que no existe y una a la que el usuario no llega reciben la
   vacío es `ok` y no deja historial; cada cambio deja una línea en el historial de la entidad. La respuesta es la de
   toda escritura (sección 7); `id` es el id de la entidad.
 
+### Normas
+
+El catálogo de normas (manual de usuario, 5.3) tiene cinco rutas. El idioma de los nombres es el del usuario del token.
+El contenido que trae el plugin es un borrador a validar por quien conozca la norma y una guía que no reemplaza a la
+norma. **Las normas propias se crean, cambian y borran sólo en la pantalla de la entidad, no por la API en esta
+versión.**
+
+**`GET /Standards`** devuelve un arreglo con las normas disponibles para la entidad activa del token, o la de
+`entities_id`: `key`, `number`, `title`, `managed_in_grc`, `custom`, `active` y `area_count`. Una entidad fuera de
+alcance es `not_allowed` (403) y un parámetro desconocido `unknown_field` (422), con `{"errors":[{"code","field","message"}]}`.
+
+**`GET /Standards/{key}/Coverage`** devuelve la cobertura de una norma **activa**: `standard`, `summary` (áreas
+`uncovered`, `at_risk` y `covered`) y `areas`, cada una con `key`, `name`, `summary`, `state`, `counts` (`treated`,
+`untreated`, `pending`) y `risks` (`id`, `name`, `state`). Sólo se cuentan o listan los riesgos que el usuario puede
+leer. Una norma gestionada en GRC Manager no tiene áreas. Una norma desconocida o inactiva es `not_found` (404). Filtro:
+`entities_id` (la entidad y sus hijas). Las reglas son las de la pantalla (manual de usuario, 5.3).
+
+**`GET /Risk/{id}/StandardAreas`** devuelve `risk_id`, `links` (`standard`, `area`, `standard_number`, `standard_title`,
+`area_name`, `summary`, `orphan` y `standard_active`) y `suggestions` (lo mismo sin los dos últimos). Requiere acceso de
+lectura al riesgo; uno que no existe y uno que el usuario no puede leer dan el mismo 404. **Una sugerencia es una
+propuesta: nunca se vincula sola.**
+
+**`PUT /Risk/{id}/StandardAreas`** **reemplaza todo el conjunto** de áreas del riesgo por el que se envía:
+
+```json
+{"links": [{"standard": "iso9001", "area": "supplier_reliability"}], "dry_run": false}
+```
+
+- **Es una simulación salvo que se envíe `dry_run=false`** (como `BringForward`): una simulación valida, informa y no
+  cambia nada. `dry_run` se interpreta como en la sección 7; los valores raros (`null`, `""`, una lista, `"maybe"`) son
+  `invalid_value` y no se cambia nada.
+- Requiere el derecho de actualizar el riesgo (**también como simulación**). Cada par **nuevo** debe existir en el
+  catálogo de la entidad del riesgo y su norma debe estar activa allí: si no, `unknown_area` o `standard_inactive`, con
+  `standard` y `area` en el error. **Los pares ya vinculados se conservan** si se reenvían aunque la norma se haya
+  desactivado o el área haya salido del catálogo; dejar un par afuera lo quita.
+- La respuesta: `ok`, `dryRun`, `saved` (vínculos agregados), `removed` (quitados), `removedLinks` (los pares quitados, o
+  que se quitarían) y `errors` (`code`, `standard`, `area`, `field`, `message`). Cada cambio deja una línea en el
+  historial del riesgo. Otro campo en el cuerpo es `unknown_field`; un `links` que no es una lista, o un elemento que no
+  tiene exactamente `standard` y `area`, `invalid_value`.
+
+**`GET /Entity/{id}/Standards`** devuelve `entity` `{id,name}` y `standards`: de cada una `key`, `number`, `title`,
+`custom`, `managed_in_grc`, `explicit` (la elección propia de esta entidad: `true`, `false` o `null` si hereda),
+`effective` (lo que rige) y `source_entity` (la entidad cuya elección rige; `null` si nadie eligió, porque una norma está
+**inactiva por defecto**). Requiere el derecho de configuración de ERM (**Categorías, apetito y tolerancia**) y acceso a
+la entidad; una entidad que no existe y una fuera de alcance reciben el mismo 403.
+
+**`PUT /Entity/{id}/Standards`** cuerpo `{"standards": {"iso9001": true, "iso37001": false, "iso37301": null}}`: `true`
+activa, `false` desactiva, `null` quita la elección de la entidad para que herede; las claves que no se envían no se
+tocan. Todo se valida primero y se guarda en una sola transacción. Una clave desconocida es `unknown_key` (422, `field`
+`standards.<clave>`); un valor que no es `true`, `false` ni `null`, `invalid_value`. Requiere el derecho de
+configuración con Actualizar en la entidad (**también como simulación**). **Aquí el valor por defecto es aplicar**
+(`dry_run=true` simula), a diferencia de `PUT /Risk/{id}/StandardAreas`. La respuesta es la de toda escritura (sección
+7); cada cambio deja una línea en el historial de la entidad.
+
+Ninguna de las rutas crea derechos: las cuentas de servicio y de IA siguen sin tener el derecho de aceptar riesgos y
+nada de esto lo usa.
+
 ## 7. Escritura: respuesta, dry_run y códigos de estado
 
 Toda escritura responde el mismo JSON (`BringForward` agrega sus contadores):
@@ -353,6 +410,10 @@ datos, ni historial, ni notificaciones en cola. Va en el cuerpo (`"dry_run": tru
 | `invalid_itemtype` | 422 | `itemtype` no es `Ticket` ni `ProjectTask` (solo en `POST /Action/{id}/Item`) |
 | `invalid_target` | 422 | El ticket o la tarea no existe, el usuario no lo ve, es una plantilla o el id no es un entero: la misma respuesta en todos los casos |
 | `already_linked` | 422 | Ese trabajo ya está vinculado a la acción |
+| `unknown_area` | 422 | El área no existe en el catálogo de la entidad del riesgo (`PUT /Risk/{id}/StandardAreas`) |
+| `standard_inactive` | 422 | La norma de un par nuevo no está activa para la entidad del riesgo |
+| `invalid_pair` | 422 | Un vínculo sin norma o sin área |
+| `unknown_key` | 422 | La clave de la norma no existe para la entidad (`PUT /Entity/{id}/Standards`) |
 | `rule_rejected` | 422 | Una regla rechazó el cambio sin indicar el motivo |
 
 El código `ticket_rejected` existe solo para la pantalla (crear un ticket desde la acción); ninguna ruta de la API crea tickets, así que no se devuelve por la API. Para un `linkId` que no pertenece a la acción se devuelve `not_found`.
@@ -639,4 +700,31 @@ curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate?dry_run=
 curl -s -H "$AUTH" "$API/ERM/Entity/0/NeglectPolicy"
 curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/NeglectPolicy?dry_run=true" \
   -d '{"cells":{"*":{"critical":5,"low":null}}}'
+```
+
+**Normas: lista, cobertura, áreas de un riesgo y activación**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Standards"
+# [{"key":"iso9001","number":"ISO 9001","title":"Sistemas de gestión de la calidad","managed_in_grc":false,"custom":false,"active":true,"area_count":11}]
+curl -s -H "$AUTH" "$API/ERM/Standards/iso9001/Coverage"
+# {"standard":{...},"summary":{"uncovered":10,"at_risk":1,"covered":0},"areas":[{"key":"supplier_reliability","name":"...",
+#   "state":"at_risk","counts":{"treated":0,"untreated":1,"pending":0},"risks":[{"id":12,"name":"...","state":"untreated"}]}]}
+curl -s -H "$AUTH" "$API/ERM/Risk/12/StandardAreas"
+# {"risk_id":12,"links":[],"suggestions":[{"standard":"iso9001","area":"supplier_reliability","area_name":"...",...}]}
+
+# Simulación (por defecto): qué se vincularía y qué se quitaría
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Risk/12/StandardAreas" \
+  -d '{"links":[{"standard":"iso9001","area":"supplier_reliability"}]}'
+# {"ok":true,"dryRun":true,"saved":1,"removed":0,"removedLinks":[],"errors":[]}
+# Real: dry_run=false
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Risk/12/StandardAreas" \
+  -d '{"links":[{"standard":"iso9001","area":"supplier_reliability"}],"dry_run":false}'
+# Un par de una norma inactiva
+# {"ok":false,"dryRun":false,"saved":0,"removed":0,"removedLinks":[],"errors":[{"code":"standard_inactive","standard":"iso37001","area":"tone_from_top",...}]}
+
+# Activación: leer, activar (se aplica) y dejar que una subentidad herede
+curl -s -H "$AUTH" "$API/ERM/Entity/0/Standards"
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/Standards" -d '{"standards":{"iso9001":true}}'
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/2/Standards?dry_run=true" -d '{"standards":{"iso9001":null}}'
 ```

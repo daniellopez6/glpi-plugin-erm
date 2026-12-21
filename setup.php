@@ -49,7 +49,7 @@ use GlpiPlugin\Erm\Standards;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
-define('PLUGIN_ERM_VERSION', '2.9.1');
+define('PLUGIN_ERM_VERSION', '2.10.0');
 define('PLUGIN_ERM_MIN_GLPI', '12.0.0');
 define('PLUGIN_ERM_MAX_GLPI', '12.99.99');
 

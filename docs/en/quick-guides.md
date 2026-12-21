@@ -1,6 +1,6 @@
 # Quick guides by role - ERM
 
-Plugin version: 2.9.x · GLPI 12
+Plugin version: 2.10.x · GLPI 12
 
 One page per role: what to do, where and how often. The same content is inside the tool in
 **Corporate risks (ERM) > Help and glossary** (or **Guide for my role** in "My ERM workspace"). The detail of each
@@ -82,6 +82,8 @@ the rule gives, something brought it forward; the risk's history says what and w
   and the real work) and open the detail of each number.
 - Check the **Neglected risks** screen weekly (risks nobody is treating, with the reason and the escalation level) and
   set its deadlines in the entity.
+- Check the **Standards** screen before each audit: the **uncovered** and **at risk** areas of each active standard, and make
+  sure the risks are linked to the right areas.
 
 ### One-page guide: configuring the review policy in five minutes
 
@@ -119,6 +121,23 @@ Update).
    notify the whole backlog. GLPI notifications and e-mail must be enabled.
 5. **Follow up.** The owners treat their risks; each notice sent is in the history of the risk. The same notice is not
    repeated within 7 days.
+
+### One-page guide: standards and their coverage in five steps
+
+Where: **Corporate risks (ERM) > Standards**; the activation, in **Administration > Entities > (your entity) > tab
+"Corporate risks (ERM)" > Standards of the catalogue** (requires the "Categories, appetite and tolerance" right with
+Update).
+
+1. **Activate the standards that apply** (administrator): **On** for each one; sub-entities inherit or switch it off.
+   They start inactive. The content is a draft to be validated by someone who knows the standard.
+2. **Add your own** if you need one that is not in the catalogue (for example occupational safety): key, name and up to
+   40 areas with a summary in your own words.
+3. **Link the risks.** In the **Standards** tab of each risk, confirm the suggestions that fit or pick the areas by
+   hand. Nothing is linked without a person confirming it.
+4. **Read the coverage.** Uncovered areas have no risks; at risk ones have some risk untreated (identified or assessed as
+   High or Critical, in treatment without actions, or with an expired acceptance).
+5. **Act.** Treat the untreated risks and decide whether the uncovered areas apply to the organization. ISO/IEC 27001 is
+   managed in GRC Manager.
 
 ## Risk Committee or Board
 

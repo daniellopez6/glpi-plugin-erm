@@ -138,6 +138,33 @@ The neglected risks screen, the escalation and their API routes add no profile r
 - The notices record only ids, level, reason and date (no free text of the risk beyond what the e-mail shows its
   recipients).
 
+## Standards catalogue (2.10.0)
+
+The standards screen, the tab of the risk and their API routes add no profile right. What was designed and tested:
+
+- **Only readable risks are counted.** The coverage (screen and API) and the tab of the risk use the same visibility rules
+  as the register (rights, entities, "See own"): a risk the user cannot read is neither listed nor counted, and a link to
+  it is not shown. The reads do not run a query per risk.
+- **Rights.** Seeing = reading risks. Linking a risk to areas = the right to update that risk (also as an API
+  simulation). Activating standards and defining own standards = the ERM configuration right (`plugin_erm_config` with
+  Update) on the entity. Nothing uses the right to accept risks.
+- **Entities.** Activation is inherited down the entity tree and a sub-entity can switch a standard off; a custom
+  standard is visible only in its entity and, if shared, its sub-entities, and its key is unique along the tree. An
+  entity out of reach is refused (403), the same answer as one that does not exist.
+- **No standard text is stored.** The shipped files hold only the number and public title of each standard and area names
+  and summaries written in our own words, with no clause numbering; an automated test fails if a name or summary shows a
+  numbering pattern, is empty or exceeds 280 characters. The summaries of own standards are written by the organization
+  and are limited to 280 characters.
+- **The content is a draft** to be validated by someone who knows the standard before relying on it, and a guide that does
+  not replace the standard; the screens and the documentation say so. ERM shows how risks cover themes: it certifies no
+  compliance.
+- **Clause-numbering rule.** The shipped content never uses clause or annex numbers ("4.1", "Annex", "Clause" and their
+  translations); it is enforced by the automated tests and must be kept in any change to the content.
+- **Suggestions never write.** A suggestion is calculated on reading; only an explicit confirmation (or a `PUT` with
+  `dry_run=false`) creates a link, and it leaves a line in the history of the risk. The API lists the pairs that a `PUT` removes or would remove.
+- **Output.** Names and summaries are escaped by the templates; data of the ISO 27001 card comes from GRC Manager only
+  through its documented surface and only if the user may view it.
+
 ## Automated controls
 
 Every change goes in through a pull request and the main branch is protected: nothing is published with continuous

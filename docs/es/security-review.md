@@ -143,6 +143,35 @@ La pantalla de riesgos desatendidos, el escalamiento y sus rutas de API no agreg
 - Los avisos registran sólo identificadores, nivel, motivo y fecha (ningún texto libre del riesgo más allá de lo que el
   correo muestra a sus destinatarios).
 
+## Catálogo de normas (2.10.0)
+
+La pantalla de normas, la pestaña del riesgo y sus rutas de API no agregan ningún derecho de perfil. Qué se diseñó y se probó:
+
+- **Sólo cuentan los riesgos legibles.** La cobertura (pantalla y API) y la pestaña del riesgo usan las mismas reglas de
+  visibilidad que el registro (derechos, entidades, "ver propios"): un riesgo que el usuario no puede leer no se lista
+  ni se cuenta, y no se muestra un vínculo hacia él. Las lecturas no hacen una consulta por riesgo.
+- **Derechos.** Ver = leer riesgos. Vincular un riesgo con áreas = el derecho de actualizar ese riesgo (también como
+  simulación por la API). Activar normas y definir normas propias = el derecho de configuración de ERM
+  (`plugin_erm_config` con Actualizar) en la entidad. Nada usa el derecho de aceptar riesgos.
+- **Entidades.** La activación se hereda hacia abajo en el árbol de entidades y una subentidad puede desactivar una
+  norma; una norma propia sólo es visible en su entidad y, si se comparte, en sus subentidades, y su clave es única en
+  el árbol. Una entidad fuera de alcance se rechaza (403), con la misma respuesta que una que no existe.
+- **No se guarda texto de ninguna norma.** Los archivos que trae el plugin tienen sólo el número y el título público de
+  cada norma y nombres de áreas y resúmenes de redacción propia, sin numeración de cláusulas; una prueba automática
+  falla si un nombre o resumen muestra un patrón de numeración, está vacío o supera los 280 caracteres. Los resúmenes
+  de las normas propias los escribe la organización y están limitados a 280 caracteres.
+- **El contenido es un borrador** a validar por quien conozca la norma antes de apoyarse en él, y una guía que no
+  reemplaza a la norma; las pantallas y la documentación lo dicen. ERM muestra cómo los riesgos cubren temas: no
+  certifica ningún cumplimiento.
+- **Regla de numeración de cláusulas.** El contenido que trae el plugin nunca usa números de cláusulas ni de anexos
+  ("4.1", "Anexo", "Cláusula" y sus traducciones); lo hacen cumplir las pruebas automáticas y debe mantenerse en
+  cualquier cambio del contenido.
+- **Las sugerencias nunca escriben.** Una sugerencia se calcula al leer; sólo una confirmación explícita (o un `PUT`
+  con `dry_run=false`) crea un vínculo, y deja una línea en el historial del riesgo. La API lista los pares que un
+  `PUT` quita o quitaría.
+- **Salida.** Los nombres y resúmenes los escapan las plantillas; los datos de la tarjeta de ISO 27001 salen de GRC
+  Manager sólo por su superficie documentada y sólo si el usuario puede verlos.
+
 ## Controles automáticos
 
 Cada cambio entra por pull request y la rama principal está protegida: no se publica nada con la integración continua
