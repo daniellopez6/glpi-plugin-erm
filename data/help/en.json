@@ -37,6 +37,10 @@
     {
      "text": "Check the Neglected risks screen: risks nobody is treating (stuck status, overdue review or actions, high impact without treatment), and set the deadlines in the Corporate risks tab of each entity",
      "link": "neglected"
+    },
+    {
+     "text": "Activate the standards that apply to each entity (Corporate risks tab of the entity), review the coverage by area in the Standards screen and add your own standards if needed",
+     "link": "standards"
     }
    ],
    "when": "Weekly: dashboard and reports received. Quarterly: snapshot and report. Yearly: appetite and methodology."
@@ -117,6 +121,10 @@
     {
      "text": "Look at the Neglected risks screen: level 3 notices reach the Committee when a risk is still untreated after three times its deadline",
      "link": "neglected"
+    },
+    {
+     "text": "Look at the Standards screen: areas without linked risks or with untreated risks show where an audit could find gaps",
+     "link": "standards"
     }
    ],
    "when": "At every Committee meeting, with the quarterly report."
@@ -141,6 +149,10 @@
     {
      "text": "Compare the declared status of the actions with their associated work (verified execution and discrepancies); a closed ticket proves the work was finished, not its quality",
      "link": "dashboard"
+    },
+    {
+     "text": "Use the Standards screen to see, per standard, which areas have treated risks and which are uncovered",
+     "link": "standards"
     }
    ],
    "when": "According to the annual audit plan."
@@ -302,6 +314,21 @@
    "term": "Neglected risk",
    "definition": "A risk that nobody is treating: it stays too long in the same status, its review or its treatment actions are overdue, or it has a high impact and no treatment action. Each risk has a deadline in days by level and type; past it the risk appears in the Neglected risks screen and its owner is notified.",
    "example": "An assessed critical risk with no actions for 7 days or more."
+  },
+  {
+   "term": "Standard (catalogue)",
+   "definition": "A management standard or guide (for example ISO 9001) that an entity chooses to apply. ERM only quotes its number and title and describes themes in its own words; it does not contain the text of the standard and does not measure compliance.",
+   "example": "ISO 9001 activated for the Buenos Aires entity."
+  },
+  {
+   "term": "Area of a standard",
+   "definition": "A theme within a standard (for example supplier control) with a summary written for ERM. Risks are linked to the areas they affect; the Standards screen shows each area as Uncovered, At risk or Covered.",
+   "example": "A supplier-dependence risk linked to the area Supplier control."
+  },
+  {
+   "term": "Area coverage",
+   "definition": "State of an area: Uncovered when no risk you can read is linked to it, At risk when at least one linked risk is untreated, Covered otherwise. A risk counts as treated when it is closed, accepted with a valid acceptance, or in treatment with at least one action.",
+   "example": "An area with one closed risk and one assessed critical risk shows At risk."
   }
  ],
  "faq": [
@@ -364,6 +391,22 @@
   {
    "q": "Who is notified and why do I get no e-mail?",
    "a": "The owner, the group or supervisor and the Committee, only if they can see the risk. E-mails go out only if the administrator has enabled the notifications and the escalation notification; otherwise the screen still shows the risks. Service and AI accounts never receive the right to accept, so they are never the Committee."
+  },
+  {
+   "q": "How is the coverage of an area computed?",
+   "a": "Only the risks you are allowed to read and that are linked to the area count. Closed risks, accepted risks with a valid acceptance and risks in treatment with at least one action are treated. Identified or assessed risks with a high or critical level, risks in treatment without actions and risks whose acceptance expired are untreated. Identified or assessed low or medium risks are pending and count neither way. An area with no risks is Uncovered; with any untreated risk it is At risk; otherwise Covered."
+  },
+  {
+   "q": "Who can see and change what in the Standards screen?",
+   "a": "Anyone who can read risks sees the screen, but only the risks they can read are counted and listed. Linking a risk to an area needs the right to update that risk. Activating standards and defining your own needs the ERM configuration right on the entity."
+  },
+  {
+   "q": "How do I add a standard of my own?",
+   "a": "In the Corporate risks tab of the entity, section Own standards: give it a key, a name and up to 40 areas with a short summary each and, optionally, the risk categories for which the area is suggested. Then activate it in the list of standards. Own standards are inherited by sub-entities if you leave the box ticked."
+  },
+  {
+   "q": "Why does the screen say the content is a draft?",
+   "a": "The standards and areas that come with ERM are a first version written in our own words, by theme. They must be validated by someone who knows each standard before relying on them in an audit, and they never replace the standard itself. ISO 27001 is shown as managed in GRC Manager and has no areas here."
   }
  ]
 }

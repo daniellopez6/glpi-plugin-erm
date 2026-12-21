@@ -37,6 +37,10 @@
     {
      "text": "Revisar a tela Riscos negligenciados: riscos que ninguém está tratando (status parado, revisão ou ações vencidas, impacto alto sem tratamento) e definir os prazos na aba Riscos corporativos de cada entidade",
      "link": "neglected"
+    },
+    {
+     "text": "Ativar as normas que se aplicam a cada entidade (aba Riscos corporativos da entidade), revisar a cobertura por área na tela Normas e adicionar normas próprias se necessário",
+     "link": "standards"
     }
    ],
    "when": "Semanal: painel e relatos recebidos. Trimestral: retrato e relatório. Anual: apetite a risco e metodologia."
@@ -117,6 +121,10 @@
     {
      "text": "Consultar a tela Riscos negligenciados: os avisos de nível 3 chegam ao Comitê quando um risco continua sem tratamento ao triplo do prazo",
      "link": "neglected"
+    },
+    {
+     "text": "Olhar a tela Normas: áreas sem riscos vinculados ou com riscos sem tratamento mostram onde uma auditoria poderia encontrar lacunas",
+     "link": "standards"
     }
    ],
    "when": "Em cada reunião do Comitê, com o relatório trimestral."
@@ -141,6 +149,10 @@
     {
      "text": "Comparar o estado declarado das ações com o trabalho associado (execução verificada e discrepâncias); o fechamento de um chamado prova que o trabalho terminou, não a sua qualidade",
      "link": "dashboard"
+    },
+    {
+     "text": "Usar a tela Normas para ver, por norma, quais áreas têm riscos tratados e quais estão descobertas",
+     "link": "standards"
     }
    ],
    "when": "Conforme o plano anual de auditoria."
@@ -302,6 +314,21 @@
    "term": "Risco negligenciado",
    "definition": "Risco que ninguém está tratando: fica tempo demais no mesmo status, sua revisão ou suas ações de tratamento estão vencidas, ou tem impacto alto e nenhuma ação de tratamento. Cada risco tem um prazo em dias conforme seu nível e tipo; ao ultrapassá-lo aparece na tela Riscos negligenciados e o responsável é avisado.",
    "example": "Um risco crítico avaliado sem ações há 7 dias ou mais."
+  },
+  {
+   "term": "Norma (catálogo)",
+   "definition": "Uma norma ou guia de gestão (por exemplo ISO 9001) que uma entidade escolhe aplicar. O ERM apenas cita seu número e título e descreve os temas com palavras próprias; não contém o texto da norma nem mede a conformidade.",
+   "example": "ISO 9001 ativada para a entidade São Paulo."
+  },
+  {
+   "term": "Área de uma norma",
+   "definition": "Um tema dentro de uma norma (por exemplo controle de fornecedores) com um resumo escrito para o ERM. Os riscos são vinculados às áreas que afetam; a tela Normas mostra cada área como Descoberta, Em risco ou Coberta.",
+   "example": "Um risco de dependência de fornecedor vinculado à área Controle de fornecedores."
+  },
+  {
+   "term": "Cobertura de uma área",
+   "definition": "Estado de uma área: Descoberta se nenhum risco que você pode ler está vinculado, Em risco se ao menos um risco vinculado está sem tratamento, Coberta nos demais casos. Um risco conta como tratado se está encerrado, aceito com aceitação vigente ou em tratamento com ao menos uma ação.",
+   "example": "Uma área com um risco encerrado e um crítico avaliado aparece Em risco."
   }
  ],
  "faq": [
@@ -364,6 +391,22 @@
   {
    "q": "Quem é avisado e por que não recebo e-mail?",
    "a": "O responsável, o grupo ou supervisor e o Comitê, somente se puderem ver o risco. Os e-mails saem só se o administrador ativou as notificações e a notificação de escalonamento; caso contrário a tela mostra os riscos do mesmo modo. Contas de serviço ou de IA nunca recebem o direito de aceitar, portanto nunca são o Comitê."
+  },
+  {
+   "q": "Como é calculada a cobertura de uma área?",
+   "a": "Só contam os riscos que você pode ler e que estão vinculados à área. Riscos encerrados, aceitos com aceitação vigente e em tratamento com ao menos uma ação estão tratados. Os identificados ou avaliados com nível alto ou crítico, os em tratamento sem ações e os de aceitação vencida estão sem tratamento. Os identificados ou avaliados com nível baixo ou médio ficam pendentes e não contam para nenhum lado. Uma área sem riscos está Descoberta; com algum risco sem tratamento está Em risco; senão, Coberta."
+  },
+  {
+   "q": "Quem vê e quem pode alterar o quê na tela Normas?",
+   "a": "Quem pode ler riscos vê a tela, mas só os riscos que pode ler são contados e listados. Vincular um risco a uma área exige o direito de atualizar esse risco. Ativar normas e definir as próprias exige o direito de configuração do ERM na entidade."
+  },
+  {
+   "q": "Como adiciono uma norma própria?",
+   "a": "Na aba Riscos corporativos da entidade, seção Normas próprias: informe uma chave, um nome e até 40 áreas com um resumo curto cada uma e, se quiser, as categorias de risco para as quais a área é sugerida. Depois ative-a na lista de normas. As normas próprias são herdadas pelas subentidades se a caixa ficar marcada."
+  },
+  {
+   "q": "Por que a tela diz que o conteúdo é um rascunho?",
+   "a": "As normas e áreas que acompanham o ERM são uma primeira versão escrita com palavras próprias, por tema. Devem ser validadas por alguém que conheça cada norma antes de serem usadas em uma auditoria, e nunca substituem a norma. A ISO 27001 aparece como gerida no GRC Manager e não tem áreas aqui."
   }
  ]
 }

@@ -105,6 +105,7 @@ class Risk extends CommonDBTM
         $tabs = [];
         $this->addDefaultFormTab($tabs);
         $this->addStandardTab(Review::class, $tabs, $options);
+        $this->addStandardTab(Standards::class, $tabs, $options);
         $this->addStandardTab(Action::class, $tabs, $options);
         $this->addStandardTab(Indicator::class, $tabs, $options);
         $this->addStandardTab(Event_Item::class, $tabs, $options);

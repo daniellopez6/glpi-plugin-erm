@@ -84,6 +84,7 @@ class Help extends CommonGLPI
             'categories'   => Category::getSearchURL(),
             'methodology'  => Methodology::getURL(),
             'neglected'    => Neglected::getSearchURL(),
+            'standards'    => Standards::getSearchURL(),
         ];
         TemplateRenderer::getInstance()->display('@erm/help.html.twig', $content + [
             'links'        => $links,

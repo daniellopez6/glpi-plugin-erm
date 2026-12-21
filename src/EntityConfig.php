@@ -136,6 +136,7 @@ class EntityConfig extends CommonDBTM
         TemplateRenderer::getInstance()->display('@erm/entity_config.html.twig', [
             'policy'     => self::policyScreen($entityId),
             'neglect'    => self::neglectScreen($entityId),
+            'standards'  => Standards::configScreen($entityId),
             'thresholds' => $thresholds,
             'inherited_thresholds' => !array_filter($own, fn($v) => $v !== null) && array_filter($effective, fn($v) => $v !== null),
             'entity_id'  => $entityId,

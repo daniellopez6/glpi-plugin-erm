@@ -1,0 +1,144 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{# Standards section of the entity tab. Variable: cfg (Standards::configScreen). #}
+<form method="post" action="{{ cfg.action }}" class="card mt-3">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+   <input type="hidden" name="entities_id" value="{{ cfg.entity_id }}">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-certificate me-2"></i>{{ __('Standards of the catalogue', 'erm') }}</h3></div>
+   <div class="card-body text-muted small pb-0">
+      {{ __('Choose the standards that apply to this entity. Each setting can be on, off or inherited from the parent entity; a sub-entity may switch off a standard its parent switched on.', 'erm') }}
+      {{ __('Draft content: the areas and summaries shipped with ERM must be validated by someone who knows the standard. They are a guide and do not replace the standard.', 'erm') }}
+      <a href="{{ cfg.list_url }}">{{ __('See the coverage of the standards', 'erm') }}</a>
+   </div>
+   <div class="card-body">
+      {% for s in cfg.standards %}
+      <fieldset class="mb-3">
+         <legend class="h5 mb-1">{{ s.label }}{% if s.custom %} <span class="small text-muted">({{ __('defined by your organization', 'erm') }})</span>{% endif %}{% if s.grc %} <span class="small text-muted">({{ __('managed in GRC Manager', 'erm') }})</span>{% endif %}</legend>
+         <div class="small text-muted mb-1">{{ s.origin }}</div>
+         {% for mode, label in {'inherit': __('Inherit', 'erm'), 'on': __('On', 'erm'), 'off': __('Off', 'erm')} %}
+         <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" id="std_active_{{ loop.parent.loop.index }}_{{ mode }}" name="standard_active[{{ s.key }}]" value="{{ mode }}" {{ s.mode == mode ? 'checked' }} {{ cfg.can_edit ? '' : 'disabled' }}>
+            <label class="form-check-label" for="std_active_{{ loop.parent.loop.index }}_{{ mode }}">{{ label }}</label>
+         </div>
+         {% endfor %}
+      </fieldset>
+      {% endfor %}
+   </div>
+   {% if cfg.can_edit %}
+   <div class="card-footer text-end">
+      <button type="submit" name="save_active" value="1" class="btn btn-primary"><i class="ti ti-device-floppy"></i> {{ __('Save', 'erm') }}</button>
+   </div>
+   {% endif %}
+</form>
+
+{% macro area_rows(prefix, areas, categories, can_edit) %}
+   <div class="table-responsive">
+   <table class="table card-table table-vcenter">
+      <thead><tr>
+         <th scope="col">{{ __('Area key', 'erm') }}</th><th scope="col">{{ __('Area name', 'erm') }}</th>
+         <th scope="col">{{ __('Summary', 'erm') }}</th><th scope="col">{{ __('Suggested categories', 'erm') }}</th>
+      </tr></thead>
+      <tbody>
+      {% for a in areas %}
+         {% set n = loop.index0 %}
+         <tr>
+            <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_key">{{ __('Area key', 'erm') }} {{ loop.index }}</label>
+               <input type="text" class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_key" name="areas[{{ n }}][key]" value="{{ a.key }}" maxlength="60" {{ can_edit ? '' : 'disabled' }}></td>
+            <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_name">{{ __('Area name', 'erm') }} {{ loop.index }}</label>
+               <input type="text" class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_name" name="areas[{{ n }}][name]" value="{{ a.name }}" maxlength="255" {{ can_edit ? '' : 'disabled' }}></td>
+            <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_summary">{{ __('Summary', 'erm') }} {{ loop.index }}</label>
+               <textarea class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_summary" name="areas[{{ n }}][summary]" rows="2" maxlength="280" {{ can_edit ? '' : 'disabled' }}>{{ a.summary }}</textarea></td>
+            <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_cats">{{ __('Suggested categories', 'erm') }} {{ loop.index }}</label>
+               <select multiple class="form-select form-select-sm" id="{{ prefix }}_{{ n }}_cats" name="areas[{{ n }}][suggest_categories][]" size="3" {{ can_edit ? '' : 'disabled' }}>
+                  {% for key, name in categories %}<option value="{{ key }}" {{ key in a.cats ? 'selected' }}>{{ name }}</option>{% endfor %}
+               </select></td>
+         </tr>
+      {% endfor %}
+      </tbody>
+   </table>
+   </div>
+{% endmacro %}
+
+<div class="card mt-3">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-list-details me-2"></i>{{ __('Own standards', 'erm') }}</h3></div>
+   <div class="card-body text-muted small pb-0">
+      {{ __('Add the standards your organization follows that are not in the catalogue (for example an occupational safety standard). Each one has up to %d areas; the key of the standard is unique in the entity tree. Own standards are inherited by the sub-entities when "Also for sub-entities" is ticked.', 'erm')|format(cfg.max_areas) }}
+   </div>
+   {% for c in cfg.customs %}
+   <form method="post" action="{{ cfg.action }}" class="card-body border-top">
+      <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="entities_id" value="{{ cfg.entity_id }}">
+      <input type="hidden" name="key" value="{{ c.key }}">
+      <h4 class="h5">{{ c.name }} <span class="small text-muted">({{ c.key }})</span></h4>
+      {% if not c.own %}
+         <p class="small text-muted">{{ __('Defined in the entity "%s"; it can only be changed there.', 'erm')|format(c.entity) }}</p>
+      {% endif %}
+      <div class="row g-2 mb-2">
+         <div class="col-md-5">
+            <label class="form-label" for="std_cu_{{ loop.index }}_name">{{ __('Name', 'erm') }}</label>
+            <input type="text" class="form-control" id="std_cu_{{ loop.index }}_name" name="name" value="{{ c.name }}" maxlength="255" {{ cfg.can_edit and c.own ? '' : 'disabled' }}>
+         </div>
+         <div class="col-md-7">
+            <label class="form-label" for="std_cu_{{ loop.index }}_comment">{{ __('Comment', 'erm') }}</label>
+            <input type="text" class="form-control" id="std_cu_{{ loop.index }}_comment" name="comment" value="{{ c.comment }}" {{ cfg.can_edit and c.own ? '' : 'disabled' }}>
+         </div>
+      </div>
+      <div class="form-check mb-2">
+         <input class="form-check-input" type="checkbox" id="std_cu_{{ loop.index }}_rec" name="is_recursive" value="1" {{ c.recursive ? 'checked' }} {{ cfg.can_edit and c.own ? '' : 'disabled' }}>
+         <label class="form-check-label" for="std_cu_{{ loop.index }}_rec">{{ __('Also for sub-entities', 'erm') }}</label>
+      </div>
+      {{ _self.area_rows('std_cu_' ~ loop.index, c.areas, cfg.categories, cfg.can_edit and c.own) }}
+      {% if cfg.can_edit and c.own %}
+      <div class="d-flex align-items-center gap-3">
+         <button type="submit" name="save_custom" value="1" class="btn btn-primary"><i class="ti ti-device-floppy"></i> {{ __('Save', 'erm') }}</button>
+         <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="std_cu_{{ loop.index }}_del" name="confirm_delete" value="1">
+            <label class="form-check-label" for="std_cu_{{ loop.index }}_del">{{ __('I confirm that I delete this standard, its areas and the links of the risks to them', 'erm') }}</label>
+         </div>
+         <button type="submit" name="delete_custom" value="1" class="btn btn-outline-danger"><i class="ti ti-trash"></i> {{ __('Delete', 'erm') }}</button>
+      </div>
+      {% endif %}
+   </form>
+   {% endfor %}
+
+   {% if cfg.can_edit %}
+   <form method="post" action="{{ cfg.action }}" class="card-body border-top">
+      <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="entities_id" value="{{ cfg.entity_id }}">
+      <h4 class="h5">{{ __('New own standard', 'erm') }}</h4>
+      <div class="row g-2 mb-2">
+         <div class="col-md-3">
+            <label class="form-label" for="std_new_key">{{ __('Key', 'erm') }}</label>
+            <input type="text" class="form-control" id="std_new_key" name="key" maxlength="60" placeholder="ohs" aria-describedby="std_new_key_help">
+            <div class="form-text" id="std_new_key_help">{{ __('Lowercase letters, digits, "_" or "-". It cannot be changed afterwards.', 'erm') }}</div>
+         </div>
+         <div class="col-md-4">
+            <label class="form-label" for="std_new_name">{{ __('Name', 'erm') }}</label>
+            <input type="text" class="form-control" id="std_new_name" name="name" maxlength="255">
+         </div>
+         <div class="col-md-5">
+            <label class="form-label" for="std_new_comment">{{ __('Comment', 'erm') }}</label>
+            <input type="text" class="form-control" id="std_new_comment" name="comment">
+         </div>
+      </div>
+      <div class="form-check mb-2">
+         <input class="form-check-input" type="checkbox" id="std_new_rec" name="is_recursive" value="1" checked>
+         <label class="form-check-label" for="std_new_rec">{{ __('Also for sub-entities', 'erm') }}</label>
+      </div>
+      {{ _self.area_rows('std_new', cfg.new_areas, cfg.categories, true) }}
+      <button type="submit" name="save_custom" value="1" class="btn btn-primary"><i class="ti ti-device-floppy"></i> {{ __('Create', 'erm') }}</button>
+   </form>
+   {% endif %}
+</div>

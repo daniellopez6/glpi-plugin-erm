@@ -44,6 +44,7 @@ use GlpiPlugin\Erm\Help;
 use GlpiPlugin\Erm\Profile;
 use GlpiPlugin\Erm\Report;
 use GlpiPlugin\Erm\Review;
+use GlpiPlugin\Erm\Standards;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
@@ -68,6 +69,7 @@ function plugin_init_erm(): void
     Plugin::registerClass(Action_Item::class, ['addtabon' => array_merge([Action::class], Action_Item::getLinkableItemtypes())]);
     Plugin::registerClass(Risk::class, ['document_types' => true, 'notificationtemplates_types' => true]);
     Plugin::registerClass(Review::class, ['addtabon' => [Risk::class]]);
+    Plugin::registerClass(Standards::class, ['addtabon' => [Risk::class]]);
     Plugin::registerClass(EntityConfig::class, ['addtabon' => ['Entity']]);
     Plugin::registerClass(Event::class, ['document_types' => true]);
     Plugin::registerClass(AiSystem::class, ['document_types' => true]);
@@ -98,7 +100,7 @@ function plugin_init_erm(): void
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['erm'] = 'ti ti-speakerphone';
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['erm'] = [$sector => [
-        Dashboard::class, MySpace::class, Neglected::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
+        Dashboard::class, MySpace::class, Neglected::class, Standards::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
         Consolidated::class, Report::class, Category::class, Help::class,
     ]];
 }
