@@ -43,7 +43,18 @@
 - [ ] Run the unit suite on the lab; commit.
 
 ### Task 2: data and reading
-Tables (deadlines per entity, `glpi_plugin_erm_escalations`) in install/update/uninstall; `NeglectedRisks::list(?array $filters)` with visibility, one `glpi_logs` query per batch for state entry, matrix read via `NeglectConfig` (pattern of `ReviewPolicyConfig`). Integration tests: visibility, no per-risk queries, no history.
+
+**Files:** Modify `hook.php` (install, update path if the plugin has one, uninstall list near line 672); create `src/NeglectConfig.php`, `src/NeglectedRisks.php`; tests `tests/Integration/NeglectSchemaTest.php`, `tests/Integration/NeglectedRisksTest.php`.
+
+**Interfaces:**
+- Consumes `NeglectPolicy::resolve(string $rootKey, string $level, array $overrides, array $entityChain = []): int` and `NeglectRules::reasons/level/urgency/effectiveLevel` from Task 1 (read their code).
+- Tables (create the way `glpi_plugin_erm_reviewpolicies` and `glpi_plugin_erm_alerts` are created, with the same install/migration and uninstall handling): `glpi_plugin_erm_neglectpolicies` (id, entities_id, category_key varchar, level varchar, days int, unique on entity/category/level) and `glpi_plugin_erm_escalations` (id, plugin_erm_risks_id, level tinyint, reason varchar, date_sent datetime, recipients text JSON, indexes on risk+level+reason and date_sent).
+- `NeglectConfig::overrides(): array` (cached per request like `ReviewPolicyConfig::overrides`, with `resetCache()`), `NeglectConfig::daysFor(array $risk): int` (uses the risk's root category key and `NeglectRules::effectiveLevel`, entity chain, `NeglectPolicy::resolve`), `NeglectConfig::saveMatrix(int $entityId, array $cells): array` returning `['saved' => int, 'errors' => list]` (validates level and 1..365 days via `NeglectPolicy::validDays`, transactional, same checks as `ReviewPolicyConfig::saveMatrix` incl. rights check via a `canConfigure(int $entityId): bool` that reuses the same admin right as the review policy).
+- `NeglectedRisks::list(array $filters = [], ?string $today = null): array` returning rows `['risk_id' => int, 'name' => string, 'entities_id' => int, 'level' => string, 'owner_id' => int, 'reasons' => list of ['reason','since','days'], 'escalation_level' => int (max over reasons, 0 means below deadline and the row is omitted), 'deadline' => int, 'urgency' => float]` sorted by urgency desc; filters `entities_id`, `level`, `reason`. It only returns risks visible to the current session (`Rights::visibleRisksSubQuery`), skips closed/accepted, loads actions for all candidate risks in one query, and the state-entry date for all candidate risks from `glpi_logs` (itemtype Risk, the `status` field search option id, newest entry per risk) in ONE query; no query inside a per-risk loop. `NeglectedRisks::stateSince(array $riskIds): array` (riskId => 'Y-m-d'|null) is public for reuse.
+
+- [ ] Integration tests first: schema created and removed on uninstall; saveMatrix valid/invalid/transactional; list excludes closed/accepted, respects entity visibility and an own-only user; reasons per case; state entry taken from the log and falling back to creation date; a counted-queries test showing the number of queries does not grow with the number of risks (20 vs 5 risks).
+- [ ] Implement; run unit, integration (filter your new classes first, then all) and qa on the lab; commit.
+- [ ] No new translatable strings except where unavoidable; if you add any, run the locale tools and add es/pt translations.
 
 ### Task 3: escalation and notice
 `Escalation::plan(string $today)` (pure-ish, returns what would be sent), recipients, new notification event, `Notifier::cronErmescalate` registered in `hook.php`, `asOwner` session, 7-day non-repeat, history entry. Tests per Review Focus.
