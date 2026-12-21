@@ -1,6 +1,6 @@
 # Guía de administración - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalación
 
@@ -143,6 +143,8 @@ tolerancia") se configura por empresa:
 ![Criterios de impacto](../screenshots/impact-criteria.png)
 
 - **Política de revisión**: cada cuánto se revisa cada tipo de riesgo según su nivel (ver 4.1).
+- **Plazos de riesgos desatendidos**: cuántos días puede pasar un riesgo sin atención antes de considerarse desatendido
+  y de que empiecen los avisos, según su nivel y su tipo (ver 4.2).
 - **Categorías propias**: una empresa puede tener subcategorías propias creándolas en su entidad (por ejemplo,
   "Habilitaciones sanitarias" para una clínica).
 
@@ -230,10 +232,41 @@ tablero.
 **Al actualizar el plugin** no se modifica ninguna fecha de revisión existente: los cambios automáticos sólo adelantan
 y dejan una línea en el historial del riesgo.
 
+### 4.2 Plazos de riesgos desatendidos (2.9.0)
+
+La sección **Plazos de riesgos desatendidos** de la misma pestaña define cuántos días puede estar un riesgo sin atención
+antes de considerarse desatendido y de que salga el primer aviso. Qué significa "desatendido" para quienes usan la
+herramienta está en la [sección 5.2 del manual](user-manual.md#52-riesgos-desatendidos); cómo salen los avisos, en la
+[sección 5.1 de esta guía](#51-escalamiento-de-riesgos-desatendidos-290).
+
+**La matriz.** Tiene el mismo formato que la política de revisión: una fila por cada **categoría raíz** más la fila
+**General (categorías sin valor propio)**, y una columna por nivel (Bajo, Medio, Alto, Crítico). Cada celda es una
+cantidad de **días**, un entero de **1 a 365**. Debajo de cada celda se ve el valor efectivo y su origen (Esta entidad,
+Heredado, Valor inicial); una celda vacía hereda. Los valores iniciales son iguales para todas las categorías:
+**Crítico 7, Alto 15, Medio 45 y Bajo 90** días.
+
+**Qué plazo rige para un riesgo.** El nivel que se usa es el residual; si falta, el inherente; si faltan los dos, Medio.
+El plazo es el primer valor que se encuentra, en este orden: la celda de la categoría raíz del riesgo en la entidad del
+riesgo y después en sus entidades superiores; la fila General en la entidad y después en las superiores; el valor
+inicial. Hay una sola matriz para todos los motivos (detenido en su estado, revisión vencida, acción vencida, sin
+tratamiento): cada motivo se mide contra el mismo plazo. El aviso del nivel 2 corresponde al **doble** del plazo y el del
+nivel 3 al **triple** (múltiplos fijos), siempre contados desde el día en que empezó el motivo, no desde el aviso
+anterior.
+
+**Derechos.** Los mismos que la política de revisión: **Categorías, apetito y tolerancia** (`plugin_erm_config`) con
+**Actualizar** y acceso a la entidad; con sólo lectura, los campos están deshabilitados. Un valor que no sea un entero de
+1 a 365 se rechaza con un mensaje y no se guarda nada; cada cambio queda en el historial de la entidad. No se guarda
+nada por riesgo, así que el cambio rige de inmediato: acortar un plazo puede volver desatendidos a algunos riesgos, o
+subirles el nivel, la próxima vez que se muestre la lista o corra la acción automática.
+
+**Vista previa.** Quien tiene Actualizar en ese mismo derecho ve además, debajo de la lista de la pantalla **Riesgos
+desatendidos**, los avisos que enviaría la próxima ejecución (hasta 50; desde la pantalla no se envía nada). Sirve para
+comprobar el efecto de un cambio antes de activar las notificaciones.
+
 ## 5. Notificaciones por correo
 
-La instalación crea cuatro notificaciones del tipo **Riesgo corporativo** (Configuración → Notificaciones →
-Notificaciones), con su plantilla, y la acción automática **ermalerts** (Configuración → Acciones automáticas,
+La instalación crea cinco notificaciones del tipo **Riesgo corporativo** (Configuración → Notificaciones →
+Notificaciones), con su plantilla, y las acciones automáticas **ermalerts** y **ermescalate** (Configuración → Acciones automáticas,
 diaria entre las 6 y las 8):
 
 | Notificación | Cuándo | Destinatarios por defecto |
@@ -242,6 +275,7 @@ diaria entre las 6 y las 8):
 | Se te asignó un riesgo corporativo | Al crear el riesgo o cambiar el dueño | Dueño del riesgo |
 | Se te asignó una acción de tratamiento | Al crear la acción o cambiar el responsable | Responsable de la acción |
 | Se cumplió una acción de tratamiento de tu riesgo | Al marcar una acción como Realizada (si es la última, informa si el riesgo alcanzó el objetivo) | Dueño del riesgo |
+| Un riesgo corporativo no está siendo tratado (escalamiento) | Diaria (ermescalate), por cada motivo que sigue vencido; ver 5.1 | Personas del nivel de escalamiento: dueño, grupo o supervisor, Comité. **Se crea inactiva** |
 
 También está disponible el destinatario "Área responsable del riesgo". Los textos se crean en el idioma de quien
 instala; se pueden editar en las plantillas. La misma alerta se repite como máximo una vez por semana
@@ -253,8 +287,54 @@ Para que se envíen:
    servidor SMTP (pestaña Configuración de correo electrónico).
 2. **Configuración → General → URL de la aplicación**: la dirección real de GLPI (se usa en los enlaces del
    correo).
-3. El cron de GLPI debe estar activo (`php bin/console glpi:cron` cada minuto), porque ermalerts corre en modo
+3. El cron de GLPI debe estar activo (`php bin/console glpi:cron` cada minuto), porque ermalerts y ermescalate corren en modo
    externo.
+
+### 5.1 Escalamiento de riesgos desatendidos (2.9.0)
+
+La acción automática **ermescalate** (Configuración → Acciones automáticas, diaria entre las 6 y las 8, modo externo)
+busca todos los días, en todas las entidades, los riesgos desatendidos (ver la
+[sección 5.2 del manual](user-manual.md#52-riesgos-desatendidos)) y envía los avisos que corresponden. ERM sólo detecta
+y avisa: nunca cambia el estado de un riesgo ni acepta nada.
+
+**Paso del administrador: la notificación se crea INACTIVA y hay que activarla.** Mientras esté inactiva no sale ningún
+correo sobre riesgos desatendidos. El motivo es que la antigüedad de un riesgo se cuenta desde el día en que empezó su
+motivo, así que en una instalación con atraso la primera ejecución después de activarla puede avisar de **todo el
+atraso de una vez**, cada riesgo en el nivel que ya alcanzó (incluido el Comité en el nivel 3). Activala a conciencia:
+
+1. Revisá la pantalla **Riesgos desatendidos** (es la misma lista que usa la ejecución) y la vista previa **Avisos que
+   enviaría la próxima ejecución**, o simulá por la API (`POST /ERM/Risk/Neglected/Escalate`, que es una simulación
+   salvo que envíes `dry_run=false`). Ajustá los plazos si quedan demasiado cortos (sección 4.2).
+2. Comprobá que las notificaciones de GLPI y el correo estén activados y configurados (sección 5, pasos 1 a 3).
+3. **Configuración → Notificaciones → Notificaciones**: abrí **Un riesgo corporativo no está siendo tratado
+   (escalamiento)** y ponela en **Activa**. Una actualización del plugin nunca toca una notificación existente, esté
+   activa o no.
+
+Mientras la notificación esté inactiva, o las notificaciones de GLPI desactivadas, **no se envía nada ni se registra nada
+como enviado**: los avisos salen cuando las activás, en el nivel que cada riesgo haya alcanzado para entonces.
+
+| Nivel | Corresponde a | Quién lo recibe |
+|---|---|---|
+| 1 | El plazo | El dueño del riesgo |
+| 2 | El doble del plazo | El dueño más los integrantes del grupo responsable del riesgo; sin grupo, el supervisor del dueño (el campo *Supervisor* del usuario de GLPI); sin ninguno de los dos, el Comité |
+| 3 | El triple del plazo | El Comité |
+
+- El **Comité** son los usuarios activos que tienen el derecho **Aceptar riesgos** (`plugin_erm_accept`) en la entidad
+  del riesgo o, de forma recursiva, en una entidad superior, a través de un perfil que **no** es de Super-Admin;
+  los perfiles Super-Admin nunca se usan como alternativa. ERM no marca las cuentas de servicio ni de IA: la
+  garantía es que a esas cuentas nunca se les otorga el derecho de aceptar (guía de la API, sección 2), por lo que nunca
+  forman parte del Comité.
+- **Nadie recibe un aviso de un riesgo que no puede ver.** Cada posible destinatario se verifica con sus propios derechos
+  y entidades (un usuario deshabilitado o eliminado no lo recibe). Si no queda nadie, un aviso de nivel 1 o 2 va al Comité
+  y uno de nivel 3 a quien avisaría el nivel 2; si tampoco hay nadie, no se envía ni se registra nada.
+- Hay un aviso por riesgo **y motivo** (un riesgo con dos motivos puede recibir dos). El mismo nivel del mismo motivo
+  **no se repite antes de 7 días**, y nunca se envía un nivel menor después de uno mayor dentro del mismo episodio (un
+  episodio empieza cuando empieza el motivo; si el motivo desaparece y vuelve, empieza de nuevo). Cuando el motivo
+  desaparece, no hay más avisos.
+- Cada aviso se genera con la sesión del dueño del riesgo cuando ese usuario puede tenerla, y un fallo con un riesgo no
+  detiene a los demás (queda en el registro de ERM).
+- Cada aviso enviado se registra en la tabla `glpi_plugin_erm_escalations` (riesgo, nivel, motivo, fecha y
+  destinatarios) y deja una línea en el historial del riesgo ("Aviso de escalamiento nivel N enviado: ...").
 
 ## 6. Reportes del personal
 
@@ -360,3 +440,6 @@ de cada usuario. Para agregar un idioma, crear un `.po` a partir de `locales/erm
 | Un usuario del Comité no puede aceptar | Necesita el permiso "Aceptar riesgos", la decisión debe ser "Aceptar" y no puede ser el dueño del riesgo, integrar su grupo responsable ni ser responsable de una de sus acciones o KRI. |
 | Un riesgo aceptado volvió a "Evaluado" | Se cambió algo de lo aceptado (evaluación, impacto económico, tratamiento, dueño o grupo responsable): la aceptación se revoca sola y hay que aceptarlo de nuevo. |
 | No puedo guardar la política de revisión ni adelantar las fechas | Hace falta el derecho "Categorías, apetito y tolerancia" con Actualizar y acceso a la entidad. Cada valor debe ser un entero de 1 a 36 (días para eventos: 1 a 365). Los riesgos que no podés actualizar se omiten en el adelanto. |
+| No sale ningún correo sobre riesgos desatendidos | La notificación de escalamiento se crea **inactiva**: activala (sección 5.1), junto con las notificaciones de GLPI y el correo. Mientras esté desactivada no se envía ni se registra nada. Comprobá también que la acción automática **ermescalate** esté activa y que los destinatarios puedan ver el riesgo. |
+| Un riesgo que esperaba no aparece en Riesgos desatendidos | Aparece sólo cuando un motivo alcanza su plazo; los riesgos cerrados y aceptados nunca cuentan; con "Ver propios" sólo ves los tuyos. Revisá el plazo de su nivel y tipo en su entidad (un riesgo sin nivel residual ni inherente usa el de Medio). |
+| No puedo guardar los plazos de riesgos desatendidos | Hace falta el mismo derecho que para la política de revisión: "Categorías, apetito y tolerancia" con Actualizar y acceso a la entidad. Cada valor debe ser un entero de 1 a 365. |

@@ -1,6 +1,6 @@
 # Quick guides by role - ERM
 
-Plugin version: 2.7.x · GLPI 12
+Plugin version: 2.9.x · GLPI 12
 
 One page per role: what to do, where and how often. The same content is inside the tool in
 **Corporate risks (ERM) > Help and glossary** (or **Guide for my role** in "My ERM workspace"). The detail of each
@@ -80,6 +80,8 @@ the rule gives, something brought it forward; the risk's history says what and w
   "review date beyond the policy" suggestion.
 - Review the **Verified execution** card (actions with evidence, done on time, and discrepancies between what is declared
   and the real work) and open the detail of each number.
+- Check the **Neglected risks** screen weekly (risks nobody is treating, with the reason and the escalation level) and
+  set its deadlines in the entity.
 
 ### One-page guide: configuring the review policy in five minutes
 
@@ -101,6 +103,23 @@ leads there.
 4. **Check the result.** The Getting started step is checked off and the dashboard's **Reviews up to date** card shows
    the progress.
 
+### One-page guide: neglected risks and their escalation in five steps
+
+Where: **Corporate risks (ERM) > Neglected risks**; the deadlines in **Administration > Entities > (your entity) >
+"Corporate risks (ERM)" tab > Neglected risks deadlines** (requires the "Categories, appetite and tolerance" right with
+Update).
+
+1. **Look at the list.** Each row says why the risk is neglected and for how many days; level 1, 2 or 3 says who is told.
+2. **Adjust the deadlines.** Days by risk level and type (1 to 365; starter values Critical 7, High 15, Medium 45, Low
+   90). Leave empty what should be inherited. They apply at once.
+3. **Check the preview.** "Notices the next run would send" lists who would be notified and at which level. Nothing is
+   sent from the screen.
+4. **Enable the notification (administrator).** **Setup > Notifications > Notifications > A corporate risk is not being
+   treated (escalation)** is created inactive: set it to Active when the preview looks right, because the first run can
+   notify the whole backlog. GLPI notifications and e-mail must be enabled.
+5. **Follow up.** The owners treat their risks; each notice sent is in the history of the risk. The same notice is not
+   repeated within 7 days.
+
 ## Risk Committee or Board
 
 - Approve the appetite and tolerance by category.
@@ -108,6 +127,8 @@ leads there.
   The acceptance expires after 12 months and must be renewed.
 - Approve the impact assessments of AI systems (never your own).
 - Analyze the quarterly report and the integrated map at each meeting.
+- Look at the **Neglected risks** screen at each meeting: level 3 notices reach the Committee when a risk is still
+  untreated after three times its deadline. The Committee decides; ERM does not accept or change anything.
 
 ## Internal audit
 

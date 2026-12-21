@@ -177,3 +177,39 @@
       {% endif %}
    </div>
 </div>
+
+<form method="post" action="{{ neglect.action }}" class="card mt-3">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+   <input type="hidden" name="entities_id" value="{{ entity_id }}">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-alarm me-2"></i>{{ __('Neglected risks deadlines', 'erm') }}</h3></div>
+   <div class="card-body text-muted small pb-0">
+      {{ __('Days a risk may stay without attention before it is considered neglected and the first notice goes out, by risk level and type. The second and third notices come at twice and three times the deadline. Leave a cell empty to inherit the value of the parent entity or the starter value.', 'erm') }}
+      <a href="{{ neglect.list_url }}">{{ __('See the neglected risks', 'erm') }}</a>
+   </div>
+   <div class="table-responsive">
+      <table class="table card-table table-vcenter">
+         <thead><tr>
+            <th scope="col">{{ __('Category', 'erm') }}</th>
+            {% for lk in neglect.level_keys %}<th scope="col">{{ neglect.levels[lk] }}</th>{% endfor %}
+         </tr></thead>
+         <tbody>
+         {% for r in neglect.rows %}
+            <tr>
+               <td><b>{{ r.name }}</b></td>
+               {% for c in r.cells %}
+                  <td>
+                     <input type="number" min="1" max="365" step="1" id="neglect_{{ loop.parent.loop.index }}_{{ c.level }}" name="neglect[{{ r.key }}][{{ c.level }}]" value="{{ c.input }}" placeholder="{{ c.effective }}" class="form-control form-control-sm" style="max-width: 6rem" {{ neglect.can_edit ? '' : 'disabled' }}>
+                     <label for="neglect_{{ loop.parent.loop.index }}_{{ c.level }}" class="small text-muted d-block"><span class="visually-hidden">{{ r.name }}, {{ neglect.levels[c.level] }}: </span>{{ c.effective }} - {{ neglect.origins[c.origin] }}</label>
+                  </td>
+               {% endfor %}
+            </tr>
+         {% endfor %}
+         </tbody>
+      </table>
+   </div>
+   {% if neglect.can_edit %}
+   <div class="card-footer text-end">
+      <button type="submit" name="update" class="btn btn-primary"><i class="ti ti-device-floppy"></i> {{ __('Save', 'erm') }}</button>
+   </div>
+   {% endif %}
+</form>

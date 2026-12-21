@@ -33,6 +33,10 @@
     {
      "text": "Review the Verified execution card (actions with evidence, done on time, and discrepancies between what is declared and the actual work) and open the detail of each number",
      "link": "dashboard"
+    },
+    {
+     "text": "Check the Neglected risks screen: risks nobody is treating (stuck status, overdue review or actions, high impact without treatment), and set the deadlines in the Corporate risks tab of each entity",
+     "link": "neglected"
     }
    ],
    "when": "Weekly: dashboard and reports received. Quarterly: snapshot and report. Yearly: appetite and methodology."
@@ -109,6 +113,10 @@
     {
      "text": "Analyse the quarterly report and the integrated map",
      "link": "report"
+    },
+    {
+     "text": "Look at the Neglected risks screen: level 3 notices reach the Committee when a risk is still untreated after three times its deadline",
+     "link": "neglected"
     }
    ],
    "when": "At every Committee meeting, with the quarterly report."
@@ -289,6 +297,11 @@
    "term": "Verified execution",
    "definition": "Status of an action computed from its associated work (no work, done, delayed, in progress, planned). It only informs: it never changes the declared status of the action.",
    "example": "An action declared \"Done\" whose ticket is still open shows a discrepancy."
+  },
+  {
+   "term": "Neglected risk",
+   "definition": "A risk that nobody is treating: it stays too long in the same status, its review or its treatment actions are overdue, or it has a high impact and no treatment action. Each risk has a deadline in days by level and type; past it the risk appears in the Neglected risks screen and its owner is notified.",
+   "example": "An assessed critical risk with no actions for 7 days or more."
   }
  ],
  "faq": [
@@ -339,6 +352,18 @@
   {
    "q": "Who is the requester and the assignee when I create a ticket from an action?",
    "a": "You are the requester and the action owner is the assignee. If the owner cannot be assigned, the ticket is created without an assignee and you get a warning. The ticket takes the entity of the action."
+  },
+  {
+   "q": "What does neglected mean for a risk?",
+   "a": "That nobody is treating it. It happens when it stays too long in the same status, when its review or its actions are overdue (or have no responsible), or when a high or critical risk has been assessed and has no treatment action. Closed and accepted risks never count."
+  },
+  {
+   "q": "How do the levels of escalation work?",
+   "a": "The deadline depends on the risk level and type (Corporate risks tab of the entity). At the deadline the owner is told (level 1); at twice the deadline the group or, if none, the supervisor (level 2); at three times the Committee, the users who can accept risks (level 3). If there is no supervisor the notice goes straight to the Committee. The same notice is not repeated within 7 days."
+  },
+  {
+   "q": "Who is notified and why do I get no e-mail?",
+   "a": "The owner, the group or supervisor and the Committee, only if they can see the risk. E-mails go out only if the administrator has enabled the notifications and the escalation notification; otherwise the screen still shows the risks. Service and AI accounts never receive the right to accept, so they are never the Committee."
   }
  ]
 }

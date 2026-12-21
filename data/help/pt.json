@@ -33,6 +33,10 @@
     {
      "text": "Revisar o cartão Execução verificada (ações com evidência, feitas no prazo e discrepâncias entre o declarado e o trabalho real) e abrir o detalhe de cada número",
      "link": "dashboard"
+    },
+    {
+     "text": "Revisar a tela Riscos negligenciados: riscos que ninguém está tratando (status parado, revisão ou ações vencidas, impacto alto sem tratamento) e definir os prazos na aba Riscos corporativos de cada entidade",
+     "link": "neglected"
     }
    ],
    "when": "Semanal: painel e relatos recebidos. Trimestral: retrato e relatório. Anual: apetite a risco e metodologia."
@@ -109,6 +113,10 @@
     {
      "text": "Analise o relatório trimestral e o mapa integrado",
      "link": "report"
+    },
+    {
+     "text": "Consultar a tela Riscos negligenciados: os avisos de nível 3 chegam ao Comitê quando um risco continua sem tratamento ao triplo do prazo",
+     "link": "neglected"
     }
    ],
    "when": "Em cada reunião do Comitê, com o relatório trimestral."
@@ -289,6 +297,11 @@
    "term": "Execução verificada",
    "definition": "Estado de uma ação calculado a partir do trabalho associado (sem trabalho, concluída, atrasada, em andamento, planejada). Apenas informa: nunca altera o estado declarado da ação.",
    "example": "Uma ação declarada \"Concluída\" cujo chamado continua aberto aparece com uma discrepância."
+  },
+  {
+   "term": "Risco negligenciado",
+   "definition": "Risco que ninguém está tratando: fica tempo demais no mesmo status, sua revisão ou suas ações de tratamento estão vencidas, ou tem impacto alto e nenhuma ação de tratamento. Cada risco tem um prazo em dias conforme seu nível e tipo; ao ultrapassá-lo aparece na tela Riscos negligenciados e o responsável é avisado.",
+   "example": "Um risco crítico avaliado sem ações há 7 dias ou mais."
   }
  ],
  "faq": [
@@ -339,6 +352,18 @@
   {
    "q": "Quem é o solicitante e o atribuído quando crio um chamado a partir de uma ação?",
    "a": "O solicitante é você e o atribuído é o responsável da ação. Se o responsável não puder ser atribuído, o chamado é criado sem atribuído e você recebe um aviso. O chamado assume a entidade da ação."
+  },
+  {
+   "q": "O que significa um risco negligenciado?",
+   "a": "Que ninguém o está tratando. Acontece quando fica tempo demais no mesmo status, quando sua revisão ou suas ações estão vencidas (ou sem responsável), ou quando um risco alto ou crítico foi avaliado e não tem ações de tratamento. Riscos fechados e aceitos nunca contam."
+  },
+  {
+   "q": "Como funcionam os níveis de escalonamento?",
+   "a": "O prazo depende do nível e do tipo do risco (aba Riscos corporativos da entidade). No prazo avisa-se o responsável (nível 1); no dobro, o grupo ou, se não houver, o supervisor (nível 2); no triplo, o Comitê, os usuários que podem aceitar riscos (nível 3). Sem supervisor o aviso vai direto ao Comitê. O mesmo aviso não se repete em menos de 7 dias."
+  },
+  {
+   "q": "Quem é avisado e por que não recebo e-mail?",
+   "a": "O responsável, o grupo ou supervisor e o Comitê, somente se puderem ver o risco. Os e-mails saem só se o administrador ativou as notificações e a notificação de escalonamento; caso contrário a tela mostra os riscos do mesmo modo. Contas de serviço ou de IA nunca recebem o direito de aceitar, portanto nunca são o Comitê."
   }
  ]
 }

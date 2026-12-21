@@ -1,6 +1,6 @@
 # User manual - ERM (Enterprise Risk Management)
 
-Plugin version: 2.7.x · GLPI 12
+Plugin version: 2.9.x · GLPI 12
 
 This manual explains how to use the corporate risk register day to day. Installation and permissions are covered in the
 [administration guide](admin-guide.md).
@@ -71,6 +71,7 @@ Menu **Corporate risks (ERM)** (the plugin always has its own top-level menu, al
 
 - **Corporate risks (ERM)**: dashboard.
 - **My ERM workspace**: my actions, my indicators and my risks.
+- **Neglected risks**: risks nobody is treating, most urgent first, with the reason and the escalation level.
 - **Integrated risk map**: corporate, information security and supplier risks together.
 - **Board report**: PDF report and quarterly snapshots.
 - **Corporate risk register**: list and search.
@@ -218,6 +219,54 @@ Worth keeping in mind:
   removed automatically and that history line remains.
 - Execution is also shown in the **Execution** column of the treatment plan and of the action list, in the plan summary
   (number of discrepancies) and in **My ERM workspace**.
+
+### 5.2 Neglected risks (2.9.0)
+
+A risk is **neglected** when the people responsible are not treating it: it has been in the same status for too long,
+its review or its treatment actions are overdue, or it has a high impact and no action to treat it. ERM does not change
+anything on the risk and does not decide for anyone: it **shows** these risks, most urgent first, and **warns** the
+responsible people in levels.
+
+Where: menu **Corporate risks (ERM) > Neglected risks**. You need permission to see risks; with "See own" only your own
+appear.
+
+**The four reasons.** A risk can have several at once. Closed and accepted risks never count.
+
+| Reason | When it applies | The days count from |
+|---|---|---|
+| Stuck in its current status | The risk is open (Identified, Assessed or In treatment) and its status has not changed | The last change of status in its history; if there is none, the creation date |
+| Review overdue | The next review date has passed | That date |
+| Treatment action overdue or without a responsible | An action that is neither done nor cancelled is past its due date, or has no responsible | The oldest due date among the overdue actions; for an action without a responsible that is not overdue, the creation date of the risk |
+| High impact with no treatment action | The risk is High or Critical, in **Assessed** status and has no action at all | The day it entered the Assessed status |
+
+**Deadline and levels.** Each risk has a deadline in days that depends on its **level** (the residual one; if it is
+missing, the inherent one; if both are missing, Medium) and on its **type** (the root category). The starter values are
+Critical 7, High 15, Medium 45 and Low 90 days, and the administrator can change them for each entity (administration
+guide, 4.2). A risk appears in the list when the days of one of its reasons reach the deadline, and the **escalation
+level** is the highest one reached by any of its reasons, counting from the day that reason started:
+
+| Level | Reached at | Who is told |
+|---|---|---|
+| 1 | The deadline | The risk's owner |
+| 2 | Twice the deadline | The responsible group or, if there is none, the owner's supervisor (the owner is told too) |
+| 3 | Three times the deadline | The Committee (the users who can accept risks) |
+
+If the owner has no supervisor and the risk has no group, the notice goes straight to the Committee.
+
+**The screen.** Filter by entity, level and reason. Each row is a risk, most urgent first (urgency grows with the level
+of the risk and with how many times its deadline has been exceeded). The columns are: **Risk** (link to the form),
+**Entity**, **Level**, **Why it is neglected** (each reason with its days; hold the cursor over the days to see the date
+it started; below, the deadline of the risk), **Escalation** (1/3, 2/3 or 3/3 with its text) and **Owner** ("No owner"
+if there is none). Whoever has the "Categories, appetite and tolerance" right also sees the notices the next run would
+send. Nothing is sent from this screen.
+
+**Notices.** Once a day ERM sends the notices that are due, but only if the administrator enabled the notifications
+(administration guide, 5.1). The same notice is not repeated within 7 days, and if the reason goes away there are no
+more. You only receive notices about risks you can see, and each one is recorded in the risk's history.
+
+**What to do.** Treat the cause: change the status when it has really changed, record the review, give each action a
+responsible and a due date, add an action to a High or Critical risk that has none. When the reason disappears the risk
+leaves the list.
 
 ## 6. Key risk indicators (KRI)
 
@@ -406,6 +455,9 @@ If the administrator enabled GLPI notifications, the plugin notifies you by e-ma
   overdue actions or actions due within 7 days, a review that is overdue or due within the next 14 days, residual above
   the appetite or the tolerance, KRIs in warning or with a pending measurement, a plan completed without reaching the
   target, and an assessment below the loss history. The same alert is repeated at most once a week.
+- **Escalation of neglected risks**, if the administrator enabled that notification: the owner, the group or supervisor
+  and the Committee are told, by levels, when a risk stays neglected (see 5.2). The same notice is repeated at most once
+  every 7 days.
 
 All of this is also always visible in **My ERM workspace** and on the dashboard.
 
@@ -592,5 +644,13 @@ level brought it forward; the risk's history records it.
 **I am not receiving the e-mail notices.** They depend on GLPI's e-mail configuration: ask the administrator.
 
 **Where do I see what I have to do?** In **My ERM workspace**.
+
+**Why is my risk in Neglected risks?** Look at the **Why it is neglected** column: it says the reason and the days.
+Treat the cause (update the status, record the review, give each action a responsible and a due date, add an action if
+a High or Critical risk has none) and the risk leaves the list.
+
+**Why did my supervisor or the Committee receive a notice about my risk?** Because the risk stayed neglected for twice
+(group or supervisor) or three times (Committee) its deadline. The deadline depends on the level and the type of the
+risk and is set by the administrator for each entity.
 
 The complete glossary is in **Help and glossary** inside the tool.

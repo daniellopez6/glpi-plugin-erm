@@ -26,6 +26,7 @@ use GlpiPlugin\Erm\Action;
 use GlpiPlugin\Erm\Action_Item;
 use GlpiPlugin\Erm\AiAssessment;
 use GlpiPlugin\Erm\AiSystem;
+use GlpiPlugin\Erm\Api\NeglectController;
 use GlpiPlugin\Erm\Api\PolicyController;
 use GlpiPlugin\Erm\Api\ReadController;
 use GlpiPlugin\Erm\Api\WriteController;
@@ -38,6 +39,7 @@ use GlpiPlugin\Erm\Event;
 use GlpiPlugin\Erm\Event_Item;
 use GlpiPlugin\Erm\Indicator;
 use GlpiPlugin\Erm\MySpace;
+use GlpiPlugin\Erm\Neglected;
 use GlpiPlugin\Erm\Help;
 use GlpiPlugin\Erm\Profile;
 use GlpiPlugin\Erm\Report;
@@ -45,7 +47,7 @@ use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
-define('PLUGIN_ERM_VERSION', '2.8.0');
+define('PLUGIN_ERM_VERSION', '2.9.0');
 define('PLUGIN_ERM_MIN_GLPI', '12.0.0');
 define('PLUGIN_ERM_MAX_GLPI', '12.99.99');
 
@@ -90,13 +92,13 @@ function plugin_init_erm(): void
     }
 
     // Routes and schemas of the high-level API
-    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class];
+    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class, NeglectController::class];
 
     // Simplified interface: report a risk or an incident
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['erm'] = 'ti ti-speakerphone';
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['erm'] = [$sector => [
-        Dashboard::class, MySpace::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
+        Dashboard::class, MySpace::class, Neglected::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
         Consolidated::class, Report::class, Category::class, Help::class,
     ]];
 }

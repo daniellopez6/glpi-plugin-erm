@@ -102,5 +102,6 @@ final class ApiWriter
     {
         EntityConfig::resetCache();
         ReviewPolicyConfig::resetCache();
+        \GlpiPlugin\Erm\NeglectConfig::resetCache();
     }
 }

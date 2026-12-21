@@ -1,6 +1,6 @@
 # Guias rápidos por papel - ERM
 
-Versão do plugin: 2.7.x · GLPI 12
+Versão do plugin: 2.9.x · GLPI 12
 
 Uma página por papel: o que fazer, onde e com que frequência. O mesmo conteúdo está dentro da ferramenta em
 **Riscos corporativos (ERM) > Ajuda e glossário** (ou **Guia do meu papel** em "Meu espaço ERM"). O detalhe de cada tela está no
@@ -79,6 +79,8 @@ anterior ao que a regra dá, é porque algo a antecipou; o histórico do risco d
   a sugestão "data de revisão além da política".
 - Revisar o cartão **Execução verificada** (ações com evidência, concluídas no prazo e divergências entre o declarado e
   o trabalho real) e abrir o detalhe de cada número.
+- Olhar toda semana a tela **Riscos negligenciados** (riscos que ninguém está tratando, com o motivo e o nível de
+  escalonamento) e definir os seus prazos na entidade.
 
 ### Guia de uma página: configurar a política de revisão em cinco minutos
 
@@ -100,6 +102,24 @@ política de revisão** de **Primeiros passos**.
 4. **Verifique o resultado.** O passo de Primeiros passos fica feito e o cartão **Revisões em dia** do painel
    mostra o andamento.
 
+### Guia de uma página: riscos negligenciados e o seu escalonamento em cinco passos
+
+Onde: **Riscos corporativos (ERM) > Riscos negligenciados**; os prazos, em **Administração > Entidades > (sua entidade)
+> aba "Riscos corporativos (ERM)" > Prazos de riscos negligenciados** (requer o direito "Categorias, apetite e
+tolerância" com Atualizar).
+
+1. **Veja a lista.** Cada linha diz por que o risco está negligenciado e há quantos dias; o nível 1, 2 ou 3 indica quem
+   é avisado.
+2. **Ajuste os prazos.** Dias por nível e tipo de risco (1 a 365; valores iniciais Crítico 7, Alto 15, Médio 45, Baixo
+   90). Deixe vazio o que deve ser herdado. Valem na hora.
+3. **Confira a visualização prévia.** "Avisos que a próxima execução enviaria" lista quem seria avisado e em que nível. A
+   partir da tela nada é enviado.
+4. **Ative a notificação (administrador).** **Configurar > Notificações > Notificações > Um risco corporativo não está
+   sendo tratado (escalonamento)** é criada inativa: coloque-a em Ativa quando a visualização prévia estiver boa, porque
+   a primeira execução pode avisar todo o atraso. As notificações do GLPI e o e-mail precisam estar ativados.
+5. **Acompanhe.** Os proprietários tratam os seus riscos; cada aviso enviado fica no histórico do risco. O mesmo aviso
+   não se repete antes de 7 dias.
+
 ## Comitê de riscos ou alta administração
 
 - Aprovar o apetite e a tolerância por categoria.
@@ -107,6 +127,8 @@ política de revisão** de **Primeiros passos**.
   vigência. A aceitação vence aos 12 meses e deve ser renovada.
 - Aprovar as avaliações de impacto dos sistemas de IA (nunca as próprias).
 - Analisar em cada reunião o relatório trimestral e o mapa integrado.
+- Olhar a tela **Riscos negligenciados** em cada reunião: os avisos de nível 3 chegam ao Comitê quando um risco continua
+  sem tratamento depois do triplo do seu prazo. O Comitê decide; o ERM não aceita nem muda nada.
 
 ## Auditoria interna
 

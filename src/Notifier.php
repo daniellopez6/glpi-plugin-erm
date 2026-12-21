@@ -34,9 +34,11 @@ class Notifier extends CommonGLPI
 
     public static function cronInfo($name)
     {
-        return $name === 'ermalerts'
-            ? ['description' => __('Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)', 'erm')]
-            : [];
+        return match ($name) {
+            'ermalerts'    => ['description' => __('Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)', 'erm')],
+            'ermescalate'  => ['description' => __('Escalation of corporate risks that are not being treated', 'erm')],
+            default        => [],
+        };
     }
 
     /**
@@ -61,6 +63,20 @@ class Notifier extends CommonGLPI
                 $sent++;
             }
         }
+        $task->addVolume($sent);
+        return $sent > 0 ? 1 : 0;
+    }
+
+    /**
+     * Daily escalation of neglected risks (all entities, no user): each notice goes out inside the owner's session
+     * when the owner can have one. A failure on one risk does not stop the others.
+     *
+     * @param CronTask $task
+     */
+    public static function cronErmescalate($task): int
+    {
+        $result = Escalation::run(date('Y-m-d'), false, null, true);
+        $sent = (int) ($result['sent'] ?? 0);
         $task->addVolume($sent);
         return $sent > 0 ? 1 : 0;
     }
@@ -238,7 +254,11 @@ class Notifier extends CommonGLPI
         if ($userId <= 0 || !$user->getFromDB($userId) || !$user->fields['is_active'] || $user->fields['is_deleted']) {
             return null;
         }
+        global $TRANSLATE;
         $session = $_SESSION;
+        // Session::init loads the language of the user into the global translator: put it back afterwards
+        $translator = $TRANSLATE;
+        $locale = class_exists('Locale') ? \Locale::getDefault() : null;
         try {
             $auth = new \Auth();
             $auth->user = $user;
@@ -258,6 +278,10 @@ class Notifier extends CommonGLPI
             return null;
         } finally {
             $_SESSION = $session;
+            $TRANSLATE = $translator;
+            if ($locale !== null) {
+                \Locale::setDefault($locale);
+            }
             Consolidated::resetCache();
         }
     }

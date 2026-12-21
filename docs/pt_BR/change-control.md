@@ -4,7 +4,7 @@ Este documento descreve como as mudanças do plugin são controladas: como são 
 de publicá-las, como são publicadas e o que deve fazer quem administra a instalação ao atualizar. Descreve o que se
 faz hoje; se o processo mudar, este documento é atualizado na mesma mudança.
 
-Versão do plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
+Versão do plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+ · Estado: **beta**
 
 ## 1. Escopo e responsabilidades
 
@@ -88,6 +88,7 @@ do plugin (`beta` ou estável) consta no `plugin.xml` e no `README.md`.
 
 | Versão | O que revisar |
 |---|---|
+| 2.9.0 | Novas tabelas `glpi_plugin_erm_neglectpolicies` (prazos por entidade, categoria e nível) e `glpi_plugin_erm_escalations` (avisos enviados); são criadas pela atualização do plugin (`plugin:install --force erm` depois de substituir a pasta) e removidas na desinstalação. Nova ação automática `ermescalate` (diária) e novo evento de notificação `erm_escalation`, **criado inativo**: um administrador precisa ativá-lo (e as notificações do GLPI) para que e-mails saiam; enquanto estiver inativo nada é registrado como enviado, e a primeira execução depois de ativá-lo pode avisar todo o atraso. Sem novo direito de perfil nem migração de dados. Nova tela **Riscos negligenciados**, seção de prazos na aba da entidade e quatro novas rotas da API de alto nível. |
 | 2.8.0 | Sem mudança de esquema. O ERM lê o GRC Manager somente pela sua superfície documentada e exige o GRC Manager 2.113.0 ou superior para os controles de cada risco (versões anteriores: esses controles ficam ocultos; o mapa integrado e os riscos do GRC continuam funcionando). O titular dos riscos de fornecedores deixou de aparecer; o aviso por e-mail de controles com falha usa a sessão do proprietário do risco. |
 | 2.7.0 | Tabela nova `glpi_plugin_erm_actions_items` (vínculos entre ações e chamados ou tarefas de projeto); criada com `plugin:install --force erm` depois de substituir a pasta; sem migração de dados; removida na desinstalação. Status de execução calculado (informativo), cartão "Execução verificada", `execution` e três rotas novas na API de alto nível. |
 | 2.6.1 | Os dados do GRC Manager no mapa integrado, no relatório para a alta administração e nos controles de cada risco seguem os direitos que o próprio GRC Manager exige para cada seção (riscos, riscos de fornecedores, controles). Sem mudança de esquema. |

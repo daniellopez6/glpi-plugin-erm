@@ -261,6 +261,28 @@ function plugin_erm_install(): bool
             PRIMARY KEY (`id`),
             UNIQUE KEY `unicity` (`entities_id`,`plugin_erm_categories_id`,`level`),
             KEY `plugin_erm_categories_id` (`plugin_erm_categories_id`)",
+        // Neglected-risk deadlines: days before the first notice per entity, root category key ('*' = general) and level.
+        // No is_recursive on purpose: inheritance walks the entity chain.
+        'glpi_plugin_erm_neglectpolicies' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$sign} NOT NULL DEFAULT '0',
+            `category_key` varchar(32) NOT NULL DEFAULT '*',
+            `level` varchar(16) NOT NULL DEFAULT '',
+            `days` smallint NOT NULL DEFAULT '0',
+            `date_mod` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`entities_id`,`category_key`,`level`)",
+        // Notices already sent for neglected risks: one row per risk, escalation level and reason
+        'glpi_plugin_erm_escalations' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `plugin_erm_risks_id` int {$sign} NOT NULL DEFAULT '0',
+            `level` tinyint NOT NULL DEFAULT '0',
+            `reason` varchar(32) NOT NULL DEFAULT '',
+            `date_sent` datetime DEFAULT NULL,
+            `recipients` text,
+            PRIMARY KEY (`id`),
+            KEY `risk_level_reason` (`plugin_erm_risks_id`,`level`,`reason`),
+            KEY `date_sent` (`date_sent`)",
         // Settings of the whole installation. No itemtype on purpose: only the plugin screens write it (ApiSettings)
         'glpi_plugin_erm_settings' => "
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
@@ -567,6 +589,13 @@ function plugin_erm_install(): bool
         'hourmax' => 8,
         'comment' => '',
     ]);
+    CronTask::register(Notifier::class, 'ermescalate', DAY_TIMESTAMP, [
+        'mode'    => CronTask::MODE_EXTERNAL,
+        'state'   => CronTask::STATE_WAITING,
+        'hourmin' => 6,
+        'hourmax' => 8,
+        'comment' => '',
+    ]);
     plugin_erm_install_notifications();
     CronTask::register(Indicator::class, 'ermkri', DAY_TIMESTAMP, [
         'mode'    => CronTask::MODE_EXTERNAL,
@@ -621,6 +650,16 @@ function plugin_erm_install_notifications(): void
             'subject' => __('A treatment action of your risk has been completed', 'erm') . ' (##erm.code##)',
             'targets' => [NotificationTargetRisk::RISK_OWNER],
         ],
+        NotificationTargetRisk::EVENT_ESCALATION => [
+            'name'    => __('A corporate risk is not being treated (escalation)', 'erm'),
+            'subject' => '##erm.code## - ##erm.escalation##: ' . __('risk not being treated', 'erm'),
+            'targets' => [NotificationTargetRisk::ESCALATION_RECIPIENTS],
+            'intro'   => '##erm.escalation##: ' . __('this risk has not been treated within its deadline.', 'erm'),
+            // Created INACTIVE: ages count from the start of each reason, so the first run on a site with a backlog
+            // would send the highest level at once. The administrator enables it on purpose. Created only once: an
+            // existing notification (active or not) is never touched.
+            'active'  => 0,
+        ],
         NotificationTargetRisk::EVENT_ACTION => [
             'name'    => __('A treatment action has been assigned to you', 'erm'),
             'subject' => __('A treatment action has been assigned to you', 'erm') . ' (##erm.code##)',
@@ -636,11 +675,11 @@ function plugin_erm_install_notifications(): void
         $templateId = $DB->insertId();
         $DB->insert('glpi_notificationtemplatetranslations', [
             'notificationtemplates_id' => $templateId, 'language' => '', 'subject' => $def['subject'],
-            'content_text' => $header . $alertsText . $footer,
-            'content_html' => $headerHtml . $alertsHtml . $footerHtml,
+            'content_text' => $header . (isset($def['intro']) ? $def['intro'] . "\n\n" : '') . $alertsText . $footer,
+            'content_html' => $headerHtml . (isset($def['intro']) ? '<p><b>' . $def['intro'] . '</b></p>' : '') . $alertsHtml . $footerHtml,
         ]);
         $DB->insert('glpi_notifications', ['name' => $name, 'entities_id' => 0, 'itemtype' => $itemtype, 'event' => $event,
-                                          'is_recursive' => 1, 'is_active' => 1, 'date_mod' => $now, 'date_creation' => $now]);
+                                          'is_recursive' => 1, 'is_active' => $def['active'] ?? 1, 'date_mod' => $now, 'date_creation' => $now]);
         $notificationId = $DB->insertId();
         $DB->insert('glpi_notifications_notificationtemplates', ['notifications_id' => $notificationId, 'mode' => 'mailing',
                                                                 'notificationtemplates_id' => $templateId]);
@@ -671,7 +710,8 @@ function plugin_erm_uninstall(): bool
               'glpi_plugin_erm_actions_items', 'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
-              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings'] as $table
+              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings',
+              'glpi_plugin_erm_neglectpolicies', 'glpi_plugin_erm_escalations'] as $table
     ) {
         $DB->dropTable($table, true);
     }

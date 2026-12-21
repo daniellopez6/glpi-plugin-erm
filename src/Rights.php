@@ -79,9 +79,10 @@ final class Rights
      * others exist, Super-Admin profiles.
      *
      * @param int|list<int> $exclude
+     * @param bool $superAdminFallback false: only users with a non-Super-Admin profile (no fallback when there are none)
      * @return list<int>
      */
-    public static function acceptorsOf(int $entityId, int|array $exclude = 0): array
+    public static function acceptorsOf(int $entityId, int|array $exclude = 0, bool $superAdminFallback = true): array
     {
         global $DB;
         $excluded = array_map('intval', (array) $exclude);
@@ -120,7 +121,7 @@ final class Rights
                 $named[$uid] = true;
             }
         }
-        return array_keys($named ?: $all);
+        return array_keys($superAdminFallback ? ($named ?: $all) : $named);
     }
 
     /**
