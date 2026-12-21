@@ -7,20 +7,28 @@
       "managed_in_grc": false,
       "areas": [
         {
-          "key": "management_involvement",
-          "name": "Involucramiento de la dirección",
-          "summary": "Cuando la dirección siente que la calidad es tarea de otros, las prioridades se desdibujan, faltan recursos y los problemas los descubre el cliente en lugar de la propia empresa. Sin respaldo desde arriba, todo lo demás se debilita.",
-          "suggest_categories": [
-            "strategic.governance"
-          ]
-        },
-        {
           "key": "customer_expectations",
-          "name": "Comprender lo que espera el cliente",
+          "name": "Saber qué valora el cliente",
           "summary": "Vender algo que el cliente no pidió realmente, o no notar que cambian sus prioridades, genera devoluciones, cuentas perdidas y reclamos. El riesgo crece cuando las necesidades se suponen en lugar de verificarse.",
           "suggest_categories": [
             "strategic.business",
             "compliance.consumer"
+          ]
+        },
+        {
+          "key": "delivery_consistency",
+          "name": "Entrega consistente al cliente",
+          "summary": "La brecha entre lo prometido y lo entregado, por traspasos apurados, productos que salen sin revisar o especificaciones poco claras, daña la confianza y trae penalidades, costos de garantía y pérdida de clientes recurrentes.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "supplier_reliability",
+          "name": "Confiabilidad de los proveedores",
+          "summary": "Insumos y trabajos tercerizados que llegan tarde, defectuosos o distintos de lo acordado trasladan sus problemas directamente a los clientes de la empresa. Elegir solo por precio oculta ese costo.",
+          "suggest_categories": [
+            "operational.third_parties"
           ]
         },
         {
@@ -32,36 +40,20 @@
           ]
         },
         {
-          "key": "people_competence",
-          "name": "Capacidad y conciencia del personal",
-          "summary": "Personas asignadas a tareas para las que no están preparadas, o que no ven cómo su trabajo afecta al cliente, cometen errores evitables. La rotación y la capacitación escasa agravan la exposición.",
-          "suggest_categories": [
-            "operational.people"
-          ]
-        },
-        {
-          "key": "supplier_reliability",
-          "name": "Confiabilidad de los proveedores",
-          "summary": "Insumos y trabajos tercerizados que llegan tarde, defectuosos o distintos de lo acordado trasladan sus problemas directamente a sus clientes. Elegir solo por precio oculta ese costo.",
-          "suggest_categories": [
-            "operational.third_parties"
-          ]
-        },
-        {
-          "key": "delivery_consistency",
-          "name": "Entrega consistente al cliente",
-          "summary": "La brecha entre lo prometido y lo entregado, por traspasos apurados, salidas sin controlar o especificaciones poco claras, daña la confianza y trae penalidades, costos de garantía y pérdida de clientes recurrentes.",
-          "suggest_categories": [
-            "operational.processes"
-          ]
-        },
-        {
           "key": "change_control",
-          "name": "Cambios bajo control",
+          "name": "Cambios sin sorpresas",
           "summary": "Modificar un producto, herramienta o procedimiento sin pensar en los efectos colaterales introduce defectos y sorpresas nuevas. Improvisar bajo presión es una fuente común de fallas repetidas.",
           "suggest_categories": [
             "operational.processes",
             "strategic.projects"
+          ]
+        },
+        {
+          "key": "people_competence",
+          "name": "Personal preparado y bien informado",
+          "summary": "Personas asignadas a tareas para las que no están preparadas, o que no ven cómo su trabajo afecta al cliente, cometen errores evitables. La rotación y la capacitación escasa agravan la exposición.",
+          "suggest_categories": [
+            "operational.people"
           ]
         },
         {
@@ -70,14 +62,6 @@
           "summary": "Sin instrucciones confiables ni evidencia de lo hecho, la empresa no puede repetir lo que funciona, defenderse en un conflicto ni recuperarse cuando se van las personas con experiencia. Las copias desactualizadas suman confusión.",
           "suggest_categories": [
             "operational.processes"
-          ]
-        },
-        {
-          "key": "results_measurement",
-          "name": "Medir resultados y satisfacción",
-          "summary": "Si nadie sigue defectos, demoras ni la opinión de los clientes, el deterioro pasa inadvertido hasta que se vuelve crisis. Indicadores mal elegidos también dan una falsa tranquilidad.",
-          "suggest_categories": [
-            "strategic.governance"
           ]
         },
         {
@@ -90,10 +74,28 @@
           ]
         },
         {
+          "key": "results_measurement",
+          "name": "Detectar a tiempo el deterioro",
+          "summary": "Si nadie sigue defectos, demoras ni la opinión de los clientes, el deterioro pasa inadvertido hasta que se vuelve crisis. Indicadores mal elegidos también dan una falsa tranquilidad.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "management_involvement",
+          "name": "Involucramiento de la dirección",
+          "summary": "Cuando la dirección siente que la calidad es tarea de otros, las prioridades se desdibujan, faltan recursos y los problemas los descubre el cliente en lugar de la propia empresa. Sin respaldo desde arriba, todo lo demás se debilita.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
           "key": "learning_and_improvement",
           "name": "Aprendizaje y mejora",
           "summary": "Una empresa que deja de aprender de auditorías, incidentes y comentarios se estanca mientras la competencia avanza. La mejora librada al azar depende de la buena voluntad y se diluye con la carga de trabajo.",
-          "suggest_categories": []
+          "suggest_categories": [
+            "strategic.business"
+          ]
         }
       ]
     },
@@ -124,14 +126,14 @@
         {
           "key": "partner_vetting",
           "name": "Conocer a socios e intermediarios",
-          "summary": "Agentes, distribuidores y consultores pueden pagar sobornos en su nombre, y usted responde por ello. Verificaciones superficiales y contratos vagos dificultan detectarlo o demostrar que no lo sabía.",
+          "summary": "Agentes, distribuidores y consultores pueden pagar sobornos en su nombre, y la empresa responde por ello. Verificaciones superficiales y contratos vagos dificultan detectarlo o demostrar que no se sabía.",
           "suggest_categories": [
             "operational.third_parties"
           ]
         },
         {
           "key": "gifts_and_hospitality",
-          "name": "Regalos, atenciones y donaciones",
+          "name": "Dar y recibir favores",
           "summary": "Obsequios, viajes, patrocinios y aportes pueden usarse para comprar influencia o parecerlo. Sin límites claros ni registros, gestos honestos se vuelven indefendibles.",
           "suggest_categories": [
             "fraud.internal",
@@ -140,7 +142,7 @@
         },
         {
           "key": "payment_safeguards",
-          "name": "Resguardos en pagos y contabilidad",
+          "name": "Controles en pagos y contabilidad",
           "summary": "Pagos inusuales, efectivo, facturas fraccionadas o descripciones vagas son formas típicas de ocultar un soborno. Rutinas débiles de aprobación y registro contable permiten que pasen inadvertidos.",
           "suggest_categories": [
             "fraud.internal"
@@ -165,7 +167,7 @@
         },
         {
           "key": "people_and_pressure",
-          "name": "Contratación, formación y presión sobre el personal",
+          "name": "Contratación, capacitación y presión sobre el personal",
           "summary": "Metas agresivas, poca verificación al contratar y falta de orientación ante dilemas empujan a tomar atajos. Quienes están en puestos expuestos necesitan saber qué hacer cuando les ofrecen algo.",
           "suggest_categories": [
             "operational.people"
@@ -185,7 +187,8 @@
           "name": "Respuesta ante sospechas",
           "summary": "Reaccionar tarde, con sesgos o sin dejar registro ante un presunto soborno destruye evidencia, expone a sanciones y transmite que nada pasará. Una buena respuesta limita el daño y la responsabilidad.",
           "suggest_categories": [
-            "compliance.litigation"
+            "compliance.litigation",
+            "fraud.internal"
           ]
         },
         {
@@ -201,7 +204,7 @@
     {
       "key": "iso37301",
       "number": "ISO 37301",
-      "title": "Sistemas de gestión de compliance",
+      "title": "Sistemas de gestión del compliance",
       "managed_in_grc": false,
       "areas": [
         {
@@ -223,7 +226,7 @@
         },
         {
           "key": "compliance_role",
-          "name": "Rol y autoridad de compliance",
+          "name": "Peso real de la función de compliance",
           "summary": "Una función de compliance con poco personal, escondida en un área o desautorizada por el negocio no puede frenar problemas. Dónde está ubicada y quién la respalda determina si importa.",
           "suggest_categories": [
             "strategic.governance"
@@ -247,7 +250,7 @@
         },
         {
           "key": "awareness_and_training",
-          "name": "Sensibilización y capacitación",
+          "name": "Personal que conoce las reglas",
           "summary": "No se puede esperar que cumpla una regla quien nunca la escuchó ni vio un ejemplo. Las charlas genéricas y únicas dejan sin preparar a los puestos más expuestos.",
           "suggest_categories": [
             "operational.people"
@@ -256,14 +259,14 @@
         {
           "key": "partner_conduct",
           "name": "Conducta de socios y contratistas",
-          "summary": "El trabajo tercerizado, los revendedores y las alianzas pueden infringir normas de las que usted sigue siendo responsable. Elegirlos y controlarlos solo por precio deja un punto ciego.",
+          "summary": "El trabajo tercerizado, los revendedores y las alianzas pueden infringir normas de las que la empresa sigue siendo responsable. Elegirlos y controlarlos solo por precio deja un punto ciego.",
           "suggest_categories": [
             "operational.third_parties"
           ]
         },
         {
           "key": "concerns_channel",
-          "name": "Canal para inquietudes",
+          "name": "Canal de denuncias",
           "summary": "Empleados y terceros suelen ver los problemas primero. Un canal desconocido, poco confiable o ignorado desperdicia esa alerta temprana y lleva a las personas hacia reguladores o medios.",
           "suggest_categories": [
             "fraud.internal",
@@ -280,7 +283,7 @@
         },
         {
           "key": "monitoring_and_reporting",
-          "name": "Seguimiento e informe a la dirección",
+          "name": "Una visión honesta para la dirección",
           "summary": "Si la dirección no recibe una visión periódica y honesta del estado de cumplimiento, decide a ciegas. Controles que nadie lee o que solo muestran buenas noticias ocultan la exposición real.",
           "suggest_categories": [
             "compliance"
@@ -299,7 +302,7 @@
     {
       "key": "iso26000",
       "number": "ISO 26000",
-      "title": "Orientación sobre responsabilidad social",
+      "title": "Guía de responsabilidad social",
       "managed_in_grc": false,
       "areas": [
         {
@@ -313,16 +316,16 @@
         },
         {
           "key": "ethical_behaviour",
-          "name": "Comportamiento ético",
+          "name": "Actuar con justicia más allá de la ley",
           "summary": "Una conducta legal pero vista como injusta, engañosa o abusiva puede arruinar una reputación de la noche a la mañana. Los valores compartidos deben vivirse, no solo declararse.",
           "suggest_categories": [
             "reputational",
-            "fraud.internal"
+            "strategic.governance"
           ]
         },
         {
           "key": "respect_for_rights",
-          "name": "Respeto por los derechos de las personas",
+          "name": "Daño a los derechos básicos de las personas",
           "summary": "Operar sin ver discriminación, trabajo forzoso o daño a grupos vulnerables, dentro de la empresa o de su cadena, genera daño legal, económico y moral. Los puntos ciegos son típicos en sedes lejanas.",
           "suggest_categories": [
             "esg.social"
@@ -330,7 +333,7 @@
         },
         {
           "key": "working_conditions",
-          "name": "Condiciones y trato justo en el trabajo",
+          "name": "Trabajo justo y seguro",
           "summary": "Condiciones inseguras o injustas, jornadas excesivas o falta de voz para los trabajadores causan accidentes, rotación, conflicto y sanciones. El personal que se siente respetado es también fuente de resiliencia.",
           "suggest_categories": [
             "operational.people",
@@ -351,13 +354,14 @@
           "name": "Trato leal en el mercado",
           "summary": "Buscar ventajas indebidas, como pactar precios, engañar a rivales o abusar de una posición dominante, invita a investigaciones y a perder confianza. Competir con honestidad protege las relaciones a largo plazo.",
           "suggest_categories": [
-            "compliance.regulatory"
+            "compliance.regulatory",
+            "reputational"
           ]
         },
         {
           "key": "consumer_care",
           "name": "Cuidado de los consumidores",
-          "summary": "Promesas engañosas, productos inseguros, mala atención posventa o uso indebido de datos de clientes dañan a las personas y desatan reclamos, retiros del mercado y reguladores. Tratar al consumidor como aliado reduce estos riesgos.",
+          "summary": "Promesas engañosas, productos inseguros, mala atención posventa o uso indebido de datos de clientes dañan a las personas y atraen reclamos, retiros del mercado y a los reguladores. Tratar al consumidor como aliado reduce estos riesgos.",
           "suggest_categories": [
             "compliance.consumer"
           ]
@@ -373,7 +377,7 @@
         },
         {
           "key": "value_chain_influence",
-          "name": "Influencia sobre la cadena de valor",
+          "name": "Prácticas de proveedores y socios",
           "summary": "Los proveedores y socios con malas prácticas laborales o ambientales se vuelven su problema cuando salen a la luz. Usar el poder de compra para elevar estándares reduce sorpresas y protege la marca.",
           "suggest_categories": [
             "operational.third_parties",
@@ -393,7 +397,7 @@
     {
       "key": "iso27001",
       "number": "ISO/IEC 27001",
-      "title": "Sistemas de gestión de seguridad de la información",
+      "title": "Sistemas de gestión de la seguridad de la información",
       "managed_in_grc": true,
       "areas": []
     }

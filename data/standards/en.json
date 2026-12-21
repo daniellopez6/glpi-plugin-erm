@@ -7,44 +7,12 @@
       "managed_in_grc": false,
       "areas": [
         {
-          "key": "management_involvement",
-          "name": "Management involvement",
-          "summary": "When managers treat quality as someone else's job, priorities drift, resources run short and problems are found late by customers instead of inside the company. Weak sponsorship quietly erodes everything below it.",
-          "suggest_categories": [
-            "strategic.governance"
-          ]
-        },
-        {
           "key": "customer_expectations",
-          "name": "Understanding customer expectations",
+          "name": "Knowing what customers value",
           "summary": "Selling what the customer did not really ask for, or missing changes in what they value, leads to returns, lost accounts and disputes. The risk grows when needs are assumed rather than checked.",
           "suggest_categories": [
             "strategic.business",
             "compliance.consumer"
-          ]
-        },
-        {
-          "key": "process_design",
-          "name": "How the work flows",
-          "summary": "Processes that live in people's heads, overlap or have no clear owner produce rework, delays and inconsistent results. The business depends on a few individuals and cannot repeat its own good outcomes.",
-          "suggest_categories": [
-            "operational.processes"
-          ]
-        },
-        {
-          "key": "people_competence",
-          "name": "People skills and awareness",
-          "summary": "Staff placed in tasks they are not prepared for, or who do not grasp how their work affects the customer, cause avoidable errors. Turnover and thin training make the exposure worse.",
-          "suggest_categories": [
-            "operational.people"
-          ]
-        },
-        {
-          "key": "supplier_reliability",
-          "name": "Reliability of suppliers",
-          "summary": "Inputs and outsourced work that arrive late, defective or different from what was agreed pass their problems straight to your customers. Choosing suppliers on price alone hides this cost.",
-          "suggest_categories": [
-            "operational.third_parties"
           ]
         },
         {
@@ -56,12 +24,36 @@
           ]
         },
         {
+          "key": "supplier_reliability",
+          "name": "Reliability of suppliers",
+          "summary": "Inputs and outsourced work that arrive late, defective or different from what was agreed pass their problems straight to your customers. Choosing suppliers on price alone hides this cost.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "process_design",
+          "name": "How the work flows",
+          "summary": "Processes that live in people's heads, overlap or have no clear owner produce rework, delays and inconsistent results. The business depends on a few individuals and cannot repeat its own good outcomes.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
           "key": "change_control",
-          "name": "Controlled changes",
+          "name": "Changes without surprises",
           "summary": "Changing a product, tool or procedure without thinking through side effects introduces new defects and surprises. Improvisation under pressure is a common source of recurring failures.",
           "suggest_categories": [
             "operational.processes",
             "strategic.projects"
+          ]
+        },
+        {
+          "key": "people_competence",
+          "name": "Prepared, well-informed staff",
+          "summary": "Staff placed in tasks they are not prepared for, or who do not grasp how their work affects the customer, cause avoidable errors. Turnover and thin training make the exposure worse.",
+          "suggest_categories": [
+            "operational.people"
           ]
         },
         {
@@ -70,14 +62,6 @@
           "summary": "Without reliable instructions and evidence of what was done, the company cannot repeat success, prove its case in a dispute or recover when experienced people leave. Outdated copies in circulation add confusion.",
           "suggest_categories": [
             "operational.processes"
-          ]
-        },
-        {
-          "key": "results_measurement",
-          "name": "Measuring results and satisfaction",
-          "summary": "If nobody tracks defects, delays and customer opinion, deterioration goes unseen until it becomes a crisis. Poorly chosen indicators can also give false comfort.",
-          "suggest_categories": [
-            "strategic.governance"
           ]
         },
         {
@@ -90,10 +74,28 @@
           ]
         },
         {
+          "key": "results_measurement",
+          "name": "Spotting decline early",
+          "summary": "If nobody tracks defects, delays and customer opinion, deterioration goes unseen until it becomes a crisis. Poorly chosen indicators can also give false comfort.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "management_involvement",
+          "name": "Management involvement",
+          "summary": "When managers treat quality as someone else's job, priorities drift, resources run short and problems are found late by customers instead of inside the company. Weak sponsorship quietly erodes everything below it.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
           "key": "learning_and_improvement",
           "name": "Learning and getting better",
           "summary": "A company that stops learning from audits, incidents and feedback stagnates while competitors move forward. Improvement left to chance depends on goodwill and fades under workload.",
-          "suggest_categories": []
+          "suggest_categories": [
+            "strategic.business"
+          ]
         }
       ]
     },
@@ -131,7 +133,7 @@
         },
         {
           "key": "gifts_and_hospitality",
-          "name": "Gifts, hospitality and donations",
+          "name": "Giving and receiving favours",
           "summary": "Presents, trips, sponsorships and contributions can be used to buy influence or look like it. Without clear limits and records, honest gestures become indefensible.",
           "suggest_categories": [
             "fraud.internal",
@@ -173,7 +175,7 @@
         },
         {
           "key": "speaking_up",
-          "name": "Safe ways to raise concerns",
+          "name": "Safe ways to speak up",
           "summary": "If people fear retaliation or doubt anything will happen, they stay silent and the company hears about wrongdoing from the press or a prosecutor. Trust in the channel is as important as its existence.",
           "suggest_categories": [
             "fraud.internal",
@@ -185,7 +187,8 @@
           "name": "Responding to suspicions",
           "summary": "A slow, biased or undocumented reaction to a suspected bribe destroys evidence, exposes the company to sanctions and signals that nothing will happen. Good response limits both damage and liability.",
           "suggest_categories": [
-            "compliance.litigation"
+            "compliance.litigation",
+            "fraud.internal"
           ]
         },
         {
@@ -223,7 +226,7 @@
         },
         {
           "key": "compliance_role",
-          "name": "Compliance role and authority",
+          "name": "Real weight of the compliance function",
           "summary": "A compliance function that is understaffed, buried in a department or overruled by the business cannot stop problems. Where it sits and who backs it decide whether it matters.",
           "suggest_categories": [
             "strategic.governance"
@@ -247,7 +250,7 @@
         },
         {
           "key": "awareness_and_training",
-          "name": "Awareness and training",
+          "name": "Staff who know the rules",
           "summary": "Staff who never heard about a rule or never saw an example cannot be expected to follow it. Generic, one-off sessions leave the most exposed roles unprepared.",
           "suggest_categories": [
             "operational.people"
@@ -263,7 +266,7 @@
         },
         {
           "key": "concerns_channel",
-          "name": "Channel for concerns",
+          "name": "Whistleblowing channel",
           "summary": "Employees and outsiders often see problems first. A channel that is unknown, untrusted or ignored wastes that early warning and pushes people toward regulators or media.",
           "suggest_categories": [
             "fraud.internal",
@@ -280,7 +283,7 @@
         },
         {
           "key": "monitoring_and_reporting",
-          "name": "Monitoring and reporting upward",
+          "name": "An honest view for leadership",
           "summary": "If leadership gets no regular, honest view of compliance status, it decides blind. Checks that nobody reads or that only show good news hide the real exposure.",
           "suggest_categories": [
             "compliance"
@@ -313,16 +316,16 @@
         },
         {
           "key": "ethical_behaviour",
-          "name": "Ethical behaviour",
+          "name": "Acting fairly beyond the law",
           "summary": "Behaviour that is legal but widely seen as unfair, deceptive or exploitative can wreck a reputation overnight. Shared values need to be lived, not only declared.",
           "suggest_categories": [
             "reputational",
-            "fraud.internal"
+            "strategic.governance"
           ]
         },
         {
           "key": "respect_for_rights",
-          "name": "Respect for people's rights",
+          "name": "Harm to people's basic rights",
           "summary": "Operations that overlook discrimination, forced work or harm to vulnerable groups, in the company or its chain, create legal, financial and moral damage. Blind spots are typical in distant sites.",
           "suggest_categories": [
             "esg.social"
@@ -330,8 +333,8 @@
         },
         {
           "key": "working_conditions",
-          "name": "Working conditions and fairness",
-          "summary": "Unsafe or unfair conditions, excessive hours or lack of a voice for workers cause accidents, turnover, conflict and sanctions. Staff that feel respected are also a source of resilience.",
+          "name": "Fair and safe work",
+          "summary": "Unsafe or unfair conditions, excessive hours or lack of a voice for workers cause accidents, turnover, conflict and sanctions. Staff who feel respected are also a source of resilience.",
           "suggest_categories": [
             "operational.people",
             "esg.social"
@@ -351,13 +354,14 @@
           "name": "Fair dealing in the market",
           "summary": "Unfair advantage-seeking, such as price fixing, misleading rivals or abusing a dominant position, invites investigations and loss of trust. Honest competition protects long-term relationships.",
           "suggest_categories": [
-            "compliance.regulatory"
+            "compliance.regulatory",
+            "reputational"
           ]
         },
         {
           "key": "consumer_care",
           "name": "Care for consumers",
-          "summary": "Misleading claims, unsafe products, poor after-sales support or misuse of customer data harm people and trigger complaints, recalls and regulators. Treating consumers as partners lowers these risks.",
+          "summary": "Misleading claims, unsafe products, poor after-sales support or misuse of customer data harm people and draw complaints, recalls and the attention of regulators. Treating consumers as partners lowers these risks.",
           "suggest_categories": [
             "compliance.consumer"
           ]
@@ -373,7 +377,7 @@
         },
         {
           "key": "value_chain_influence",
-          "name": "Influence on the value chain",
+          "name": "Practices of suppliers and partners",
           "summary": "Suppliers and partners with poor labour or environmental practices become your problem when exposed. Using purchasing power to raise standards reduces surprises and protects the brand.",
           "suggest_categories": [
             "operational.third_parties",

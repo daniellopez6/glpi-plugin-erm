@@ -7,16 +7,8 @@
       "managed_in_grc": false,
       "areas": [
         {
-          "key": "management_involvement",
-          "name": "Envolvimento da direção",
-          "summary": "Quando a direção acha que qualidade é assunto de outros, as prioridades se perdem, faltam recursos e os problemas são descobertos pelo cliente, não pela empresa. Sem apoio do topo, todo o resto enfraquece.",
-          "suggest_categories": [
-            "strategic.governance"
-          ]
-        },
-        {
           "key": "customer_expectations",
-          "name": "Entender o que o cliente espera",
+          "name": "Saber o que o cliente valoriza",
           "summary": "Vender o que o cliente não pediu de fato, ou não perceber que suas prioridades mudaram, gera devoluções, perda de contas e disputas. O risco aumenta quando as necessidades são presumidas em vez de confirmadas.",
           "suggest_categories": [
             "strategic.business",
@@ -24,19 +16,11 @@
           ]
         },
         {
-          "key": "process_design",
-          "name": "Como o trabalho flui",
-          "summary": "Processos que vivem na cabeça das pessoas, se sobrepõem ou não têm dono geram retrabalho, atrasos e resultados irregulares. O negócio depende de poucos indivíduos e não consegue repetir seus próprios bons resultados.",
+          "key": "delivery_consistency",
+          "name": "Entrega consistente ao cliente",
+          "summary": "A distância entre o prometido e o entregue, por repasses apressados, entregas sem verificação ou especificações pouco claras, abala a confiança e traz multas, custos de garantia e perda de clientes recorrentes.",
           "suggest_categories": [
             "operational.processes"
-          ]
-        },
-        {
-          "key": "people_competence",
-          "name": "Competência e consciência das pessoas",
-          "summary": "Pessoas alocadas em tarefas para as quais não estão preparadas, ou que não enxergam como seu trabalho afeta o cliente, cometem erros evitáveis. Rotatividade e pouco treinamento agravam a exposição.",
-          "suggest_categories": [
-            "operational.people"
           ]
         },
         {
@@ -48,20 +32,28 @@
           ]
         },
         {
-          "key": "delivery_consistency",
-          "name": "Entrega consistente ao cliente",
-          "summary": "A distância entre o prometido e o entregue, por repasses apressados, saídas sem verificação ou especificações pouco claras, abala a confiança e traz multas, custos de garantia e perda de clientes recorrentes.",
+          "key": "process_design",
+          "name": "Como o trabalho flui",
+          "summary": "Processos que vivem na cabeça das pessoas, se sobrepõem ou não têm dono geram retrabalho, atrasos e resultados irregulares. O negócio depende de poucos indivíduos e não consegue repetir seus próprios bons resultados.",
           "suggest_categories": [
             "operational.processes"
           ]
         },
         {
           "key": "change_control",
-          "name": "Mudanças sob controle",
+          "name": "Mudanças sem surpresas",
           "summary": "Alterar um produto, ferramenta ou procedimento sem pensar nos efeitos colaterais introduz defeitos e surpresas novas. Improvisar sob pressão é fonte comum de falhas repetidas.",
           "suggest_categories": [
             "operational.processes",
             "strategic.projects"
+          ]
+        },
+        {
+          "key": "people_competence",
+          "name": "Equipe preparada e bem informada",
+          "summary": "Pessoas alocadas em tarefas para as quais não estão preparadas, ou que não enxergam como seu trabalho afeta o cliente, cometem erros evitáveis. Rotatividade e pouco treinamento agravam a exposição.",
+          "suggest_categories": [
+            "operational.people"
           ]
         },
         {
@@ -70,14 +62,6 @@
           "summary": "Sem instruções confiáveis nem evidência do que foi feito, a empresa não repete o que funciona, não se defende numa disputa e não se recupera quando pessoas experientes saem. Cópias desatualizadas aumentam a confusão.",
           "suggest_categories": [
             "operational.processes"
-          ]
-        },
-        {
-          "key": "results_measurement",
-          "name": "Medir resultados e satisfação",
-          "summary": "Se ninguém acompanha defeitos, atrasos e a opinião dos clientes, a piora passa despercebida até virar crise. Indicadores mal escolhidos também dão falsa tranquilidade.",
-          "suggest_categories": [
-            "strategic.governance"
           ]
         },
         {
@@ -90,10 +74,28 @@
           ]
         },
         {
+          "key": "results_measurement",
+          "name": "Perceber a piora a tempo",
+          "summary": "Se ninguém acompanha defeitos, atrasos e a opinião dos clientes, a piora passa despercebida até virar crise. Indicadores mal escolhidos também dão falsa tranquilidade.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "management_involvement",
+          "name": "Envolvimento da direção",
+          "summary": "Quando a direção acha que qualidade é assunto de outros, as prioridades se perdem, faltam recursos e os problemas são descobertos pelo cliente, não pela empresa. Sem apoio do topo, todo o resto enfraquece.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
           "key": "learning_and_improvement",
           "name": "Aprendizado e melhoria",
           "summary": "Uma empresa que deixa de aprender com auditorias, incidentes e retorno dos clientes estagna enquanto a concorrência avança. Melhoria deixada ao acaso depende de boa vontade e some com a carga de trabalho.",
-          "suggest_categories": []
+          "suggest_categories": [
+            "strategic.business"
+          ]
         }
       ]
     },
@@ -131,8 +133,8 @@
         },
         {
           "key": "gifts_and_hospitality",
-          "name": "Presentes, hospitalidade e doações",
-          "summary": "Brindes, viagens, patrocínios e contribuições podem ser usados para comprar influência ou parecer isso. Sem limites claros e registros, gestos honestos se tornam indefensáveis.",
+          "name": "Dar e receber favores",
+          "summary": "Brindes, viagens, patrocínios e contribuições podem ser usados para comprar influência ou dar essa impressão. Sem limites claros e registros, gestos honestos se tornam indefensáveis.",
           "suggest_categories": [
             "fraud.internal",
             "compliance.regulatory"
@@ -140,7 +142,7 @@
         },
         {
           "key": "payment_safeguards",
-          "name": "Salvaguardas em pagamentos e contabilidade",
+          "name": "Controles em pagamentos e contabilidade",
           "summary": "Pagamentos incomuns, dinheiro vivo, notas fracionadas ou descrições vagas são formas clássicas de esconder um suborno. Rotinas fracas de aprovação e escrituração deixam isso passar.",
           "suggest_categories": [
             "fraud.internal"
@@ -165,7 +167,7 @@
         },
         {
           "key": "people_and_pressure",
-          "name": "Contratação, formação e pressão sobre a equipe",
+          "name": "Contratação, treinamento e pressão sobre a equipe",
           "summary": "Metas agressivas, pouca triagem na contratação e falta de orientação diante de dilemas empurram para atalhos. Quem ocupa funções expostas precisa saber o que fazer quando lhe oferecem algo.",
           "suggest_categories": [
             "operational.people"
@@ -173,7 +175,7 @@
         },
         {
           "key": "speaking_up",
-          "name": "Canais seguros para fazer alertas",
+          "name": "Canais seguros para relatar irregularidades",
           "summary": "Se as pessoas temem retaliação ou duvidam de que algo aconteça, ficam em silêncio e a empresa descobre o problema pela imprensa ou por um promotor. A confiança no canal importa tanto quanto sua existência.",
           "suggest_categories": [
             "fraud.internal",
@@ -185,13 +187,14 @@
           "name": "Resposta a suspeitas",
           "summary": "Reagir tarde, com viés ou sem registro diante de um suposto suborno destrói provas, expõe a sanções e passa a mensagem de que nada acontecerá. Uma boa resposta limita o dano e a responsabilidade.",
           "suggest_categories": [
-            "compliance.litigation"
+            "compliance.litigation",
+            "fraud.internal"
           ]
         },
         {
           "key": "independent_oversight",
           "name": "Supervisão independente",
-          "summary": "Quando quem vigia o suborno responde aos vigiados, ou não tem autoridade nem tempo, os problemas são filtrados antes de chegar à diretoria. Independência e acesso é o que dá valor à supervisão.",
+          "summary": "Quando quem vigia o suborno responde aos vigiados, ou não tem autoridade nem tempo, os problemas são filtrados antes de chegar à diretoria. Independência e acesso são o que dá valor à supervisão.",
           "suggest_categories": [
             "strategic.governance"
           ]
@@ -223,7 +226,7 @@
         },
         {
           "key": "compliance_role",
-          "name": "Papel e autoridade do compliance",
+          "name": "Peso real da função de compliance",
           "summary": "Uma função de compliance com pouca gente, escondida num departamento ou desautorizada pelo negócio não consegue impedir problemas. Onde ela fica e quem a respalda decidem se ela importa.",
           "suggest_categories": [
             "strategic.governance"
@@ -247,7 +250,7 @@
         },
         {
           "key": "awareness_and_training",
-          "name": "Conscientização e treinamento",
+          "name": "Equipe que conhece as regras",
           "summary": "Não se pode esperar que cumpra uma regra quem nunca ouviu falar dela nem viu um exemplo. Sessões genéricas e pontuais deixam despreparadas as funções mais expostas.",
           "suggest_categories": [
             "operational.people"
@@ -263,7 +266,7 @@
         },
         {
           "key": "concerns_channel",
-          "name": "Canal para preocupações",
+          "name": "Canal de denúncias",
           "summary": "Funcionários e terceiros costumam ver os problemas primeiro. Um canal desconhecido, sem confiança ou ignorado desperdiça esse alerta precoce e leva as pessoas a reguladores ou à imprensa.",
           "suggest_categories": [
             "fraud.internal",
@@ -280,7 +283,7 @@
         },
         {
           "key": "monitoring_and_reporting",
-          "name": "Monitoramento e relato à direção",
+          "name": "Uma visão honesta para a direção",
           "summary": "Se a direção não recebe uma visão periódica e honesta da situação de conformidade, decide às cegas. Controles que ninguém lê ou que só mostram boas notícias escondem a exposição real.",
           "suggest_categories": [
             "compliance"
@@ -313,16 +316,16 @@
         },
         {
           "key": "ethical_behaviour",
-          "name": "Comportamento ético",
+          "name": "Agir com justiça além da lei",
           "summary": "Uma conduta legal mas vista como injusta, enganosa ou abusiva pode destruir uma reputação da noite para o dia. Valores compartilhados precisam ser vividos, não apenas declarados.",
           "suggest_categories": [
             "reputational",
-            "fraud.internal"
+            "strategic.governance"
           ]
         },
         {
           "key": "respect_for_rights",
-          "name": "Respeito aos direitos das pessoas",
+          "name": "Danos aos direitos básicos das pessoas",
           "summary": "Operar sem enxergar discriminação, trabalho forçado ou dano a grupos vulneráveis, na empresa ou na cadeia, gera prejuízo jurídico, financeiro e moral. Pontos cegos são típicos em unidades distantes.",
           "suggest_categories": [
             "esg.social"
@@ -330,7 +333,7 @@
         },
         {
           "key": "working_conditions",
-          "name": "Condições e tratamento justo no trabalho",
+          "name": "Trabalho justo e seguro",
           "summary": "Condições inseguras ou injustas, jornadas excessivas ou falta de voz para os trabalhadores causam acidentes, rotatividade, conflito e sanções. Pessoas que se sentem respeitadas também são fonte de resiliência.",
           "suggest_categories": [
             "operational.people",
@@ -349,15 +352,16 @@
         {
           "key": "fair_dealing",
           "name": "Lealdade nas relações de mercado",
-          "summary": "Buscar vantagens indevidas, como combinar preços, enganar rivais ou abusar de posição dominante, convida investigações e perda de confiança. Competir com honestidade protege relações de longo prazo.",
+          "summary": "Buscar vantagens indevidas, como combinar preços, enganar rivais ou abusar de posição dominante, atrai investigações e perda de confiança. Competir com honestidade protege relações de longo prazo.",
           "suggest_categories": [
-            "compliance.regulatory"
+            "compliance.regulatory",
+            "reputational"
           ]
         },
         {
           "key": "consumer_care",
           "name": "Cuidado com os consumidores",
-          "summary": "Promessas enganosas, produtos inseguros, mau pós-venda ou uso indevido de dados de clientes prejudicam pessoas e geram reclamações, recalls e reguladores. Tratar o consumidor como parceiro reduz esses riscos.",
+          "summary": "Promessas enganosas, produtos inseguros, mau pós-venda ou uso indevido de dados de clientes prejudicam pessoas e atraem reclamações, recalls e reguladores. Tratar o consumidor como parceiro reduz esses riscos.",
           "suggest_categories": [
             "compliance.consumer"
           ]
@@ -373,7 +377,7 @@
         },
         {
           "key": "value_chain_influence",
-          "name": "Influência sobre a cadeia de valor",
+          "name": "Práticas de fornecedores e parceiros",
           "summary": "Fornecedores e parceiros com más práticas trabalhistas ou ambientais viram problema seu quando vêm à tona. Usar o poder de compra para elevar padrões reduz surpresas e protege a marca.",
           "suggest_categories": [
             "operational.third_parties",
@@ -393,7 +397,7 @@
     {
       "key": "iso27001",
       "number": "ISO/IEC 27001",
-      "title": "Sistemas de gestão de segurança da informação",
+      "title": "Sistemas de gestão da segurança da informação",
       "managed_in_grc": true,
       "areas": []
     }

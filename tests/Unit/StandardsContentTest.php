@@ -114,4 +114,42 @@ final class StandardsContentTest extends TestCase
             }
         }
     }
+
+    /**
+     * Names equal to well-known headings shared by ISO management system standards (or the 26000 subjects) are
+     * forbidden: area names must be our own theme wording. Compared exactly after lowercasing and removing accents.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function forbiddenNames(): array
+    {
+        return [
+            'en' => ['en', ['Leadership', 'Leadership and commitment', 'Context of the organization', 'Planning', 'Support', 'Operation', 'Performance evaluation', 'Improvement', 'Continual improvement', 'Competence', 'Awareness', 'Awareness and training', 'Raising concerns', 'Due diligence', 'Ethical behaviour', 'Human rights', 'Labour practices', 'Transparency', 'Accountability', 'Fair operating practices', 'Consumer issues', 'The environment', 'Community involvement and development']],
+            'es' => ['es', ['Liderazgo', 'Liderazgo y compromiso', 'Contexto de la organización', 'Planificación', 'Apoyo', 'Soporte', 'Operación', 'Evaluación del desempeño', 'Mejora', 'Mejora continua', 'Competencia', 'Toma de conciencia', 'Concienciación', 'Sensibilización', 'Concientización', 'Toma de conciencia y capacitación', 'Planteamiento de inquietudes', 'Debida diligencia', 'Comportamiento ético', 'Derechos humanos', 'Prácticas laborales', 'Transparencia', 'Rendición de cuentas', 'Prácticas justas de operación', 'Asuntos de consumidores', 'El medio ambiente']],
+            'pt' => ['pt', ['Liderança', 'Liderança e comprometimento', 'Contexto da organização', 'Planejamento', 'Apoio', 'Suporte', 'Operação', 'Avaliação de desempenho', 'Melhoria', 'Melhoria contínua', 'Competência', 'Conscientização', 'Conscientização e treinamento', 'Levantamento de preocupações', 'Devida diligência', 'Comportamento ético', 'Direitos humanos', 'Práticas de trabalho', 'Transparência', 'Responsabilização', 'Práticas leais de operação', 'Questões relativas ao consumidor', 'O meio ambiente']],
+        ];
+    }
+
+    private static function norm(string $s): string
+    {
+        $s = mb_strtolower(trim($s));
+        return (string) preg_replace('/\p{Mn}/u', '', \Normalizer::normalize($s, \Normalizer::FORM_D));
+    }
+
+    /** @param list<string> $forbidden */
+    #[DataProvider('forbiddenNames')]
+    public function testNoAreaNameIsAWellKnownSharedHeading(string $lang, array $forbidden): void
+    {
+        $bad = array_map(self::norm(...), $forbidden);
+        foreach (StandardsLibrary::load($lang) as $key => $s) {
+            foreach ($s['areas'] as $a) {
+                $this->assertNotContains(self::norm($a['name']), $bad, "$lang $key/{$a['key']} name is a shared heading: {$a['name']}");
+            }
+        }
+    }
+
+    public function testForbiddenListCatchesAccentAndCaseVariants(): void
+    {
+        $this->assertSame(self::norm('Planificación'), self::norm('  PLANIFICACION '));
+    }
 }
