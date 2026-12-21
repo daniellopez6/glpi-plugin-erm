@@ -41,7 +41,21 @@
 - [ ] Implement pure (no GLPI/db; `__()` only in labels); run unit and qa on the lab; commit.
 
 ### Task 2: shipped content (four standards x three languages)
-`data/standards/en.json`, `es.json`, `pt.json` with ISO 9001, 37001, 37301, 26000 (8 to 12 thematic areas each, own wording, same area keys across languages, `suggest_categories`), plus `tests/Unit/StandardsContentTest.php` using `StandardsLibrary::problems`; a review pass by a second model for ISO-text risk.
+
+**Files:** create `data/standards/en.json`, `data/standards/es.json`, `data/standards/pt.json`, `tests/Unit/StandardsContentTest.php`.
+
+**Format** (what `StandardsLibrary::loadFile` reads; verify against its code and tests): top-level `{"standards": [ {"key","number","title","managed_in_grc","areas":[{"key","name","summary","suggest_categories":[...]}]} ]}`. Check `StandardsLibrary` for the exact top-level key name.
+
+**Content rules (binding):**
+- Standards: `iso9001` (ISO 9001, quality management), `iso37001` (ISO 37001, anti-bribery management), `iso37301` (ISO 37301, compliance management), `iso26000` (ISO 26000, social responsibility guidance). Also `iso27001` (ISO/IEC 27001, information security) with `managed_in_grc: true` and NO areas. `number` is only the standard's number ("ISO 9001"); `title` its public title in that language.
+- 8 to 12 areas per standard (none for 27001), named by THEME in plain words (examples of the style, not of content: "Leadership and commitment", "Customer focus", "Supplier control", "Continuous improvement"), each with a summary of at most 280 characters in your own words describing the kind of risks and why they matter to a company, NOT what the standard requires, NOT its wording, NO clause numbers or annex references, NO digits with dots, no quoting. Same area keys, in the same order, in the three languages (translate naturally, es neutral-rioplatense friendly, pt_BR native). Area keys are lowercase ascii with underscores, unique inside their standard.
+- `suggest_categories`: real ERM category keys. Read `src/Category.php` (`createDefaultTaxonomy`, `createAiTaxonomy`, `rootKeyOf`) and use only keys that exist (roots and children); an area with no good match gets an empty list.
+- Do not reproduce ISO headings. Where the natural theme name equals a well-known clause title, choose a different plain-words name.
+
+**Test** `tests/Unit/StandardsContentTest.php`: for each of the three files `StandardsLibrary::fileProblems` and `StandardsLibrary::problems(load)` return no problems; the five standard keys exist in all three; 27001 has `managed_in_grc` true and no areas; the other four have 8 to 12 areas; area keys and their order are identical across languages; every `suggest_categories` entry exists in the set of keys declared by `Category` (build that set from the taxonomy definition in `Category.php` through a public/static accessor if one exists, else a constant in the test with a comment saying where it comes from and a test that fails if `Category` taxonomy keys diverge when that is feasible without GLPI; say in your report what you did); summaries at most 280 characters; every area has non-empty name and summary.
+
+- [ ] Write the test first, then the content. Run unit and qa on the lab; commit.
+- [ ] In your report list for each standard its area keys, so a reviewer can judge ISO-copy risk, and say what you did to avoid mirroring clause titles.
 
 ### Task 3: data and reading
 Tables (custom standards, custom areas, active-by-entity, risk-area links), uninstall/purge cleanup, `StandardsConfig` (activation with inheritance, custom CRUD with unique keys, saves with rights and transaction), `StandardsReader::coverage(string $standardKey, array $filters)` and `forRisk(int $riskId)`; integration tests.
