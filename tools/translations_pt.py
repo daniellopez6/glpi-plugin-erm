@@ -1087,7 +1087,7 @@ PT = {
  "Untreated": "Sem tratamento",
  "You are not allowed to do this.": "Você não tem permissão para fazer isto.",
  "Unknown standard \"%s\".": "Norma desconhecida \"%s\".",
- "The key \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\".": "A chave \"%s\" não é válida: use de 2 a 60 letras minúsculas, dígitos, \"_\" ou \"-\".",
+ "The key \"%s\" is not valid: use 2 to 53 lowercase letters, digits, \"_\" or \"-\".": "A chave \"%s\" não é válida: use de 2 a 53 letras minúsculas, dígitos, \"_\" ou \"-\".",
  "The key \"%s\" is already used by another standard of this entity tree.": "A chave \"%s\" já é usada por outra norma desta árvore de entidades.",
  "The name of the standard is required.": "O nome da norma é obrigatório.",
  "The name of the standard is too long.": "O nome da norma é longo demais.",
@@ -1170,4 +1170,5 @@ PT = {
  "Unknown area \"%s\".": "Área desconhecida \"%s\".",
  "Each link needs a standard and an area.": "Cada vínculo precisa de uma norma e de uma área.",
  "The risk does not exist or you cannot read it.": "O risco não existe ou você não pode lê-lo.",
+ ("The area \"%1$s\" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first.", "The area \"%1$s\" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first."): ("A área \"%1$s\" não pode ser removida nem renomeada: há %2$d risco vinculado. Desvincule antes o risco.", "A área \"%1$s\" não pode ser removida nem renomeada: há %2$d riscos vinculados. Desvincule antes os riscos."),
 }

@@ -34,7 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Four new tables: `glpi_plugin_erm_standards`, `glpi_plugin_erm_standardareas`, `glpi_plugin_erm_standardsactive` and
   `glpi_plugin_erm_risks_standardareas`. The update creates them and changes nothing existing.
 - Contextual help and documentation (user manual, administration guide, API guide, quick guides, change control,
-  security review) in Spanish, English and Brazilian Portuguese.
+  security review) in Spanish and English; user manual, administration guide and quick guides also in Brazilian Portuguese.
 
 ### Security
 - No new profile right: seeing the screen needs to read risks, linking a risk needs the right to update it, activating

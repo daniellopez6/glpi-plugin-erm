@@ -147,7 +147,7 @@ class Standards extends CommonGLPI
         return match ($error['code'] ?? '') {
             'not_allowed'            => __('You are not allowed to do this.', 'erm'),
             'unknown_key'            => sprintf(__('Unknown standard "%s".', 'erm'), $key),
-            'invalid_key'            => sprintf(__('The key "%s" is not valid: use 2 to 60 lowercase letters, digits, "_" or "-".', 'erm'), $key),
+            'invalid_key'            => sprintf(__('The key "%s" is not valid: use 2 to 53 lowercase letters, digits, "_" or "-".', 'erm'), $key),
             'key_taken'              => sprintf(__('The key "%s" is already used by another standard of this entity tree.', 'erm'), $key),
             'name_required'          => __('The name of the standard is required.', 'erm'),
             'name_too_long'          => __('The name of the standard is too long.', 'erm'),
@@ -161,6 +161,11 @@ class Standards extends CommonGLPI
             'invalid_pair'           => __('Choose a standard area first.', 'erm'),
             'unknown_area'           => sprintf(__('Unknown standard area "%s".', 'erm'), $key),
             'standard_inactive'      => sprintf(__('The standard of "%s" is not active for the entity of the risk.', 'erm'), $key),
+            'area_has_links'         => sprintf(
+                _n('The area "%1$s" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first.', 'The area "%1$s" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first.', (int) ($error['count'] ?? 0), 'erm'),
+                $key,
+                (int) ($error['count'] ?? 0)
+            ),
             'confirm_required'       => __('Tick the confirmation box to delete the standard.', 'erm'),
             default                  => __('Nothing was saved: the form was incomplete.', 'erm'),
         };

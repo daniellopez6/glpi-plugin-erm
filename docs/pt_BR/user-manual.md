@@ -297,7 +297,7 @@ normas próprias (por exemplo uma de segurança do trabalho): guia de administra
 - **Áreas vinculadas**: norma e área, com um botão para remover o vínculo. Alterar vínculos exige o direito de atualizar
   o risco; sem ele a aba é somente leitura.
 - **Áreas sugeridas**: o ERM propõe as áreas das normas ativas que costumam se relacionar com a categoria do risco (ou
-  com a sua categoria mãe). **Uma sugestão é apenas uma proposta: nada é vinculado até você confirmar com Vincular.**
+  com a sua categoria mãe). **Uma sugestão é apenas uma proposta: nada é vinculado até você confirmar com Confirmar.**
   "Descartar por ora" não vincula nem guarda nada: a sugestão volta a aparecer da próxima vez. Uma categoria sem chave
   interna (renomeada ou própria) não gera sugestões.
 - **Vincular outra área**: escolha qualquer área das normas ativas da entidade do risco.
@@ -309,7 +309,7 @@ normas próprias (por exemplo uma de segurança do trabalho): guia de administra
 | Estado do risco | Quando |
 |---|---|
 | Tratado | Fechado; ou Aceito com aceitação vigente (vigente ou a vencer); ou Em tratamento com pelo menos uma ação (as canceladas não contam) |
-| Sem tratamento | Em tratamento sem ações; ou Aceito com a aceitação vencida; ou Identificado ou Avaliado com nível Alto ou Crítico |
+| Sem tratamento | Em tratamento sem ações; ou Aceito com a aceitação vencida ou sem data de aceitação; ou Identificado ou Avaliado com nível Alto ou Crítico |
 | Pendente | Identificado ou Avaliado com nível Baixo ou Médio (ou sem nível), e qualquer outro estado: ainda não é nem uma coisa nem outra |
 
 O nível usado é o residual; se faltar, o inerente. Cada **área** fica assim:

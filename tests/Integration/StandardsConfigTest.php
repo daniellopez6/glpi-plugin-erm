@@ -218,7 +218,7 @@ final class StandardsConfigTest extends IntegrationTestCase
         $this->assertArrayHasKey('custom:ohs2', StandardsConfig::catalog($e, 'en_GB'));
     }
 
-    public function testUpdateReplacesAreasAndDropsLinksOfRemovedOnes(): void
+    public function testUpdateReplacesAreasAndRefusesToDropLinkedOnes(): void
     {
         global $DB;
         $e = $this->entity('e', 0);
@@ -228,6 +228,11 @@ final class StandardsConfigTest extends IntegrationTestCase
         $this->loginAsSuperAdmin();
         $this->assertSame(2, StandardsConfig::linkAreas($risk, [['custom:ohs', 'falls'], ['custom:ohs', 'chemicals']])['saved']);
         $upd = $this->custom('custom:ohs', ['name' => 'Renamed', 'areas' => [['key' => 'falls', 'name' => 'Falls 2', 'summary' => 's']]]);
+        $refused = StandardsConfig::saveCustomStandard($e, $upd);
+        $this->assertSame(0, $refused['saved']);
+        $this->assertSame(['area_has_links'], array_column($refused['errors'], 'code'));
+        $this->assertSame(2, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $risk]), 'nothing lost');
+        $DB->delete('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $risk, 'area_key' => 'chemicals']);
         $this->assertSame(['saved' => 1, 'errors' => []], StandardsConfig::saveCustomStandard($e, $upd));
         $cat = StandardsConfig::catalog($e, 'en_GB')['custom:ohs'];
         $this->assertSame('Renamed', $cat['title']);
@@ -384,8 +389,10 @@ final class StandardsConfigTest extends IntegrationTestCase
         [$a, $riskA] = $this->customTree('a');
         [$b, $riskB] = $this->customTree('b');
         $res = StandardsConfig::saveCustomStandard($a, $this->custom('custom:ohs', ['areas' => [['key' => 'chemicals', 'name' => 'Chemicals', 'summary' => 's']]]));
-        $this->assertSame([], $res['errors']);
-        $this->assertSame(0, $this->rowsOf('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskA]));
+        $this->assertSame(['area_has_links'], array_column($res['errors'], 'code'), 'only the links of this tree count and block the removal');
+        $this->assertSame(1, $this->rowsOf('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskA]));
+        $res = StandardsConfig::saveCustomStandard($a, $this->custom('custom:ohs', ['areas' => [['key' => 'falls', 'name' => 'Falls', 'summary' => 's']]]));
+        $this->assertSame([], $res['errors'], 'the unlinked area goes');
         $this->assertSame(1, $this->rowsOf('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskB, 'area_key' => 'falls']));
     }
 

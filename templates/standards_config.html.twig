@@ -54,8 +54,12 @@
       {% for a in areas %}
          {% set n = loop.index0 %}
          <tr>
-            <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_key">{{ __('Area key', 'erm') }} {{ loop.index }}</label>
-               <input type="text" class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_key" name="areas[{{ n }}][key]" value="{{ a.key }}" maxlength="60" {{ can_edit ? '' : 'disabled' }}></td>
+            <td>{% if a.key != '' %}
+               <code>{{ a.key }}</code><input type="hidden" name="areas[{{ n }}][key]" value="{{ a.key }}" {{ can_edit ? '' : 'disabled' }}>
+               {% else %}
+               <label class="visually-hidden" for="{{ prefix }}_{{ n }}_key">{{ __('Area key', 'erm') }} {{ loop.index }}</label>
+               <input type="text" class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_key" name="areas[{{ n }}][key]" value="" maxlength="60" {{ can_edit ? '' : 'disabled' }}>
+               {% endif %}</td>
             <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_name">{{ __('Area name', 'erm') }} {{ loop.index }}</label>
                <input type="text" class="form-control form-control-sm" id="{{ prefix }}_{{ n }}_name" name="areas[{{ n }}][name]" value="{{ a.name }}" maxlength="255" {{ can_edit ? '' : 'disabled' }}></td>
             <td><label class="visually-hidden" for="{{ prefix }}_{{ n }}_summary">{{ __('Summary', 'erm') }} {{ loop.index }}</label>

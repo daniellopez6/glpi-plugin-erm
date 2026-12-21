@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 09:19+0000\n"
+"POT-Creation-Date: 2026-12-21 09:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -55,7 +55,7 @@ msgstr "KRI automático medido."
 msgid "The saved search of the KRI could not be executed."
 msgstr "No se pudo ejecutar la búsqueda guardada del KRI."
 
-#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:165
+#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:170
 msgid "Nothing was saved: the form was incomplete."
 msgstr "No se guardó nada: el formulario estaba incompleto."
 
@@ -1973,7 +1973,7 @@ msgstr "Actualizar propios"
 msgid "Update only own risks"
 msgstr "Modificar sólo los riesgos propios"
 
-#: src/Profile.php:53 templates/standards_config.html.twig:141
+#: src/Profile.php:53 templates/standards_config.html.twig:145
 msgid "Create"
 msgstr "Crear"
 
@@ -2564,8 +2564,8 @@ msgstr "Vincular con"
 
 #: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62
 #: templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49
-#: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23 templates/standards_config.html.twig:94
-#: templates/standards_config.html.twig:132
+#: templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23 templates/standards_config.html.twig:98
+#: templates/standards_config.html.twig:136
 msgid "Comment"
 msgstr "Comentario"
 
@@ -2770,8 +2770,8 @@ msgstr "No tiene permiso para hacer esto."
 
 #: src/Standards.php:150
 #, python-format
-msgid "The key \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\"."
-msgstr "La clave \"%s\" no es válida: use de 2 a 60 letras minúsculas, dígitos, \"_\" o \"-\"."
+msgid "The key \"%s\" is not valid: use 2 to 53 lowercase letters, digits, \"_\" or \"-\"."
+msgstr "La clave \"%s\" no es válida: use de 2 a 53 letras minúsculas, dígitos, \"_\" o \"-\"."
 
 #: src/Standards.php:151
 #, python-format
@@ -2829,35 +2829,41 @@ msgstr "Primero elija un área de una norma."
 msgid "Unknown standard area \"%s\"."
 msgstr "Área de norma desconocida \"%s\"."
 
-#: src/Standards.php:164
+#: src/Standards.php:165
+msgid "The area \"%1$s\" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first."
+msgid_plural "The area \"%1$s\" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first."
+msgstr[0] "El área \"%1$s\" no se puede quitar ni renombrar: hay %2$d riesgo vinculado. Desvincule antes el riesgo."
+msgstr[1] "El área \"%1$s\" no se puede quitar ni renombrar: hay %2$d riesgos vinculados. Desvincule antes los riesgos."
+
+#: src/Standards.php:169
 msgid "Tick the confirmation box to delete the standard."
 msgstr "Marque la casilla de confirmación para eliminar la norma."
 
-#: src/Standards.php:310
+#: src/Standards.php:315
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr "Sugerencia descartada por ahora: no se vinculó nada."
 
-#: src/Standards.php:324
+#: src/Standards.php:329
 msgid "Standard areas saved."
 msgstr "Áreas de normas guardadas."
 
-#: src/Standards.php:383 tests/Integration/StandardsScreenTest.php:474
+#: src/Standards.php:388 tests/Integration/StandardsScreenTest.php:526
 msgid "Not active (default)"
 msgstr "No activa (por defecto)"
 
-#: src/Standards.php:385
+#: src/Standards.php:390
 msgid "Active (set in this entity)"
 msgstr "Activa (definida en esta entidad)"
 
-#: src/Standards.php:385
+#: src/Standards.php:390
 msgid "Not active (set in this entity)"
 msgstr "No activa (definida en esta entidad)"
 
-#: src/Standards.php:387 tests/Integration/StandardsScreenTest.php:473
+#: src/Standards.php:392 tests/Integration/StandardsScreenTest.php:525
 msgid "Active (inherited from the parent entity)"
 msgstr "Activa (heredada de la entidad padre)"
 
-#: src/Standards.php:387
+#: src/Standards.php:392
 msgid "Not active (inherited from the parent entity)"
 msgstr "No activa (heredada de la entidad padre)"
 
@@ -2865,15 +2871,15 @@ msgstr "No activa (heredada de la entidad padre)"
 msgid "Standards"
 msgstr "Normas"
 
-#: src/Standards.php:470
+#: src/Standards.php:475
 msgid "Active standards saved."
 msgstr "Normas activas guardadas."
 
-#: src/Standards.php:489
+#: src/Standards.php:494
 msgid "Custom standard saved."
 msgstr "Norma propia guardada."
 
-#: src/Standards.php:495
+#: src/Standards.php:500
 msgid "Custom standard deleted."
 msgstr "Norma propia eliminada."
 
@@ -2893,17 +2899,17 @@ msgstr "activada"
 msgid "deactivated"
 msgstr "desactivada"
 
-#: src/StandardsConfig.php:379
+#: src/StandardsConfig.php:398
 #, python-format
 msgid "ERM custom standard \"%s\" saved"
 msgstr "Se guardó la norma propia ERM \"%s\""
 
-#: src/StandardsConfig.php:414
+#: src/StandardsConfig.php:433
 #, python-format
 msgid "ERM custom standard \"%s\" deleted"
 msgstr "Se eliminó la norma propia ERM \"%s\""
 
-#: src/StandardsConfig.php:486 src/StandardsConfig.php:542 src/StandardsConfig.php:566
+#: src/StandardsConfig.php:505 src/StandardsConfig.php:561 src/StandardsConfig.php:585
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr "Áreas de normas modificadas: %1$d vinculadas, %2$d quitadas"
 
@@ -3083,11 +3089,11 @@ msgstr "%1$d de %2$d acciones cerradas"
 
 #: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146
 #: templates/entity_config.html.twig:212 templates/myspace.html.twig:56 templates/standards_config.html.twig:41
-#: templates/standards_config.html.twig:105
+#: templates/standards_config.html.twig:109
 msgid "Save"
 msgstr "Guardar"
 
-#: templates/actions_tab.html.twig:78 templates/standards_config.html.twig:110
+#: templates/actions_tab.html.twig:78 templates/standards_config.html.twig:114
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -4231,7 +4237,7 @@ msgstr ""
 msgid "New indicator"
 msgstr "Nuevo indicador"
 
-#: templates/indicators_tab.html.twig:79 templates/standards_config.html.twig:90 templates/standards_config.html.twig:128
+#: templates/indicators_tab.html.twig:79 templates/standards_config.html.twig:94 templates/standards_config.html.twig:132
 msgid "Name"
 msgstr "Nombre"
 
@@ -5177,27 +5183,27 @@ msgstr "No hay ninguna norma activa para esta entidad."
 msgid "Activate them in the Corporate risks tab of the entity."
 msgstr "Actívelas en la pestaña Riesgos corporativos de la entidad."
 
-#: templates/standards_config.html.twig:100 templates/standards_config.html.twig:138
+#: templates/standards_config.html.twig:104 templates/standards_config.html.twig:142
 msgid "Also for sub-entities"
 msgstr "También para las subentidades"
 
-#: templates/standards_config.html.twig:108
+#: templates/standards_config.html.twig:112
 msgid "I confirm that I delete this standard, its areas and the links of the risks to them"
 msgstr "Confirmo que elimino esta norma, sus áreas y los vínculos de los riesgos con ellas"
 
-#: templates/standards_config.html.twig:120
+#: templates/standards_config.html.twig:124
 msgid "New own standard"
 msgstr "Nueva norma propia"
 
-#: templates/standards_config.html.twig:123
+#: templates/standards_config.html.twig:127
 msgid "Key"
 msgstr "Clave"
 
-#: templates/standards_config.html.twig:125
+#: templates/standards_config.html.twig:129
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr "Letras minúsculas, dígitos, \"_\" o \"-\". No se puede cambiar después."
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:469
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:521
 msgid "Standards of the catalogue"
 msgstr "Normas del catálogo"
 
@@ -5233,27 +5239,27 @@ msgstr "Activada"
 msgid "Off"
 msgstr "Desactivada"
 
-#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:57
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:60
 msgid "Area key"
 msgstr "Clave del área"
 
-#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:59
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:63
 msgid "Area name"
 msgstr "Nombre del área"
 
-#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:61
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:65
 msgid "Summary"
 msgstr "Resumen"
 
-#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:63
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:67
 msgid "Suggested categories"
 msgstr "Categorías sugeridas"
 
-#: templates/standards_config.html.twig:75
+#: templates/standards_config.html.twig:79
 msgid "Own standards"
 msgstr "Normas propias"
 
-#: templates/standards_config.html.twig:77
+#: templates/standards_config.html.twig:81
 #, python-format
 msgid ""
 "Add the standards your organization follows that are not in the catalogue (for example an occupational safety "
@@ -5264,7 +5270,7 @@ msgstr ""
 " Cada una tiene hasta %d áreas; la clave de la norma es única en el árbol de entidades. Las subentidades heredan las "
 "normas propias cuando está marcada la opción \"También para las subentidades\"."
 
-#: templates/standards_config.html.twig:86
+#: templates/standards_config.html.twig:90
 #, python-format
 msgid "Defined in the entity \"%s\"; it can only be changed there."
 msgstr "Definida en la entidad \"%s\"; solo se puede cambiar allí."

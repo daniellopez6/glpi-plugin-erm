@@ -450,6 +450,58 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('3', strip_tags((string) (new Standards())->getTabNameForItem($this->riskObject($riskId))));
     }
 
+    private function areaRows(array $keys): array
+    {
+        return array_map(fn($k) => ['key' => $k, 'name' => ucfirst($k), 'summary' => 's', 'suggest_categories' => []], $keys);
+    }
+
+    public function testLinkedAreaCannotBeRemovedRenamedOrBlankedAndLinksStayIntact(): void
+    {
+        $this->customStandard();
+        $riskId = $this->risk();
+        $this->link($riskId, 'custom:ohs', 'falls');
+        $std = ['key' => 'custom:ohs', 'name' => 'Safety'];
+        // rename falls -> falls2 (a rename is a removal of the old key)
+        $r = StandardsConfig::saveCustomStandard(0, $std + ['areas' => $this->areaRows(['falls2', 'noise'])]);
+        $this->assertSame(0, $r['saved']);
+        $this->assertSame('area_has_links', $r['errors'][0]['code']);
+        $this->assertSame('falls', $r['errors'][0]['key']);
+        $this->assertSame(1, $r['errors'][0]['count']);
+        // blank row through the form handler
+        $post = ['save_custom' => '1', 'key' => 'custom:ohs', 'name' => 'Safety', 'areas' => [
+            ['key' => '', 'name' => '', 'summary' => '', 'suggest_categories' => []],
+            ['key' => 'noise', 'name' => 'Noise', 'summary' => 's'],
+        ]];
+        $res = Standards::saveConfigFromPost(0, $post);
+        $this->assertCount(1, $res['messages']);
+        $this->assertStringContainsString('falls', $res['messages'][0]);
+        $this->assertStringContainsString('1', $res['messages'][0]);
+        $this->assertSame(1, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'area_key' => 'falls']));
+        $this->assertArrayHasKey('falls', array_column(StandardsConfig::catalog(0, 'en_GB')['custom:ohs']['areas'], null, 'key'));
+    }
+
+    public function testUnlinkedAreaCanBeRemovedAndNewKeysCanBeSetOnNewRows(): void
+    {
+        $this->customStandard();
+        $riskId = $this->risk();
+        $this->link($riskId, 'custom:ohs', 'falls');
+        $std = ['key' => 'custom:ohs', 'name' => 'Safety'];
+        $r = StandardsConfig::saveCustomStandard(0, $std + ['areas' => $this->areaRows(['falls', 'fire'])]);
+        $this->assertSame([], $r['errors']);
+        $keys = array_column(StandardsConfig::catalog(0, 'en_GB')['custom:ohs']['areas'], 'key');
+        $this->assertSame(['falls', 'fire'], $keys, 'noise (unlinked) removed, fire added');
+        $this->assertSame(1, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId]));
+    }
+
+    public function testExistingAreaKeyIsReadOnlyInTheForm(): void
+    {
+        $this->customStandard();
+        $html = $this->section();
+        $this->assertStringContainsString('<code>falls</code><input type="hidden" name="areas[0][key]" value="falls"', $html);
+        $this->assertStringNotContainsString('id="std_cu_1_0_key"', $html);
+        $this->assertStringContainsString('id="std_new_0_key"', $html);
+    }
+
     // ---- entity section ----
 
     private function section(int $entity = 0): string
@@ -570,7 +622,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $codes = ['not_allowed', 'unknown_key', 'invalid_key', 'key_taken', 'name_required', 'name_too_long', 'too_many_areas',
             'area_invalid_key', 'area_duplicate_key', 'area_name_required', 'area_name_too_long', 'area_summary_too_long',
-            'area_invalid_categories', 'invalid_pair', 'unknown_area', 'standard_inactive', 'confirm_required'];
+            'area_invalid_categories', 'invalid_pair', 'unknown_area', 'standard_inactive', 'confirm_required', 'area_has_links'];
         foreach ($codes as $code) {
             $text = Standards::errorText(['code' => $code, 'key' => '<k>']);
             $this->assertNotSame('', $text, $code);

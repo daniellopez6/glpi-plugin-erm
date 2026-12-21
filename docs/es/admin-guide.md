@@ -285,12 +285,14 @@ de dónde viene (inactiva por defecto, definida en esta entidad, heredada de la 
   deja de aparecer en la pantalla de cobertura y en los selectores.
 
 **Normas propias.** En la misma pestaña, sección **Normas propias**:
-- **Clave**: de 2 a 60 caracteres, letras minúsculas, dígitos, `_` o `-`; ERM agrega el prefijo `custom:`. No se puede
+- **Clave**: de 2 a 53 caracteres, letras minúsculas, dígitos, `_` o `-`; ERM agrega el prefijo `custom:`. No se puede
   cambiar después y es **única en todo el árbol de entidades** (no la usa un ancestro ni una subentidad). **Nombre**
   (obligatorio, hasta 255 caracteres) y comentario.
 - **Áreas**: hasta 40, cada una con clave (misma regla, única dentro de la norma), nombre, un **resumen de hasta 280
   caracteres** y **categorías sugeridas** opcionales (las categorías de la biblioteca de riesgos cuyos riesgos suelen
-  pertenecer a esa área). El formulario ofrece tres filas en blanco; dejá vacías las que no uses.
+  pertenecer a esa área). El formulario ofrece tres filas en blanco; dejá vacías las que no uses. **La clave de un área existente
+  se muestra como texto y no se puede cambiar. Un área con riesgos vinculados no se puede quitar ni renombrar: el guardado se
+  rechaza con un mensaje que nombra el área y la cantidad de riesgos vinculados; desvinculá primero esos riesgos.**
 - **También para subentidades**: una norma definida en una entidad la ven esa entidad y, si lo tildás, sus subentidades,
   que pueden activarla o no. En una subentidad se muestra como "definida en la entidad ...; sólo se puede cambiar allí".
 - Todo se valida antes de guardar y no se guarda nada si algo está mal: cada error dice qué clave o campo.

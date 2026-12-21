@@ -274,7 +274,7 @@ final class StandardsConfig
      * not used by an ancestor nor by a sub-entity. Nothing is saved when anything is invalid.
      * Error codes: not_allowed, invalid_key, key_taken, name_required, name_too_long, too_many_areas and, with the
      * area key as key, area_invalid_key, area_duplicate_key, area_name_required, area_name_too_long,
-     * area_summary_too_long, area_invalid_categories.
+     * area_summary_too_long, area_invalid_categories and area_has_links (the area has linked risks: key and count; unlink them first).
      *
      * @param array{key?:string, name?:string, comment?:string, is_recursive?:int|bool, areas?:list<array<string,mixed>>} $data
      * @return array{saved:int, errors:list<array{code:string, key:?string}>}
@@ -338,6 +338,25 @@ final class StandardsConfig
                 $cats = [];
             }
             $areas[] = ['akey' => $akey, 'name' => $aname, 'summary' => $summary, 'cats' => array_values(array_unique($cats))];
+        }
+        // An area that disappears (removed, blanked or renamed) must not take risk links with it: refused while linked
+        $existingStd = $DB->request(['FROM' => 'glpi_plugin_erm_standards', 'WHERE' => ['entities_id' => $entityId, 'skey' => $key]])->current();
+        if ($existingStd !== null) {
+            $keepKeys = array_column($areas, 'akey');
+            $scopeNow = self::scope($entityId, true);
+            foreach ($DB->request(['SELECT' => 'akey', 'FROM' => 'glpi_plugin_erm_standardareas', 'WHERE' => ['plugin_erm_standards_id' => (int) $existingStd['id']]]) as $old) {
+                if (in_array($old['akey'], $keepKeys, true)) {
+                    continue;
+                }
+                $linked = countElementsInTable('glpi_plugin_erm_risks_standardareas', [
+                    'standard_key'        => $key,
+                    'area_key'            => $old['akey'],
+                    'plugin_erm_risks_id' => new QuerySubQuery(['SELECT' => 'id', 'FROM' => Risk::getTable(), 'WHERE' => ['entities_id' => $scopeNow]]),
+                ]);
+                if ($linked > 0) {
+                    $errors[] = ['code' => 'area_has_links', 'key' => (string) $old['akey'], 'count' => $linked];
+                }
+            }
         }
         if ($errors !== []) {
             return ['saved' => 0, 'errors' => $errors];

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 09:19+0000\n"
+"POT-Creation-Date: 2026-12-21 09:42+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "The saved search of the KRI could not be executed."
 msgstr ""
 
-#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:165
+#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:170
 msgid "Nothing was saved: the form was incomplete."
 msgstr ""
 
@@ -1785,7 +1785,7 @@ msgstr ""
 msgid "Update only own risks"
 msgstr ""
 
-#: src/Profile.php:53 templates/standards_config.html.twig:141
+#: src/Profile.php:53 templates/standards_config.html.twig:145
 msgid "Create"
 msgstr ""
 
@@ -2335,7 +2335,7 @@ msgstr ""
 msgid "Link with"
 msgstr ""
 
-#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23 templates/standards_config.html.twig:94 templates/standards_config.html.twig:132
+#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23 templates/standards_config.html.twig:98 templates/standards_config.html.twig:136
 msgid "Comment"
 msgstr ""
 
@@ -2542,7 +2542,7 @@ msgid "You are not allowed to do this."
 msgstr ""
 
 #: src/Standards.php:150
-msgid "The key \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\"."
+msgid "The key \"%s\" is not valid: use 2 to 53 lowercase letters, digits, \"_\" or \"-\"."
 msgstr ""
 
 #: src/Standards.php:151
@@ -2593,35 +2593,41 @@ msgstr ""
 msgid "Unknown standard area \"%s\"."
 msgstr ""
 
-#: src/Standards.php:164
+#: src/Standards.php:165
+msgid "The area \"%1$s\" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first."
+msgid_plural "The area \"%1$s\" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Standards.php:169
 msgid "Tick the confirmation box to delete the standard."
 msgstr ""
 
-#: src/Standards.php:310
+#: src/Standards.php:315
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr ""
 
-#: src/Standards.php:324
+#: src/Standards.php:329
 msgid "Standard areas saved."
 msgstr ""
 
-#: src/Standards.php:383 tests/Integration/StandardsScreenTest.php:474
+#: src/Standards.php:388 tests/Integration/StandardsScreenTest.php:526
 msgid "Not active (default)"
 msgstr ""
 
-#: src/Standards.php:385
+#: src/Standards.php:390
 msgid "Active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:385
+#: src/Standards.php:390
 msgid "Not active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:387 tests/Integration/StandardsScreenTest.php:473
+#: src/Standards.php:392 tests/Integration/StandardsScreenTest.php:525
 msgid "Active (inherited from the parent entity)"
 msgstr ""
 
-#: src/Standards.php:387
+#: src/Standards.php:392
 msgid "Not active (inherited from the parent entity)"
 msgstr ""
 
@@ -2629,15 +2635,15 @@ msgstr ""
 msgid "Standards"
 msgstr ""
 
-#: src/Standards.php:470
+#: src/Standards.php:475
 msgid "Active standards saved."
 msgstr ""
 
-#: src/Standards.php:489
+#: src/Standards.php:494
 msgid "Custom standard saved."
 msgstr ""
 
-#: src/Standards.php:495
+#: src/Standards.php:500
 msgid "Custom standard deleted."
 msgstr ""
 
@@ -2657,15 +2663,15 @@ msgstr ""
 msgid "deactivated"
 msgstr ""
 
-#: src/StandardsConfig.php:379
+#: src/StandardsConfig.php:398
 msgid "ERM custom standard \"%s\" saved"
 msgstr ""
 
-#: src/StandardsConfig.php:414
+#: src/StandardsConfig.php:433
 msgid "ERM custom standard \"%s\" deleted"
 msgstr ""
 
-#: src/StandardsConfig.php:486 src/StandardsConfig.php:542 src/StandardsConfig.php:566
+#: src/StandardsConfig.php:505 src/StandardsConfig.php:561 src/StandardsConfig.php:585
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr ""
 
@@ -2813,11 +2819,11 @@ msgstr ""
 msgid "%1$d of %2$d actions closed"
 msgstr ""
 
-#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146 templates/entity_config.html.twig:212 templates/myspace.html.twig:56 templates/standards_config.html.twig:41 templates/standards_config.html.twig:105
+#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146 templates/entity_config.html.twig:212 templates/myspace.html.twig:56 templates/standards_config.html.twig:41 templates/standards_config.html.twig:109
 msgid "Save"
 msgstr ""
 
-#: templates/actions_tab.html.twig:78 templates/standards_config.html.twig:110
+#: templates/actions_tab.html.twig:78 templates/standards_config.html.twig:114
 msgid "Delete"
 msgstr ""
 
@@ -3785,7 +3791,7 @@ msgstr ""
 msgid "New indicator"
 msgstr ""
 
-#: templates/indicators_tab.html.twig:79 templates/standards_config.html.twig:90 templates/standards_config.html.twig:128
+#: templates/indicators_tab.html.twig:79 templates/standards_config.html.twig:94 templates/standards_config.html.twig:132
 msgid "Name"
 msgstr ""
 
@@ -4593,27 +4599,27 @@ msgstr ""
 msgid "Activate them in the Corporate risks tab of the entity."
 msgstr ""
 
-#: templates/standards_config.html.twig:100 templates/standards_config.html.twig:138
+#: templates/standards_config.html.twig:104 templates/standards_config.html.twig:142
 msgid "Also for sub-entities"
 msgstr ""
 
-#: templates/standards_config.html.twig:108
+#: templates/standards_config.html.twig:112
 msgid "I confirm that I delete this standard, its areas and the links of the risks to them"
 msgstr ""
 
-#: templates/standards_config.html.twig:120
+#: templates/standards_config.html.twig:124
 msgid "New own standard"
 msgstr ""
 
-#: templates/standards_config.html.twig:123
+#: templates/standards_config.html.twig:127
 msgid "Key"
 msgstr ""
 
-#: templates/standards_config.html.twig:125
+#: templates/standards_config.html.twig:129
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr ""
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:469
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:521
 msgid "Standards of the catalogue"
 msgstr ""
 
@@ -4645,31 +4651,31 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:57
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:60
 msgid "Area key"
 msgstr ""
 
-#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:59
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:63
 msgid "Area name"
 msgstr ""
 
-#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:61
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:65
 msgid "Summary"
 msgstr ""
 
-#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:63
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:67
 msgid "Suggested categories"
 msgstr ""
 
-#: templates/standards_config.html.twig:75
+#: templates/standards_config.html.twig:79
 msgid "Own standards"
 msgstr ""
 
-#: templates/standards_config.html.twig:77
+#: templates/standards_config.html.twig:81
 msgid "Add the standards your organization follows that are not in the catalogue (for example an occupational safety standard). Each one has up to %d areas; the key of the standard is unique in the entity tree. Own standards are inherited by the sub-entities when \"Also for sub-entities\" is ticked."
 msgstr ""
 
-#: templates/standards_config.html.twig:86
+#: templates/standards_config.html.twig:90
 msgid "Defined in the entity \"%s\"; it can only be changed there."
 msgstr ""
 

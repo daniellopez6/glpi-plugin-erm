@@ -281,12 +281,14 @@ where it comes from (inactive by default, set in this entity, inherited from the
   standard stops appearing in the coverage screen and in the pickers.
 
 **Own standards.** In the same tab, section **Own standards**:
-- **Key**: 2 to 60 characters, lowercase letters, digits, `_` or `-`; ERM adds the `custom:` prefix. It cannot be changed
+- **Key**: 2 to 53 characters, lowercase letters, digits, `_` or `-`; ERM adds the `custom:` prefix. It cannot be changed
   afterwards and it is **unique along the entity tree** (not used by an ancestor nor by a sub-entity). **Name**
   (required, up to 255 characters) and comment.
 - **Areas**: up to 40, each with a key (same rule, unique inside the standard), a name, a **summary of at most 280
   characters** and optional **suggested categories** (the categories of the risk library whose risks usually belong to
-  that area). The form offers three blank rows; leave blank what you do not use.
+  that area). The form offers three blank rows; leave blank what you do not use. **The key of an existing area is shown
+  as text and cannot be changed. An area that has linked risks cannot be removed or renamed: the save is refused with a
+  message that names the area and the number of linked risks; unlink those risks first.**
 - **Also for sub-entities**: a standard defined in an entity is seen by that entity and, if you tick it, by its
   sub-entities, which can activate it or not. In a sub-entity it is shown as "defined in the entity ...; it can only be
   changed there".

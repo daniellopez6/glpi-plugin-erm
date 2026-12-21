@@ -295,7 +295,7 @@ normas propias (por ejemplo una de seguridad laboral): guía de administración,
   actualizar el riesgo; sin él la pestaña es de sólo lectura.
 - **Áreas sugeridas**: ERM propone las áreas de las normas activas que suelen relacionarse con la categoría del riesgo
   (o con su categoría padre). **Una sugerencia es sólo una propuesta: no se vincula nada hasta que la confirmes con
-  Vincular.** "Descartar por ahora" no vincula ni guarda nada: la sugerencia vuelve a aparecer la próxima vez. Una
+  Confirmar.** "Descartar por ahora" no vincula ni guarda nada: la sugerencia vuelve a aparecer la próxima vez. Una
   categoría sin clave interna (renombrada o propia) no da sugerencias.
 - **Vincular otra área**: elegí cualquier área de las normas activas de la entidad del riesgo.
 - Si después se desactiva la norma, los vínculos **se conservan** y se muestran como "norma no activa para esta
@@ -307,7 +307,7 @@ normas propias (por ejemplo una de seguridad laboral): guía de administración,
 | Estado del riesgo | Cuándo |
 |---|---|
 | Tratado | Cerrado; o Aceptado con aceptación vigente (vigente o por vencer); o En tratamiento con al menos una acción (las canceladas no cuentan) |
-| Sin tratar | En tratamiento sin acciones; o Aceptado con la aceptación vencida; o Identificado o Evaluado con nivel Alto o Crítico |
+| Sin tratar | En tratamiento sin acciones; o Aceptado con la aceptación vencida o sin fecha de aceptación; o Identificado o Evaluado con nivel Alto o Crítico |
 | Pendiente | Identificado o Evaluado con nivel Bajo o Medio (o sin nivel), y cualquier otro estado: todavía no es ni una cosa ni la otra |
 
 El nivel que se usa es el residual; si falta, el inherente. Cada **área** queda así:

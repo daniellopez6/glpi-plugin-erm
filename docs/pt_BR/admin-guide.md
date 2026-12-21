@@ -283,12 +283,14 @@ vem (inativa por padrão, definida nesta entidade, herdada da entidade mãe).
   aparecer na tela de cobertura e nos seletores.
 
 **Normas próprias.** Na mesma aba, seção **Normas próprias**:
-- **Chave**: de 2 a 60 caracteres, letras minúsculas, dígitos, `_` ou `-`; o ERM acrescenta o prefixo `custom:`. Não
+- **Chave**: de 2 a 53 caracteres, letras minúsculas, dígitos, `_` ou `-`; o ERM acrescenta o prefixo `custom:`. Não
   pode ser alterada depois e é **única em toda a árvore de entidades** (não usada por um ancestral nem por uma
   subentidade). **Nome** (obrigatório, até 255 caracteres) e comentário.
 - **Áreas**: até 40, cada uma com chave (mesma regra, única dentro da norma), nome, um **resumo de até 280 caracteres**
   e **categorias sugeridas** opcionais (as categorias da biblioteca de riscos cujos riscos costumam pertencer a essa
-  área). O formulário oferece três linhas em branco; deixe vazias as que não usar.
+  área). O formulário oferece três linhas em branco; deixe vazias as que não usar. **A chave de uma área existente
+  é mostrada como texto e não pode ser alterada. Uma área com riscos vinculados não pode ser removida nem renomeada: o
+  salvamento é recusado com uma mensagem que nomeia a área e o número de riscos vinculados; desvincule antes esses riscos.**
 - **Também para subentidades**: uma norma definida em uma entidade é vista por essa entidade e, se você marcar, por suas
   subentidades, que podem ativá-la ou não. Na subentidade aparece como "definida na entidade ...; só pode ser alterada
   lá".

@@ -296,7 +296,7 @@ occupational safety one) can be added by the administrator (administration guide
 - **Linked areas**: standard and area, with a button to remove the link. Changing links needs the right to update the
   risk; without it the tab is read only.
 - **Suggested areas**: ERM proposes the areas of the active standards that usually relate to the category of the risk
-  (or to its parent category). **A suggestion is only a proposal: nothing is linked until you confirm it with Link.**
+  (or to its parent category). **A suggestion is only a proposal: nothing is linked until you confirm it with Confirm.**
   "Dismiss for now" links nothing and stores nothing: the suggestion simply shows again next time. A category without an
   internal key (renamed or your own) gives no suggestions.
 - **Link another area**: pick any area of the active standards of the risk's entity.
@@ -308,7 +308,7 @@ occupational safety one) can be added by the administrator (administration guide
 | Risk state | When |
 |---|---|
 | Treated | Closed; or Accepted with a valid acceptance (valid or about to expire); or In treatment with at least one action (cancelled actions do not count) |
-| Untreated | In treatment with no action; or Accepted with an expired acceptance; or Identified or Assessed with a High or Critical level |
+| Untreated | In treatment with no action; or Accepted with an expired acceptance or with no acceptance date; or Identified or Assessed with a High or Critical level |
 | Pending | Identified or Assessed with a Low or Medium level (or without a level), and any other status: it is neither one nor the other yet |
 
 The level used is the residual one; if it is missing, the inherent one. Each **area** is then:
