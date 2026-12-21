@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 06:38+0000\n"
+"POT-Creation-Date: 2026-12-21 06:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -925,34 +925,34 @@ msgstr "Tolerancia"
 msgid "Describe briefly what you want to report."
 msgstr "Describe brevemente lo que querés reportar."
 
-#: src/Concern.php:219
+#: src/Concern.php:214
 msgid "I don't know"
 msgstr "No lo sé"
 
-#: src/Concern.php:256
+#: src/Concern.php:251
 #, python-format
 msgid "Report reviewed: %s"
 msgstr "Reporte revisado: %s"
 
-#: src/Concern.php:281
+#: src/Concern.php:276
 msgid "Recorded as a loss event."
 msgstr "Registrado como evento de pérdida."
 
-#: src/Concern.php:293
+#: src/Concern.php:288
 #, python-format
 msgid "Area: %s"
 msgstr "Área: %s"
 
-#: src/Concern.php:294
+#: src/Concern.php:289
 #, python-format
 msgid "Reported by %s"
 msgstr "Reportado por %s"
 
-#: src/Concern.php:308
+#: src/Concern.php:303
 msgid "Registered as a corporate risk to be assessed."
 msgstr "Registrado como riesgo corporativo a evaluar."
 
-#: src/Concern.php:319
+#: src/Concern.php:314
 msgid "Explain to the reporter why the report is closed."
 msgstr "Explícale a quien reportó por qué se cierra el reporte."
 

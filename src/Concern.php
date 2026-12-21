@@ -144,30 +144,28 @@ class Concern extends CommonDBTM
      */
     public static function grcActive(): bool
     {
-        if (self::$grcOverride !== null) {
-            return self::$grcOverride['active'];
-        }
-        return \Plugin::isPluginActive('grcmanager') && self::grcReportClass() !== null;
+        return (self::$grcPluginActive ?? \Plugin::isPluginActive('grcmanager')) && self::grcReportClass() !== null;
     }
 
     /**
-     * @internal Test seam: forces the GRC situation (active, current user holds its report right, link). Null
-     *           restores the real detection.
-     *
-     * @param array{active:bool,can_report:bool,url:?string}|null $state
+     * @internal Test seam, never called by production code: substitutes the GRC Manager self-service report class
+     *           and whether the plugin counts as active. Call with no arguments to restore the real detection.
      */
-    public static function overrideGrcForTests(?array $state): void
+    public static function useGrcForTests(?string $reportClass = null, ?bool $pluginActive = null): void
     {
-        self::$grcOverride = $state;
+        self::$grcReportClass = $reportClass ?? GrcReader::NS . 'ReportedRisk';
+        self::$grcPluginActive = $pluginActive;
     }
 
-    /** @var array{active:bool,can_report:bool,url:?string}|null */
-    private static ?array $grcOverride = null;
+    private static string $grcReportClass = 'GlpiPlugin\\Grcmanager\\ReportedRisk';
+
+    /** Forced "plugin active" answer (tests only); null = ask GLPI. */
+    private static ?bool $grcPluginActive = null;
 
     /** GRC Manager's self-service report class, only when it has the two methods used here. */
     private static function grcReportClass(): ?string
     {
-        $class = GrcReader::NS . 'ReportedRisk';
+        $class = self::$grcReportClass;
         return self::hasMethods($class, ['getMineURL', 'canReportRisk']) ? $class : null;
     }
 
@@ -193,9 +191,6 @@ class Concern extends CommonDBTM
      */
     public static function grcReportUrl(): ?string
     {
-        if (self::$grcOverride !== null) {
-            return ConcernCategories::hintUrl(self::$grcOverride['active'], self::$grcOverride['can_report'], self::$grcOverride['url']);
-        }
         $class = self::grcActive() ? self::grcReportClass() : null;
         if ($class === null) {
             return null;

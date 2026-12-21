@@ -486,7 +486,8 @@ Em **Meus relatos** acompanha-se o status: recebido, considerado ou encerrado se
 A lista opcional **Tipo de risco** indica à equipe de riscos que tipo de risco é ("Não sei" é válido). Se a sua
 organização usa o plugin GLPI GRC Manager, a segurança da informação não está na lista: abaixo aparece "É um assunto de
 segurança da informação? Relate aqui" (somente se o seu perfil puder usar o relato de autoatendimento do GRC Manager),
-que leva a esse relato.
+que leva a esse relato. Se o GRC Manager estiver ativo mas o seu perfil não puder usar esse relato, a segurança da
+informação não é oferecida na lista nem indicada por link: escolha "Não sei" e a equipe de riscos fará a classificação.
 
 A equipe de riscos os analisa em **Relatos recebidos** e os registra como **evento de perda** (incidentes e
 quase perdas) ou como **risco corporativo** a avaliar, ou os encerra explicando o motivo. O painel avisa quantos

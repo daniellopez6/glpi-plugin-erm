@@ -488,7 +488,8 @@ choose the type (something happened with a loss, it almost happened, it could ha
 The optional **Type of risk** list tells the risk team what kind of risk it is ("I don't know" is fine). If your
 organization uses the GLPI GRC Manager plugin, information security is not in the list: under the list you see "Is this
 an information security issue? Report it here" (only if your profile may use GRC Manager's self-service report), which
-takes you to that report.
+takes you to that report. If GRC Manager is active but your profile may not use that report, information security is
+neither offered in the list nor linked: choose "I don't know" and the risk team will classify it.
 
 The risk team reviews them under **Reports received** and records them as a **loss event** (incidents and near misses)
 or as a **corporate risk** to be assessed, or closes them explaining why. The dashboard shows how many are waiting for

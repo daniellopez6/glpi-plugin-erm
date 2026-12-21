@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 06:38+0000\n"
+"POT-Creation-Date: 2026-12-21 06:46+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -867,31 +867,31 @@ msgstr ""
 msgid "Describe briefly what you want to report."
 msgstr ""
 
-#: src/Concern.php:219
+#: src/Concern.php:214
 msgid "I don't know"
 msgstr ""
 
-#: src/Concern.php:256
+#: src/Concern.php:251
 msgid "Report reviewed: %s"
 msgstr ""
 
-#: src/Concern.php:281
+#: src/Concern.php:276
 msgid "Recorded as a loss event."
 msgstr ""
 
-#: src/Concern.php:293
+#: src/Concern.php:288
 msgid "Area: %s"
 msgstr ""
 
-#: src/Concern.php:294
+#: src/Concern.php:289
 msgid "Reported by %s"
 msgstr ""
 
-#: src/Concern.php:308
+#: src/Concern.php:303
 msgid "Registered as a corporate risk to be assessed."
 msgstr ""
 
-#: src/Concern.php:319
+#: src/Concern.php:314
 msgid "Explain to the reporter why the report is closed."
 msgstr ""
 

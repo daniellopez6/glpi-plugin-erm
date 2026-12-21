@@ -15,10 +15,55 @@
  * -------------------------------------------------------------------------
  */
 
+// phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses -- small stand-ins for GRC Manager's class
+
 namespace GlpiPlugin\Erm\Tests\Integration;
 
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Concern;
+
+/** Stand-in for GRC Manager's ReportedRisk: the right and a failure are set by the test. */
+class GrcStubReport
+{
+    public static bool $right = true;
+    public static bool $throw = false;
+
+    public static function canReportRisk(): bool
+    {
+        if (self::$throw) {
+            throw new \RuntimeException('boom');
+        }
+        return self::$right;
+    }
+
+    public static function getMineURL(): string
+    {
+        return '/plugins/grcmanager/front/reportedrisk.mine.php';
+    }
+}
+
+/** Stand-in that lacks getMineURL (a GRC version that changed the page). */
+class GrcStubNoUrl
+{
+    public static function canReportRisk(): bool
+    {
+        return true;
+    }
+}
+
+/** Stand-in whose URL method throws. */
+class GrcStubUrlThrows
+{
+    public static function canReportRisk(): bool
+    {
+        return true;
+    }
+
+    public static function getMineURL(): string
+    {
+        throw new \RuntimeException('boom');
+    }
+}
 
 /** Type of risk in the self-service report: storage, validation per GRC situation, hint, pre-fill, migration. */
 final class ConcernCategoryTest extends IntegrationTestCase
@@ -27,13 +72,17 @@ final class ConcernCategoryTest extends IntegrationTestCase
 
     protected function tearDown(): void
     {
-        Concern::overrideGrcForTests(null);
+        Concern::useGrcForTests();
+        GrcStubReport::$right = true;
+        GrcStubReport::$throw = false;
         parent::tearDown();
     }
 
+    /** The real detection and right check of Concern, against a stand-in class (or an absent one). */
     private function grc(bool $active, bool $canReport = true): void
     {
-        Concern::overrideGrcForTests(['active' => $active, 'can_report' => $canReport, 'url' => self::GRC_URL]);
+        GrcStubReport::$right = $canReport;
+        Concern::useGrcForTests($active ? GrcStubReport::class : 'No\\Such\\ReportedRisk', true);
     }
 
     private function submit(string $key): int
@@ -89,6 +138,43 @@ final class ConcernCategoryTest extends IntegrationTestCase
         $this->assertNull(Concern::grcReportUrl());
         $this->grc(false, true);
         $this->assertNull(Concern::grcReportUrl());
+    }
+
+    public function testWithoutTheRightInformationSecurityIsNeitherOfferedNorLinked(): void
+    {
+        $this->grc(true, false);
+        $this->assertNull(Concern::grcReportUrl());
+        $this->assertTrue(Concern::grcActive());
+        $this->assertArrayNotHasKey('operational.technology', Concern::categoryOptions());
+    }
+
+    public function testPluginInactiveMeansGrcAbsentEvenIfTheClassExists(): void
+    {
+        Concern::useGrcForTests(GrcStubReport::class, false);
+        $this->assertFalse(Concern::grcActive());
+        $this->assertNull(Concern::grcReportUrl());
+        $this->assertArrayHasKey('operational.technology', Concern::categoryOptions());
+    }
+
+    public function testClassMissingAMethodReadsAsNoGrc(): void
+    {
+        Concern::useGrcForTests(GrcStubNoUrl::class, true);
+        $this->assertNull(Concern::grcReportUrl());
+        $this->assertFalse(Concern::grcActive());
+        $this->assertArrayHasKey('operational.technology', Concern::categoryOptions());
+    }
+
+    public function testAThrowingGrcMethodNeverReachesThePage(): void
+    {
+        GrcStubReport::$throw = true;
+        Concern::useGrcForTests(GrcStubReport::class, true);
+        $this->assertNull(Concern::grcReportUrl());
+        Concern::useGrcForTests(GrcStubUrlThrows::class, true);
+        $this->assertNull(Concern::grcReportUrl());
+        $this->loginAsSuperAdmin();
+        ob_start();
+        Concern::show();
+        $this->assertStringNotContainsString('reportedrisk', (string) ob_get_clean());
     }
 
     public function testFormShowsTheHintOnlyWhenAllowedAndEscapesLabels(): void
