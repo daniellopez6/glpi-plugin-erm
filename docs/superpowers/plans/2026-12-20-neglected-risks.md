@@ -100,6 +100,20 @@
 - [ ] Implement; run unit, integration and qa on the lab (read the qa output itself); regenerate locales if new strings (es/pt) and the source-line references after your final edit; commit.
 
 ### Task 6: docs and version
-es/en/pt_BR docs, CHANGELOG, locales, version 2.9.0.
 
-(Tasks 2 to 6 are detailed with exact signatures before each dispatch, from the interfaces produced by the previous task.)
+**Files:** modify `docs/{en,es,pt_BR}/admin-guide.md`, `user-manual.md`, `api-guide.md`, `change-control.md`, `quick-guides.md` if the 2.7.0 help entries have a counterpart there, `docs/*/security-review.md` only if it lists routes/rights; `CHANGELOG.md` (`[2.9.0] - 2026-12-21`); `setup.php` (`PLUGIN_ERM_VERSION` 2.9.0) and `plugin.xml` (new `<version>` entry like 2.8.0's, same compatibility); `tools/check_docs.py` must pass.
+
+**Facts the docs must state (verified against the code, read it before writing):**
+- What "neglected" means: the four reasons (`stalled_state`, `overdue_review`, `overdue_action`, `no_treatment`), closed and accepted risks never count, the deadline matrix by residual level (fallback inherent, then medium) and root category with the defaults 7/15/45/90 days and range 1 to 365, levels 1, 2, 3 at 1x, 2x, 3x the deadline counted from the start of the reason.
+- Recipients per level (owner; group members, else supervisor of the owner, else Committee; Committee = users holding the accept right through a named, non-super-admin profile, never service/AI accounts), nobody receives a risk they cannot read, repeats at most every 7 days per level and reason, no lower level after a higher one in the same episode.
+- **Administrator step:** the escalation notification is created INACTIVE; the administrator must enable it (and GLPI notifications) for e-mails to leave; nothing is recorded as sent while it is inactive; the first run after enabling can notify the whole backlog at its current level, so enable it deliberately. The cron is `ermescalate`, daily.
+- Screen path and what each column means; the deadlines form is in the entity tab; empty cell inherits.
+- API: `GET /ERM/Risk/Neglected` (filters, shape), `POST /ERM/Risk/Neglected/Escalate` (input `dry_run`, default true, response key `dryRun`; real run needs the ERM configuration right on every entity that would be notified, never the accept right; accepted string/number spellings as the other routes), `GET`/`PUT /ERM/Entity/{id}/NeglectPolicy` (read how the review policy ones are documented and mirror). Error codes as implemented.
+- Change-control: new tables `glpi_plugin_erm_neglectpolicies` and `glpi_plugin_erm_escalations`, new cron, new notification event `erm_escalation` (inactive), no new profile right, upgrade is automatic via the plugin update.
+- No lab address, credentials, or private data anywhere. No ISO text.
+
+- [ ] Write the three languages with the same structure (the CI checks existence per language; es/pt_BR must read naturally, rioplatense-neutral Spanish is fine). Run `python3 tools/check_docs.py`, locale tools if strings changed, and a grep of the diff for IPs/secrets.
+- [ ] Commit.
+
+## Closing (controller, after Task 6)
+Full suites on the lab, whole-branch review on the most capable model, fixes, then ask the user for OK to push and open the PR.
