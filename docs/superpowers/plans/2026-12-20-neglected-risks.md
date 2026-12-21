@@ -86,7 +86,18 @@
 - [ ] Implement; run unit, integration and qa on the lab (read the qa output, not only the exit code: phpcs errors have printed with exit 0 before); regenerate locales (new strings need es/pt translations; source-line refs after your final edit); commit.
 
 ### Task 5: API
-`GET /Risk/Neglected`, `POST /Risk/Neglected/Escalate` with `dry_run`; admin right for real send; OpenAPI schema and contract tests.
+
+**Files:** modify `src/Api/ReadController.php` (GET), `src/Api/PolicyController.php` or a new `src/Api/NeglectController.php` (follow how the review-policy endpoints are registered and documented; decide by reading both), `src/Api/Schemas.php` (OpenAPI schemas); tests `tests/Integration/ApiNeglectTest.php` (extend `ApiTestCase`), plus a contract/schema test following the existing ones (see `ApiPolicyTest.php`, `ApiReadTest.php`).
+
+**Interfaces:**
+- Consumes `NeglectedRisks::list(array $filters = [], ?string $today = null): array`, `Escalation::plan(string $today, ?array $filters = null, bool $system = false): array`, `Escalation::run(string $today, bool $dryRun = true, ?array $filters = null, bool $system = false): array`, `NeglectConfig::canConfigure(int $entityId): bool`, `NeglectConfig::saveMatrix`, `Neglected::filters()` validation rules (reuse, do not duplicate).
+- `GET /Risk/Neglected` (also under the `/Administration/Plugin/...` prefix the other ERM routes use; mirror them): query `entities_id`, `level`, `reason`; response is the structured list: per risk `id`, `name`, `entities_id`, `level`, `owner_id`, `deadline_days`, `escalation_level`, `urgency`, `reasons` (list of `{reason, since, days}` with the machine key, not the label). Only risks readable by the token's user; same rights as the screen. Invalid filter values: 400/422 in the style the API already uses for invalid input, not silent.
+- `POST /Risk/Neglected/Escalate`: body `dry_run` (default true when absent: the safe default) and optional filters. `dry_run=true` needs read access only and returns the plan (`risk_id, level, reason, days, recipients` as user ids) with `dry_run: true` and sends and writes nothing. `dry_run=false` needs the ERM configuration (UPDATE) right on the risk's entity (reuse the same check as the escalation preview in the screen, `canConfigure`), and NEVER the accept right; service/AI accounts keep not having it. It runs `Escalation::run` with the token user's scope (not the system flag) and returns what was sent. No new right is created. Document that the daily cron does this automatically and this call is for on-demand use.
+- Optional but in scope if the existing policy endpoints have the equivalent: `GET`/`PUT` of the deadlines matrix per entity mirroring `PolicyController`'s review policy endpoints (`NeglectConfig::saveMatrix` errors returned as structured codes `{code, cell}`); if the review policy has no such endpoints, skip and say so.
+- OpenAPI schemas registered the way `Schemas.php` does it, with examples; the contract test must fail if the schema and the real response diverge.
+
+- [ ] Integration tests first: GET honours rights and entities and own-only; invalid filters rejected; POST dry_run default writes/sends nothing (count rows in escalations before/after); POST real run is denied without the config right and denied for a user that only has the accept right; dry-run needs only read; response shapes match the schema; names are returned raw JSON (no HTML escaping issues) .
+- [ ] Implement; run unit, integration and qa on the lab (read the qa output itself); regenerate locales if new strings (es/pt) and the source-line references after your final edit; commit.
 
 ### Task 6: docs and version
 es/en/pt_BR docs, CHANGELOG, locales, version 2.9.0.
