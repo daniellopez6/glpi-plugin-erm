@@ -189,8 +189,8 @@
    <div class="table-responsive">
       <table class="table card-table table-vcenter">
          <thead><tr>
-            <th>{{ __('Category', 'erm') }}</th>
-            {% for lk in neglect.level_keys %}<th>{{ neglect.levels[lk] }}</th>{% endfor %}
+            <th scope="col">{{ __('Category', 'erm') }}</th>
+            {% for lk in neglect.level_keys %}<th scope="col">{{ neglect.levels[lk] }}</th>{% endfor %}
          </tr></thead>
          <tbody>
          {% for r in neglect.rows %}

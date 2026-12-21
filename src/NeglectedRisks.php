@@ -76,7 +76,7 @@ final class NeglectedRisks
         if ($restricted) {
             $where['id'] = Rights::visibleRisksSubQuery();
         }
-        if (!empty($filters['entities_id'])) {
+        if (isset($filters['entities_id'])) {
             $where['entities_id'] = array_values(array_map('intval', getSonsOf('glpi_entities', (int) $filters['entities_id'])));
         }
         $risks = [];

@@ -31,8 +31,8 @@
          <div class="col-md-3">
             <label class="form-label" for="neglected_entity">{{ __('Entity', 'erm') }}</label>
             <select class="form-select" id="neglected_entity" name="entities_id">
-               <option value="0">{{ __('All', 'erm') }}</option>
-               {% for id, name in entities %}<option value="{{ id }}" {{ id == filters.entities_id ? 'selected' }}>{{ name }}</option>{% endfor %}
+               <option value="" {{ filters.entities_id is null ? 'selected' }}>{{ __('All', 'erm') }}</option>
+               {% for id, name in entities %}<option value="{{ id }}" {{ filters.entities_id is not null and id == filters.entities_id ? 'selected' }}>{{ name }}</option>{% endfor %}
             </select>
          </div>
          <div class="col-md-3">
@@ -59,8 +59,8 @@
       <div class="card-header"><h3 class="card-title"><i class="ti ti-alarm me-2"></i>{{ __('Risks nobody is treating', 'erm') }} ({{ rows|length }})</h3></div>
       <div class="table-responsive"><table class="table card-table table-vcenter">
          <thead><tr>
-            <th>{{ __('Risk', 'erm') }}</th><th>{{ __('Entity', 'erm') }}</th><th>{{ __('Level', 'erm') }}</th>
-            <th>{{ __('Why it is neglected', 'erm') }}</th><th>{{ __('Escalation', 'erm') }}</th><th>{{ __('Owner', 'erm') }}</th>
+            <th scope="col">{{ __('Risk', 'erm') }}</th><th scope="col">{{ __('Entity', 'erm') }}</th><th scope="col">{{ __('Level', 'erm') }}</th>
+            <th scope="col">{{ __('Why it is neglected', 'erm') }}</th><th scope="col">{{ __('Escalation', 'erm') }}</th><th scope="col">{{ __('Owner', 'erm') }}</th>
          </tr></thead>
          <tbody>
          {% for r in rows %}
@@ -89,7 +89,7 @@
       <div class="card-header"><h3 class="card-title"><i class="ti ti-mail-forward me-2"></i>{{ __('Notices the next run would send', 'erm') }} ({{ preview.total }})</h3></div>
       <div class="card-body text-muted small pb-0">{{ __('Preview only: nothing is sent from this screen. The notices go out in the daily automatic action, and only if the notifications are enabled.', 'erm') }}</div>
       <div class="table-responsive"><table class="table card-table table-vcenter">
-         <thead><tr><th>{{ __('Risk', 'erm') }}</th><th>{{ __('Escalation', 'erm') }}</th><th>{{ __('Why it is neglected', 'erm') }}</th><th>{{ __('Recipients', 'erm') }}</th></tr></thead>
+         <thead><tr><th scope="col">{{ __('Risk', 'erm') }}</th><th scope="col">{{ __('Escalation', 'erm') }}</th><th scope="col">{{ __('Why it is neglected', 'erm') }}</th><th scope="col">{{ __('Recipients', 'erm') }}</th></tr></thead>
          <tbody>
          {% for n in preview.items %}
             <tr>

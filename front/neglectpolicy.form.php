@@ -20,6 +20,7 @@ use GlpiPlugin\Erm\Neglected;
 // Neglected-risk deadlines of the entity tab (CSRF is checked by GLPI on POST; the right is checked on saving)
 $entityId = (int) ($_POST['entities_id'] ?? -1);
 if ($entityId < 0 || !isset($_POST['update'])) {
+    Session::addMessageAfterRedirect(__('Nothing was saved: the form was incomplete.', 'erm'), false, ERROR);
     Html::back();
 }
 $result = Neglected::saveFromPost($entityId, $_POST);

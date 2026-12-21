@@ -115,6 +115,8 @@ final class NeglectedScreenTest extends IntegrationTestCase
         $this->assertSame([], Neglected::filters(['level' => ['high'], 'reason' => ['no_treatment'], 'entities_id' => ['1']]));
         $this->assertSame(['level' => 'high', 'reason' => 'no_treatment'], Neglected::filters(['level' => 'high', 'reason' => 'no_treatment']));
         $this->assertSame([], Neglected::filters(['entities_id' => '-1']));
+        $this->assertSame([], Neglected::filters(['entities_id' => '']));
+        $this->assertSame(['entities_id' => 0], Neglected::filters(['entities_id' => '0']));
     }
 
     public function testFilterByLevelAndReasonReachesTheList(): void
@@ -214,5 +216,64 @@ final class NeglectedScreenTest extends IntegrationTestCase
         $this->assertSame('*', $general['key']);
         $high = array_values(array_filter($general['cells'], fn($c) => $c['level'] === 'high'))[0];
         $this->assertSame(['', 20, 'inherited'], [$high['input'], $high['effective'], $high['origin']]);
+    }
+
+    public function testRootEntityIsADistinctOptionAndAllIsTheDefault(): void
+    {
+        $child = $this->entity('c');
+        $inRoot = $this->risk(['name' => 'in-root-' . bin2hex(random_bytes(3))]);
+        $inChild = $this->risk(['entities_id' => $child, 'name' => 'in-child-' . bin2hex(random_bytes(3))]);
+        $this->loginAsSuperAdmin();
+
+        $html = $this->render(fn() => Neglected::show([], self::TODAY));
+        $this->assertMatchesRegularExpression('#<option value="" selected>#', $html);
+        $this->assertDoesNotMatchRegularExpression('#<option value="0"[^>]*selected#', $html);
+        $this->assertStringContainsString('<option value="0"', $html);
+
+        $html = $this->render(fn() => Neglected::show(['entities_id' => '0'], self::TODAY));
+        $this->assertMatchesRegularExpression('#<option value="0"\s+selected#', $html);
+        $this->assertDoesNotMatchRegularExpression('#<option value="" selected>#', $html);
+        $rows = Neglected::rows(Neglected::filters(['entities_id' => '0']), self::TODAY);
+        $this->assertEqualsCanonicalizing([$inRoot, $inChild], array_column($rows, 'id'));
+        $rows = Neglected::rows(Neglected::filters(['entities_id' => (string) $child]), self::TODAY);
+        $this->assertSame([$inChild], array_column($rows, 'id'));
+    }
+
+    public function testPreviewListsRowsEscapesNamesAndOmitsRisksTheViewerCannotRead(): void
+    {
+        global $DB;
+        $a = $this->entity('pa');
+        $b = $this->entity('pb');
+        $uid = $this->createUser('manager');
+        $DB->delete('glpi_profiles_users', ['users_id' => $uid]);
+        $DB->insert('glpi_profiles_users', ['users_id' => $uid, 'profiles_id' => $this->roleProfile('manager'),
+            'entities_id' => $a, 'is_recursive' => 0, 'is_dynamic' => 0]);
+        $visible = '<i>Visible ' . bin2hex(random_bytes(3)) . '</i>';
+        $this->risk(['entities_id' => $a, 'users_id' => $uid, 'residual_level' => 'critical', 'name' => $visible]);
+        $this->risk(['entities_id' => $b, 'users_id' => $uid, 'residual_level' => 'critical', 'name' => 'hidden-b-' . bin2hex(random_bytes(3))]);
+        $this->loginAs($uid);
+        $this->assertTrue(\GlpiPlugin\Erm\NeglectConfig::canConfigure($a));
+
+        $html = $this->render(fn() => Neglected::show([], self::TODAY));
+        $start = strpos($html, htmlescape(__('Notices the next run would send', 'erm')));
+        $this->assertNotFalse($start);
+        $preview = substr($html, $start);
+        $this->assertStringContainsString(htmlescape($visible), $preview);
+        $this->assertStringNotContainsString($visible, $preview);
+        $this->assertStringNotContainsString('hidden-b-', $html);
+    }
+
+    public function testEntityTabIsReadOnlyWithoutTheUpdateRight(): void
+    {
+        $this->loginAsSuperAdmin();
+        $_SESSION['glpiactiveprofile'][Rights::CONFIG] = READ;
+        $entity = new \Entity();
+        $entity->getFromDB(0);
+        $html = $this->render(fn() => EntityConfig::displayTabContentForItem($entity));
+        $start = strpos($html, 'front/neglectpolicy.form.php');
+        $this->assertNotFalse($start);
+        $form = substr($html, $start);
+        $this->assertMatchesRegularExpression('#name="neglect\[\*\]\[critical\]"[^>]*disabled#', $form);
+        $this->assertStringNotContainsString('name="update"', $form);
     }
 }

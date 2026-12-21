@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:03+0000\n"
+"POT-Creation-Date: 2026-12-21 01:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -43,7 +43,7 @@ msgstr "Relato encerrado."
 msgid "Report a risk or an incident"
 msgstr "Relatar um risco ou incidente"
 
-#: front/entityconfig.form.php:30 front/neglectpolicy.form.php:30
+#: front/entityconfig.form.php:30 front/neglectpolicy.form.php:31
 msgid "ERM settings saved."
 msgstr "Configurações do ERM salvas."
 
@@ -54,6 +54,10 @@ msgstr "KRI automático medido."
 #: front/indicator.form.php:38
 msgid "The saved search of the KRI could not be executed."
 msgstr "Não foi possível executar a pesquisa salva do KRI."
+
+#: front/neglectpolicy.form.php:23
+msgid "Nothing was saved: the form was incomplete."
+msgstr "Nada foi salvo: o formulário estava incompleto."
 
 #: front/report.php:33
 msgid "Snapshot of %1$s taken (%2$d risks)."
@@ -3560,7 +3564,7 @@ msgstr "Confirmar e antecipar"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: templates/entity_config.html.twig:184 tests/Integration/NeglectedScreenTest.php:201
+#: templates/entity_config.html.twig:184 tests/Integration/NeglectedScreenTest.php:203
 msgid "Neglected risks deadlines"
 msgstr "Prazos de riscos negligenciados"
 
@@ -4187,8 +4191,8 @@ msgstr "Sem responsável"
 msgid "No risk is neglected with these filters."
 msgstr "Nenhum risco está negligenciado com estes filtros."
 
-#: templates/neglected.html.twig:89 tests/Integration/NeglectedScreenTest.php:155
-#: tests/Integration/NeglectedScreenTest.php:159
+#: templates/neglected.html.twig:89 tests/Integration/NeglectedScreenTest.php:157
+#: tests/Integration/NeglectedScreenTest.php:161 tests/Integration/NeglectedScreenTest.php:258
 msgid "Notices the next run would send"
 msgstr "Avisos que a próxima execução enviaria"
 

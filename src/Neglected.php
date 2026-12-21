@@ -81,7 +81,7 @@ class Neglected extends CommonGLPI
     }
 
     /**
-     * Filters of the screen from the query string. Unknown values are dropped; an entity the user cannot see is ignored.
+     * Filters of the screen from the query string (entity 0 is the root entity; absent or empty means no entity filter). Unknown values are dropped; an entity the user cannot see is ignored.
      *
      * @param array<string,mixed> $get
      * @return array{entities_id?:int, level?:string, reason?:string}
@@ -90,7 +90,7 @@ class Neglected extends CommonGLPI
     {
         $filters = [];
         $entity = $get['entities_id'] ?? null;
-        if (is_scalar($entity) && ctype_digit((string) $entity) && (int) $entity > 0 && Session::haveAccessToEntity((int) $entity)) {
+        if (is_scalar($entity) && ctype_digit((string) $entity) && Session::haveAccessToEntity((int) $entity)) {
             $filters['entities_id'] = (int) $entity;
         }
         $level = $get['level'] ?? null;
@@ -230,7 +230,7 @@ class Neglected extends CommonGLPI
 
         TemplateRenderer::getInstance()->display('@erm/neglected.html.twig', [
             'rows'        => $rows,
-            'filters'     => $filters + ['entities_id' => 0, 'level' => '', 'reason' => ''],
+            'filters'     => $filters + ['entities_id' => null, 'level' => '', 'reason' => ''],
             'entities'    => $entities,
             'levels'      => Scale::levels(),
             'reasons'     => NeglectRules::reasonLabels(),

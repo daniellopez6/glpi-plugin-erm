@@ -987,4 +987,5 @@ ES = {
  'Notices the next run would send': 'Avisos que enviaría la próxima ejecución',
  'Preview only: nothing is sent from this screen. The notices go out in the daily automatic action, and only if the notifications are enabled.': 'Solo vista previa: desde esta pantalla no se envía nada. Los avisos salen en la acción automática diaria, y solo si las notificaciones están activadas.',
  'Recipients': 'Destinatarios',
+ 'Nothing was saved: the form was incomplete.': 'No se guardó nada: el formulario estaba incompleto.',
 }
