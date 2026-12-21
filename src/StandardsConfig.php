@@ -393,7 +393,8 @@ final class StandardsConfig
 
     /**
      * Replaces the area links of a risk with the given pairs. Needs the right to update that risk. Every pair must
-     * name an area of a standard active for the risk's entity; nothing changes when any is invalid.
+     * name an area of a standard active for the risk's entity (pairs already linked are kept even if the standard
+     * was deactivated since); nothing changes when any is invalid.
      * Error codes: not_allowed, invalid_pair, unknown_area and standard_inactive (key = "standard/area").
      *
      * @param list<array{0:string, 1:string}> $pairs [standard_key, area_key]
@@ -409,6 +410,10 @@ final class StandardsConfig
         $entityId = (int) $risk->fields['entities_id'];
         $catalog = self::catalog($entityId, 'en_GB');
         $active = self::activeKeys($entityId);
+        $current = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId]]) as $row) {
+            $current[$row['standard_key'] . '/' . $row['area_key']] = (int) $row['id'];
+        }
         $errors = [];
         $wanted = [];
         foreach ($pairs as $pair) {
@@ -421,7 +426,8 @@ final class StandardsConfig
             $ref = $std . '/' . $area;
             if (!in_array($area, array_column($catalog[$std]['areas'] ?? [], 'key'), true)) {
                 $errors[] = ['code' => 'unknown_area', 'key' => $ref];
-            } elseif (!in_array($std, $active, true)) {
+            } elseif (!in_array($std, $active, true) && !isset($current[$ref])) {
+                // Links that already exist are kept even when the standard was switched off since
                 $errors[] = ['code' => 'standard_inactive', 'key' => $ref];
             } else {
                 $wanted[$ref] = [$std, $area];
@@ -429,10 +435,6 @@ final class StandardsConfig
         }
         if ($errors !== []) {
             return ['saved' => 0, 'removed' => 0, 'errors' => $errors];
-        }
-        $current = [];
-        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId]]) as $row) {
-            $current[$row['standard_key'] . '/' . $row['area_key']] = (int) $row['id'];
         }
         $add = array_diff_key($wanted, $current);
         $remove = array_diff_key($current, $wanted);

@@ -388,4 +388,18 @@ final class StandardsConfigTest extends IntegrationTestCase
         $this->assertSame(0, $this->rowsOf('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskA]));
         $this->assertSame(1, $this->rowsOf('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskB, 'area_key' => 'falls']));
     }
+
+    public function testExistingLinksOfADeactivatedStandardCanBeEchoedButNotAdded(): void
+    {
+        $risk = $this->risk(0);
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $areas = array_column(StandardsConfig::catalog(0, 'en_GB')['iso9001']['areas'], 'key');
+        $this->assertSame(1, StandardsConfig::linkAreas($risk, [['iso9001', $areas[0]]])['saved']);
+        StandardsConfig::setActive(0, ['iso9001' => false]);
+        $this->assertSame(['saved' => 0, 'removed' => 0, 'errors' => []], StandardsConfig::linkAreas($risk, [['iso9001', $areas[0]]]), 'echo of what is linked');
+        $res = StandardsConfig::linkAreas($risk, [['iso9001', $areas[0]], ['iso9001', $areas[1]]]);
+        $this->assertSame([['code' => 'standard_inactive', 'key' => 'iso9001/' . $areas[1]]], $res['errors'], 'a new pair is refused');
+        $this->assertSame(1, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $risk]));
+    }
 }

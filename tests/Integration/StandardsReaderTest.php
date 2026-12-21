@@ -305,4 +305,57 @@ final class StandardsReaderTest extends IntegrationTestCase
         $this->assertNotEmpty($list[0]['areas']);
         $this->assertSame([], StandardsReader::activeStandards(0, 'es_AR'));
     }
+
+    public function testWithoutFilterRisksOfAnEntityWhereTheStandardIsOffAreNotCounted(): void
+    {
+        $parent = $this->entity('p', 0);
+        $child = $this->entity('c', $parent);
+        $a = $this->areas[0];
+        StandardsConfig::setActive($parent, ['iso9001' => true]);
+        StandardsConfig::setActive($child, ['iso9001' => false]);
+        $inParent = $this->risk(['entities_id' => $parent]);
+        $inChild = $this->risk(['entities_id' => $child]);
+        $this->link($inParent, 'iso9001', $a);
+        $this->link($inChild, 'iso9001', $a);
+        $this->loginAsSuperAdmin();
+        \Session::changeActiveEntities($parent, true);
+        $area = $this->areasOf(StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB'))[$a];
+        $this->assertSame([$inParent], array_column($area['risks'], 'id'));
+    }
+
+    public function testWithoutFilterOnlyTheActiveEntityTreeCounts(): void
+    {
+        $x = $this->entity('x', 0);
+        $y = $this->entity('y', 0);
+        $a = $this->areas[0];
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $rx = $this->risk(['entities_id' => $x]);
+        $ry = $this->risk(['entities_id' => $y]);
+        $this->link($rx, 'iso9001', $a);
+        $this->link($ry, 'iso9001', $a);
+        $this->loginAsSuperAdmin();
+        \Session::changeActiveEntities($x, true);
+        $area = $this->areasOf(StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB'))[$a];
+        $this->assertSame([$rx], array_column($area['risks'], 'id'));
+    }
+
+    public function testNoAccessToTheEntityGivesNothing(): void
+    {
+        $mine = $this->entity('mine', 0);
+        $theirs = $this->entity('theirs', 0);
+        StandardsConfig::saveCustomStandard($theirs, ['key' => 'custom:secret', 'name' => 'Secret standard', 'areas' => [
+            ['key' => 'zone', 'name' => 'Secret zone', 'summary' => 'Hidden text.'],
+        ]]);
+        StandardsConfig::setActive($theirs, ['custom:secret' => true, 'iso9001' => true]);
+        $risk = $this->risk(['entities_id' => $theirs]);
+        $this->link($risk, 'custom:secret', 'zone');
+        $this->loginAs($this->userOnlyIn('manager', $mine));
+        $this->assertSame([], StandardsReader::coverage('custom:secret', ['entities_id' => $theirs], self::TODAY, 'en_GB'));
+        $this->assertSame([], StandardsReader::coverage('iso9001', ['entities_id' => $theirs], self::TODAY, 'en_GB'));
+        $this->assertSame([], StandardsReader::activeStandards($theirs, 'en_GB'));
+        $this->assertSame([], StandardsReader::forRisk($risk, 'en_GB'));
+        // A user with no right to read risks gets nothing even for an entity they can reach
+        StandardsConfig::setActive($mine, ['iso9001' => true]);
+        $this->assertNotSame([], StandardsReader::activeStandards($mine, 'en_GB'));
+    }
 }

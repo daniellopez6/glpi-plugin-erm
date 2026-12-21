@@ -38,9 +38,15 @@ final class StandardsReader
         return $glpiLanguage ?? (string) ($_SESSION['glpilanguage'] ?? 'en_GB');
     }
 
-    /** Standards active for an entity, with their areas, in catalogue order. */
+    /**
+     * Standards active for an entity, with their areas, in catalogue order. [] when the user cannot read risks or has
+     * no access to the entity (the entity comes from the caller).
+     */
     public static function activeStandards(int $entityId, ?string $glpiLanguage = null): array
     {
+        if (!Rights::canReadSome() || !Session::haveAccessToEntity($entityId)) {
+            return [];
+        }
         $catalog = StandardsConfig::catalog($entityId, self::language($glpiLanguage));
         $out = [];
         foreach (StandardsConfig::activeKeys($entityId) as $key) {
@@ -55,7 +61,7 @@ final class StandardsReader
      * Coverage of an active standard. The entity that decides which standards are active is the filter's entity or,
      * without it, the active entity of the session; the filter also limits the risks to that entity and its
      * sub-entities. An inactive or unknown standard gives []. A standard managed in GRC gives only that flag.
-     * Three queries whatever the number of risks: links, risks, action counts (cancelled actions do not count).
+     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Three queries whatever the number of risks: links, risks, action counts (cancelled actions do not count).
      *
      * @param array{entities_id?:int} $filters
      * @return array<string,mixed> ['standard'=>..., 'summary'=>..., 'areas'=>[...]] or ['standard'=>..., 'managed_in_grc'=>true] or []
@@ -66,7 +72,8 @@ final class StandardsReader
         self::$queryCount = 0;
         $today ??= date('Y-m-d');
         $entityId = isset($filters['entities_id']) ? (int) $filters['entities_id'] : (int) Session::getActiveEntity();
-        if (!Rights::canReadSome() || !in_array($standardKey, StandardsConfig::activeKeys($entityId), true)) {
+        // The entity may come from the caller: no access to it, no information about it
+        if (!Rights::canReadSome() || !Session::haveAccessToEntity($entityId) || !in_array($standardKey, StandardsConfig::activeKeys($entityId), true)) {
             return [];
         }
         $standard = StandardsConfig::catalog($entityId, self::language($glpiLanguage))[$standardKey] ?? null;
@@ -93,10 +100,12 @@ final class StandardsReader
         $risks = [];
         $actions = [];
         if ($links !== []) {
-            $where = ['id' => array_keys($links), 'is_deleted' => 0];
-            if (isset($filters['entities_id'])) {
-                $where['entities_id'] = array_values(array_map('intval', getSonsOf('glpi_entities', (int) $filters['entities_id'])));
-            }
+            // Only the entity tree that decided the activation (the filter's entity or the active one)
+            $where = [
+                'id'          => array_keys($links),
+                'is_deleted'  => 0,
+                'entities_id' => array_values(array_map('intval', getSonsOf('glpi_entities', $entityId))),
+            ];
             self::$queryCount++;
             foreach ($DB->request(['FROM' => Risk::getTable(), 'WHERE' => $where, 'ORDER' => 'id']) as $row) {
                 $risks[(int) $row['id']] = $row;
@@ -117,7 +126,14 @@ final class StandardsReader
         }
 
         $perArea = array_fill_keys(array_column($standard['areas'], 'key'), []);
+        $activeIn = [];
         foreach ($risks as $id => $risk) {
+            // A sub-entity may have switched the standard off (or not know a same-key custom standard of another tree)
+            $eid = (int) $risk['entities_id'];
+            $activeIn[$eid] ??= in_array($standardKey, StandardsConfig::activeKeys($eid), true);
+            if (!$activeIn[$eid]) {
+                continue;
+            }
             $state = StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today);
             foreach ($links[$id] as $areaKey) {
                 if (isset($perArea[$areaKey])) {
