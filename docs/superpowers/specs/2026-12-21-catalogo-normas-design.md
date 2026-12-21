@@ -87,7 +87,7 @@ Nombres de tablas y campos internos, textos exactos de resúmenes (sujetos a rev
 - Se escribe una clase `StandardsLibrary` análoga a `RiskLibrary` (carga por idioma con la misma regla de idioma) para `data/standards/{en,es,pt}.json`.
 - Una prueba automática falla si algún nombre o resumen del contenido enviado contiene patrones de numeración de cláusulas o de anexos ("4.1", "Anexo", "Annex", "Clause", "Cláusula", "Seção") o supera una longitud máxima por resumen.
 
-## Pendientes a decidir con el usuario
+## Resolución de los pendientes (2026-12-21, el usuario pegó la lista de normas)
 
-- Quién revisa el contenido de las áreas antes de publicar la versión.
-- Si se incluye ISO 45001 como quinta norma enviada o la de riesgos laborales queda como norma propia que cada empresa carga.
+- Normas enviadas: ISO 9001, ISO 37001, ISO 37301 e ISO 26000. No se incluye la 45001; la de riesgos laborales es una norma propia que cada empresa carga.
+- Revisión del contenido: no hay revisor designado. La primera versión se marca en pantalla y en la documentación como "borrador a validar por quien conozca la norma".
