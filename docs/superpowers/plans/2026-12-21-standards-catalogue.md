@@ -90,7 +90,20 @@
 - [ ] Implement; run unit, integration and qa on the lab (read the qa output itself); regenerate locales (es/pt for new strings; source-line refs after the final edit); `check_docs`; commit.
 
 ### Task 5: API
-`GET /ERM/Standards`, `GET /ERM/Standards/{key}/Coverage`, `GET/PUT /ERM/Risk/{id}/StandardAreas` (`dry_run`), `GET/PUT /ERM/Entity/{id}/Standards`; schemas and tests.
+
+**Files:** create `src/Api/StandardsController.php` (register it in `setup.php` where `NeglectController` is registered), extend `src/Api/Schemas.php`; tests `tests/Integration/ApiStandardsTest.php` (extend `ApiTestCase`). Mirror `src/Api/NeglectController.php`, `tests/Integration/ApiNeglectTest.php` and how `ApiWriter::resetCaches` clears caches (add `StandardsConfig::resetCache` if it exists).
+
+**Routes (prefix `/ERM`, like the others):**
+- `GET /Standards`: the standards available to the token user's active entity (or `entities_id` query, validated like `Neglected::filters`: entity 0 valid, inaccessible entity rejected): per standard `key, number, title, managed_in_grc, custom, active(bool), area_count`; the language follows the token user's language like the screens.
+- `GET /Standards/{key}/Coverage`: `StandardsReader::coverage` result: `standard`, `summary` counts per area state, `areas` with `key, name, summary, state, counts, risks[{id,name,state}]`; only risks the user can read; unknown or inactive standard: 404 in the style the API already uses; filter `entities_id`.
+- `GET /Risk/{id}/StandardAreas`: linked areas (including orphans flagged `orphan: true` and `standard_active: false`) plus `suggestions`; needs read on the risk.
+- `PUT /Risk/{id}/StandardAreas`: body `{"links":[{"standard":"iso9001","area":"..."}], "dry_run": bool}` replaces the whole set through `StandardsConfig::linkAreas` (dry_run default true, response key `dryRun` as the other routes; input `dry_run` strings/numbers parsed like `NeglectController` does); needs update right on the risk; structured errors `{code, standard, area}`; keeps already-linked pairs of inactive standards (linkAreas already allows them).
+- `GET /Entity/{id}/Standards` and `PUT /Entity/{id}/Standards`: activation map `{ "standards": {"iso9001": true|false|null} }` (null = inherit) through `StandardsConfig::setActive`; GET returns for each key `explicit` (true/false/null), `effective`, `source_entity` like the review policy endpoints show provenance; needs the ERM configuration right on that entity (GET: read access to the entity plus configuration right, same as the neglect policy GET). Custom standards CRUD is NOT in the API in this version (say so in the OpenAPI description).
+- Schemas `ERMStandard`, `ERMStandardCoverage`, `ERMStandardLinks`, `ERMStandardActivation` with examples; tests must check real responses and the schema examples against them (as ApiNeglectTest does).
+- Never create new rights. Service/AI accounts keep not having the accept right; nothing here uses it.
+
+- [ ] Integration tests first: GET honours rights, entities and own-only (unreadable risks never in coverage or counts); inaccessible entity rejected; PUT links dry-run default changes nothing, real run writes, errors structured (unknown area, inactive standard for a new pair), update right required, read-only user denied; activation PUT requires configuration right on the entity, null inherits, inheritance reflected in GET; dry_run odd values (null, "", array, "maybe") give 422 and change nothing; schema checks.
+- [ ] Implement; run unit, integration and qa on the lab (read the qa output); regenerate locales if new strings (es/pt), source-line refs after the final edit; check_docs; commit.
 
 ### Task 6: docs and version
 Docs es/en/pt_BR, CHANGELOG, version 2.10.0, plugin.xml, upgrade note.
