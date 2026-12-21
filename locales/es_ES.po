@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:52+0000\n"
+"POT-Creation-Date: 2026-12-21 01:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -644,7 +644,7 @@ msgstr "El campo \"%s\" es obligatorio."
 msgid "Invalid value in \"%s\"."
 msgstr "Valor inválido en \"%s\"."
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:177 src/Api/NeglectController.php:214
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218
 #: src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193
 #: src/Api/WriteController.php:235 src/Api/WriteController.php:286
 #, python-format
@@ -655,26 +655,30 @@ msgstr "Campo desconocido: %s"
 msgid "The change was rejected."
 msgstr "El cambio fue rechazado."
 
-#: src/Api/NeglectController.php:263 src/Api/PolicyController.php:277 src/EntityConfig.php:531 src/NeglectConfig.php:175
+#: src/Api/NeglectController.php:132
+msgid "You do not have the right to change the ERM settings of every entity that would be notified."
+msgstr "No tiene derecho para cambiar la configuración de ERM de todas las entidades que se notificarían."
+
+#: src/Api/NeglectController.php:280 src/Api/PolicyController.php:277 src/EntityConfig.php:531 src/NeglectConfig.php:175
 #: src/Neglected.php:143 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
 msgid "General"
 msgstr "General"
 
-#: src/Api/NeglectController.php:265 src/Api/NeglectController.php:281 src/Api/PolicyController.php:280
+#: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280
 #: src/Api/PolicyController.php:296 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr "No tiene derecho para hacer este cambio."
 
-#: src/Api/NeglectController.php:266 src/Api/PolicyController.php:281 src/EntityConfig.php:528 src/Neglected.php:140
+#: src/Api/NeglectController.php:283 src/Api/PolicyController.php:281 src/EntityConfig.php:528 src/Neglected.php:140
 #, python-format
 msgid "Unknown risk category \"%s\"."
 msgstr "Categoría de riesgo desconocida \"%s\"."
 
-#: src/Api/NeglectController.php:267 src/Api/PolicyController.php:282 src/EntityConfig.php:534 src/Neglected.php:145
+#: src/Api/NeglectController.php:284 src/Api/PolicyController.php:282 src/EntityConfig.php:534 src/Neglected.php:145
 msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
 msgstr "Nivel de riesgo desconocido \"%1$s\" (categoría \"%2$s\")."
 
-#: src/Api/NeglectController.php:269 src/Neglected.php:148
+#: src/Api/NeglectController.php:286 src/Neglected.php:148
 msgid "The days must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr "Los días deben ser un número entero de %1$d a %2$d (categoría \"%3$s\", nivel %4$s)."
 

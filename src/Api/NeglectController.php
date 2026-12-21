@@ -126,10 +126,14 @@ final class NeglectController extends AbstractController
         }
         $today = date('Y-m-d');
         if (!$dryRun && !self::mayRun($filters, $today)) {
-            return self::failure($dryRun, [self::forbidden()]);
+            return self::failure($dryRun, [ApiInput::error(
+                'not_allowed',
+                null,
+                __('You do not have the right to change the ERM settings of every entity that would be notified.', 'erm')
+            )]);
         }
         $result = Escalation::run($today, $dryRun, $filters);
-        return new JSONResponse(['ok' => true, 'dry_run' => $dryRun, 'sent' => $result['sent'] ?? 0, 'plan' => $result['plan']]);
+        return new JSONResponse(['ok' => true, 'dryRun' => $dryRun, 'sent' => $result['sent'] ?? 0, 'plan' => $result['plan']]);
     }
 
     #[Route(path: '/Entity/{id}/NeglectPolicy', methods: ['GET'])]
@@ -230,13 +234,26 @@ final class NeglectController extends AbstractController
         return ['filters' => $filters, 'errors' => $errors];
     }
 
-    /** The user may run it for real when they can change the settings of every entity of the risks they would notify. */
+    /**
+     * The user may run it for real when they can change the ERM settings of every entity of the notices that are due
+     * (the risks that would be notified), not of every risk they can see.
+     */
     private static function mayRun(array $filters, string $today): bool
     {
         if (!Session::haveRight(Rights::CONFIG, UPDATE)) {
             return false;
         }
-        foreach (array_unique(array_column(NeglectedRisks::list($filters, $today), 'entities_id')) as $entity) {
+        $due = array_column(Escalation::plan($today, $filters), 'risk_id');
+        if ($due === []) {
+            return true;
+        }
+        $entities = [];
+        foreach (NeglectedRisks::list($filters, $today) as $row) {
+            if (in_array($row['risk_id'], $due, true)) {
+                $entities[$row['entities_id']] = true;
+            }
+        }
+        foreach (array_keys($entities) as $entity) {
             if (!NeglectConfig::canConfigure((int) $entity)) {
                 return false;
             }
@@ -253,7 +270,7 @@ final class NeglectController extends AbstractController
     /** @param list<array{code:string, field:?string, message:string}> $errors */
     private static function failure(bool $dryRun, array $errors): Response
     {
-        return new JSONResponse(['ok' => false, 'dry_run' => $dryRun, 'sent' => 0, 'plan' => [], 'errors' => $errors], self::statusOf($errors));
+        return new JSONResponse(['ok' => false, 'dryRun' => $dryRun, 'sent' => 0, 'plan' => [], 'errors' => $errors], self::statusOf($errors));
     }
 
     /** @param array{code:string, cell:?string} $error */

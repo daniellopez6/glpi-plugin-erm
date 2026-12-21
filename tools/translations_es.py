@@ -910,6 +910,7 @@ ES = {
  'The item does not exist or you cannot see it.': 'El elemento no existe o no lo puede ver.',
  'You are not allowed to change the field "%s".': 'No tiene permiso para cambiar el campo "%s".',
  'You do not have the right to make this change.': 'No tiene derecho para hacer este cambio.',
+ 'You do not have the right to change the ERM settings of every entity that would be notified.': 'No tiene derecho para cambiar la configuración de ERM de todas las entidades que se notificarían.',
  'Execution': 'Ejecución',
  'Delayed': 'Demorada',
  'No evidence': 'Sin evidencia',

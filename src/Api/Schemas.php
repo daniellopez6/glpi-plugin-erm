@@ -197,10 +197,10 @@ final class Schemas
     public static function escalationRun(): array
     {
         return self::child(
-            'Notices of an escalation run. With dry_run true nothing is sent or written and sent is 0. sent is also 0 when the administrator has not enabled notifications',
+            'Notices of an escalation run. With dryRun true nothing is sent or written and sent is 0. sent is also 0 when the administrator has not enabled notifications',
             [
                 'ok' => self::boolean(true),
-                'dry_run' => self::boolean(true),
+                'dryRun' => self::boolean(true),
                 'sent' => self::integer(true),
                 'plan' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => [
                     'risk_id' => self::integer(true),
@@ -211,7 +211,7 @@ final class Schemas
                 ]]],
             ]
         ) + ['example' => [
-            'ok' => true, 'dry_run' => true, 'sent' => 0,
+            'ok' => true, 'dryRun' => true, 'sent' => 0,
             'plan' => [['risk_id' => 12, 'level' => 2, 'reason' => 'overdue_review', 'days' => 36, 'recipients' => [7, 3]]],
         ]];
     }

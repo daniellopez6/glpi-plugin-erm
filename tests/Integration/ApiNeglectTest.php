@@ -306,14 +306,14 @@ final class ApiNeglectTest extends ApiTestCase
         foreach ([[], ['dry_run' => true]] as $body) {
             $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', $body);
             $this->assertSame(200, $r['status'], json_encode($r['body']));
-            $this->assertTrue($r['body']['dry_run']);
+            $this->assertTrue($r['body']['dryRun']);
             $this->assertSame(0, $r['body']['sent']);
             $expected = [['risk_id' => $id, 'level' => 1, 'reason' => 'stalled_state', 'days' => 50, 'recipients' => [$owner]]];
             $this->assertSame($expected, array_values(array_filter($r['body']['plan'], fn($n) => $n['risk_id'] === $id)));
             $this->assertMatches(Schemas::escalationRun(), $r['body']);
         }
         $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', [], ['dry_run' => 'true']);
-        $this->assertTrue($r['body']['dry_run']);
+        $this->assertTrue($r['body']['dryRun']);
         $this->assertSame($before, $this->footprint());
     }
 
@@ -327,7 +327,7 @@ final class ApiNeglectTest extends ApiTestCase
         $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['dry_run' => $flag]);
         $this->assertSame(422, $r['status']);
         $this->assertSame([['invalid_value', 'dry_run']], $this->codes($r));
-        $this->assertTrue($r['body']['dry_run']);
+        $this->assertTrue($r['body']['dryRun']);
         $this->assertSame($before, $this->footprint());
     }
 
@@ -387,7 +387,7 @@ final class ApiNeglectTest extends ApiTestCase
         $this->assertFalse(Rights::canAccept());
         $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['dry_run' => false]);
         $this->assertSame(200, $r['status'], json_encode($r['body']));
-        $this->assertFalse($r['body']['dry_run']);
+        $this->assertFalse($r['body']['dryRun']);
         $this->assertGreaterThanOrEqual(1, $r['body']['sent']);
         $this->assertMatches(Schemas::escalationRun(), $r['body']);
         $this->assertSame(1, countElementsInTable('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $id]));
@@ -396,6 +396,59 @@ final class ApiNeglectTest extends ApiTestCase
         $this->assertSame([], array_values(array_filter($again['body']['plan'], fn($n) => $n['risk_id'] === $id)));
         $this->assertSame($rows, $this->footprint());
         $this->assertFalse(Rights::canAccept());
+    }
+
+    public function testRealRunWithoutTheRightIsRefusedEvenWhenThereIsNothingToNotify(): void
+    {
+        // The owner role reads only its own risks (none here) and has no settings right: nothing to notify, still refused
+        $this->risk(50, ['users_id' => $this->user('owner')]);
+        $this->loginAs($this->createUser('owner'));
+        $this->assertSame([], $this->call('GET', '/ERM/Risk/Neglected')['body']);
+        $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['dry_run' => false]);
+        $this->assertSame(403, $r['status']);
+        $this->assertSame([['not_allowed', null]], $this->codes($r));
+        $this->assertNotSame('', $r['body']['errors'][0]['message']);
+    }
+
+    public function testRealRunOfAUserWithTheRightInOneEntityOnlyNotifiesThatEntity(): void
+    {
+        global $DB;
+        $a = $this->entity();
+        $b = $this->entity();
+        $owner = $this->user('owner');
+        $inA = $this->risk(50, ['entities_id' => $a, 'users_id' => $owner]);
+        $inB = $this->risk(50, ['entities_id' => $b, 'users_id' => $owner]);
+        $this->notificationsOn();
+        $DB->insert('glpi_users', ['name' => 'it-single-' . bin2hex(random_bytes(3)), 'is_active' => 1, 'authtype' => 1]);
+        $uid = (int) $DB->insertId();
+        $DB->insert('glpi_profiles_users', ['users_id' => $uid, 'profiles_id' => $this->roleProfile('manager'),
+            'entities_id' => $a, 'is_recursive' => 0, 'is_dynamic' => 0]);
+        $this->loginAs($uid);
+        $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['dry_run' => false]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $ids = array_column($r['body']['plan'], 'risk_id');
+        $this->assertContains($inA, $ids);
+        $this->assertNotContains($inB, $ids);
+        $this->assertSame(1, countElementsInTable('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $inA]));
+        $this->assertSame(0, countElementsInTable('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $inB]));
+    }
+
+    public static function explicitFlags(): array
+    {
+        return ['text false' => ['false', false], 'zero' => [0, false], 'text zero' => ['0', false],
+                'text true' => ['true', true], 'one' => [1, true], 'text one' => ['1', true]];
+    }
+
+    #[DataProvider('explicitFlags')]
+    public function testTheFlagIsReadAsTheOtherRoutesRead(mixed $flag, bool $dryRun): void
+    {
+        $this->notificationsOn();
+        $id = $this->risk(50, ['users_id' => $this->user('owner')]);
+        $this->loginAs($this->createUser('manager'));
+        $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['dry_run' => $flag]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $this->assertSame($dryRun, $r['body']['dryRun']);
+        $this->assertSame($dryRun ? 0 : 1, countElementsInTable('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $id]));
     }
 
     public function testRealRunWithNotificationsOffSendsNothingAndDoesNotFail(): void
@@ -426,7 +479,7 @@ final class ApiNeglectTest extends ApiTestCase
         foreach ([['level' => 'urgent'], ['reason' => 1], ['entities_id' => true], ['entities_id' => 'x'], ['colour' => 'red']] as $body) {
             $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', $body + ['dry_run' => false]);
             $this->assertSame(422, $r['status'], json_encode($body));
-            $this->assertTrue($r['body']['dry_run'] === false);
+            $this->assertTrue($r['body']['dryRun'] === false);
         }
         $this->assertSame($before, $this->footprint());
         $r = $this->call('POST', '/ERM/Risk/Neglected/Escalate', ['entities_id' => 999999]);

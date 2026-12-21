@@ -989,6 +989,7 @@ PT = {
  'The item does not exist or you cannot see it.': 'O item não existe ou você não pode vê-lo.',
  'You are not allowed to change the field "%s".': 'Você não tem permissão para alterar o campo "%s".',
  'You do not have the right to make this change.': 'Você não tem o direito de fazer esta alteração.',
+ 'You do not have the right to change the ERM settings of every entity that would be notified.': 'Você não tem o direito de alterar a configuração do ERM de todas as entidades que seriam notificadas.',
  'Execution': 'Execução',
  'Delayed': 'Atrasado',
  'No evidence': 'Sem evidência',
