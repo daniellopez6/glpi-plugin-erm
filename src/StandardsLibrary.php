@@ -26,8 +26,16 @@ final class StandardsLibrary
     /** Longest allowed area summary, in characters. */
     public const MAX_SUMMARY = 280;
 
-    /** Clause or annex numbering must never appear in shipped text. */
-    private const CLAUSE_PATTERN = '/\b\d{1,2}(?:\.\d{1,2})+\b|\b(?:annex|annexe|anexo|clause|cl[aá]usula|se[cç][aã]o)\b/iu';
+    /**
+     * Clause, annex and section numbering must never appear in shipped text. Deliberately strict (ISO-text safety
+     * first): it also rejects legitimate uses such as decimals ("2.5%", "version 2.1"), dates written with dots and the
+     * plain words clause, section, article or chapter. Content writers avoid decimals and those words. Any of these
+     * words already flags a roman-numeral reference that follows it ("Clause IV"). Case and accent insensitive.
+     */
+    private const CLAUSE_PATTERN = '/\b\d{1,2}(?:\.\d{1,2})+\b'
+        . '|\b(?:annex(?:es)?|annexes?|anexos?|clauses?|cl[a\x{00e1}]usulas?|sections?|secci[o\x{00f3}]n|secciones|se[c\x{00e7}][a\x{00e3}]o|se[c\x{00e7}][o\x{00f5}]es'
+        . '|articles?|art[i\x{00ed}]culos?|artigos?|chapters?|cap[i\x{00ed}]tulos?)\b'
+        . '|\bart\.|\bA\.\d|\x{00a7}/iu';
 
     public static function languageFile(string $glpiLanguage): string
     {
@@ -60,30 +68,96 @@ final class StandardsLibrary
         $list = is_array($data) ? $data['standards'] ?? null : null;
         $out = [];
         foreach (is_array($list) ? $list : [] as $s) {
-            if (!is_array($s) || !is_string($s['key'] ?? null) || $s['key'] === '') {
+            if (!is_array($s) || !is_string($s['key'] ?? null) || $s['key'] === '' || !self::scalars($s, ['number', 'title'])) {
                 continue;
             }
             $areas = [];
-            foreach ((array) ($s['areas'] ?? []) as $a) {
-                if (!is_array($a) || !is_string($a['key'] ?? null) || $a['key'] === '') {
+            foreach (is_array($s['areas'] ?? []) ? ($s['areas'] ?? []) : [] as $a) {
+                if (!is_array($a) || !is_string($a['key'] ?? null) || $a['key'] === '' || !self::scalars($a, ['name', 'summary'])) {
                     continue;
                 }
                 $areas[] = [
                     'key'                => $a['key'],
                     'name'               => (string) ($a['name'] ?? ''),
                     'summary'            => (string) ($a['summary'] ?? ''),
-                    'suggest_categories' => array_values(array_filter((array) ($a['suggest_categories'] ?? []), static fn(mixed $c): bool => is_string($c) && $c !== '')),
+                    'suggest_categories' => array_values(array_filter(is_array($a['suggest_categories'] ?? []) ? ($a['suggest_categories'] ?? []) : [], static fn(mixed $c): bool => is_string($c) && $c !== '')),
                 ];
             }
             $out[$s['key']] = [
                 'key'            => $s['key'],
                 'number'         => (string) ($s['number'] ?? ''),
                 'title'          => (string) ($s['title'] ?? ''),
-                'managed_in_grc' => !empty($s['managed_in_grc']),
+                'managed_in_grc' => self::flag($s['managed_in_grc'] ?? false),
                 'areas'          => $areas,
             ];
         }
         return $out;
+    }
+
+    /** True only for a real true, 1, "true" or "1". */
+    private static function flag(mixed $value): bool
+    {
+        return $value === true || $value === 1 || $value === 'true' || $value === '1';
+    }
+
+    /** @param array<string,mixed> $row @param list<string> $fields */
+    private static function scalars(array $row, array $fields): bool
+    {
+        foreach ($fields as $field) {
+            if (isset($row[$field]) && !is_scalar($row[$field])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Structure problems of a content file, read from the raw JSON (what load() silently skips or overwrites):
+     * invalid JSON, duplicate standard keys, areas without key, duplicate area keys inside a standard and non-scalar
+     * fields.
+     *
+     * @return list<string>
+     */
+    public static function fileProblems(string $file): array
+    {
+        $data = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
+        if (!is_array($data) || !is_array($data['standards'] ?? null)) {
+            return [basename($file) . ': invalid JSON or no standards list'];
+        }
+        $problems = [];
+        $seen = [];
+        foreach ($data['standards'] as $i => $s) {
+            if (!is_array($s) || !is_string($s['key'] ?? null) || $s['key'] === '') {
+                $problems[] = "standard #$i: missing key or not an object";
+                continue;
+            }
+            $sKey = $s['key'];
+            if (isset($seen[$sKey])) {
+                $problems[] = "$sKey: duplicate standard key";
+            }
+            $seen[$sKey] = true;
+            if (!self::scalars($s, ['number', 'title', 'managed_in_grc'])) {
+                $problems[] = "$sKey: non-scalar field";
+            }
+            $areaKeys = [];
+            foreach (is_array($s['areas'] ?? []) ? ($s['areas'] ?? []) : [] as $j => $a) {
+                if (!is_array($a) || !is_string($a['key'] ?? null) || $a['key'] === '') {
+                    $problems[] = "$sKey: area #$j without key";
+                    continue;
+                }
+                if (isset($areaKeys[$a['key']])) {
+                    $problems[] = "$sKey/{$a['key']}: duplicate area key";
+                }
+                $areaKeys[$a['key']] = true;
+                if (!self::scalars($a, ['name', 'summary'])) {
+                    $problems[] = "$sKey/{$a['key']}: non-scalar field";
+                }
+            }
+            if (isset($s['areas']) && !is_array($s['areas'])) {
+                $problems[] = "$sKey: areas is not a list";
+            }
+        }
+        return $problems;
     }
 
     /**

@@ -36,18 +36,25 @@ final class StandardsCoverage
      * in treatment is treated with at least one action and untreated without; identified or assessed is untreated when
      * its effective level (DrillFilter::level) is high or critical and pending otherwise; anything else is pending.
      *
+     * The acceptance date must be a real Y-m-d date or datetime; anything else counts as expired. An invalid $today
+     * gives pending instead of throwing.
+     *
      * @param array<string,mixed> $risk status, residual_level, inherent_level, acceptance_valid_until
      * @return string treated | untreated | pending
      */
     public static function riskState(array $risk, int $actionCount, string $today): string
     {
+        if (self::day($today) === null) {
+            return 'pending';
+        }
         $status = (string) ($risk['status'] ?? '');
         switch ($status) {
             case 'closed':
                 return 'treated';
             case 'accepted':
-                $until = $risk['acceptance_valid_until'] ?? null;
-                $state = AcceptanceState::state($status, is_string($until) ? $until : null, $today);
+                // A missing, malformed or impossible date is never a valid acceptance
+                $until = self::day($risk['acceptance_valid_until'] ?? null);
+                $state = $until === null ? 'expired' : AcceptanceState::state($status, $until, substr($today, 0, 10));
                 return in_array($state, ['valid', 'expiring'], true) ? 'treated' : 'untreated';
             case 'in_treatment':
                 return $actionCount > 0 ? 'treated' : 'untreated';
@@ -88,14 +95,15 @@ final class StandardsCoverage
 
     /**
      * Keys of the areas that list the category (or its root) in suggest_categories. A category without key gives no
-     * suggestion. Suggestions are only proposals; nothing is linked from here.
+     * suggestion. Area keys are unique only inside one standard, so call this once per standard with that standard's
+     * areas; mixing the areas of several standards would drop same-key areas. Suggestions are only proposals; nothing is linked from here.
      *
      * @param list<array<string,mixed>> $areas areas with key and suggest_categories
      * @return list<string>
      */
     public static function suggest(string $categoryKey, array $areas): array
     {
-        if ($categoryKey === '') {
+        if ($categoryKey === '' || RiskLibrary::rootOf($categoryKey) === '') {
             return [];
         }
         $wanted = [$categoryKey, RiskLibrary::rootOf($categoryKey)];
@@ -113,6 +121,15 @@ final class StandardsCoverage
             }
         }
         return $out;
+    }
+
+    /** The Y-m-d part of a date or datetime when it is a real date, else null. */
+    private static function day(mixed $value): ?string
+    {
+        if (!is_string($value) || preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T].*)?$/s', $value, $m) !== 1) {
+            return null;
+        }
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? substr($value, 0, 10) : null;
     }
 
     /** Key of a custom standard or area: lowercase letters, digits, _ and -, optional "custom:" prefix, 2 to 60 characters. */

@@ -134,4 +134,43 @@ final class StandardsCoverageTest extends TestCase
     {
         $this->assertSame($valid, StandardsCoverage::validKey($key));
     }
+
+    /** @return array<string, array{mixed, string}> */
+    public static function acceptanceDates(): array
+    {
+        return [
+            'garbage' => ['garbage', 'untreated'], 'empty' => ['', 'untreated'], 'null' => [null, 'untreated'], 'array' => [['2027-01-01'], 'untreated'],
+            'impossible date' => ['2027-02-30', 'untreated'], 'wrong format' => ['21/12/2027', 'untreated'], 'zero date' => ['0000-00-00', 'untreated'],
+            'datetime valid' => ['2027-06-01 00:00:00', 'treated'], 'datetime today' => ['2026-12-21 00:00:00', 'treated'],
+            'today is valid' => ['2026-12-21', 'treated'], 'yesterday expired' => ['2026-12-20', 'untreated'],
+            'expiring boundary' => ['2027-01-20', 'treated'], 'just beyond notice' => ['2027-01-21', 'treated'],
+        ];
+    }
+
+    #[DataProvider('acceptanceDates')]
+    public function testAcceptanceDateIsValidatedStrictly(mixed $until, string $expected): void
+    {
+        $risk = ['status' => 'accepted', 'acceptance_valid_until' => $until];
+        $this->assertSame($expected, StandardsCoverage::riskState($risk, 0, self::TODAY));
+    }
+
+    public function testInvalidTodayIsPendingInsteadOfThrowing(): void
+    {
+        $this->assertSame('pending', StandardsCoverage::riskState(['status' => 'accepted', 'acceptance_valid_until' => '2027-01-01'], 0, 'garbage'));
+        $this->assertSame('pending', StandardsCoverage::riskState(['status' => 'closed'], 0, ''));
+        $this->assertSame('treated', StandardsCoverage::riskState(['status' => 'closed'], 0, '2026-12-21 10:00:00'));
+    }
+
+    public function testSuggestWorksOnOneStandardAtATime(): void
+    {
+        $a = [['key' => 'shared', 'suggest_categories' => ['operational']]];
+        $b = [['key' => 'shared', 'suggest_categories' => ['operational']], ['key' => 'other', 'suggest_categories' => ['operational.technology']]];
+        $this->assertSame(['shared'], StandardsCoverage::suggest('operational.technology', $a));
+        $this->assertSame(['shared', 'other'], StandardsCoverage::suggest('operational.technology', $b));
+    }
+
+    public function testSuggestIgnoresARootlessKey(): void
+    {
+        $this->assertSame([], StandardsCoverage::suggest('.x', [['key' => 'a', 'suggest_categories' => ['']]]));
+    }
 }
