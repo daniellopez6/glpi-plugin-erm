@@ -261,6 +261,28 @@ function plugin_erm_install(): bool
             PRIMARY KEY (`id`),
             UNIQUE KEY `unicity` (`entities_id`,`plugin_erm_categories_id`,`level`),
             KEY `plugin_erm_categories_id` (`plugin_erm_categories_id`)",
+        // Neglected-risk deadlines: days before the first notice per entity, root category key ('*' = general) and level.
+        // No is_recursive on purpose: inheritance walks the entity chain.
+        'glpi_plugin_erm_neglectpolicies' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$sign} NOT NULL DEFAULT '0',
+            `category_key` varchar(32) NOT NULL DEFAULT '*',
+            `level` varchar(16) NOT NULL DEFAULT '',
+            `days` smallint NOT NULL DEFAULT '0',
+            `date_mod` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`entities_id`,`category_key`,`level`)",
+        // Notices already sent for neglected risks: one row per risk, escalation level and reason
+        'glpi_plugin_erm_escalations' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `plugin_erm_risks_id` int {$sign} NOT NULL DEFAULT '0',
+            `level` tinyint NOT NULL DEFAULT '0',
+            `reason` varchar(32) NOT NULL DEFAULT '',
+            `date_sent` datetime DEFAULT NULL,
+            `recipients` text,
+            PRIMARY KEY (`id`),
+            KEY `risk_level_reason` (`plugin_erm_risks_id`,`level`,`reason`),
+            KEY `date_sent` (`date_sent`)",
         // Settings of the whole installation. No itemtype on purpose: only the plugin screens write it (ApiSettings)
         'glpi_plugin_erm_settings' => "
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
@@ -671,7 +693,8 @@ function plugin_erm_uninstall(): bool
               'glpi_plugin_erm_actions_items', 'glpi_plugin_erm_entityconfigs', 'glpi_plugin_erm_appetites', 'glpi_plugin_erm_events',
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
-              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings'] as $table
+              'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings',
+              'glpi_plugin_erm_neglectpolicies', 'glpi_plugin_erm_escalations'] as $table
     ) {
         $DB->dropTable($table, true);
     }
