@@ -27,6 +27,12 @@ use NotificationEvent;
 final class Escalation
 {
     /**
+     * @internal Test seam: replaces the call that raises the notification (returns whether it was raised).
+     * @var (\Closure(Risk, array<string,mixed>):bool)|null
+     */
+    public static ?\Closure $raiser = null;
+
+    /**
      * Users who receive the notice of a level. Level 1: the owner. Level 2: the owner plus the members of the
      * responsible group, else the supervisor of the owner, else the Committee. Level 3: the Committee.
      * Whole numbers above zero only, no repeats.
@@ -103,17 +109,18 @@ final class Escalation
 
     /**
      * What a run would send today. No side effects. Risks come from NeglectedRisks::list (the rights of the current
-     * session) or, with no user (automatic action), from all entities. Recipients are the people the level calls for,
+     * session); only the automatic action passes $system = true to read every entity with no rights check. Without
+     * the flag a caller with no session gets nothing. Recipients are the people the level calls for,
      * minus those who cannot see the risk; when nobody is left the Committee is told.
      *
      * @param array{entities_id?:int, level?:string, reason?:string}|null $filters
      * @return list<array{risk_id:int, level:int, reason:string, days:int, recipients:list<int>}>
      */
-    public static function plan(string $today, ?array $filters = null): array
+    public static function plan(string $today, ?array $filters = null, bool $system = false): array
     {
         global $DB;
         $filters ??= [];
-        $rows = \Session::getLoginUserID() ? NeglectedRisks::list($filters, $today) : NeglectedRisks::listForSystem($filters, $today);
+        $rows = $system ? NeglectedRisks::listForSystem($filters, $today) : NeglectedRisks::list($filters, $today);
         if ($rows === []) {
             return [];
         }
@@ -144,7 +151,9 @@ final class Escalation
             $ctx['supervisor'] = isset($visible[$ctx['supervisor']][$riskId]) ? $ctx['supervisor'] : 0;
             $days = array_column($n['row']['reasons'], 'days', 'reason');
             foreach ($n['due'] as $d) {
-                $recipients = self::recipientsFor($d['level'], $ctx) ?: self::recipientsFor(3, $ctx);
+                // Nobody left: the Committee; at level 3 with no Committee, whoever level 2 calls (maybe nobody)
+                $recipients = self::recipientsFor($d['level'], $ctx)
+                    ?: self::recipientsFor($d['level'] === 3 ? 2 : 3, $ctx);
                 $plan[] = ['risk_id' => $riskId, 'level' => $d['level'], 'reason' => $d['reason'],
                            'days' => (int) ($days[$d['reason']] ?? 0), 'recipients' => $recipients];
             }
@@ -155,20 +164,22 @@ final class Escalation
     /**
      * Sends the notices of plan() and records them. A dry run changes nothing and sends nothing. A notice is
      * recorded only when the notification was raised (with notifications disabled nothing is sent or recorded, so
-     * it goes out once the administrator enables them). With $asOwner each notice is raised inside the session of the
-     * owner when that user can have one (automatic action).
+     * it goes out once the administrator enables them; the same when the escalation notification is inactive or missing).
+     * With $system (automatic action only) every entity is read with no rights check and each notice is raised inside
+     * the session of the owner when that user can have one.
      *
      * @param array{entities_id?:int, level?:string, reason?:string}|null $filters
      * @return array{plan:list<array{risk_id:int, level:int, reason:string, days:int, recipients:list<int>}>, sent?:int}
      */
-    public static function run(string $today, bool $dryRun = true, ?array $filters = null, bool $asOwner = false): array
+    public static function run(string $today, bool $dryRun = true, ?array $filters = null, bool $system = false): array
     {
-        $plan = self::plan($today, $filters);
+        $plan = self::plan($today, $filters, $system);
         if ($dryRun) {
             return ['plan' => $plan];
         }
         $sent = 0;
-        // NotificationEvent::raiseEvent answers true even when notifications are off: ask first, so nothing is recorded
+        // NotificationEvent::raiseEvent answers true even when notifications (or this notification) are off: ask first,
+        // so nothing is recorded as sent
         if (!self::notificationsEnabled()) {
             return ['plan' => $plan, 'sent' => 0];
         }
@@ -177,7 +188,7 @@ final class Escalation
                 continue;
             }
             try {
-                if (self::deliver($notice, $today, $asOwner)) {
+                if (self::deliver($notice, $today, $system)) {
                     $sent++;
                 }
             } catch (\Throwable $e) {
@@ -190,11 +201,14 @@ final class Escalation
     private static function notificationsEnabled(): bool
     {
         global $CFG_GLPI;
-        return !empty($CFG_GLPI['use_notifications']) && \Notification_NotificationTemplate::hasActiveMode();
+        return !empty($CFG_GLPI['use_notifications']) && \Notification_NotificationTemplate::hasActiveMode()
+            && countElementsInTable('glpi_notifications', [
+                'itemtype' => Risk::class, 'event' => NotificationTargetRisk::EVENT_ESCALATION, 'is_active' => 1,
+            ]) > 0;
     }
 
     /** @param array{risk_id:int, level:int, reason:string, days:int, recipients:list<int>} $notice */
-    private static function deliver(array $notice, string $today, bool $asOwner): bool
+    private static function deliver(array $notice, string $today, bool $system): bool
     {
         global $DB;
         $risk = new Risk();
@@ -204,6 +218,9 @@ final class Escalation
         $owner = (int) $risk->fields['users_id'];
         $raise = function () use ($risk, $notice, $owner): bool {
             try {
+                if (self::$raiser !== null) {
+                    return (bool) (self::$raiser)($risk, $notice);
+                }
                 return (bool) NotificationEvent::raiseEvent(NotificationTargetRisk::EVENT_ESCALATION, $risk, [
                     'alerts' => [[
                         'type' => $notice['reason'], 'label' => sprintf(__('%d days without attention', 'erm'), $notice['days']),
@@ -219,7 +236,7 @@ final class Escalation
             }
         };
         // null: the owner cannot have a session (missing, disabled): the notice goes out without switching it
-        $raised = $asOwner ? Notifier::asOwner($owner, $raise) : null;
+        $raised = $system ? Notifier::asOwner($owner, $raise) : null;
         $raised ??= $raise();
         if (!$raised) {
             return false;
@@ -229,8 +246,8 @@ final class Escalation
             'date_sent' => $today . ' ' . date('H:i:s'), 'recipients' => json_encode($notice['recipients']),
         ]);
         $label = NeglectRules::reasonLabels()[$notice['reason']] ?? $notice['reason'];
-        Log::history($risk->getID(), Risk::class, [0, '', sprintf(__('Escalation notice level %1$d sent: %2$s', 'erm'), $notice['level'], $label)],
-            '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        $message = sprintf(__('Escalation notice level %1$d sent: %2$s', 'erm'), $notice['level'], $label);
+        Log::history($risk->getID(), Risk::class, [0, '', $message], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
         return true;
     }
 
@@ -267,7 +284,8 @@ final class Escalation
         $out = [];
         foreach ($notices as $riskId => $n) {
             $entity = (int) $n['row']['entities_id'];
-            $committee[$entity] ??= Rights::acceptorsOf($entity);
+            // Only users who hold the accept right through a normal profile: never the Super-Admin fallback (service/AI accounts)
+            $committee[$entity] ??= Rights::acceptorsOf($entity, 0, false);
             $owner = (int) $n['row']['owner_id'];
             $out[$riskId] = [
                 'owner'         => $owner,

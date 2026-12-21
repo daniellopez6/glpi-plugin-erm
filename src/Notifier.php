@@ -254,7 +254,11 @@ class Notifier extends CommonGLPI
         if ($userId <= 0 || !$user->getFromDB($userId) || !$user->fields['is_active'] || $user->fields['is_deleted']) {
             return null;
         }
+        global $TRANSLATE;
         $session = $_SESSION;
+        // Session::init loads the language of the user into the global translator: put it back afterwards
+        $translator = $TRANSLATE;
+        $locale = class_exists('Locale') ? \Locale::getDefault() : null;
         try {
             $auth = new \Auth();
             $auth->user = $user;
@@ -274,6 +278,10 @@ class Notifier extends CommonGLPI
             return null;
         } finally {
             $_SESSION = $session;
+            $TRANSLATE = $translator;
+            if ($locale !== null) {
+                \Locale::setDefault($locale);
+            }
             Consolidated::resetCache();
         }
     }

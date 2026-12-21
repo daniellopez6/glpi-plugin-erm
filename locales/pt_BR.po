@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:28+0000\n"
+"POT-Creation-Date: 2026-12-21 00:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -112,11 +112,11 @@ msgstr "risco sem tratamento"
 msgid "this risk has not been treated within its deadline."
 msgstr "este risco não foi tratado dentro do prazo."
 
-#: hook.php:660 hook.php:661 src/NotificationTargetRisk.php:46
+#: hook.php:664 hook.php:665 src/NotificationTargetRisk.php:46
 msgid "A treatment action has been assigned to you"
 msgstr "Uma ação de tratamento foi atribuída a você"
 
-#: hook.php:788 tests/Integration/ActionItemTest.php:40
+#: hook.php:792 tests/Integration/ActionItemTest.php:40
 #, python-format
 msgid "Associated work: %s deleted from GLPI"
 msgstr "Trabalho associado: %s excluído do GLPI"
@@ -1158,12 +1158,12 @@ msgstr "O apetite a risco ERM da categoria \"%s\" foi alterado"
 msgid "ERM settings"
 msgstr "Configurações do ERM"
 
-#: src/Escalation.php:209
+#: src/Escalation.php:226
 #, python-format
 msgid "%d days without attention"
 msgstr "%d dias sem atenção"
 
-#: src/Escalation.php:232
+#: src/Escalation.php:249
 msgid "Escalation notice level %1$d sent: %2$s"
 msgstr "Aviso de escalonamento nível %1$d enviado: %2$s"
 
@@ -1729,6 +1729,8 @@ msgstr "Controle do SGSI vinculado falhou no último teste"
 
 #: src/NotificationTargetRisk.php:77 src/NotificationTargetRisk.php:170 src/Profile.php:127 src/Report.php:263
 #: src/Risk.php:462 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
+#: tests/Integration/EscalationTest.php:440 tests/Integration/EscalationTest.php:444
+#: tests/Integration/EscalationTest.php:448 tests/Integration/EscalationTest.php:456
 msgid "Risk owner"
 msgstr "Proprietário do risco"
 
@@ -1790,7 +1792,7 @@ msgstr "%d eventos de perda em %d anos"
 msgid "Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)"
 msgstr "Alertas por e-mail de riscos corporativos (ações e revisões atrasadas, KRIs, riscos acima da tolerância)"
 
-#: src/Notifier.php:39
+#: src/Notifier.php:39 tests/Integration/EscalationTest.php:295
 msgid "Escalation of corporate risks that are not being treated"
 msgstr "Escalonamento de riscos corporativos que não estão sendo tratados"
 
@@ -2211,7 +2213,7 @@ msgstr "política de revisão aplicada aos riscos que a ultrapassavam"
 msgid "General (categories without their own value)"
 msgstr "Geral (categorias sem valor próprio)"
 
-#: src/Rights.php:200
+#: src/Rights.php:201
 msgid "You cannot move this item to an entity you have no access to."
 msgstr "Você não pode mover este item para uma entidade à qual não tem acesso."
 

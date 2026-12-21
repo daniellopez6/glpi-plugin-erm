@@ -19,6 +19,7 @@ namespace GlpiPlugin\Erm\Tests\Integration;
 
 use GlpiPlugin\Erm\Escalation;
 use GlpiPlugin\Erm\NeglectConfig;
+use GlpiPlugin\Erm\NotificationTargetRisk;
 use GlpiPlugin\Erm\Notifier;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Rights;
@@ -46,6 +47,7 @@ final class EscalationTest extends IntegrationTestCase
         foreach ($this->cfg as $name => $value) {
             $CFG_GLPI[$name] = $value;
         }
+        Escalation::$raiser = null;
         NeglectConfig::resetCache();
     }
 
@@ -54,6 +56,15 @@ final class EscalationTest extends IntegrationTestCase
         global $CFG_GLPI;
         $CFG_GLPI['use_notifications'] = $on ? 1 : 0;
         $CFG_GLPI['notifications_mailing'] = $on ? 1 : 0;
+        // Installed inactive on purpose: the administrator enables it
+        $this->escalationNotification($on);
+    }
+
+    private function escalationNotification(bool $active): void
+    {
+        global $DB;
+        $where = ['itemtype' => Risk::class, 'event' => NotificationTargetRisk::EVENT_ESCALATION];
+        $DB->update('glpi_notifications', ['is_active' => $active ? 1 : 0], $where);
     }
 
     private function user(string $role): int
@@ -282,5 +293,198 @@ final class EscalationTest extends IntegrationTestCase
         $this->assertSame(1, countElementsInTable('glpi_crontasks', ['itemtype' => Notifier::class, 'name' => 'ermescalate']));
         $this->assertSame(1, countElementsInTable('glpi_notifications', ['itemtype' => Risk::class, 'event' => \GlpiPlugin\Erm\NotificationTargetRisk::EVENT_ESCALATION]));
         $this->assertSame(['description' => __('Escalation of corporate risks that are not being treated', 'erm')], Notifier::cronInfo('ermescalate'));
+    }
+
+    public function testNotificationIsInstalledInactive(): void
+    {
+        $this->assertSame(1, countElementsInTable('glpi_notifications', ['itemtype' => Risk::class,
+            'event' => NotificationTargetRisk::EVENT_ESCALATION, 'is_active' => 0]));
+    }
+
+    public function testInactiveEscalationNotificationSendsAndRecordsNothing(): void
+    {
+        $this->notificationsOn();
+        $this->escalationNotification(false);
+        $id = $this->risk(50, ['users_id' => $this->user('owner')]);
+        $this->loginAsSuperAdmin();
+        $this->assertSame(0, Escalation::run($this->today(), false)['sent']);
+        $this->assertSame(0, $this->rows($id));
+        $this->assertSame(0, countElementsInTable('glpi_logs', ['itemtype' => Risk::class, 'items_id' => $id]));
+    }
+
+    public function testPlanWithoutTheSystemFlagAndNoSessionReturnsNothingAndWithItSeesEveryRisk(): void
+    {
+        $id = $this->risk(50, ['users_id' => $this->user('owner')]);
+        $_SESSION = [];
+        $this->assertSame([], Escalation::plan($this->today()));
+        $this->assertSame([], Escalation::run($this->today(), true)['plan']);
+        $this->assertCount(1, array_filter(Escalation::plan($this->today(), null, true), fn($n) => $n['risk_id'] === $id));
+    }
+
+    public function testSystemFlagOffFromTheCronFormStaysWithinTheRightsOfTheUser(): void
+    {
+        $mine = $this->user('owner');
+        $visible = $this->risk(50, ['users_id' => $mine]);
+        $hidden = $this->risk(50, ['users_id' => $this->user('owner')]);
+        $this->loginAs($mine);
+        $ids = array_column(Escalation::plan($this->today()), 'risk_id');
+        $this->assertContains($visible, $ids);
+        $this->assertNotContains($hidden, $ids);
+    }
+
+    public function testCommitteeNeverFallsBackToSuperAdminAccounts(): void
+    {
+        global $DB;
+        // Only a Super-Admin service account holds the accept right in this entity tree
+        $entity = $this->entity();
+        $service = $this->createUser('manager');
+        $DB->update('glpi_profiles_users', ['profiles_id' => 4, 'entities_id' => $entity, 'is_recursive' => 1], ['users_id' => $service]);
+        $DB->update('glpi_profilerights', ['rights' => 0], ['name' => Rights::ACCEPT, 'NOT' => ['profiles_id' => 4]]);
+        $this->assertContains($service, Rights::acceptorsOf($entity), 'the general rule still has its fallback');
+        $this->assertNotContains($service, Rights::acceptorsOf($entity, 0, false));
+
+        $owner = $this->user('owner');
+        $id = $this->risk(150, ['users_id' => $owner, 'entities_id' => $entity]);
+        $low = $this->risk(100, ['users_id' => $owner, 'entities_id' => $entity]);
+        $this->loginAsSuperAdmin();
+        $level3 = $this->planOf($id)[0];
+        $this->assertSame(3, $level3['level']);
+        $this->assertNotContains($service, $level3['recipients']);
+        // Nobody from the Committee: the owner still gets the notice (level 2 audience)
+        $this->assertSame([$owner], $level3['recipients']);
+        $this->assertNotContains($service, $this->planOf($low)[0]['recipients']);
+    }
+
+    private function entity(): int
+    {
+        $this->loginAsSuperAdmin();
+        $id = (new \Entity())->add(['name' => 'esc' . bin2hex(random_bytes(3)), 'entities_id' => 0]);
+        $this->assertGreaterThan(0, $id);
+        return $id;
+    }
+
+    public function testLevelTwoLeavesOutGroupMemberSupervisorAndCommitteeWithoutReadRight(): void
+    {
+        global $DB;
+        $owner = $this->user('owner');
+        $blindMember = $this->user('treatment');
+        $seeingMember = $this->user('owner');
+        $blindSupervisor = $this->user('treatment');
+        $blindCommittee = $this->user('committee');
+        $seeingCommittee = $this->user('committee');
+        // Profile "treatment": no right on risks. The second committee user keeps it through another profile.
+        $DB->update('glpi_profilerights', ['rights' => 0], ['profiles_id' => $this->roleProfile('treatment'), 'name' => Rights::RISK]);
+        $DB->update('glpi_profiles_users', ['profiles_id' => $this->roleProfile('audit')], ['users_id' => $seeingCommittee]);
+        $DB->update('glpi_profilerights', ['rights' => 0], ['profiles_id' => $this->roleProfile('committee'), 'name' => Rights::RISK]);
+        // The remaining committee user can no longer accept either with the audit profile: give the right back there
+        $DB->update('glpi_profilerights', ['rights' => UPDATE], ['profiles_id' => $this->roleProfile('audit'), 'name' => Rights::ACCEPT]);
+
+        $group = $this->createGroup([$blindMember, $seeingMember]);
+        $withGroup = $this->risk(100, ['users_id' => $owner, 'groups_id' => $group]);
+        $DB->update('glpi_users', ['users_id_supervisor' => $blindSupervisor], ['id' => $owner]);
+        $withSupervisor = $this->risk(100, ['users_id' => $owner]);
+        $this->loginAsSuperAdmin();
+
+        $this->assertSame([$owner, $seeingMember], $this->planOf($withGroup)[0]['recipients']);
+        $fallback = $this->planOf($withSupervisor)[0]['recipients'];
+        $this->assertNotContains($blindSupervisor, $fallback);
+        $this->assertNotContains($blindCommittee, $fallback);
+        $this->assertContains($seeingCommittee, $fallback);
+        $this->assertSame($owner, $fallback[0]);
+    }
+
+    public function testAReasonThatEndsWithTheRiskStillOpenStopsTheNotices(): void
+    {
+        $this->notificationsOn();
+        $id = $this->risk(1, ['users_id' => $this->user('owner'), 'review_date' => $this->ago(60)]);
+        $this->loginAsSuperAdmin();
+        $this->assertSame(1, Escalation::run($this->today(), false)['sent'] > 0 ? 1 : 0);
+        $this->assertSame(1, $this->rows($id));
+        global $DB;
+        $DB->update('glpi_plugin_erm_risks', ['review_date' => date('Y-m-d', strtotime('+90 days'))], ['id' => $id]);
+        $this->assertSame([], $this->planOf($id, date('Y-m-d', strtotime('+8 days'))));
+        $this->assertSame([], $this->planOf($id, date('Y-m-d', strtotime('+30 days'))));
+    }
+
+    public function testOneFailingRiskDoesNotBlockTheOthers(): void
+    {
+        $this->notificationsOn();
+        $owner = $this->user('owner');
+        $bad = $this->risk(50, ['users_id' => $owner]);
+        $good = $this->risk(50, ['users_id' => $owner]);
+        Escalation::$raiser = function (Risk $risk) use ($bad): bool {
+            if ($risk->getID() === $bad) {
+                throw new \RuntimeException('boom');
+            }
+            return true;
+        };
+        $this->loginAsSuperAdmin();
+        Escalation::run($this->today(), false);
+        $this->assertSame(0, $this->rows($bad));
+        $this->assertSame(1, $this->rows($good));
+        Escalation::$raiser = null;
+        Escalation::run($this->today(), false);
+        $this->assertSame(1, $this->rows($bad), 'the failed one is retried next run');
+    }
+
+    public function testAsOwnerRestoresTheSessionAndTheLanguage(): void
+    {
+        global $DB, $TRANSLATE;
+        $owner = $this->user('owner');
+        $DB->update('glpi_users', ['language' => 'pt_BR'], ['id' => $owner]);
+        $this->loginAsSuperAdmin();
+        \Session::loadLanguage('en_GB');
+        $_SESSION['glpilanguage'] = 'en_GB';
+        $_SESSION['erm_marker'] = ['x' => 1];
+        $before = $_SESSION;
+        $text = __('Risk owner', 'erm');
+        $translator = $TRANSLATE;
+        $locale = \Locale::getDefault();
+
+        $inside = Notifier::asOwner($owner, fn() => [__('Risk owner', 'erm'), \Session::getLoginUserID()]);
+        $this->assertSame($owner, $inside[1]);
+        $this->assertNotSame($text, $inside[0], 'inside, the owner language');
+        $this->assertSame($before, $_SESSION);
+        $this->assertSame($text, __('Risk owner', 'erm'));
+        $this->assertSame($translator, $TRANSLATE);
+        $this->assertSame($locale, \Locale::getDefault());
+
+        $this->assertNull(Notifier::asOwner($owner, function () {
+            throw new \RuntimeException('boom');
+        }));
+        $this->assertSame($before, $_SESSION, 'restored after an exception too');
+        $this->assertSame($text, __('Risk owner', 'erm'));
+    }
+
+    public function testPlanQueryCountDoesNotGrowWithTheNumberOfRisks(): void
+    {
+        global $DB;
+        $owner = $this->user('owner');
+        $member = $this->user('owner');
+        $group = $this->createGroup([$member]);
+        $this->loginAsSuperAdmin();
+        $selects = function () use ($DB): int {
+            $n = 0;
+            foreach ($DB->doQuery("SHOW SESSION STATUS WHERE Variable_name IN ('Com_select', 'Com_stmt_execute')") as $row) {
+                $n += (int) $row['Value'];
+            }
+            return $n;
+        };
+        $make = function (int $count) use ($owner, $group): void {
+            for ($i = 0; $i < $count; $i++) {
+                $this->risk(100, ['users_id' => $owner, 'groups_id' => $group, 'review_date' => $this->ago(150)]);
+            }
+        };
+        $make(5);
+        Escalation::plan($this->today());
+        $before = $selects();
+        $five = Escalation::plan($this->today());
+        $withFive = $selects() - $before - 1;
+        $make(15);
+        $before = $selects();
+        $twenty = Escalation::plan($this->today());
+        $withTwenty = $selects() - $before - 1;
+        $this->assertSame(count($five) + 30, count($twenty));
+        $this->assertSame($withFive, $withTwenty, 'same queries for 20 risks as for 5');
     }
 }

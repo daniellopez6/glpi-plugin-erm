@@ -655,6 +655,10 @@ function plugin_erm_install_notifications(): void
             'subject' => '##erm.code## - ##erm.escalation##: ' . __('risk not being treated', 'erm'),
             'targets' => [NotificationTargetRisk::ESCALATION_RECIPIENTS],
             'intro'   => '##erm.escalation##: ' . __('this risk has not been treated within its deadline.', 'erm'),
+            // Created INACTIVE: ages count from the start of each reason, so the first run on a site with a backlog
+            // would send the highest level at once. The administrator enables it on purpose. Created only once: an
+            // existing notification (active or not) is never touched.
+            'active'  => 0,
         ],
         NotificationTargetRisk::EVENT_ACTION => [
             'name'    => __('A treatment action has been assigned to you', 'erm'),
@@ -675,7 +679,7 @@ function plugin_erm_install_notifications(): void
             'content_html' => $headerHtml . (isset($def['intro']) ? '<p><b>' . $def['intro'] . '</b></p>' : '') . $alertsHtml . $footerHtml,
         ]);
         $DB->insert('glpi_notifications', ['name' => $name, 'entities_id' => 0, 'itemtype' => $itemtype, 'event' => $event,
-                                          'is_recursive' => 1, 'is_active' => 1, 'date_mod' => $now, 'date_creation' => $now]);
+                                          'is_recursive' => 1, 'is_active' => $def['active'] ?? 1, 'date_mod' => $now, 'date_creation' => $now]);
         $notificationId = $DB->insertId();
         $DB->insert('glpi_notifications_notificationtemplates', ['notifications_id' => $notificationId, 'mode' => 'mailing',
                                                                 'notificationtemplates_id' => $templateId]);

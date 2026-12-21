@@ -47,7 +47,9 @@ final class NeglectedRisks
 
     /**
      * Every neglected risk of every entity, with no rights check: only for the automatic action, which runs without
-     * a user. Whoever is told about each risk is decided (and checked against their rights) by the escalation.
+     * a user (Escalation::plan with $system = true).
+     *
+     * @internal Never call it from a screen, an endpoint or the API. Whoever is told about each risk is decided (and checked against their rights) by the escalation.
      *
      * @param array{entities_id?:int, level?:string, reason?:string} $filters
      * @return list<array{risk_id:int, name:string, entities_id:int, level:string, owner_id:int,
