@@ -142,6 +142,37 @@ final class StandardsConfig
     }
 
     /**
+     * Activation of every standard known to an entity, with where the effective value comes from: `explicit` is the row of
+     * this very entity (true, false or null when it inherits), `effective` what applies, `source_entity` the entity of the
+     * row that decides it (null when no entity of the chain says anything: inactive by default).
+     *
+     * @return list<array{key:string, explicit:?bool, effective:bool, source_entity:?int}>
+     */
+    public static function activationView(int $entityId): array
+    {
+        global $DB;
+        $chain = EntityConfig::entityChain($entityId);
+        $byEntity = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_standardsactive', 'WHERE' => ['entities_id' => $chain]]) as $row) {
+            $byEntity[(int) $row['entities_id']][(string) $row['standard_key']] = (int) $row['is_active'] === 1;
+        }
+        $out = [];
+        foreach (array_keys(self::catalog($entityId, 'en_GB')) as $key) {
+            $effective = false;
+            $source = null;
+            foreach ($chain as $eid) {
+                if (isset($byEntity[$eid][$key])) {
+                    $effective = $byEntity[$eid][$key];
+                    $source = $eid;
+                    break;
+                }
+            }
+            $out[] = ['key' => $key, 'explicit' => $byEntity[$entityId][$key] ?? null, 'effective' => $effective, 'source_entity' => $source];
+        }
+        return $out;
+    }
+
+    /**
      * Entities that see a custom standard defined in an entity: the entity itself and, when recursive, its
      * sub-entities. Keys are unique along an entity tree but may repeat in sibling trees, so every cascading delete
      * is limited to this scope.

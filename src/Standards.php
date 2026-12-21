@@ -333,29 +333,7 @@ class Standards extends CommonGLPI
      */
     private static function linkedRows(Risk $risk): array
     {
-        global $DB;
-        $entityId = (int) $risk->fields['entities_id'];
-        $catalog = StandardsConfig::catalog($entityId, self::language());
-        $active = StandardsConfig::activeKeys($entityId);
-        $rows = [];
-        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $risk->getID()], 'ORDER' => 'id']) as $row) {
-            $std = (string) $row['standard_key'];
-            $areaName = null;
-            $summary = '';
-            foreach ($catalog[$std]['areas'] ?? [] as $area) {
-                if ($area['key'] === $row['area_key']) {
-                    $areaName = $area['name'];
-                    $summary = $area['summary'];
-                }
-            }
-            $rows[] = [
-                'standard_key' => $std, 'area_key' => (string) $row['area_key'],
-                'standard_title' => $catalog[$std]['title'] ?? $std, 'standard_number' => $catalog[$std]['number'] ?? '',
-                'area_name' => $areaName ?? (string) $row['area_key'], 'summary' => $summary,
-                'orphan' => $areaName === null, 'active' => in_array($std, $active, true),
-            ];
-        }
-        return $rows;
+        return StandardsReader::linksOf((int) $risk->getID(), self::language());
     }
 
     // ---- entity section ----

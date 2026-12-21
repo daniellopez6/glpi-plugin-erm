@@ -29,6 +29,7 @@ use GlpiPlugin\Erm\AiSystem;
 use GlpiPlugin\Erm\Api\NeglectController;
 use GlpiPlugin\Erm\Api\PolicyController;
 use GlpiPlugin\Erm\Api\ReadController;
+use GlpiPlugin\Erm\Api\StandardsController;
 use GlpiPlugin\Erm\Api\WriteController;
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Concern;
@@ -94,7 +95,7 @@ function plugin_init_erm(): void
     }
 
     // Routes and schemas of the high-level API
-    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class, NeglectController::class];
+    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class, NeglectController::class, StandardsController::class];
 
     // Simplified interface: report a risk or an incident
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';

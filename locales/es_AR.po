@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 08:59+0000\n"
+"POT-Creation-Date: 2026-12-21 09:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_AR\n"
@@ -125,7 +125,7 @@ msgstr "Se te asignó una acción de tratamiento"
 msgid "Associated work: %s deleted from GLPI"
 msgstr "Trabajo asociado: %s eliminado de GLPI"
 
-#: setup.php:111
+#: setup.php:112
 msgid "ERM - Enterprise Risk Management"
 msgstr "ERM - Gestión de Riesgos Corporativos"
 
@@ -646,6 +646,7 @@ msgstr "Valor inválido en \"%s\"."
 
 #: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218
 #: src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193
+#: src/Api/StandardsController.php:193 src/Api/StandardsController.php:276 src/Api/StandardsController.php:324
 #: src/Api/WriteController.php:235 src/Api/WriteController.php:286
 #, python-format
 msgid "Unknown field: %s"
@@ -665,7 +666,8 @@ msgid "General"
 msgstr "General"
 
 #: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280
-#: src/Api/PolicyController.php:296 src/Api/WriteController.php:485
+#: src/Api/PolicyController.php:296 src/Api/StandardsController.php:303 src/Api/StandardsController.php:357
+#: src/Api/StandardsController.php:380 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr "No tiene derecho para hacer este cambio."
 
@@ -693,6 +695,33 @@ msgstr "La cantidad de días para los eventos debe ser un número entero entre %
 #: src/Api/PolicyController.php:284 src/EntityConfig.php:541
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
+
+#: src/Api/StandardsController.php:114
+msgid "Unknown or inactive standard."
+msgstr "Norma desconocida o inactiva."
+
+#: src/Api/StandardsController.php:302 src/Standards.php:149
+#, python-format
+msgid "Unknown standard \"%s\"."
+msgstr "Norma desconocida \"%s\"."
+
+#: src/Api/StandardsController.php:354
+#, python-format
+msgid "Unknown area \"%s\"."
+msgstr "Área desconocida \"%s\"."
+
+#: src/Api/StandardsController.php:355 src/Standards.php:163
+#, python-format
+msgid "The standard of \"%s\" is not active for the entity of the risk."
+msgstr "La norma de \"%s\" no está activa para la entidad del riesgo."
+
+#: src/Api/StandardsController.php:356
+msgid "Each link needs a standard and an area."
+msgstr "Cada vínculo necesita una norma y un área."
+
+#: src/Api/StandardsController.php:386
+msgid "The risk does not exist or you cannot read it."
+msgstr "El riesgo no existe o usted no puede leerlo."
 
 #: src/Api/WriteController.php:433
 msgid "The item does not exist or you cannot see it."
@@ -2739,11 +2768,6 @@ msgstr "Sin tratar"
 msgid "You are not allowed to do this."
 msgstr "No tiene permiso para hacer esto."
 
-#: src/Standards.php:149
-#, python-format
-msgid "Unknown standard \"%s\"."
-msgstr "Norma desconocida \"%s\"."
-
 #: src/Standards.php:150
 #, python-format
 msgid "The key \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\"."
@@ -2805,11 +2829,6 @@ msgstr "Primero elija un área de una norma."
 msgid "Unknown standard area \"%s\"."
 msgstr "Área de norma desconocida \"%s\"."
 
-#: src/Standards.php:163
-#, python-format
-msgid "The standard of \"%s\" is not active for the entity of the risk."
-msgstr "La norma de \"%s\" no está activa para la entidad del riesgo."
-
 #: src/Standards.php:164
 msgid "Tick the confirmation box to delete the standard."
 msgstr "Marque la casilla de confirmación para eliminar la norma."
@@ -2822,23 +2841,23 @@ msgstr "Sugerencia descartada por ahora: no se vinculó nada."
 msgid "Standard areas saved."
 msgstr "Áreas de normas guardadas."
 
-#: src/Standards.php:405 tests/Integration/StandardsScreenTest.php:474
+#: src/Standards.php:383 tests/Integration/StandardsScreenTest.php:474
 msgid "Not active (default)"
 msgstr "No activa (por defecto)"
 
-#: src/Standards.php:407
+#: src/Standards.php:385
 msgid "Active (set in this entity)"
 msgstr "Activa (definida en esta entidad)"
 
-#: src/Standards.php:407
+#: src/Standards.php:385
 msgid "Not active (set in this entity)"
 msgstr "No activa (definida en esta entidad)"
 
-#: src/Standards.php:409 tests/Integration/StandardsScreenTest.php:473
+#: src/Standards.php:387 tests/Integration/StandardsScreenTest.php:473
 msgid "Active (inherited from the parent entity)"
 msgstr "Activa (heredada de la entidad padre)"
 
-#: src/Standards.php:409
+#: src/Standards.php:387
 msgid "Not active (inherited from the parent entity)"
 msgstr "No activa (heredada de la entidad padre)"
 
@@ -2846,45 +2865,45 @@ msgstr "No activa (heredada de la entidad padre)"
 msgid "Standards"
 msgstr "Normas"
 
-#: src/Standards.php:492
+#: src/Standards.php:470
 msgid "Active standards saved."
 msgstr "Normas activas guardadas."
 
-#: src/Standards.php:511
+#: src/Standards.php:489
 msgid "Custom standard saved."
 msgstr "Norma propia guardada."
 
-#: src/Standards.php:517
+#: src/Standards.php:495
 msgid "Custom standard deleted."
 msgstr "Norma propia eliminada."
 
-#: src/StandardsConfig.php:225
+#: src/StandardsConfig.php:256
 msgid "ERM standard \"%1$s\": %2$s"
 msgstr "Norma ERM \"%1$s\": %2$s"
 
-#: src/StandardsConfig.php:227
+#: src/StandardsConfig.php:258
 msgid "inherited from the parent entity"
 msgstr "heredada de la entidad superior"
 
-#: src/StandardsConfig.php:227
+#: src/StandardsConfig.php:258
 msgid "activated"
 msgstr "activada"
 
-#: src/StandardsConfig.php:227
+#: src/StandardsConfig.php:258
 msgid "deactivated"
 msgstr "desactivada"
 
-#: src/StandardsConfig.php:348
+#: src/StandardsConfig.php:379
 #, python-format
 msgid "ERM custom standard \"%s\" saved"
 msgstr "Se guardó la norma propia ERM \"%s\""
 
-#: src/StandardsConfig.php:383
+#: src/StandardsConfig.php:414
 #, python-format
 msgid "ERM custom standard \"%s\" deleted"
 msgstr "Se eliminó la norma propia ERM \"%s\""
 
-#: src/StandardsConfig.php:454 src/StandardsConfig.php:510 src/StandardsConfig.php:534
+#: src/StandardsConfig.php:485 src/StandardsConfig.php:541 src/StandardsConfig.php:565
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr "Áreas de normas modificadas: %1$d vinculadas, %2$d quitadas"
 

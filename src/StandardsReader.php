@@ -161,6 +161,47 @@ final class StandardsReader
     }
 
     /**
+     * Every link of a risk as stored, in creation order, with what a screen or the API prints. Links to an area that is
+     * no longer in the catalog (orphan) or to a standard that is not active for the risk's entity are kept in the list so
+     * that nothing is lost silently. [] when the user cannot read the risk.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function linksOf(int $riskId, ?string $glpiLanguage = null): array
+    {
+        global $DB;
+        $risk = $DB->request([
+            'FROM'  => Risk::getTable(),
+            'WHERE' => ['AND' => [['id' => $riskId], ['id' => Rights::visibleRisksSubQuery()], ['is_deleted' => 0]]],
+        ])->current();
+        if ($risk === null || !Rights::canReadSome()) {
+            return [];
+        }
+        $entityId = (int) $risk['entities_id'];
+        $catalog = StandardsConfig::catalog($entityId, self::language($glpiLanguage));
+        $active = StandardsConfig::activeKeys($entityId);
+        $rows = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId], 'ORDER' => 'id']) as $row) {
+            $std = (string) $row['standard_key'];
+            $areaName = null;
+            $summary = '';
+            foreach ($catalog[$std]['areas'] ?? [] as $area) {
+                if ($area['key'] === $row['area_key']) {
+                    $areaName = $area['name'];
+                    $summary = $area['summary'];
+                }
+            }
+            $rows[] = [
+                'standard_key' => $std, 'area_key' => (string) $row['area_key'],
+                'standard_title' => $catalog[$std]['title'] ?? $std, 'standard_number' => $catalog[$std]['number'] ?? '',
+                'area_name' => $areaName ?? (string) $row['area_key'], 'summary' => $summary,
+                'orphan' => $areaName === null, 'active' => in_array($std, $active, true),
+            ];
+        }
+        return $rows;
+    }
+
+    /**
      * Areas linked to a risk and the areas the standards active for its entity suggest for its category (those not
      * linked yet). [] when the user cannot read the risk. Suggestions are proposals: nothing is linked from here.
      *

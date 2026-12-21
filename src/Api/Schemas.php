@@ -216,6 +216,184 @@ final class Schemas
         ]];
     }
 
+    /** @return array<string,mixed> */
+    private static function standardHead(): array
+    {
+        return [
+            'key' => self::string(true) + ['description' => 'Shipped standards use their own key (iso9001); custom ones start with custom:'],
+            'number' => self::string(true),
+            'title' => self::string(true),
+            'managed_in_grc' => self::boolean(true) + ['description' => 'True when the standard is managed in GRC Manager: it has no areas here'],
+            'custom' => self::boolean(true) + ['description' => 'Defined by the organization'],
+        ];
+    }
+
+    /**
+     * A standard of the catalogue, as GET /Standards lists it. Documentation only (no itemtype).
+     *
+     * @return array<string,mixed>
+     */
+    public static function standard(): array
+    {
+        return self::child(
+            'Standard of the catalogue available to an entity. The shipped content is a draft to be validated by someone who knows the standard and a guide that does not replace it',
+            self::standardHead() + [
+                'active' => self::boolean(true) + ['description' => 'Active for the entity asked'],
+                'area_count' => self::integer(true),
+            ]
+        ) + ['example' => [
+            'key' => 'iso9001', 'number' => 'ISO 9001', 'title' => 'Quality management systems', 'managed_in_grc' => false,
+            'custom' => false, 'active' => true, 'area_count' => 10,
+        ]];
+    }
+
+    /**
+     * Result of GET /Standards/{key}/Coverage.
+     *
+     * @return array<string,mixed>
+     */
+    public static function standardCoverage(): array
+    {
+        $state = self::string(true) + ['enum' => ['uncovered', 'at_risk', 'covered']];
+        $risk = ['type' => Schema::TYPE_OBJECT, 'properties' => [
+            'id' => self::integer(true),
+            'name' => self::string(true),
+            'state' => self::string(true) + ['enum' => ['treated', 'untreated', 'pending'], 'description' => 'Treatment state of the risk'],
+        ]];
+        $area = ['type' => Schema::TYPE_OBJECT, 'properties' => [
+            'key' => self::string(true),
+            'name' => self::string(true),
+            'summary' => self::string(true),
+            'state' => $state + ['description' => 'uncovered: no readable risk linked; at_risk: some linked risk is untreated; covered: otherwise'],
+            'counts' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
+                'treated' => self::integer(true), 'untreated' => self::integer(true), 'pending' => self::integer(true),
+            ]],
+            'risks' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $risk],
+        ]];
+        return self::child(
+            'Coverage of an active standard by the risks the user can read. A standard managed in GRC Manager has no areas and a summary of zeros',
+            [
+                'standard' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => self::standardHead()],
+                'summary' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
+                    'uncovered' => self::integer(true), 'at_risk' => self::integer(true), 'covered' => self::integer(true),
+                ]],
+                'areas' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $area],
+            ]
+        ) + ['example' => [
+            'standard' => ['key' => 'iso9001', 'number' => 'ISO 9001', 'title' => 'Quality management systems', 'managed_in_grc' => false, 'custom' => false],
+            'summary' => ['uncovered' => 9, 'at_risk' => 1, 'covered' => 0],
+            'areas' => [[
+                'key' => 'supplier_control', 'name' => 'Supplier control', 'summary' => 'Risks of depending on suppliers whose quality is not checked.',
+                'state' => 'at_risk', 'counts' => ['treated' => 0, 'untreated' => 1, 'pending' => 0],
+                'risks' => [['id' => 12, 'name' => 'Supplier of backups without contract', 'state' => 'untreated']],
+            ]],
+        ]];
+    }
+
+    /** @return array<string,mixed> */
+    private static function linkedArea(bool $withStatus): array
+    {
+        $out = [
+            'standard' => self::string(true),
+            'area' => self::string(true),
+            'standard_number' => self::string(true),
+            'standard_title' => self::string(true),
+            'area_name' => self::string(true),
+            'summary' => self::string(true),
+        ];
+        if ($withStatus) {
+            $out += [
+                'orphan' => self::boolean(true) + ['description' => 'True when the area is no longer in the catalog (name and summary are then the key)'],
+                'standard_active' => self::boolean(true) + ['description' => 'False when the standard was deactivated for the entity of the risk'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Result of GET /Risk/{id}/StandardAreas.
+     *
+     * @return array<string,mixed>
+     */
+    public static function standardLinks(): array
+    {
+        return self::child(
+            'Standard areas of a risk and the suggestions of the active standards for its category (proposals: nothing is linked by them)',
+            [
+                'risk_id' => self::integer(true),
+                'links' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => self::linkedArea(true)]],
+                'suggestions' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => self::linkedArea(false)]],
+            ]
+        ) + ['example' => [
+            'risk_id' => 12,
+            'links' => [[
+                'standard' => 'iso9001', 'area' => 'supplier_control', 'standard_number' => 'ISO 9001', 'standard_title' => 'Quality management systems',
+                'area_name' => 'Supplier control', 'summary' => 'Risks of depending on suppliers whose quality is not checked.',
+                'orphan' => false, 'standard_active' => true,
+            ]],
+            'suggestions' => [[
+                'standard' => 'iso37001', 'area' => 'third_parties', 'standard_number' => 'ISO 37001', 'standard_title' => 'Anti-bribery management systems',
+                'area_name' => 'Third parties', 'summary' => 'Risks of improper payments through intermediaries.',
+            ]],
+        ]];
+    }
+
+    /**
+     * Result of PUT /Risk/{id}/StandardAreas.
+     *
+     * @return array<string,mixed>
+     */
+    public static function standardLinksResult(): array
+    {
+        $error = ['type' => Schema::TYPE_OBJECT, 'properties' => [
+            'code' => self::string(true),
+            'standard' => self::string(true) + ['nullable' => true],
+            'area' => self::string(true) + ['nullable' => true],
+            'field' => self::string(true) + ['nullable' => true],
+            'message' => self::string(true),
+        ]];
+        return self::child(
+            'Result of replacing the standard areas of a risk. With dryRun true nothing is written; saved counts the links added and removed those taken away',
+            [
+                'ok' => self::boolean(true),
+                'dryRun' => self::boolean(true),
+                'saved' => self::integer(true),
+                'removed' => self::integer(true),
+                'errors' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $error],
+            ]
+        ) + ['example' => [
+            'ok' => false, 'dryRun' => true, 'saved' => 0, 'removed' => 0,
+            'errors' => [['code' => 'unknown_area', 'standard' => 'iso9001', 'area' => 'nope', 'field' => null, 'message' => 'Unknown area "iso9001/nope".']],
+        ]];
+    }
+
+    /**
+     * Result of GET /Entity/{id}/Standards.
+     *
+     * @return array<string,mixed>
+     */
+    public static function standardActivation(): array
+    {
+        $nullableBool = self::boolean(true) + ['nullable' => true];
+        return self::child(
+            'Activation of the standards of an entity and where it comes from',
+            [
+                'entity' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => ['id' => self::integer(true), 'name' => self::string(true)]],
+                'standards' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => self::standardHead() + [
+                    'explicit' => $nullableBool + ['description' => 'Choice of this entity: true, false, or null when it inherits'],
+                    'effective' => self::boolean(true) + ['description' => 'What applies; inactive when nobody chose'],
+                    'source_entity' => self::integer(true) + ['nullable' => true, 'description' => 'Entity whose choice applies; null when none has chosen'],
+                ]]],
+            ]
+        ) + ['example' => [
+            'entity' => ['id' => 2, 'name' => 'Branch'],
+            'standards' => [[
+                'key' => 'iso9001', 'number' => 'ISO 9001', 'title' => 'Quality management systems', 'managed_in_grc' => false, 'custom' => false,
+                'explicit' => null, 'effective' => true, 'source_entity' => 0,
+            ]],
+        ]];
+    }
+
     private static function reasonKey(): array
     {
         return self::string(true) + ['enum' => NeglectRules::REASONS];

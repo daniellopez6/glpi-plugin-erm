@@ -1087,4 +1087,8 @@ ES = {
  "Link another area": "Vincular otra área",
  "Choose a standard area": "Elija un área de una norma",
  "area no longer in the catalog": "el área ya no está en el catálogo",
+ "Unknown or inactive standard.": "Norma desconocida o inactiva.",
+ "Unknown area \"%s\".": "Área desconocida \"%s\".",
+ "Each link needs a standard and an area.": "Cada vínculo necesita una norma y un área.",
+ "The risk does not exist or you cannot read it.": "El riesgo no existe o usted no puede leerlo.",
 }
