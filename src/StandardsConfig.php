@@ -455,7 +455,8 @@ final class StandardsConfig
                 continue;
             }
             $ref = $std . '/' . $area;
-            if (!in_array($area, array_column($catalog[$std]['areas'] ?? [], 'key'), true)) {
+            if (!in_array($area, array_column($catalog[$std]['areas'] ?? [], 'key'), true) && !isset($current[$ref])) {
+                // New pairs must exist; stored pairs are kept even when their area left the catalog (orphans)
                 $errors[] = ['code' => 'unknown_area', 'key' => $ref];
             } elseif (!in_array($std, $active, true) && !isset($current[$ref])) {
                 // Links that already exist are kept even when the standard was switched off since

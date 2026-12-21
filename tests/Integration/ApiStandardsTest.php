@@ -486,6 +486,78 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame(200, $r['status'], json_encode($r['body']));
     }
 
+    public function testOrphanLinksAreKeptWhenSentBackAndListedWhenLeftOut(): void
+    {
+        $a = $this->areas[0];
+        $this->activate(0, ['iso9001' => true]);
+        $risk = $this->risk();
+        $this->link($risk, 'iso9001', 'gone_area');
+        $this->link($risk, 'iso9001', $a);
+        $this->loginAsSuperAdmin();
+        $echo = ['links' => [['standard' => 'iso9001', 'area' => 'gone_area'], ['standard' => 'iso9001', 'area' => $a]], 'dry_run' => false];
+        $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", $echo);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $this->assertSame([0, 0, []], [$r['body']['saved'], $r['body']['removed'], $r['body']['removedLinks']]);
+        $this->assertCount(2, $this->links($risk));
+        $this->assertMatches(Schemas::standardLinksResult(), $r['body']);
+
+        // Leaving it out removes it, and says so
+        $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => [['standard' => 'iso9001', 'area' => $a]], 'dry_run' => false]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $this->assertSame(1, $r['body']['removed']);
+        $this->assertSame([['standard' => 'iso9001', 'area' => 'gone_area']], $r['body']['removedLinks']);
+        $this->assertMatches(Schemas::standardLinksResult(), $r['body']);
+        $this->assertSame(["iso9001/$a"], $this->links($risk));
+
+        // A NEW unknown area is still refused
+        $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => [['standard' => 'iso9001', 'area' => 'gone_area']], 'dry_run' => false]);
+        $this->assertSame(422, $r['status']);
+        $this->assertSame('unknown_area', $r['body']['errors'][0]['code']);
+        $this->assertSame([], $r['body']['removedLinks']);
+        $this->assertSame(["iso9001/$a"], $this->links($risk));
+    }
+
+    public function testASimulationListsWhatWouldBeRemoved(): void
+    {
+        $this->activate(0, ['iso9001' => true]);
+        $risk = $this->risk();
+        $this->link($risk, 'iso9001', 'gone_area');
+        $this->loginAsSuperAdmin();
+        $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => []]);
+        $this->assertSame([['standard' => 'iso9001', 'area' => 'gone_area']], $r['body']['removedLinks']);
+        $this->assertSame(['iso9001/gone_area'], $this->links($risk));
+    }
+
+    public function testNoReadRightGivesNoCoverageNorLinks(): void
+    {
+        $this->activate(0, ['iso9001' => true]);
+        $risk = $this->risk();
+        $uid = $this->userWithRights('owner', [\GlpiPlugin\Erm\Rights::RISK => 0]);
+        $this->loginAs($uid);
+        $this->assertSame(403, $this->call('GET', '/ERM/Standards/iso9001/Coverage')['status']);
+        $this->assertSame(403, $this->call('GET', "/ERM/Risk/$risk/StandardAreas")['status']);
+        $this->assertSame(403, $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => []])['status']);
+    }
+
+    public function testACustomStandardOfASiblingEntityNeverAppears(): void
+    {
+        $one = $this->entity('std-one');
+        $two = $this->entity('std-two');
+        $this->loginAsSuperAdmin();
+        $saved = StandardsConfig::saveCustomStandard($one, ['key' => 'ohs', 'name' => 'Own OHS', 'areas' => [['key' => 'falls', 'name' => 'Falls', 'summary' => 'Falls from height.']]]);
+        $this->assertSame([], $saved['errors']);
+        StandardsConfig::resetCache();
+        $this->assertSame([], StandardsConfig::setActive($one, ['custom:ohs' => true])['errors']);
+        StandardsConfig::resetCache();
+        $list = fn(int $e) => array_column($this->call('GET', '/ERM/Standards', [], ['entities_id' => (string) $e])['body'], 'key');
+        $this->assertContains('custom:ohs', $list($one));
+        $this->assertNotContains('custom:ohs', $list($two));
+        $this->assertSame(404, $this->call('GET', '/ERM/Standards/custom:ohs/Coverage', [], ['entities_id' => (string) $two])['status']);
+        $keys = array_column($this->call('GET', "/ERM/Entity/$two/Standards")['body']['standards'], 'key');
+        $this->assertNotContains('custom:ohs', $keys);
+        $this->assertSame(422, $this->call('PUT', "/ERM/Entity/$two/Standards", ['standards' => ['custom:ohs' => true]])['status']);
+    }
+
     #[DataProvider('doubtfulFlags')]
     public function testADoubtfulFlagNeverWrites(mixed $flag): void
     {

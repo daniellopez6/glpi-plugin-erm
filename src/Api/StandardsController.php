@@ -160,7 +160,7 @@ final class StandardsController extends AbstractController
     #[Doc\Route(
         description: 'Replaces the whole set of standard areas of a risk with the links sent. It is a simulation unless dry_run is sent as false: a simulation validates and changes nothing. '
             . 'Needs the right to update the risk. A pair is valid when the area exists in the catalog of the entity of the risk and its standard is active there '
-            . '(pairs already linked are kept even if the standard was deactivated since). Errors come as {code, standard, area, field, message}: unknown_area, standard_inactive, invalid_pair, not_allowed',
+            . '(pairs already linked are kept even if the standard was deactivated or the area left the catalog since: GET flags those links as orphan or standard_active false, sending them back keeps them and leaving them out removes them, and every removed pair is listed in removedLinks). A new pair must exist and be active. Errors come as {code, standard, area, field, message}: unknown_area, standard_inactive, invalid_pair, not_allowed',
         parameters: [
             new Doc\Parameter(name: '_', schema: new Doc\Schema(type: Doc\Schema::TYPE_OBJECT, properties: [
                 'links' => new Doc\Schema(type: Doc\Schema::TYPE_ARRAY, items: new Doc\Schema(type: Doc\Schema::TYPE_OBJECT, properties: [
@@ -209,13 +209,24 @@ final class StandardsController extends AbstractController
         if ($errors !== []) {
             return self::linksFailure($dryRun, $errors);
         }
+        global $DB;
+        $stored = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $id], 'ORDER' => 'id']) as $row) {
+            $stored[$row['standard_key'] . '/' . $row['area_key']] = ['standard' => (string) $row['standard_key'], 'area' => (string) $row['area_key']];
+        }
         StandardsConfig::resetCache();
         $result = StandardsConfig::linkAreas($id, $pairs, $dryRun);
         StandardsConfig::resetCache();
         if ($result['errors'] !== []) {
             return self::linksFailure($dryRun, array_map(self::linkError(...), $result['errors']));
         }
-        return new JSONResponse(['ok' => true, 'dryRun' => $dryRun, 'saved' => $result['saved'], 'removed' => $result['removed'], 'errors' => []]);
+        $sent = [];
+        foreach ($pairs as [$standard, $area]) {
+            $sent[$standard . '/' . $area] = true;
+        }
+        $removedLinks = array_values(array_diff_key($stored, $sent));
+        return new JSONResponse(['ok' => true, 'dryRun' => $dryRun, 'saved' => $result['saved'], 'removed' => $result['removed'],
+            'removedLinks' => $removedLinks, 'errors' => []]);
     }
 
     #[Route(path: '/Entity/{id}/Standards', methods: ['GET'])]
@@ -251,7 +262,7 @@ final class StandardsController extends AbstractController
     #[Doc\Route(
         description: 'Switches standards on or off for an entity. Body {"standards": {"<key>": true|false|null}}: null removes the entity\'s own choice so that it inherits; '
             . 'keys not sent are not touched. Errors come as {code, field, message}: unknown_key. With dry_run it is validated and nothing is stored. '
-            . 'Needs the ERM configuration right on the entity. Custom standards cannot be created or changed through the API in this version: use the entity configuration screen',
+            . 'dry_run is false when absent (unlike the links PUT, where it is true). Needs the ERM configuration right on the entity. Custom standards cannot be created or changed through the API in this version: use the entity configuration screen',
         parameters: [
             new Doc\Parameter(name: '_', schema: new Doc\Schema(type: Doc\Schema::TYPE_OBJECT, properties: [
                 'standards' => new Doc\Schema(type: Doc\Schema::TYPE_OBJECT, extra_data: ['description' => '{standardKey: true|false|null}']),
@@ -371,7 +382,7 @@ final class StandardsController extends AbstractController
             in_array('not_allowed', array_column($out, 'code'), true) => 403,
             default => 422,
         };
-        return new JSONResponse(['ok' => false, 'dryRun' => $dryRun, 'saved' => 0, 'removed' => 0, 'errors' => $out], $status);
+        return new JSONResponse(['ok' => false, 'dryRun' => $dryRun, 'saved' => 0, 'removed' => 0, 'removedLinks' => [], 'errors' => $out], $status);
     }
 
     /** @return array{code:string, field:null, message:string} */

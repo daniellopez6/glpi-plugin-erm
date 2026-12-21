@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 09:10+0000\n"
+"POT-Creation-Date: 2026-12-21 09:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -646,7 +646,7 @@ msgstr "Valor inválido em \"%s\"."
 
 #: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218
 #: src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193
-#: src/Api/StandardsController.php:193 src/Api/StandardsController.php:276 src/Api/StandardsController.php:324
+#: src/Api/StandardsController.php:193 src/Api/StandardsController.php:287 src/Api/StandardsController.php:335
 #: src/Api/WriteController.php:235 src/Api/WriteController.php:286
 #, python-format
 msgid "Unknown field: %s"
@@ -666,8 +666,8 @@ msgid "General"
 msgstr "Geral"
 
 #: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280
-#: src/Api/PolicyController.php:296 src/Api/StandardsController.php:303 src/Api/StandardsController.php:357
-#: src/Api/StandardsController.php:380 src/Api/WriteController.php:485
+#: src/Api/PolicyController.php:296 src/Api/StandardsController.php:314 src/Api/StandardsController.php:368
+#: src/Api/StandardsController.php:391 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr "Você não tem o direito de fazer esta alteração."
 
@@ -700,26 +700,26 @@ msgstr "Os meses entre revisões devem ser um número inteiro entre %1$d e %2$d 
 msgid "Unknown or inactive standard."
 msgstr "Norma desconhecida ou inativa."
 
-#: src/Api/StandardsController.php:302 src/Standards.php:149
+#: src/Api/StandardsController.php:313 src/Standards.php:149
 #, python-format
 msgid "Unknown standard \"%s\"."
 msgstr "Norma desconhecida \"%s\"."
 
-#: src/Api/StandardsController.php:354
+#: src/Api/StandardsController.php:365
 #, python-format
 msgid "Unknown area \"%s\"."
 msgstr "Área desconhecida \"%s\"."
 
-#: src/Api/StandardsController.php:355 src/Standards.php:163
+#: src/Api/StandardsController.php:366 src/Standards.php:163
 #, python-format
 msgid "The standard of \"%s\" is not active for the entity of the risk."
 msgstr "A norma de \"%s\" não está ativa para a entidade do risco."
 
-#: src/Api/StandardsController.php:356
+#: src/Api/StandardsController.php:367
 msgid "Each link needs a standard and an area."
 msgstr "Cada vínculo precisa de uma norma e de uma área."
 
-#: src/Api/StandardsController.php:386
+#: src/Api/StandardsController.php:397
 msgid "The risk does not exist or you cannot read it."
 msgstr "O risco não existe ou você não pode lê-lo."
 
@@ -2897,7 +2897,7 @@ msgstr "Norma própria ERM \"%s\" salva"
 msgid "ERM custom standard \"%s\" deleted"
 msgstr "Norma própria ERM \"%s\" excluída"
 
-#: src/StandardsConfig.php:485 src/StandardsConfig.php:541 src/StandardsConfig.php:565
+#: src/StandardsConfig.php:486 src/StandardsConfig.php:542 src/StandardsConfig.php:566
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr "Áreas de normas alteradas: %1$d vinculadas, %2$d removidas"
 

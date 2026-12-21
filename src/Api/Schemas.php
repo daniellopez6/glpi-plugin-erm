@@ -359,11 +359,14 @@ final class Schemas
                 'dryRun' => self::boolean(true),
                 'saved' => self::integer(true),
                 'removed' => self::integer(true),
+                'removedLinks' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => [
+                    'standard' => self::string(true), 'area' => self::string(true),
+                ]], 'description' => 'Pairs stored for the risk that were not sent: removed, or that would be removed in a simulation'],
                 'errors' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $error],
             ]
         ) + ['example' => [
-            'ok' => false, 'dryRun' => true, 'saved' => 0, 'removed' => 0,
-            'errors' => [['code' => 'unknown_area', 'standard' => 'iso9001', 'area' => 'nope', 'field' => null, 'message' => 'Unknown area "iso9001/nope".']],
+            'ok' => true, 'dryRun' => true, 'saved' => 1, 'removed' => 1,
+            'removedLinks' => [['standard' => 'iso9001', 'area' => 'gone_area']], 'errors' => [],
         ]];
     }
 
