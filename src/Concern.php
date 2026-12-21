@@ -120,6 +120,8 @@ class Concern extends CommonDBTM
             return false;
         }
         $type = array_key_exists((string) ($post['report_type'] ?? ''), self::reportTypes()) ? (string) $post['report_type'] : 'risk';
+        // An unknown or not offered value (e.g. information security when GRC Manager is active) is stored as empty
+        $categoryKey = ConcernCategories::sanitize((string) ($post['category_key'] ?? ''), self::grcActive());
         global $DB;
         return (bool) $DB->insert(self::getTable(), [
             'entities_id'     => (int) ($_SESSION['glpiactive_entity'] ?? 0),
@@ -128,11 +130,108 @@ class Concern extends CommonDBTM
             'name'            => mb_substr($name, 0, 255),
             'description'     => $description,
             'area'            => mb_substr(trim((string) ($post['area'] ?? '')), 0, 255),
+            'category_key'    => $categoryKey,
             'occurrence_date' => $input['occurrence_date'] === 'NULL' ? null : $input['occurrence_date'],
             'estimated_loss'  => $input['estimated_loss'] === 'NULL' ? null : $input['estimated_loss'],
             'status'          => 'new',
             'date_creation'   => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
         ]);
+    }
+
+    /**
+     * GLPI GRC Manager is installed, active and recent enough to have its own self-service risk report. Real
+     * detection unless a test forces it.
+     */
+    public static function grcActive(): bool
+    {
+        if (self::$grcOverride !== null) {
+            return self::$grcOverride['active'];
+        }
+        return \Plugin::isPluginActive('grcmanager') && self::grcReportClass() !== null;
+    }
+
+    /**
+     * @internal Test seam: forces the GRC situation (active, current user holds its report right, link). Null
+     *           restores the real detection.
+     *
+     * @param array{active:bool,can_report:bool,url:?string}|null $state
+     */
+    public static function overrideGrcForTests(?array $state): void
+    {
+        self::$grcOverride = $state;
+    }
+
+    /** @var array{active:bool,can_report:bool,url:?string}|null */
+    private static ?array $grcOverride = null;
+
+    /** GRC Manager's self-service report class, only when it has the two methods used here. */
+    private static function grcReportClass(): ?string
+    {
+        $class = GrcReader::NS . 'ReportedRisk';
+        return self::hasMethods($class, ['getMineURL', 'canReportRisk']) ? $class : null;
+    }
+
+    /** @param list<string> $methods */
+    private static function hasMethods(string $class, array $methods): bool
+    {
+        if (!class_exists($class)) {
+            return false;
+        }
+        foreach ($methods as $method) {
+            if (!method_exists($class, $method)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Link to GRC Manager's self-service risk report, only when GRC is active and the current user holds its report
+     * right (null otherwise). Best effort until GRC Manager documents this page in its stable integration surface
+     * (docs/INTEGRATION): the class and its two methods are checked, any failure reads as "no link", GRC tables are
+     * never read.
+     */
+    public static function grcReportUrl(): ?string
+    {
+        if (self::$grcOverride !== null) {
+            return ConcernCategories::hintUrl(self::$grcOverride['active'], self::$grcOverride['can_report'], self::$grcOverride['url']);
+        }
+        $class = self::grcActive() ? self::grcReportClass() : null;
+        if ($class === null) {
+            return null;
+        }
+        try {
+            $url = $class::canReportRisk() ? (string) $class::getMineURL() : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return ConcernCategories::hintUrl(true, $url !== null, $url);
+    }
+
+    /**
+     * Options of the "Type of risk" list: empty (I don't know) first, then roots and operational children with their
+     * translated names. Labels are raw text: the template escapes them.
+     *
+     * @return array<string,string>
+     */
+    public static function categoryOptions(): array
+    {
+        $options = ['' => __('I don\'t know', 'erm')];
+        foreach (ConcernCategories::allowedKeys(self::grcActive()) as $key) {
+            $options[$key] = self::categoryLabel($key);
+        }
+        return $options;
+    }
+
+    /** Name of a taxonomy key in the user's language (children prefixed by their root); '' when unknown. */
+    private static function categoryLabel(string $key): string
+    {
+        if (!isset(Category::TAXONOMY[$key])) {
+            return '';
+        }
+        $root = str_contains($key, '.') ? substr($key, 0, (int) strpos($key, '.')) : '';
+        // The English names are the msgids of the default taxonomy (see Category::createDefaultTaxonomy)
+        return ($root !== '' ? __(Category::TAXONOMY[$root][0], 'erm') . ' > ' : '') . __(Category::TAXONOMY[$key][0], 'erm');
     }
 
     /** Loads a pending report the reviewer can see. */
@@ -193,6 +292,11 @@ class Concern extends CommonDBTM
         $data = ['name' => $c->fields['name'], 'entities_id' => $c->fields['entities_id'], 'status' => 'identified',
                  'description' => $c->fields['description'] . ($c->fields['area'] ? "\n\n" . sprintf(__('Area: %s', 'erm'), $c->fields['area']) : '')
                      . "\n\n" . sprintf(__('Reported by %s', 'erm'), getUserName((int) $c->fields['users_id']))];
+        // The type chosen by the reporter pre-fills the category (the reviewer can change it afterwards)
+        $categoryId = (string) ($c->fields['category_key'] ?? '') !== '' ? Category::idByKey((string) $c->fields['category_key']) : 0;
+        if ($categoryId > 0) {
+            $data['plugin_erm_categories_id'] = $categoryId;
+        }
         $risk = new Risk();
         if (!$risk->can(-1, CREATE, $data)) {
             return '';
@@ -236,12 +340,15 @@ class Concern extends CommonDBTM
                                   'ORDER' => 'date_creation']);
             foreach ($iter as $r) {
                 $r['reporter'] = getUserName((int) $r['users_id']);
+                $r['category_label'] = (string) ($r['category_key'] ?? '') !== '' ? self::categoryLabel((string) $r['category_key']) : '';
                 $r['entity'] = \Dropdown::getDropdownName('glpi_entities', (int) $r['entities_id']);
                 $inbox[] = $r;
             }
         }
         TemplateRenderer::getInstance()->display('@erm/concern.html.twig', [
             'types'        => self::reportTypes(),
+            'categories'   => self::categoryOptions(),
+            'grc_url'      => self::grcReportUrl(),
             'mine'         => $mine,
             'inbox'        => $inbox,
             'can_review'   => self::canReview(),

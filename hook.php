@@ -381,6 +381,7 @@ function plugin_erm_install(): bool
             `name` varchar(255) NOT NULL DEFAULT '',
             `description` text,
             `area` varchar(255) NOT NULL DEFAULT '',
+            `category_key` varchar(100) DEFAULT NULL,
             `occurrence_date` date DEFAULT NULL,
             `estimated_loss` decimal(20,2) DEFAULT NULL,
             `status` varchar(16) NOT NULL DEFAULT 'new',
@@ -435,6 +436,12 @@ function plugin_erm_install(): bool
             'glpi_plugin_erm_actions.entities_id'  => new QueryExpression($DB->quoteName('r.entities_id')),
             'glpi_plugin_erm_actions.is_recursive' => new QueryExpression($DB->quoteName('r.is_recursive')),
         ], ['r.id' => ['>', 0]], ['INNER JOIN' => ['glpi_plugin_erm_risks AS r' => ['ON' => ['glpi_plugin_erm_actions' => 'plugin_erm_risks_id', 'r' => 'id']]]]);
+    }
+
+    // 2.9.1: type of risk chosen by the reporter of a concern (taxonomy key; null or empty = unknown)
+    if (!$DB->fieldExists('glpi_plugin_erm_concerns', 'category_key')) {
+        $migration->addField('glpi_plugin_erm_concerns', 'category_key', 'varchar(100) DEFAULT NULL', ['after' => 'area']);
+        $migration->migrationOneTable('glpi_plugin_erm_concerns');
     }
 
     // 2.1.0: internal key of the system categories (the 2.0.x marker in the comment was visible to users)

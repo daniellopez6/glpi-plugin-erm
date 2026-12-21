@@ -480,6 +480,11 @@ simplificada está en el menú **Complementos → ERM**; en la interfaz estánda
 riesgo o un incidente**. Se elige el tipo (pasó algo con pérdida, casi pasa, podría pasar), se describe y se envía.
 En **Mis reportes** se sigue el estado: recibido, tomado en cuenta o cerrado sin acción (con el motivo).
 
+La lista opcional **Tipo de riesgo** indica al equipo de riesgos de qué clase de riesgo se trata ("No lo sé" es válido).
+Si su organización usa el plugin GLPI GRC Manager, la seguridad de la información no está en la lista: debajo verá "¿Es un
+tema de seguridad de la información? Repórtelo aquí" (solo si su perfil puede usar el reporte de autoservicio de GRC
+Manager), que lo lleva a ese reporte.
+
 El equipo de riesgos los revisa en **Reportes recibidos** y los registra como **evento de pérdida** (incidentes y
 casi pérdidas) o como **riesgo corporativo** a evaluar, o los cierra explicando por qué. El tablero avisa cuántos
 esperan revisión.

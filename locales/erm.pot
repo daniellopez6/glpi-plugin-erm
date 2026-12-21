@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 01:55+0000\n"
+"POT-Creation-Date: 2026-12-21 06:38+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -77,39 +77,39 @@ msgstr ""
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr ""
 
-#: hook.php:446 src/Category.php:243
+#: hook.php:453 src/Category.php:243
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr ""
 
-#: hook.php:639 hook.php:640 src/NotificationTargetRisk.php:137 src/Notifier.php:32
+#: hook.php:646 hook.php:647 src/NotificationTargetRisk.php:137 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr ""
 
-#: hook.php:644 hook.php:645 src/NotificationTargetRisk.php:45
+#: hook.php:651 hook.php:652 src/NotificationTargetRisk.php:45
 msgid "A corporate risk has been assigned to you"
 msgstr ""
 
-#: hook.php:649 hook.php:650 src/NotificationTargetRisk.php:47
+#: hook.php:656 hook.php:657 src/NotificationTargetRisk.php:47
 msgid "A treatment action of your risk has been completed"
 msgstr ""
 
-#: hook.php:654 src/NotificationTargetRisk.php:48
+#: hook.php:661 src/NotificationTargetRisk.php:48
 msgid "A corporate risk is not being treated (escalation)"
 msgstr ""
 
-#: hook.php:655
+#: hook.php:662
 msgid "risk not being treated"
 msgstr ""
 
-#: hook.php:657
+#: hook.php:664
 msgid "this risk has not been treated within its deadline."
 msgstr ""
 
-#: hook.php:664 hook.php:665 src/NotificationTargetRisk.php:46
+#: hook.php:671 hook.php:672 src/NotificationTargetRisk.php:46
 msgid "A treatment action has been assigned to you"
 msgstr ""
 
-#: hook.php:792 tests/Integration/ActionItemTest.php:40
+#: hook.php:799 tests/Integration/ActionItemTest.php:40
 msgid "Associated work: %s deleted from GLPI"
 msgstr ""
 
@@ -117,7 +117,7 @@ msgstr ""
 msgid "ERM - Enterprise Risk Management"
 msgstr ""
 
-#: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:469 templates/action_form.html.twig:26 templates/action_items_tab.html.twig:22 templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:42 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
+#: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:469 templates/action_form.html.twig:26 templates/action_items_tab.html.twig:22 templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:45 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
 msgid "Status"
 msgstr ""
 
@@ -167,7 +167,7 @@ msgstr[1] ""
 msgid "Action plans"
 msgstr ""
 
-#: src/Action.php:96 src/Action_Item.php:610 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:22 templates/actions_tab.html.twig:48 templates/concern.html.twig:57 templates/myspace.html.twig:41
+#: src/Action.php:96 src/Action_Item.php:610 templates/action_form.html.twig:23 templates/action_items_tab.html.twig:22 templates/actions_tab.html.twig:48 templates/concern.html.twig:60 templates/myspace.html.twig:41
 msgid "Action"
 msgstr ""
 
@@ -867,27 +867,31 @@ msgstr ""
 msgid "Describe briefly what you want to report."
 msgstr ""
 
-#: src/Concern.php:157
+#: src/Concern.php:219
+msgid "I don't know"
+msgstr ""
+
+#: src/Concern.php:256
 msgid "Report reviewed: %s"
 msgstr ""
 
-#: src/Concern.php:182
+#: src/Concern.php:281
 msgid "Recorded as a loss event."
 msgstr ""
 
-#: src/Concern.php:194
+#: src/Concern.php:293
 msgid "Area: %s"
 msgstr ""
 
-#: src/Concern.php:195
+#: src/Concern.php:294
 msgid "Reported by %s"
 msgstr ""
 
-#: src/Concern.php:204
+#: src/Concern.php:308
 msgid "Registered as a corporate risk to be assessed."
 msgstr ""
 
-#: src/Concern.php:215
+#: src/Concern.php:319
 msgid "Explain to the reporter why the report is closed."
 msgstr ""
 
@@ -1153,7 +1157,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: src/Event.php:179 templates/concern.html.twig:57 templates/event_form.html.twig:34
+#: src/Event.php:179 templates/concern.html.twig:60 templates/event_form.html.twig:34
 msgid "Reported by"
 msgstr ""
 
@@ -1541,7 +1545,7 @@ msgstr ""
 msgid "Detail"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:173 templates/aiassessments_tab.html.twig:28 templates/concern.html.twig:42 templates/concern.html.twig:57 templates/indicators_tab.html.twig:61 templates/report.html.twig:45 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:71
+#: src/NotificationTargetRisk.php:173 templates/aiassessments_tab.html.twig:28 templates/concern.html.twig:45 templates/concern.html.twig:60 templates/indicators_tab.html.twig:61 templates/report.html.twig:45 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:71
 msgid "Date"
 msgstr ""
 
@@ -2565,7 +2569,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:115 templates/concern.html.twig:26 templates/concern.html.twig:42
+#: templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:115 templates/concern.html.twig:26 templates/concern.html.twig:45
 msgid "Title"
 msgstr ""
 
@@ -2821,63 +2825,79 @@ msgstr ""
 msgid "What happened or could happen, and why it matters"
 msgstr ""
 
-#: templates/concern.html.twig:29
-msgid "Date (if it happened)"
+#: templates/concern.html.twig:28
+msgid "Type of risk (optional)"
 msgstr ""
 
 #: templates/concern.html.twig:30
-msgid "Estimated loss (optional)"
+msgid "Is this an information security issue?"
 msgstr ""
 
-#: templates/concern.html.twig:31
-msgid "Area or process"
+#: templates/concern.html.twig:30
+msgid "Report it here"
+msgstr ""
+
+#: templates/concern.html.twig:32
+msgid "Date (if it happened)"
 msgstr ""
 
 #: templates/concern.html.twig:33
+msgid "Estimated loss (optional)"
+msgstr ""
+
+#: templates/concern.html.twig:34
+msgid "Area or process"
+msgstr ""
+
+#: templates/concern.html.twig:36
 msgid "Send report"
 msgstr ""
 
-#: templates/concern.html.twig:40
+#: templates/concern.html.twig:43
 msgid "My reports"
 msgstr ""
 
-#: templates/concern.html.twig:47
+#: templates/concern.html.twig:50
 msgid "You have not sent any report."
 msgstr ""
 
-#: templates/concern.html.twig:55
+#: templates/concern.html.twig:58
 msgid "Reports to review"
 msgstr ""
 
-#: templates/concern.html.twig:57
+#: templates/concern.html.twig:60
 msgid "Report"
 msgstr ""
 
-#: templates/concern.html.twig:61
+#: templates/concern.html.twig:64
 msgid "occurred"
 msgstr ""
 
-#: templates/concern.html.twig:64
+#: templates/concern.html.twig:67
+msgid "Type of risk"
+msgstr ""
+
+#: templates/concern.html.twig:67
 msgid "Estimated loss"
 msgstr ""
 
-#: templates/concern.html.twig:70
+#: templates/concern.html.twig:73
 msgid "Record as loss event"
 msgstr ""
 
-#: templates/concern.html.twig:71
+#: templates/concern.html.twig:74
 msgid "Register as corporate risk"
 msgstr ""
 
-#: templates/concern.html.twig:72
+#: templates/concern.html.twig:75
 msgid "Reason to close"
 msgstr ""
 
-#: templates/concern.html.twig:72
+#: templates/concern.html.twig:75
 msgid "Close"
 msgstr ""
 
-#: templates/concern.html.twig:76
+#: templates/concern.html.twig:79
 msgid "No pending reports."
 msgstr ""
 
