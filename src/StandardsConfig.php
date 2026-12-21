@@ -463,4 +463,76 @@ final class StandardsConfig
         }
         return ['saved' => count($add), 'removed' => count($remove), 'errors' => []];
     }
+
+    /** The risk to change, only when it exists, is not deleted and the user may update it. */
+    private static function updatableRisk(int $riskId): ?Risk
+    {
+        $risk = new Risk();
+        if (!$risk->getFromDB($riskId) || (int) ($risk->fields['is_deleted'] ?? 0) === 1 || !$risk->canUpdateItem()) {
+            return null;
+        }
+        return $risk;
+    }
+
+    /**
+     * Adds exactly one link and leaves the others untouched. Same checks as linkAreas: update right on the risk, the
+     * area exists in the catalog of the risk's entity and its standard is active there. Adding a link that exists is a no-op.
+     * Error codes: not_allowed, invalid_pair, unknown_area, standard_inactive (key = "standard/area").
+     *
+     * @return array{saved:int, errors:list<array{code:string, key:?string}>}
+     */
+    public static function addLink(int $riskId, string $standardKey, string $areaKey, bool $dryRun = false): array
+    {
+        global $DB;
+        $risk = self::updatableRisk($riskId);
+        if ($risk === null) {
+            return ['saved' => 0, 'errors' => [['code' => 'not_allowed', 'key' => null]]];
+        }
+        if ($standardKey === '' || $areaKey === '') {
+            return ['saved' => 0, 'errors' => [['code' => 'invalid_pair', 'key' => null]]];
+        }
+        $entityId = (int) $risk->fields['entities_id'];
+        $ref = $standardKey . '/' . $areaKey;
+        if (!in_array($areaKey, array_column(self::catalog($entityId, 'en_GB')[$standardKey]['areas'] ?? [], 'key'), true)) {
+            return ['saved' => 0, 'errors' => [['code' => 'unknown_area', 'key' => $ref]]];
+        }
+        if (!in_array($standardKey, self::activeKeys($entityId), true)) {
+            return ['saved' => 0, 'errors' => [['code' => 'standard_inactive', 'key' => $ref]]];
+        }
+        $where = ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standardKey, 'area_key' => $areaKey];
+        if (countElementsInTable('glpi_plugin_erm_risks_standardareas', $where) > 0) {
+            return ['saved' => 0, 'errors' => []];
+        }
+        if (!$dryRun) {
+            $DB->insert('glpi_plugin_erm_risks_standardareas', $where + [
+                'users_id' => (int) Session::getLoginUserID(), 'date_creation' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
+            ]);
+            Log::history($riskId, Risk::class, [0, '', sprintf(__('Standard areas changed: %1$d linked, %2$d removed', 'erm'), 1, 0)], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        }
+        return ['saved' => 1, 'errors' => []];
+    }
+
+    /**
+     * Removes exactly one link, even when its area or standard no longer exists in the catalog. Needs only the right to
+     * update the risk. Error codes: not_allowed, invalid_pair.
+     *
+     * @return array{removed:int, errors:list<array{code:string, key:?string}>}
+     */
+    public static function removeLink(int $riskId, string $standardKey, string $areaKey): array
+    {
+        global $DB;
+        if (self::updatableRisk($riskId) === null) {
+            return ['removed' => 0, 'errors' => [['code' => 'not_allowed', 'key' => null]]];
+        }
+        if ($standardKey === '' || $areaKey === '') {
+            return ['removed' => 0, 'errors' => [['code' => 'invalid_pair', 'key' => null]]];
+        }
+        $where = ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standardKey, 'area_key' => $areaKey];
+        $n = countElementsInTable('glpi_plugin_erm_risks_standardareas', $where);
+        if ($n > 0) {
+            $DB->delete('glpi_plugin_erm_risks_standardareas', $where);
+            Log::history($riskId, Risk::class, [0, '', sprintf(__('Standard areas changed: %1$d linked, %2$d removed', 'erm'), 0, $n)], '', Log::HISTORY_LOG_SIMPLE_MESSAGE);
+        }
+        return ['removed' => $n, 'errors' => []];
+    }
 }

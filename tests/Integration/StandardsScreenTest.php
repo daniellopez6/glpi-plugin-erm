@@ -384,6 +384,72 @@ final class StandardsScreenTest extends IntegrationTestCase
         Standards::saveLinksFromPost($notMine, ['dismiss' => '1']);
     }
 
+    public function testAddingOneLinkNeverRemovesTheOthersOrphansAndInactiveIncluded(): void
+    {
+        $this->customStandard();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $riskId = $this->risk();
+        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->link($riskId, 'custom:ohs', 'gone');          // area no longer in the catalog
+        $this->link($riskId, 'iso37001', $this->firstArea('iso37001')['key']); // standard not active
+        $this->loginAsSuperAdmin();
+        $r = StandardsConfig::addLink($riskId, 'custom:ohs', 'falls');
+        $this->assertSame(['saved' => 1, 'errors' => []], $r);
+        $this->assertSame(4, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId]));
+        $this->assertSame(['saved' => 0, 'errors' => []], StandardsConfig::addLink($riskId, 'custom:ohs', 'falls'));
+        $dry = StandardsConfig::addLink($riskId, 'custom:ohs', 'noise', true);
+        $this->assertSame([], $dry['errors']);
+        $this->assertSame('standard_inactive', StandardsConfig::addLink($riskId, 'iso37001', $this->firstArea('iso37001')['key'])['errors'][0]['code'] ?? '');
+    }
+
+    public function testRemovingAnOrphanWorksAndOnlyThatLinkGoes(): void
+    {
+        $this->customStandard();
+        $riskId = $this->risk();
+        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->link($riskId, 'custom:ohs', 'gone');
+        $this->loginAsSuperAdmin();
+        $r = Standards::saveLinksFromPost($riskId, ['remove' => 'custom:ohs/gone']);
+        $this->assertSame([], $r['messages']);
+        $this->assertSame(['noise'], array_column(iterator_to_array($GLOBALS['DB']->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId]])), 'area_key'));
+        $this->assertSame(0, StandardsConfig::removeLink($riskId, 'custom:ohs', 'gone')['removed']);
+    }
+
+    public function testAddForARiskOutsideTheReadableSetNeverWipesLinks(): void
+    {
+        global $DB;
+        $this->customStandard();
+        // A user who can update (profile right) but whose visibility subquery excludes the risk: own-only profile and a risk of someone else
+        $owner = $this->createUser('owner');
+        $riskId = $this->risk(['users_id' => $owner]);
+        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->link($riskId, 'custom:ohs', 'gone');
+        $this->loginAs($owner);
+        $DB->update('glpi_plugin_erm_risks', ['users_id' => 1], ['id' => $riskId]);
+        try {
+            Standards::saveLinksFromPost($riskId, ['pair' => 'custom:ohs/falls', 'add' => '1']);
+        } catch (AccessDeniedHttpException) {
+            // denied is fine; the point is that nothing is wiped
+        }
+        $this->assertSame(2, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId]));
+    }
+
+    public function testTabShowsOrphansAndInactiveLinksWithRemoveAndCountMatchesTheList(): void
+    {
+        $this->customStandard();
+        $riskId = $this->risk();
+        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->link($riskId, 'custom:ohs', 'gone');
+        $this->link($riskId, 'iso37001', $this->firstArea('iso37001')['key']);
+        $this->loginAsSuperAdmin();
+        $html = $this->render(fn() => Standards::displayTabContentForItem($this->riskObject($riskId)));
+        $this->assertStringContainsString(htmlescape(__('area no longer in the catalog', 'erm')), $html);
+        $this->assertStringContainsString(htmlescape(__('standard not active for this entity', 'erm')), $html);
+        $this->assertSame(3, substr_count($html, 'name="remove"'));
+        $this->assertStringContainsString('(3)', $html);
+        $this->assertStringContainsString('3', strip_tags((string) (new Standards())->getTabNameForItem($this->riskObject($riskId))));
+    }
+
     // ---- entity section ----
 
     private function section(int $entity = 0): string

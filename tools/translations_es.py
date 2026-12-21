@@ -1086,4 +1086,5 @@ ES = {
  "Dismiss for now": "Descartar por ahora",
  "Link another area": "Vincular otra área",
  "Choose a standard area": "Elija un área de una norma",
+ "area no longer in the catalog": "el área ya no está en el catálogo",
 }

@@ -248,14 +248,16 @@ class Standards extends CommonGLPI
         if (!$item instanceof Risk) {
             return false;
         }
-        $data = StandardsReader::forRisk((int) $item->getID(), self::language());
-        if ($data === []) {
+        if (!$item->canViewItem()) {
             return true;
         }
+        $data = StandardsReader::forRisk((int) $item->getID(), self::language());
+        $linked = self::linkedRows($item);
         $linkedKeys = [];
-        foreach ($data['linked'] as $l) {
+        foreach ($linked as $l) {
             $linkedKeys[$l['standard_key'] . '/' . $l['area_key']] = true;
         }
+        $data = ['linked' => $linked, 'suggestions' => $data['suggestions'] ?? []];
         // Manual picker: areas of the standards active for the entity of the risk that are not linked yet, by standard
         $groups = [];
         foreach (StandardsReader::activeStandards((int) $item->fields['entities_id'], self::language()) as $standard) {
@@ -307,30 +309,53 @@ class Standards extends CommonGLPI
         if (isset($post['dismiss'])) {
             return ['messages' => [], 'notice' => __('Suggestion dismissed for now: nothing was linked.', 'erm')];
         }
-        $current = [];
-        foreach ((StandardsReader::forRisk($riskId, self::language())['linked'] ?? []) as $l) {
-            $current[$l['standard_key'] . '/' . $l['area_key']] = [$l['standard_key'], $l['area_key']];
-        }
-        $wanted = $current;
+        // One pair per action: the rest of the links is never read nor rewritten
         if (isset($post['remove'])) {
             $pair = self::parsePair($post['remove']);
-            if ($pair !== null) {
-                unset($wanted[$pair[0] . '/' . $pair[1]]);
-            }
+            $result = $pair === null ? ['errors' => [['code' => 'invalid_pair', 'key' => null]]] : StandardsConfig::removeLink($riskId, $pair[0], $pair[1]);
         } elseif (isset($post['confirm']) || isset($post['add'])) {
             $pair = self::parsePair(isset($post['confirm']) ? $post['confirm'] : ($post['pair'] ?? ''));
-            if ($pair === null) {
-                return ['messages' => [self::errorText(['code' => 'invalid_pair'])], 'notice' => ''];
-            }
-            $wanted[$pair[0] . '/' . $pair[1]] = $pair;
+            $result = $pair === null ? ['errors' => [['code' => 'invalid_pair', 'key' => null]]] : StandardsConfig::addLink($riskId, $pair[0], $pair[1]);
         } else {
             return ['messages' => [self::errorText(['code' => 'incomplete'])], 'notice' => ''];
         }
-        $result = StandardsConfig::linkAreas($riskId, array_values($wanted));
         return [
             'messages' => array_map([self::class, 'errorText'], $result['errors']),
             'notice'   => __('Standard areas saved.', 'erm'),
         ];
+    }
+
+    /**
+     * Every link of the risk as stored, with what the tab prints; links to an area that is no longer in the catalog or to a
+     * standard that is not active are kept in the list so that nothing is lost silently.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private static function linkedRows(Risk $risk): array
+    {
+        global $DB;
+        $entityId = (int) $risk->fields['entities_id'];
+        $catalog = StandardsConfig::catalog($entityId, self::language());
+        $active = StandardsConfig::activeKeys($entityId);
+        $rows = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $risk->getID()], 'ORDER' => 'id']) as $row) {
+            $std = (string) $row['standard_key'];
+            $areaName = null;
+            $summary = '';
+            foreach ($catalog[$std]['areas'] ?? [] as $area) {
+                if ($area['key'] === $row['area_key']) {
+                    $areaName = $area['name'];
+                    $summary = $area['summary'];
+                }
+            }
+            $rows[] = [
+                'standard_key' => $std, 'area_key' => (string) $row['area_key'],
+                'standard_title' => $catalog[$std]['title'] ?? $std, 'standard_number' => $catalog[$std]['number'] ?? '',
+                'area_name' => $areaName ?? (string) $row['area_key'], 'summary' => $summary,
+                'orphan' => $areaName === null, 'active' => in_array($std, $active, true),
+            ];
+        }
+        return $rows;
     }
 
     // ---- entity section ----

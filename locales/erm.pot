@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 08:56+0000\n"
+"POT-Creation-Date: 2026-12-21 08:59+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2581,31 +2581,31 @@ msgstr ""
 msgid "Tick the confirmation box to delete the standard."
 msgstr ""
 
-#: src/Standards.php:308
+#: src/Standards.php:310
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr ""
 
-#: src/Standards.php:332
+#: src/Standards.php:324
 msgid "Standard areas saved."
 msgstr ""
 
-#: src/Standards.php:380 tests/Integration/StandardsScreenTest.php:408
+#: src/Standards.php:405 tests/Integration/StandardsScreenTest.php:474
 msgid "Not active (default)"
 msgstr ""
 
-#: src/Standards.php:382
+#: src/Standards.php:407
 msgid "Active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:382
+#: src/Standards.php:407
 msgid "Not active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:384 tests/Integration/StandardsScreenTest.php:407
+#: src/Standards.php:409 tests/Integration/StandardsScreenTest.php:473
 msgid "Active (inherited from the parent entity)"
 msgstr ""
 
-#: src/Standards.php:384
+#: src/Standards.php:409
 msgid "Not active (inherited from the parent entity)"
 msgstr ""
 
@@ -2613,15 +2613,15 @@ msgstr ""
 msgid "Standards"
 msgstr ""
 
-#: src/Standards.php:467
+#: src/Standards.php:492
 msgid "Active standards saved."
 msgstr ""
 
-#: src/Standards.php:486
+#: src/Standards.php:511
 msgid "Custom standard saved."
 msgstr ""
 
-#: src/Standards.php:492
+#: src/Standards.php:517
 msgid "Custom standard deleted."
 msgstr ""
 
@@ -2649,7 +2649,7 @@ msgstr ""
 msgid "ERM custom standard \"%s\" deleted"
 msgstr ""
 
-#: src/StandardsConfig.php:454
+#: src/StandardsConfig.php:454 src/StandardsConfig.php:510 src/StandardsConfig.php:534
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr ""
 
@@ -4597,7 +4597,7 @@ msgstr ""
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr ""
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:403
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:469
 msgid "Standards of the catalogue"
 msgstr ""
 
@@ -4669,8 +4669,12 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: templates/standards_tab.html.twig:30
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:447
 msgid "standard not active for this entity"
+msgstr ""
+
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:446
+msgid "area no longer in the catalog"
 msgstr ""
 
 #: templates/standards_tab.html.twig:33

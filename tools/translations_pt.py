@@ -1165,4 +1165,5 @@ PT = {
  "Dismiss for now": "Dispensar por enquanto",
  "Link another area": "Vincular outra área",
  "Choose a standard area": "Escolha uma área de uma norma",
+ "area no longer in the catalog": "a área não está mais no catálogo",
 }
