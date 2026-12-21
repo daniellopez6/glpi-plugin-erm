@@ -198,6 +198,29 @@ final class ConcernCategoryTest extends IntegrationTestCase
         $this->assertStringContainsString(' &gt; ', $without, 'labels are HTML escaped');
     }
 
+    public function testEveryLabelOfTheFormPointsToAControlWithThatId(): void
+    {
+        $this->loginAsSuperAdmin();
+        $this->grc(true, true);
+        ob_start();
+        Concern::show();
+        $html = (string) ob_get_clean();
+        // The report form only (the inbox forms have no labels)
+        preg_match_all('/<label\b[^>]*\bfor="([^"]+)"/', $html, $labels);
+        $this->assertGreaterThanOrEqual(6, count($labels[1]));
+        foreach ($labels[1] as $for) {
+            $this->assertSame(1, preg_match_all('/<(?:input|select|textarea)\b[^>]*\bid="' . preg_quote($for, '/') . '"/', $html), "control with id $for");
+        }
+        $this->assertSame(count($labels[1]), count(array_unique($labels[1])), 'ids are unique');
+        // No bare label without control: the radio labels wrap their input, the group is named by aria-labelledby
+        preg_match_all('/<label\b(?![^>]*\bfor=)[^>]*>(.*?)<\/label>/s', $html, $bare);
+        foreach ($bare[1] as $inner) {
+            $this->assertStringContainsString('<input', $inner, 'a label without for wraps its input');
+        }
+        $this->assertStringContainsString('aria-labelledby="erm-concern-type-label"', $html);
+        $this->assertStringContainsString('id="erm-concern-type-label"', $html);
+    }
+
     public function testToRiskPrefillsTheCategory(): void
     {
         $this->grc(false);
