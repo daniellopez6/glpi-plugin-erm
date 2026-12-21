@@ -1,6 +1,6 @@
 # Guías rápidas por rol - ERM
 
-Versión del plugin: 2.7.x · GLPI 12
+Versión del plugin: 2.9.x · GLPI 12
 
 Una página por rol: qué hacer, dónde y cada cuánto. Lo mismo está dentro de la herramienta en
 **Riesgos corporativos (ERM) > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en
@@ -79,6 +79,8 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
   la sugerencia "fecha de revisión más allá de la política".
 - Revisar la tarjeta **Ejecución verificada** (acciones con evidencia, hechas a tiempo y discrepancias entre lo declarado
   y el trabajo real) y abrir el detalle de cada número.
+- Mirar semanalmente la pantalla **Riesgos desatendidos** (riesgos que nadie está tratando, con el motivo y el nivel de
+  escalamiento) y definir sus plazos en la entidad.
 
 ### Guía de una página: configurar la política de revisión en cinco minutos
 
@@ -100,6 +102,24 @@ política de revisión** de **Primeros pasos**.
 4. **Comprobá el resultado.** El paso de Primeros pasos queda hecho y la tarjeta **Revisiones al día** del tablero
    muestra el avance.
 
+### Guía de una página: riesgos desatendidos y su escalamiento en cinco pasos
+
+Dónde: **Riesgos corporativos (ERM) > Riesgos desatendidos**; los plazos, en **Administración > Entidades > (tu entidad)
+> pestaña "Riesgos corporativos (ERM)" > Plazos de riesgos desatendidos** (requiere el derecho "Categorías, apetito y
+tolerancia" con Actualizar).
+
+1. **Mirá la lista.** Cada fila dice por qué el riesgo está desatendido y desde hace cuántos días; el nivel 1, 2 o 3
+   indica a quién se avisa.
+2. **Ajustá los plazos.** Días por nivel y tipo de riesgo (1 a 365; valores iniciales Crítico 7, Alto 15, Medio 45, Bajo
+   90). Dejá vacío lo que deba heredarse. Rigen de inmediato.
+3. **Revisá la vista previa.** "Avisos que enviaría la próxima ejecución" lista a quién se avisaría y en qué nivel. Desde
+   la pantalla no se envía nada.
+4. **Activá la notificación (administrador).** **Configuración > Notificaciones > Notificaciones > Un riesgo corporativo
+   no está siendo tratado (escalamiento)** se crea inactiva: ponela en Activa cuando la vista previa te convenza, porque
+   la primera ejecución puede avisar de todo el atraso. Las notificaciones de GLPI y el correo deben estar activados.
+5. **Hacé el seguimiento.** Los dueños tratan sus riesgos; cada aviso enviado queda en el historial del riesgo. El mismo
+   aviso no se repite antes de 7 días.
+
 ## Comité de riesgos o Directorio
 
 - Aprobar el apetito y la tolerancia por categoría.
@@ -107,6 +127,8 @@ política de revisión** de **Primeros pasos**.
   vigencia. La aceptación vence a los 12 meses y debe renovarse.
 - Aprobar las evaluaciones de impacto de los sistemas de IA (nunca las propias).
 - Analizar en cada reunión el informe trimestral y el mapa integral.
+- Mirar la pantalla **Riesgos desatendidos** en cada reunión: los avisos de nivel 3 llegan al Comité cuando un riesgo
+  sigue sin tratarse después del triple de su plazo. El Comité decide; ERM no acepta ni cambia nada.
 
 ## Auditoría interna
 

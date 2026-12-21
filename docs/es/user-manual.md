@@ -1,6 +1,6 @@
 # Manual de usuario - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.7.x · GLPI 12
+Versión del plugin: 2.9.x · GLPI 12
 
 Este manual explica cómo usar el registro de riesgos corporativos día a día. La instalación y los permisos
 están en la [guía de administración](admin-guide.md).
@@ -70,6 +70,7 @@ Menú **Riesgos corporativos (ERM)** (el plugin siempre tiene su propio menú de
 
 - **Riesgos corporativos (ERM)**: tablero.
 - **Mi espacio ERM**: mis acciones, mis indicadores y mis riesgos.
+- **Riesgos desatendidos**: riesgos que nadie está tratando, del más urgente al menos, con el motivo y el nivel de escalamiento.
 - **Mapa integral de riesgos**: riesgos corporativos, de seguridad de la información y de proveedores juntos.
 - **Informe de Directorio**: informe en PDF y fotos trimestrales.
 - **Registro de riesgos corporativos**: lista y búsqueda.
@@ -216,6 +217,54 @@ Qué conviene tener presente:
   se borra solo y queda esa línea de historial.
 - También se ve la ejecución en la columna **Ejecución** del plan de tratamiento y de la lista de acciones, en el resumen
   del plan (cantidad de discrepancias) y en **Mi espacio ERM**.
+
+### 5.2 Riesgos desatendidos (2.9.0)
+
+Un riesgo está **desatendido** cuando sus responsables no lo están tratando: lleva demasiado tiempo en el mismo estado, su
+revisión o sus acciones de tratamiento están vencidas, o tiene un impacto alto y ninguna acción para tratarlo. ERM no
+cambia nada del riesgo ni decide por nadie: **muestra** esos riesgos, del más urgente al menos, y **avisa** a los
+responsables por niveles.
+
+Dónde: menú **Riesgos corporativos (ERM) > Riesgos desatendidos**. Hace falta permiso para ver riesgos; con "ver propios"
+sólo aparecen los tuyos.
+
+**Los cuatro motivos.** Un riesgo puede tener varios a la vez. Los riesgos cerrados y los aceptados nunca cuentan.
+
+| Motivo | Cuándo se da | Los días se cuentan desde |
+|---|---|---|
+| Detenido en su estado actual | El riesgo está abierto (Identificado, Evaluado o En tratamiento) y su estado no cambió | El último cambio de estado en su historial; si no hay ninguno, la fecha de creación |
+| Revisión vencida | Pasó la fecha de la próxima revisión | Esa fecha |
+| Acción de tratamiento vencida o sin responsable | Una acción que no está hecha ni cancelada pasó su fecha de vencimiento, o no tiene responsable | La fecha de vencimiento más antigua entre las vencidas; para una acción sin responsable que no está vencida, la fecha de creación del riesgo |
+| Impacto alto sin acción de tratamiento | El riesgo es Alto o Crítico, está en estado **Evaluado** y no tiene ninguna acción | El día en que entró al estado Evaluado |
+
+**Plazo y niveles.** Cada riesgo tiene un plazo en días que depende de su **nivel** (el residual; si falta, el inherente;
+si faltan los dos, Medio) y de su **tipo** (la categoría raíz). Los valores iniciales son Crítico 7, Alto 15, Medio 45 y
+Bajo 90 días, y el administrador puede cambiarlos en cada entidad (guía de administración, 4.2). Un riesgo aparece en la
+lista cuando los días de alguno de sus motivos alcanzan el plazo, y el **nivel de escalamiento** es el más alto que
+alcanzó alguno de sus motivos, contando desde el día en que ese motivo empezó:
+
+| Nivel | Se alcanza a | A quién se avisa |
+|---|---|---|
+| 1 | El plazo | Al dueño del riesgo |
+| 2 | El doble del plazo | Al grupo responsable o, si no hay, al supervisor del dueño (también se avisa al dueño) |
+| 3 | El triple del plazo | Al Comité (los usuarios que pueden aceptar riesgos) |
+
+Si el dueño no tiene supervisor y el riesgo no tiene grupo, el aviso va directo al Comité.
+
+**La pantalla.** Se filtra por entidad, nivel y motivo. Cada fila es un riesgo, del más urgente al menos (la urgencia
+crece con el nivel del riesgo y con las veces que superó su plazo). Las columnas son: **Riesgo** (enlace al formulario),
+**Entidad**, **Nivel**, **Por qué está desatendido** (cada motivo con sus días; si pasás el cursor sobre los días ves la
+fecha en que empezó; debajo, el plazo del riesgo), **Escalamiento** (1/3, 2/3 o 3/3 con su texto) y **Dueño** ("Sin
+responsable" si no tiene). Quien tiene el derecho "Categorías, apetito y tolerancia" ve además los avisos que enviaría la
+próxima ejecución. Desde esta pantalla no se envía nada.
+
+**Avisos.** Una vez por día ERM envía los avisos que corresponden, pero sólo si el administrador activó las
+notificaciones (guía de administración, 5.1). El mismo aviso no se repite antes de 7 días, y si el motivo desaparece no
+hay más. Sólo recibís avisos de riesgos que podés ver, y cada uno queda en el historial del riesgo.
+
+**Qué hacer.** Tratar la causa: cambiar el estado cuando realmente cambió, registrar la revisión, darle a cada acción un
+responsable y una fecha de vencimiento, agregar una acción a un riesgo Alto o Crítico que no tiene ninguna. Cuando el
+motivo desaparece, el riesgo sale de la lista.
 
 ## 6. Indicadores clave de riesgo (KRI)
 
@@ -401,6 +450,9 @@ Si el administrador activó las notificaciones de GLPI, el plugin avisa por corr
   acciones vencidas o que vencen en 7 días, revisión vencida o en los próximos 14 días, residual sobre el apetito o
   la tolerancia, KRI en alerta o con medición pendiente, plan terminado sin alcanzar el objetivo y evaluación por
   debajo del historial de pérdidas. La misma alerta se repite como máximo una vez por semana.
+- **Escalamiento de riesgos desatendidos**, si el administrador activó esa notificación: se avisa por niveles al dueño, al
+  grupo o supervisor y al Comité cuando un riesgo sigue desatendido (ver 5.2). El mismo aviso se repite como máximo cada
+  7 días.
 
 Todo eso también está siempre a la vista en **Mi espacio ERM** y en el tablero.
 
@@ -591,5 +643,13 @@ adelantó; el historial del riesgo lo registra.
 administrador.
 
 **¿Dónde veo lo que tengo que hacer?** En **Mi espacio ERM**.
+
+**¿Por qué mi riesgo está en Riesgos desatendidos?** Mirá la columna **Por qué está desatendido**: dice el motivo y los
+días. Tratá la causa (actualizá el estado, registrá la revisión, dale a cada acción un responsable y una fecha de
+vencimiento, agregá una acción si un riesgo Alto o Crítico no tiene ninguna) y el riesgo sale de la lista.
+
+**¿Por qué mi supervisor o el Comité recibió un aviso de mi riesgo?** Porque el riesgo siguió desatendido el doble (grupo
+o supervisor) o el triple (Comité) de su plazo. El plazo depende del nivel y del tipo del riesgo y lo define el
+administrador para cada entidad.
 
 El glosario completo está en **Ayuda y glosario** dentro de la herramienta.

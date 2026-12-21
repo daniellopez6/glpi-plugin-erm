@@ -1,6 +1,6 @@
 # Guía de la API - ERM (Gestión de riesgos corporativos)
 
-Versión del plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
 
 Desde la 2.6.0 el plugin publica sus datos y operaciones en la **API de alto nivel** de GLPI (la que tiene OpenAPI y
 OAuth 2), bajo el prefijo `/ERM`. Está pensada para integraciones y agentes de IA: sigue los mismos derechos, entidades
@@ -102,6 +102,9 @@ Los ids de perfil y de entidad son los de GLPI (Administración → Perfiles / E
 | Registrar una revisión | El derecho de actualizar ese riesgo (responsable, gestor o comité) |
 | Leer la política de revisión y los puntos de partida | Lectura de "Categorías, apetito y tolerancia" y acceso a la entidad |
 | Guardar la política, adelantar revisiones (**también como simulación**) | Actualización de "Categorías, apetito y tolerancia" y acceso a la entidad |
+| Leer riesgos desatendidos; simular el escalamiento | Ver riesgos (todos o propios) |
+| Leer los plazos de riesgos desatendidos | Lectura de "Categorías, apetito y tolerancia" y acceso a la entidad |
+| Guardar los plazos de riesgos desatendidos (**también como simulación**); ejecutar el escalamiento de verdad | Actualización de "Categorías, apetito y tolerancia" y acceso a la entidad (en la ejecución real, a cada entidad a la que avisaría). Nunca "Aceptar riesgos" |
 
 ## 4. Aceptar riesgos por la API
 
@@ -164,6 +167,8 @@ Todas las rutas empiezan con `/ERM`. Los `{id}` son enteros.
 | `GET /ReviewCompliance` | Cumplimiento de revisiones (abajo) | `entity` (opcional) |
 | `GET /Entity/{id}/ReviewPolicy` | Política de revisión de la entidad | |
 | `GET /ReviewPolicy/Preset/{name}` | Celdas de un punto de partida (`standard`, `demanding` o `annual`). No guarda nada | `entity` (opcional) |
+| `GET /Risk/Neglected` | Riesgos que nadie está tratando, del más urgente al menos (abajo) | `entities_id`, `level`, `reason` (opcionales) |
+| `GET /Entity/{id}/NeglectPolicy` | Matriz de plazos de riesgos desatendidos de la entidad (abajo) | |
 
 **`GET /ReviewCompliance`** trabaja sobre los riesgos que no están eliminados ni cerrados y que el usuario ve, en las
 entidades activas o en la indicada en `entity` (se exige acceso a ella). Devuelve:
@@ -199,8 +204,10 @@ entidad puede usar. Una entidad que no existe y una a la que el usuario no llega
 | `POST /Indicator/{id}/Value` | Registra una medición de un KRI | `value` (obligatorio), `value_date`, `comment` |
 | `PUT /Entity/{id}/ReviewPolicy` | Guarda celdas de la política de revisión | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Adelanta la próxima revisión de los riesgos que exceden la política | ninguno |
+| `PUT /Entity/{id}/NeglectPolicy` | Guarda celdas de la matriz de plazos de riesgos desatendidos | `cells` |
+| `POST /Risk/Neglected/Escalate` | Avisos del escalamiento de riesgos desatendidos: es una simulación salvo que se envíe `dry_run=false` | `entities_id`, `level`, `reason` (opcionales) |
 
-Todas aceptan `dry_run` (sección 7), por defecto `false`, salvo en `BringForward`, donde es `true`. **No** se puede por la API borrar ni purgar, escribir eventos, definir KRI,
+Todas aceptan `dry_run` (sección 7), por defecto `false`, salvo en `BringForward` y `Escalate`, donde es `true`. **No** se puede por la API borrar ni purgar, escribir eventos, definir KRI,
 vínculos de un riesgo con otros elementos (salvo el trabajo de una acción), documentos, sistemas de IA ni reportes.
 
 **`PUT /Entity/{id}/ReviewPolicy`**
@@ -215,6 +222,60 @@ entidad (y sus entidades hijas) que exceden la política. Nunca atrasa una fecha
 `dry_run=false`.** Devuelve `moved` y `skipped` (totales), `ids` (movidos, o que se moverían) y `skippedIds` (omitidos
 porque el usuario no puede modificarlos). Los ids solo incluyen riesgos que el usuario ve; los totales pueden incluir
 riesgos de entidades hijas a las que el usuario no llega, que se cuentan pero no se nombran.
+
+### Riesgos desatendidos
+
+Un riesgo está desatendido cuando un motivo (detenido en su estado, revisión vencida, acción vencida o sin responsable,
+impacto alto sin tratamiento) duró por lo menos el plazo de su nivel y tipo; los riesgos cerrados y aceptados nunca
+cuentan (las reglas se explican en el [manual de usuario](user-manual.md#52-riesgos-desatendidos)). Los plazos salen de
+una matriz por entidad, categoría raíz y nivel, con valores iniciales de 7, 15, 45 y 90 días (Crítico, Alto, Medio, Bajo)
+y un rango de 1 a 365. Los niveles 1, 2 y 3 se alcanzan a 1, 2 y 3 veces el plazo, contados desde el día en que empezó el
+motivo.
+
+**`GET /Risk/Neglected`** devuelve un arreglo JSON (vacío si no hay ninguno) con los riesgos que el usuario puede ver, del
+más urgente al menos. Filtros en la URL: `entities_id` (la entidad y sus hijas), `level` (`low`, `medium`, `high`,
+`critical`: el nivel residual del riesgo, si no el inherente, si no medio) y `reason` (`stalled_state`,
+`overdue_review`, `overdue_action`, `no_treatment`). Un filtro desconocido o un valor inválido es `unknown_field` o
+`invalid_value` (422); una entidad fuera de alcance o inexistente es `not_allowed` (403), con
+`{"errors":[{"code","field","message"}]}`. Campos de cada elemento (sección 9): `id`, `name`, `entities_id`, `level`,
+`owner_id`, `deadline_days`, `escalation_level`, `urgency` y `reasons`.
+
+**`POST /Risk/Neglected/Escalate`** calcula los avisos del escalamiento: a quién se avisaría, en qué nivel y por qué.
+**Es una simulación salvo que se envíe `dry_run=false`**, y una simulación no envía ni escribe nada. Acepta los mismos
+filtros que la lista, en el cuerpo (`entities_id`, `level`, `reason`), y responde
+`{"ok", "dryRun", "sent", "plan": [{"risk_id", "level", "reason", "days", "recipients": [userId...]}]}`: `plan` tiene un
+aviso por riesgo y motivo, `recipients` son ids de usuario limitados a quienes pueden ver el riesgo, y `sent` es la
+cantidad de avisos realmente enviados (0 en una simulación). La ejecución real:
+- exige el derecho de modificar la configuración de ERM ("Categorías, apetito y tolerancia" con Actualizar) **en cada
+  entidad de los avisos que enviaría**, y nunca el derecho de aceptar riesgos; si no, responde `not_allowed` (403) y no
+  envía nada;
+- sólo envía si el administrador activó las notificaciones de GLPI y la notificación de escalamiento (se crea inactiva:
+  guía de administración, 5.1); si no, `sent` es 0 y **no se registra nada como enviado**;
+- registra cada aviso enviado (no repite el mismo nivel y motivo antes de 7 días, ni envía un nivel menor después de uno
+  mayor) y deja una línea en el historial del riesgo;
+- corre con los derechos del usuario. La acción automática diaria `ermescalate` es la que avisa a todas las entidades;
+  esta ruta es para uso a pedido.
+
+Un rechazo viene con `"ok": false`, `"sent": 0` y `"plan": []`. La simulación sólo exige lectura de riesgos. `dry_run`
+acepta los mismos valores y grafías que las demás escrituras (sección 7).
+
+**`GET /Entity/{id}/NeglectPolicy`** devuelve `entity` `{id,name}` y `rows`: una fila por categoría raíz (con `key`, la
+clave de texto de la categoría, y `name`) más la fila general (`key` `*`), cada una con sus `cells`: `level` (`low`,
+`medium`, `high`, `critical`), `input` (valor guardado por esta entidad, como texto, vacío si hereda), `effective` (días
+que rigen) y `origin` (`own`, `inherited` o `starter`). Exige lectura de "Categorías, apetito y tolerancia" y acceso a la
+entidad; una entidad que no existe y una a la que el usuario no llega reciben la misma respuesta (403).
+
+**`PUT /Entity/{id}/NeglectPolicy`**
+- El cuerpo sólo acepta `cells`: un objeto JSON `{"<claveDeCategoría>": {"<nivel>": días|null}}`, donde `*` es la fila
+  general y las claves son las que devuelve el `GET`. Los días son enteros de 1 a 365 (un entero o un texto de dígitos);
+  `null` (o el texto vacío) hace que la celda herede. Las celdas que no se envían no se tocan.
+- Todo se valida antes de guardar y se guarda en una transacción: si una celda está mal, no se guarda nada. Los errores
+  son `invalid_days`, `unknown_level` y `unknown_category`, con `field` `cells.<claveDeCategoría>.<nivel>`
+  (`cells.<claveDeCategoría>` para el último); otro campo del cuerpo es `unknown_field`, y un `cells` que no es un
+  objeto, `invalid_value`.
+- Exige "Categorías, apetito y tolerancia" con Actualizar y acceso a la entidad (**también como simulación**). Un cuerpo
+  vacío es `ok` y no deja historial; cada cambio deja una línea en el historial de la entidad. La respuesta es la de
+  toda escritura (sección 7); `id` es el id de la entidad.
 
 ## 7. Escritura: respuesta, dry_run y códigos de estado
 
@@ -252,7 +313,7 @@ datos, ni historial, ni notificaciones en cola. Va en el cuerpo (`"dry_run": tru
 - Valores aceptados: `true`, `1`, `"1"`, `"true"` (simula) y `false`, `0`, `"0"`, `"false"` (aplica). Cualquier otro,
   incluidos `"si"`, `"yes"`, un valor vacío o una lista, se rechaza con `invalid_value` en `dry_run` y **no se escribe
   nada**. Lo mismo si el cuerpo y la URL se contradicen, o si el nombre está escrito distinto (`dryRun`, `dry-run`).
-- **Por defecto se aplica**, salvo en `BringForward`, donde el valor por defecto es `true` (simulación): envíe
+- **Por defecto se aplica**, salvo en `BringForward` y `Escalate`, donde el valor por defecto es `true` (simulación): envíe
   `dry_run=false` para mover las fechas.
 - Una simulación informa también los errores que informaría la escritura real.
 - Lo que una simulación **no deshace**: las llamadas que otros plugins hagan desde sus ganchos hacia afuera (mensajes,
@@ -284,10 +345,10 @@ datos, ni historial, ni notificaciones en cola. Va en el cuerpo (`"dry_run": tru
 | `acceptance_treatment_required` | 422 | Para aceptar, la decisión de tratamiento debe ser "Aceptar" |
 | `acceptance_date_invalid` | 422 | `acceptance_valid_until` debe ser una fecha futura, y solo existe en un riesgo aceptado |
 | `segregation_of_duties` | 422 | El usuario está vinculado al riesgo (responsable, grupo responsable, responsable de una acción o KRI) y no puede aceptarlo |
-| `invalid_days` | 422 | `event_review_days` fuera de 1 a 365 (también al guardar desde la pantalla o desde la API vieja) |
+| `invalid_days` | 422 | `event_review_days` fuera de 1 a 365 (también al guardar desde la pantalla o desde la API vieja), o una cantidad de días de la matriz de riesgos desatendidos que no es un entero de 1 a 365 |
 | `invalid_months` | 422 | Una celda de la política no es un entero de 1 a 36 (el texto vacío no es `null`) |
-| `unknown_level` | 422 | El nivel de una celda no es `low`, `medium`, `high` ni `critical` |
-| `unknown_category` | 422 | La categoría de una celda no existe, o la entidad no puede usarla |
+| `unknown_level` | 422 | El nivel de una celda (política de revisión o plazos de riesgos desatendidos) no es `low`, `medium`, `high` ni `critical` |
+| `unknown_category` | 422 | La categoría de una celda no existe, o la entidad no puede usarla (en los plazos de riesgos desatendidos es la clave de la categoría, o `*`) |
 | `unknown_preset` | 404 | El punto de partida no es `standard`, `demanding` ni `annual` (solo en `GET /ReviewPolicy/Preset/{name}`) |
 | `invalid_itemtype` | 422 | `itemtype` no es `Ticket` ni `ProjectTask` (solo en `POST /Action/{id}/Item`) |
 | `invalid_target` | 422 | El ticket o la tarea no existe, el usuario no lo ve, es una plantilla o el id no es un entero: la misma respuesta en todos los casos |
@@ -407,6 +468,18 @@ Escritura: `review_date` (por defecto, hoy), `next_review_date` (por defecto, la
 
 `id`, `name`, `completename` (ruta completa), `plugin_erm_categories_id` (padre, 0 para una raíz), `level`, `entity`,
 `is_recursive`, `comment`, `appetite_level`, `tolerance_level`, `appetite_statement`, `date_creation`, `date_mod`.
+
+### Riesgo desatendido (`/Risk/Neglected`, solo lectura)
+
+| Campo | Significado |
+|---|---|
+| `id`, `name`, `entities_id` | Id, nombre y entidad del riesgo |
+| `level` | `low`, `medium`, `high` o `critical`: nivel residual, si no el inherente, si no medio |
+| `owner_id` | Dueño del riesgo (0 si no tiene) |
+| `deadline_days` | Días que puede durar un motivo antes del primer aviso, según la matriz de plazos |
+| `escalation_level` | 1 (dueño), 2 (grupo o supervisor) o 3 (Comité): el más alto que alcanzó algún motivo |
+| `urgency` | Número para ordenar, de mayor a menor (crece con el nivel y con las veces que se superó el plazo) |
+| `reasons` | Lista de `{reason, since, days}`: el motivo (`stalled_state`, `overdue_review`, `overdue_action`, `no_treatment`), la fecha en que empezó (`AAAA-MM-DD`) y los días desde entonces; sólo los motivos que alcanzaron el plazo |
 
 ## 10. Límites
 
@@ -547,4 +620,23 @@ curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/ReviewPolicy?dry_run=tru
 curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward"
 # {"ok":true,"dryRun":true,"moved":3,"skipped":1,"ids":[4,8,15],"skippedIds":[16],"errors":[]}
 curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward?dry_run=false"
+```
+
+**Riesgos desatendidos: lista, simulación y ejecución real**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Risk/Neglected?level=critical&reason=overdue_review"
+# [{"id":12,"name":"...","entities_id":0,"level":"critical","owner_id":7,"deadline_days":7,"escalation_level":2,
+#   "urgency":8.0,"reasons":[{"reason":"overdue_review","since":"2026-12-01","days":14}]}]
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate" -d '{"entities_id":0}'
+# {"ok":true,"dryRun":true,"sent":0,"plan":[{"risk_id":12,"level":2,"reason":"overdue_review","days":14,"recipients":[7,3]}]}
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate?dry_run=false" -d '{"entities_id":0}'
+```
+
+**Leer y guardar los plazos** (`*` es la fila general; las celdas que no se envían no se tocan)
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Entity/0/NeglectPolicy"
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/NeglectPolicy?dry_run=true" \
+  -d '{"cells":{"*":{"critical":5,"low":null}}}'
 ```

@@ -1,6 +1,6 @@
 # Guia de administração - ERM (Gestão de Riscos Corporativos)
 
-Versão do plugin: 2.7.x · GLPI 12.0.x · PHP 8.2+
+Versão do plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalação
 
@@ -143,6 +143,8 @@ tolerância") configura-se por empresa:
 ![Critérios de impacto](../screenshots/impact-criteria.png)
 
 - **Política de revisão**: com que frequência cada tipo de risco é revisado conforme o seu nível (veja 4.1).
+- **Prazos de riscos negligenciados**: quantos dias um risco pode ficar sem atenção antes de ser considerado
+  negligenciado e de os avisos começarem, conforme o seu nível e o seu tipo (veja 4.2).
 - **Categorias próprias**: uma empresa pode ter subcategorias próprias criando-as na sua entidade (por exemplo,
   "Licenças sanitárias" para uma clínica).
 
@@ -230,10 +232,40 @@ painel.
 **Ao atualizar o plugin** nenhuma data de revisão existente é modificada: as mudanças automáticas apenas antecipam
 e deixam uma linha no histórico do risco.
 
+### 4.2 Prazos de riscos negligenciados (2.9.0)
+
+A seção **Prazos de riscos negligenciados** da mesma aba define quantos dias um risco pode ficar sem atenção antes de ser
+considerado negligenciado e de sair o primeiro aviso. O que significa "negligenciado" para quem usa a ferramenta está na
+[seção 5.2 do manual](user-manual.md#52-riscos-negligenciados); como os avisos saem, na
+[seção 5.1 deste guia](#51-escalonamento-de-riscos-negligenciados-290).
+
+**A matriz.** Tem o mesmo formato da política de revisão: uma linha para cada **categoria raiz** mais a linha **Geral
+(categorias sem valor próprio)**, e uma coluna por nível (Baixo, Médio, Alto, Crítico). Cada célula é uma quantidade de
+**dias**, um número inteiro de **1 a 365**. Abaixo de cada célula aparecem o valor efetivo e a sua origem (Esta
+entidade, Herdado, Valor inicial); uma célula vazia herda. Os valores iniciais são iguais para todas as categorias:
+**Crítico 7, Alto 15, Médio 45 e Baixo 90** dias.
+
+**Qual prazo vale para um risco.** O nível usado é o residual; se faltar, o inerente; se faltarem os dois, Médio. O
+prazo é o primeiro valor encontrado, nesta ordem: a célula da categoria raiz do risco na entidade do risco e depois nas
+suas entidades superiores; a linha Geral na entidade e depois nas superiores; o valor inicial. Existe uma única matriz
+para todos os motivos (parado no status, revisão vencida, ação vencida, sem tratamento): cada motivo é medido contra o
+mesmo prazo. O aviso do nível 2 vale para o **dobro** do prazo e o do nível 3 para o **triplo** (múltiplos fixos),
+sempre contados a partir do dia em que o motivo começou, não do aviso anterior.
+
+**Direitos.** Os mesmos da política de revisão: **Categorias, apetite e tolerância** (`plugin_erm_config`) com
+**Atualizar** e acesso à entidade; com apenas leitura, os campos ficam desabilitados. Um valor que não seja um inteiro de
+1 a 365 é rejeitado com uma mensagem e nada é salvo; cada mudança fica no histórico da entidade. Nada é guardado por
+risco, então a mudança vale na hora: encurtar um prazo pode tornar alguns riscos negligenciados, ou aumentar o seu
+nível, na próxima vez que a lista for exibida ou a ação automática rodar.
+
+**Visualização prévia.** Quem tem Atualizar nesse mesmo direito vê também, abaixo da lista da tela **Riscos
+negligenciados**, os avisos que a próxima execução enviaria (até 50; a partir da tela nada é enviado). Serve para
+conferir o efeito de uma mudança antes de ativar as notificações.
+
 ## 5. Notificações por e-mail
 
-A instalação cria quatro notificações do tipo **Risco corporativo** (Configurar → Notificações →
-Notificações), com o seu modelo, e a ação automática **ermalerts** (Configurar → Ações automáticas,
+A instalação cria cinco notificações do tipo **Risco corporativo** (Configurar → Notificações →
+Notificações), com o seu modelo, e as ações automáticas **ermalerts** e **ermescalate** (Configurar → Ações automáticas,
 diária entre 6 e 8 horas):
 
 | Notificação | Quando | Destinatários padrão |
@@ -242,6 +274,7 @@ diária entre 6 e 8 horas):
 | Um risco corporativo foi atribuído a você | Ao criar o risco ou mudar o proprietário | Proprietário do risco |
 | Uma ação de tratamento foi atribuída a você | Ao criar a ação ou mudar o responsável | Responsável pela ação |
 | Uma ação de tratamento do seu risco foi concluída | Ao marcar uma ação como Concluído (se for a última, informa se o risco atingiu o alvo) | Proprietário do risco |
+| Um risco corporativo não está sendo tratado (escalonamento) | Diária (ermescalate), para cada motivo que continua vencido; veja 5.1 | Pessoas do nível de escalonamento: proprietário, grupo ou supervisor, Comitê. **É criada inativa** |
 
 Também está disponível o destinatário "Grupo responsável pelo risco". Os textos são criados no idioma de quem
 instala; podem ser editados nos modelos. O mesmo alerta se repete no máximo uma vez por semana
@@ -253,8 +286,52 @@ Para que sejam enviadas:
    servidor SMTP (aba Configuração de e-mail).
 2. **Configurar → Geral → URL da aplicação**: o endereço real do GLPI (é usado nos links do
    e-mail).
-3. O cron do GLPI deve estar ativo (`php bin/console glpi:cron` a cada minuto), porque ermalerts roda em modo
+3. O cron do GLPI deve estar ativo (`php bin/console glpi:cron` a cada minuto), porque ermalerts e ermescalate rodam em modo
    externo.
+
+### 5.1 Escalonamento de riscos negligenciados (2.9.0)
+
+A ação automática **ermescalate** (Configurar → Ações automáticas, diária entre 6 e 8 horas, modo externo) procura todos
+os dias, em todas as entidades, os riscos negligenciados (veja a [seção 5.2 do manual](user-manual.md#52-riscos-negligenciados))
+e envia os avisos que são devidos. O ERM apenas detecta e avisa: nunca muda o status de um risco nem aceita nada.
+
+**Passo do administrador: a notificação é criada INATIVA e é preciso ativá-la.** Enquanto estiver inativa, nenhum
+e-mail sobre riscos negligenciados sai do sistema. O motivo é que a idade de um risco é contada a partir do dia em que
+o seu motivo começou, então em uma instalação com atraso a primeira execução depois de ativá-la pode avisar **todo o
+atraso de uma vez**, cada risco no nível que já atingiu (inclusive o Comitê no nível 3). Ative com critério:
+
+1. Revise a tela **Riscos negligenciados** (é a mesma lista que a execução usa) e a visualização prévia **Avisos que a
+   próxima execução enviaria**, ou simule pela API (`POST /ERM/Risk/Neglected/Escalate`, que é uma simulação a menos que
+   você envie `dry_run=false`). Ajuste os prazos se ficarem curtos demais (seção 4.2).
+2. Confira se as notificações do GLPI e o e-mail estão ativados e configurados (seção 5, passos 1 a 3).
+3. **Configurar → Notificações → Notificações**: abra **Um risco corporativo não está sendo tratado (escalonamento)** e
+   coloque-a em **Ativa**. Uma atualização do plugin nunca mexe em uma notificação existente, ativa ou não.
+
+Enquanto a notificação estiver inativa, ou as notificações do GLPI desativadas, **nada é enviado nem registrado como
+enviado**: os avisos saem quando você as ativar, no nível que cada risco tiver atingido até então.
+
+| Nível | Vale para | Quem recebe |
+|---|---|---|
+| 1 | O prazo | O proprietário do risco |
+| 2 | O dobro do prazo | O proprietário mais os integrantes do grupo responsável pelo risco; sem grupo, o supervisor do proprietário (o campo *Supervisor* do usuário do GLPI); sem nenhum dos dois, o Comitê |
+| 3 | O triplo do prazo | O Comitê |
+
+- O **Comitê** são os usuários ativos que têm o direito **Aceitar riscos** (`plugin_erm_accept`) na entidade do risco
+  ou, de forma recursiva, em uma entidade superior, por meio de um perfil que **não** é Super-Admin; os perfis
+  Super-Admin nunca são usados como alternativa. O ERM não marca contas de serviço nem de IA: a garantia é que essas
+  contas nunca recebem o direito de aceitar (guia da API, seção 2), portanto nunca fazem parte do Comitê.
+- **Ninguém recebe um aviso de um risco que não pode ver.** Cada possível destinatário é verificado com os seus próprios
+  direitos e entidades (um usuário desabilitado ou excluído não o recebe). Se não sobrar ninguém, um aviso de nível 1 ou
+  2 vai para o Comitê e um de nível 3 para quem o nível 2 avisaria; se também não houver ninguém, nada é enviado nem
+  registrado.
+- Há um aviso por risco **e motivo** (um risco com dois motivos pode receber dois). O mesmo nível do mesmo motivo **não
+  se repete antes de 7 dias**, e nunca se envia um nível menor depois de um maior dentro do mesmo episódio (um episódio
+  começa quando o motivo começa; se o motivo some e volta, começa de novo). Quando o motivo desaparece, não há mais
+  avisos.
+- Cada aviso é gerado com a sessão do proprietário do risco quando esse usuário pode ter uma, e uma falha com um risco
+  não interrompe os demais (fica no registro do ERM).
+- Cada aviso enviado é registrado na tabela `glpi_plugin_erm_escalations` (risco, nível, motivo, data e destinatários)
+  e deixa uma linha no histórico do risco ("Aviso de escalonamento nível N enviado: ...").
 
 ## 6. Relatos do pessoal
 
@@ -360,3 +437,6 @@ de cada usuário. Para adicionar um idioma, criar um `.po` a partir de `locales/
 | Um usuário do Comitê não consegue aceitar | Precisa da permissão "Aceitar riscos", a decisão deve ser "Aceitar" e ele não pode ser o proprietário do risco, integrar o seu grupo responsável nem ser responsável por uma de suas ações ou KRIs. |
 | Um risco aceito voltou a "Avaliado" | Mudou algo do que foi aceito (avaliação, impacto econômico, tratamento, proprietário ou grupo responsável): a aceitação é revogada sozinha e é preciso aceitá-lo de novo. |
 | Não consigo salvar a política de revisão nem antecipar as datas | É preciso o direito "Categorias, apetite e tolerância" com Atualizar e acesso à entidade. Cada valor deve ser um inteiro de 1 a 36 (dias para eventos: 1 a 365). Os riscos que você não pode atualizar são omitidos na antecipação. |
+| Nenhum e-mail sobre riscos negligenciados sai | A notificação de escalonamento é criada **inativa**: ative-a (seção 5.1), junto com as notificações do GLPI e o e-mail. Enquanto estiver desativada, nada é enviado nem registrado. Confira também se a ação automática **ermescalate** está ativa e se os destinatários podem ver o risco. |
+| Um risco que eu esperava não aparece em Riscos negligenciados | Ele aparece somente quando um motivo atinge o seu prazo; os riscos encerrados e aceitos nunca contam; com "Ver próprios" você só vê os seus. Confira o prazo do seu nível e tipo na sua entidade (um risco sem nível residual nem inerente usa o de Médio). |
+| Não consigo salvar os prazos de riscos negligenciados | É preciso o mesmo direito da política de revisão: "Categorias, apetite e tolerância" com Atualizar e acesso à entidade. Cada valor deve ser um inteiro de 1 a 365. |

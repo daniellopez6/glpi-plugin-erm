@@ -1,6 +1,6 @@
 # API guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.7.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.9.x · GLPI 12.0.x · PHP 8.2+
 
 Since 2.6.0 the plugin publishes its data and operations in GLPI's **high-level API** (the one with OpenAPI and OAuth 2),
 under the prefix `/ERM`. It is meant for integrations and AI agents: it follows the same rights, entities and rules as
@@ -98,6 +98,9 @@ The id of the profile and of the entity are those of GLPI (Administration → Pr
 | Record a review | The right to update that risk (owner, manager or committee) |
 | Read the review policy and the starting points | "Categories, appetite and tolerance" read, and access to the entity |
 | Save the policy, bring reviews forward (**also as a simulation**) | "Categories, appetite and tolerance" update, and access to the entity |
+| Read neglected risks; simulate the escalation | See risks (all or own) |
+| Read the neglected risks deadlines | "Categories, appetite and tolerance" read, and access to the entity |
+| Save the neglected risks deadlines (**also as a simulation**); run the escalation for real | "Categories, appetite and tolerance" update, and access to the entity (in the real run, to every entity it would notify). Never "Accept risks" |
 
 ## 4. Accepting risks through the API
 
@@ -158,6 +161,8 @@ All the routes start with `/ERM`. The `{id}` are integers.
 | `GET /ReviewCompliance` | Review compliance (below) | `entity` (optional) |
 | `GET /Entity/{id}/ReviewPolicy` | Review policy of the entity | |
 | `GET /ReviewPolicy/Preset/{name}` | Cells of a starting point (`standard`, `demanding` or `annual`). Saves nothing | `entity` (optional) |
+| `GET /Risk/Neglected` | Risks nobody is treating, most urgent first (below) | `entities_id`, `level`, `reason` (optional) |
+| `GET /Entity/{id}/NeglectPolicy` | Deadlines matrix of neglected risks of the entity (below) | |
 
 **`GET /ReviewCompliance`** works over the risks that are not deleted nor closed and that the user can see, in the
 active entities or in the one given in `entity` (access to it is required). It returns:
@@ -193,8 +198,10 @@ are included. An entity that does not exist and one the user cannot reach receiv
 | `POST /Indicator/{id}/Value` | Records a measurement of a KRI | `value` (mandatory), `value_date`, `comment` |
 | `PUT /Entity/{id}/ReviewPolicy` | Saves cells of the review policy | `cells`, `event_review_days` |
 | `POST /Entity/{id}/ReviewPolicy/BringForward` | Brings forward the next review of the risks beyond the policy | none |
+| `PUT /Entity/{id}/NeglectPolicy` | Saves cells of the deadlines matrix of neglected risks | `cells` |
+| `POST /Risk/Neglected/Escalate` | Notices of the escalation of neglected risks: a simulation unless `dry_run=false` | `entities_id`, `level`, `reason` (optional) |
 
-All of them accept `dry_run` (section 7). It defaults to `false`, except in `BringForward`, where it defaults to `true`.
+All of them accept `dry_run` (section 7). It defaults to `false`, except in `BringForward` and `Escalate`, where it defaults to `true`.
 Deleting, purging, writing events, defining KRIs and links of a risk to other items (except the work of an action), documents, AI systems and reports are **not** available
 through the API.
 
@@ -210,6 +217,59 @@ entities) that are beyond the policy forward to today plus their months. It neve
 simulation unless `dry_run=false` is sent.** It returns `moved`, `skipped` (totals), `ids` (moved, or that would be
 moved) and `skippedIds` (skipped because the user cannot update them). The ids only include risks the user can see; the
 totals can include risks of child entities that the user cannot reach, which are counted but not named.
+
+### Neglected risks
+
+A risk is neglected when a reason (stuck in its status, review overdue, action overdue or without a responsible, high
+impact with no treatment) has lasted at least the deadline of its level and type; closed and accepted risks never count
+(the rules are explained in the [user manual](user-manual.md#52-neglected-risks)). The deadlines come from a matrix by
+entity, root category and level, with starter values of 7, 15, 45 and 90 days (Critical, High, Medium, Low) and a range
+of 1 to 365. Levels 1, 2 and 3 are reached at 1, 2 and 3 times the deadline, counted from the day the reason started.
+
+**`GET /Risk/Neglected`** returns a JSON array (empty if there are none) with the risks the user can see, most urgent
+first. Filters in the URL: `entities_id` (the entity and its children), `level` (`low`, `medium`, `high`, `critical`:
+the risk's residual level, else inherent, else medium) and `reason` (`stalled_state`, `overdue_review`,
+`overdue_action`, `no_treatment`). An unknown filter or an invalid value is `unknown_field` or `invalid_value` (422); an
+entity that is out of reach or does not exist is `not_allowed` (403), with `{"errors":[{"code","field","message"}]}`.
+Fields of each item (section 9): `id`, `name`, `entities_id`, `level`, `owner_id`, `deadline_days`,
+`escalation_level`, `urgency` and `reasons`.
+
+**`POST /Risk/Neglected/Escalate`** computes the notices of the escalation: who would be told, at which level and why.
+**It is a simulation unless `dry_run=false` is sent**, and a simulation sends and writes nothing. It accepts the same
+filters as the list, in the body (`entities_id`, `level`, `reason`), and answers
+`{"ok", "dryRun", "sent", "plan": [{"risk_id", "level", "reason", "days", "recipients": [userId...]}]}`: `plan` has one
+notice per risk and reason, `recipients` are user ids limited to people who can see the risk, and `sent` is the number
+of notices really sent (0 in a simulation). The real run:
+- needs the right to change the ERM settings ("Categories, appetite and tolerance" with Update) **on every entity of the
+  notices it would send**, and never the right to accept risks; otherwise it answers `not_allowed` (403) and sends
+  nothing;
+- sends only if the administrator enabled GLPI notifications and the escalation notification (created inactive:
+  administration guide, 5.1); otherwise `sent` is 0 and **nothing is recorded as sent**;
+- records each notice sent (it does not repeat the same level and reason within 7 days, nor sends a lower level after a
+  higher one) and leaves a line in the history of the risk;
+- runs with the rights of the user. The daily automatic action `ermescalate` is what notifies every entity; this route
+  is for on-demand use.
+
+A refusal comes with `"ok": false`, `"sent": 0` and `"plan": []`. The simulation only needs read access to risks. `dry_run`
+accepts the same values and spellings as the other writes (section 7).
+
+**`GET /Entity/{id}/NeglectPolicy`** returns `entity` `{id,name}` and `rows`: one row per root category (with `key`, the
+text key of the category, and `name`) plus the general row (`key` `*`), each with its `cells`: `level` (`low`, `medium`,
+`high`, `critical`), `input` (value saved by this entity as text, empty if it inherits), `effective` (days that apply) and
+`origin` (`own`, `inherited` or `starter`). It needs read access to "Categories, appetite and tolerance" and access to
+the entity; an entity that does not exist and one the user cannot reach receive the same answer (403).
+
+**`PUT /Entity/{id}/NeglectPolicy`**
+- The body only accepts `cells`: a JSON object `{"<categoryKey>": {"<level>": days|null}}`, where `*` is the general row
+  and the keys are those of `GET`. Days are whole numbers from 1 to 365 (an integer or text of digits); `null` (or the
+  empty text) makes the cell inherit. The cells that are not sent are not touched.
+- Everything is validated before saving and saved in one transaction: if any cell is wrong nothing is saved. The errors
+  are `invalid_days`, `unknown_level` and `unknown_category`, with `field` `cells.<categoryKey>.<level>` (`cells.<categoryKey>`
+  for the last one); another field of
+  the body is `unknown_field`, and a `cells` that is not an object, `invalid_value`.
+- It needs "Categories, appetite and tolerance" with Update and access to the entity (**also as a simulation**). An
+  empty body is `ok` and leaves no history; each change leaves a line in the history of the entity. The answer is the
+  one of every write (section 7); `id` is the id of the entity.
 
 ## 7. Writing: response, dry_run and status codes
 
@@ -247,7 +307,7 @@ data, no history, no queued notifications. It goes in the body (`"dry_run": true
 - Accepted values: `true`, `1`, `"1"`, `"true"` (simulate) and `false`, `0`, `"0"`, `"false"` (apply). Anything else,
   including `"si"`, `"yes"`, an empty value or a list, is refused with `invalid_value` on `dry_run`, and **nothing is
   written**. The same if the body and the URL disagree, or if the name is written differently (`dryRun`, `dry-run`).
-- **The default is to apply**, except in `BringForward`, where the default is `true` (simulation): send `dry_run=false`
+- **The default is to apply**, except in `BringForward` and `Escalate`, where the default is `true` (simulation): send `dry_run=false`
   to move the dates.
 - A simulation also reports the errors the real write would report.
 - What a simulation **does not undo**: calls that other plugins make from their hooks to the outside (messages, calls to
@@ -279,10 +339,10 @@ data, no history, no queued notifications. It goes in the body (`"dry_run": true
 | `acceptance_treatment_required` | 422 | To accept, the treatment decision must be "Accept" |
 | `acceptance_date_invalid` | 422 | `acceptance_valid_until` must be a future date, and only exists on an accepted risk |
 | `segregation_of_duties` | 422 | The user is linked to the risk (owner, responsible group, responsible of an action or KRI) and cannot accept it |
-| `invalid_days` | 422 | `event_review_days` outside 1 to 365 (also when saved from screen or from the legacy API) |
+| `invalid_days` | 422 | `event_review_days` outside 1 to 365 (also when saved from screen or from the legacy API), or a day count of the neglected risks matrix that is not a whole number from 1 to 365 |
 | `invalid_months` | 422 | A cell of the policy is not a whole number from 1 to 36 (the empty text is not `null`) |
-| `unknown_level` | 422 | The level of a cell is not `low`, `medium`, `high` or `critical` |
-| `unknown_category` | 422 | The category of a cell does not exist, or the entity cannot use it |
+| `unknown_level` | 422 | The level of a cell (review policy or neglected risks deadlines) is not `low`, `medium`, `high` or `critical` |
+| `unknown_category` | 422 | The category of a cell does not exist, or the entity cannot use it (in the neglected risks deadlines it is the category key, or `*`) |
 | `unknown_preset` | 404 | The starting point is not `standard`, `demanding` or `annual` (only in `GET /ReviewPolicy/Preset/{name}`) |
 | `invalid_itemtype` | 422 | `itemtype` is neither `Ticket` nor `ProjectTask` (only in `POST /Action/{id}/Item`) |
 | `invalid_target` | 422 | The ticket or task does not exist, the user cannot see it, it is a template or the id is not an integer: the same answer in every case |
@@ -401,6 +461,18 @@ Write: `review_date` (default: today), `next_review_date` (default: the one the 
 
 `id`, `name`, `completename` (full path), `plugin_erm_categories_id` (parent, 0 for a root), `level`, `entity`,
 `is_recursive`, `comment`, `appetite_level`, `tolerance_level`, `appetite_statement`, `date_creation`, `date_mod`.
+
+### Neglected risk (`/Risk/Neglected`, read only)
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `entities_id` | Id, name and entity of the risk |
+| `level` | `low`, `medium`, `high` or `critical`: residual level, else inherent, else medium |
+| `owner_id` | Owner of the risk (0 if it has none) |
+| `deadline_days` | Days a reason may last before the first notice, from the deadlines matrix |
+| `escalation_level` | 1 (owner), 2 (group or supervisor) or 3 (Committee): the highest reached by any reason |
+| `urgency` | Number to sort by, higher first (grows with the level and with how many times the deadline is exceeded) |
+| `reasons` | List of `{reason, since, days}`: the reason (`stalled_state`, `overdue_review`, `overdue_action`, `no_treatment`), the date it started (`YYYY-MM-DD`) and the days since then; only the reasons that reached the deadline |
 
 ## 10. Limits
 
@@ -540,4 +612,23 @@ curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/ReviewPolicy?dry_run=tru
 curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward"
 # {"ok":true,"dryRun":true,"moved":3,"skipped":1,"ids":[4,8,15],"skippedIds":[16],"errors":[]}
 curl -s -X POST -H "$AUTH" "$API/ERM/Entity/0/ReviewPolicy/BringForward?dry_run=false"
+```
+
+**Neglected risks: list, simulation and real run**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Risk/Neglected?level=critical&reason=overdue_review"
+# [{"id":12,"name":"...","entities_id":0,"level":"critical","owner_id":7,"deadline_days":7,"escalation_level":2,
+#   "urgency":8.0,"reasons":[{"reason":"overdue_review","since":"2026-12-01","days":14}]}]
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate" -d '{"entities_id":0}'
+# {"ok":true,"dryRun":true,"sent":0,"plan":[{"risk_id":12,"level":2,"reason":"overdue_review","days":14,"recipients":[7,3]}]}
+curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate?dry_run=false" -d '{"entities_id":0}'
+```
+
+**Read and save the deadlines** (`*` is the general row; the cells that are not sent are not touched)
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Entity/0/NeglectPolicy"
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/NeglectPolicy?dry_run=true" \
+  -d '{"cells":{"*":{"critical":5,"low":null}}}'
 ```

@@ -1,6 +1,6 @@
 # Administration guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.7.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.9.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Installation
 
@@ -142,6 +142,8 @@ the following is configured per company:
 ![Impact criteria](../screenshots/impact-criteria.png)
 
 - **Review policy**: how often each type of risk is reviewed according to its level (see 4.1).
+- **Neglected risks deadlines**: how many days a risk may go without attention before it counts as neglected and the
+  notices start, by level and type (see 4.2).
 - **Own categories**: a company can have its own subcategories by creating them in its entity (for example, "Health
   licensing" for a clinic).
 
@@ -228,10 +230,40 @@ entity or a parent. The result is measured in the dashboard's **Reviews up to da
 **When the plugin is updated**, no existing review date is modified: automatic changes only bring dates forward and
 leave a line in the risk's history.
 
+### 4.2 Neglected risks deadlines (2.9.0)
+
+The **Neglected risks deadlines** section of the same tab sets how many days a risk may go without attention before it
+counts as neglected and the first notice goes out. What "neglected" means for the people who use the tool is in
+[section 5.2 of the manual](user-manual.md#52-neglected-risks); how the notices go out is in
+[section 5.1 of this guide](#51-escalation-of-neglected-risks-290).
+
+**The matrix.** Same layout as the review policy: one row for each root category plus the **General (categories without
+their own value)** row, and one column per level (Low, Medium, High, Critical). Each cell is a number of **days**, a
+whole number from **1 to 365**. Below each cell you see the effective value and its origin (This entity, Inherited,
+Starter value); an empty cell inherits. The starter values are the same for every category: **Critical 7, High 15,
+Medium 45 and Low 90** days.
+
+**Which deadline applies to a risk.** The level used is the residual one; if it is missing, the inherent one; if both
+are missing, Medium. The deadline is the first value found, in this order: the cell of the risk's root category in the
+risk's entity and then in its parent entities; the General row in the entity and then in its parents; the starter value.
+There is a single matrix for all the reasons (stuck in its status, review overdue, action overdue, no treatment): each
+reason is measured against the same deadline. The notice of level 2 is due at **twice** the deadline and that of level 3
+at **three times** it (fixed multiples), always counted from the day the reason started, not from the previous notice.
+
+**Rights.** The same as the review policy: **Categories, appetite and tolerance** (`plugin_erm_config`) with **Update**
+and access to the entity; with read access only, the fields are disabled. A value that is not a whole number from 1 to
+365 is rejected with a message and nothing is saved; each change is recorded in the entity's history. Nothing is stored
+per risk, so a change applies at once: lowering a deadline can make risks neglected, or raise their level, the next time
+the list is shown or the automatic action runs.
+
+**Preview.** Whoever holds Update on that same right also sees, below the list on the **Neglected risks** screen, the
+notices the next run would send (up to 50; nothing is sent from the screen). It is the way to check the effect of a
+change before the notifications are enabled.
+
 ## 5. E-mail notifications
 
-The installation creates four notifications of type **Corporate risk** (Setup → Notifications → Notifications), with
-their template, and the automatic action **ermalerts** (Setup → Automatic actions, daily between 6 and 8):
+The installation creates five notifications of type **Corporate risk** (Setup → Notifications → Notifications), with
+their template, and the automatic actions **ermalerts** and **ermescalate** (Setup → Automatic actions, daily between 6 and 8):
 
 | Notification | When | Default recipients |
 |---|---|---|
@@ -239,6 +271,7 @@ their template, and the automatic action **ermalerts** (Setup → Automatic acti
 | A corporate risk has been assigned to you | When the risk is created or the owner changes | Risk owner |
 | A treatment action has been assigned to you | When the action is created or the responsible changes | Action responsible |
 | A treatment action of your risk has been completed | When an action is marked as Done (if it is the last one, it says whether the risk reached the target) | Risk owner |
+| A corporate risk is not being treated (escalation) | Daily (ermescalate), for each reason that stays past its deadline; see 5.1 | People of the escalation level: owner, group or supervisor, Committee. **Created inactive** |
 
 The "Responsible group of the risk" recipient is also available. The texts are created in the language of the person
 installing; they can be edited in the templates. The same alert is repeated at most once a week (table
@@ -249,7 +282,50 @@ For them to be sent:
 1. **Setup → Notifications**: enable follow-ups by notifications and by e-mail, and configure the SMTP server (E-mail
    notifications configuration tab).
 2. **Setup → General → URL of the application**: the real address of GLPI (used in the links in the e-mail).
-3. GLPI's cron must be active (`php bin/console glpi:cron` every minute), because ermalerts runs in external mode.
+3. GLPI's cron must be active (`php bin/console glpi:cron` every minute), because ermalerts and ermescalate run in external mode.
+
+### 5.1 Escalation of neglected risks (2.9.0)
+
+The automatic action **ermescalate** (Setup → Automatic actions, daily between 6 and 8, external mode) looks every day,
+in all the entities, for neglected risks (see [section 5.2 of the manual](user-manual.md#52-neglected-risks)) and sends
+the notices that are due. ERM only detects and warns: it never changes the status of a risk and never accepts anything.
+
+**Administrator step: the notification is created INACTIVE and you have to enable it.** While it is inactive, no e-mail
+about neglected risks leaves the system. The reason is that the age of a risk is counted from the day its reason
+started, so on a site with a backlog the first run after enabling it can notify the **whole backlog at once**, each
+risk at the level it has already reached (including the Committee at level 3). Enable it deliberately:
+
+1. Review the **Neglected risks** screen (it is the same list the run uses) and the **Notices the next run would send**
+   preview, or simulate with the API (`POST /ERM/Risk/Neglected/Escalate`, a simulation unless you send `dry_run=false`).
+   Adjust the deadlines if they are too short (section 4.2).
+2. Check that GLPI notifications and e-mail are enabled and configured (section 5, steps 1 to 3).
+3. **Setup → Notifications → Notifications**: open **A corporate risk is not being treated (escalation)** and set it
+   to **Active**. A plugin update never touches an existing notification, active or not.
+
+While the notification is inactive, or GLPI notifications are disabled, **nothing is sent and nothing is recorded as
+sent**: the notices go out once you enable them, at the level each risk has reached by then.
+
+| Level | Due at | Who receives it |
+|---|---|---|
+| 1 | The deadline | The risk's owner |
+| 2 | Twice the deadline | The owner plus the members of the risk's responsible group; with no group, the owner's supervisor (the *Supervisor* field of the GLPI user); with neither, the Committee |
+| 3 | Three times the deadline | The Committee |
+
+- The **Committee** is the active users who hold the **Accept risks** right (`plugin_erm_accept`) in the risk's entity
+  or, recursively, in a parent entity, through a profile that is **not** a Super-Admin profile; Super-Admin profiles are
+  never used as a fallback. ERM does not mark service or AI accounts: the guarantee is that they are never given the
+  accept right (API guide, section 2), so they never belong to the Committee.
+- **Nobody receives a notice about a risk they cannot see.** Each candidate is checked with their own rights and
+  entities (a disabled or deleted user does not receive it). If nobody is left, a level 1 or 2 notice goes to the
+  Committee and a level 3 one to whoever level 2 would notify; if still nobody, nothing is sent or recorded.
+- There is one notice per risk **and reason** (a risk with two reasons can receive two). The same level of the same
+  reason is **not repeated before 7 days**, and a lower level is never sent after a higher one in the same episode (an
+  episode starts when the reason starts; if the reason goes away and comes back, it starts again). When the reason
+  disappears, there are no more notices.
+- Each notice is raised with the session of the risk's owner when that user can have one, and a failure with one risk
+  does not stop the others (it is logged in the ERM log).
+- Every notice sent is recorded in the table `glpi_plugin_erm_escalations` (risk, level, reason, date and recipients) and
+  leaves a line in the risk's history ("Escalation notice level N sent: ...").
 
 ## 6. Staff reports
 
@@ -353,3 +429,6 @@ each user's language. To add a language, create a `.po` from `locales/erm.pot` a
 | A Committee user cannot accept | They need the "Accept risks" right, the decision must be "Accept", and they cannot be the risk's owner, belong to its responsible group or be responsible for one of its actions or KRIs. |
 | An accepted risk went back to "Assessed" | Something that was accepted changed (assessment, economic impact, treatment, owner or responsible group): the acceptance is revoked automatically and it has to be accepted again. |
 | I cannot save the review policy or bring the dates forward | The "Categories, appetite and tolerance" right with Update and access to the entity is required. Each value must be a whole number from 1 to 36 (days for events: 1 to 365). Risks you cannot update are skipped when bringing dates forward. |
+| No e-mail about neglected risks is sent | The escalation notification is created **inactive**: enable it (section 5.1), together with GLPI notifications and e-mail. While it is off nothing is sent or recorded. Also check that the automatic action **ermescalate** is active and that the recipients can see the risk. |
+| A risk I expected is not in Neglected risks | It appears only when a reason reaches its deadline; closed and accepted risks never count; with "See own" you only see yours. Check the deadline for its level and type in its entity (a risk with no residual or inherent level uses the Medium one). |
+| I cannot save the neglected risks deadlines | The same right as the review policy is required: "Categories, appetite and tolerance" with Update and access to the entity. Each value must be a whole number from 1 to 365. |

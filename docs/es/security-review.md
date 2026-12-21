@@ -125,6 +125,24 @@ verificó:
 - GLPI no exige los campos obligatorios de las plantillas de ticket al crear un ticket por código, y sus reglas de
   negocio pueden mover el ticket de entidad; se documenta en la guía de administración.
 
+## Riesgos desatendidos (2.9.0)
+
+La pantalla de riesgos desatendidos, el escalamiento y sus rutas de API no agregan ningún derecho de perfil. Qué se diseñó y se probó:
+
+- **La lista y la simulación** usan las reglas del registro (derechos, entidades, "ver propios"): nadie ve un riesgo que no
+  podría ver en el registro, ni en pantalla ni por la API.
+- **Un escalamiento real por la API** exige el derecho de modificar la configuración de ERM (`plugin_erm_config` con
+  Actualizar) en cada entidad a la que se avisaría, y nunca el derecho de aceptar riesgos; así, las cuentas de servicio y
+  de IA, que no deben tener este último, no reciben por ahí un camino para aceptar nada. La simulación sólo exige
+  lectura y no envía ni escribe nada.
+- **Destinatarios**: nadie recibe un aviso de un riesgo que no puede ver (cada candidato se verifica en su propia
+  sesión). El Comité sale sólo de perfiles que no son Super-Admin y que tienen el derecho de aceptar; no hay
+  alternativa de Super-Admin.
+- **La acción diaria** lee todas las entidades sin usuario y avisa sólo a las personas anteriores; la notificación se
+  crea inactiva para que activarla sea una decisión del administrador.
+- Los avisos registran sólo identificadores, nivel, motivo y fecha (ningún texto libre del riesgo más allá de lo que el
+  correo muestra a sus destinatarios).
+
 ## Controles automáticos
 
 Cada cambio entra por pull request y la rama principal está protegida: no se publica nada con la integración continua

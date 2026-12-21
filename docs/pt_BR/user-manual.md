@@ -1,6 +1,6 @@
 # Manual do usuário - ERM (Gestão de Riscos Corporativos)
 
-Versão do plugin: 2.7.x · GLPI 12
+Versão do plugin: 2.9.x · GLPI 12
 
 Este manual explica como usar o registro de riscos corporativos no dia a dia. A instalação e as permissões
 estão no [guia de administração](admin-guide.md).
@@ -74,6 +74,7 @@ Menu **Riscos corporativos (ERM)** (o plugin sempre tem o seu próprio menu de p
 
 - **Riscos corporativos (ERM)**: painel.
 - **Meu espaço ERM**: minhas ações, meus indicadores e meus riscos.
+- **Riscos negligenciados**: riscos que ninguém está tratando, do mais urgente ao menos, com o motivo e o nível de escalonamento.
 - **Mapa integrado de riscos**: riscos corporativos, de segurança da informação e de fornecedores juntos.
 - **Relatório para a alta administração**: relatório em PDF e retratos trimestrais.
 - **Registro de riscos corporativos**: lista e busca.
@@ -219,6 +220,54 @@ O que convém ter presente:
   vínculo é removido sozinho e fica essa linha de histórico.
 - A execução também aparece na coluna **Execução** do plano de tratamento e da lista de ações, no resumo do plano
   (quantidade de divergências) e em **Meu espaço ERM**.
+
+### 5.2 Riscos negligenciados (2.9.0)
+
+Um risco está **negligenciado** quando os seus responsáveis não o estão tratando: está há tempo demais no mesmo status, a
+sua revisão ou as suas ações de tratamento estão vencidas, ou ele tem impacto alto e nenhuma ação para tratá-lo. O ERM
+não muda nada no risco nem decide por ninguém: **mostra** esses riscos, do mais urgente ao menos, e **avisa** os
+responsáveis por níveis.
+
+Onde: menu **Riscos corporativos (ERM) > Riscos negligenciados**. É preciso permissão para ver riscos; com "ver próprios"
+só aparecem os seus.
+
+**Os quatro motivos.** Um risco pode ter vários ao mesmo tempo. Os riscos encerrados e os aceitos nunca contam.
+
+| Motivo | Quando ocorre | Os dias contam desde |
+|---|---|---|
+| Parado no estado atual | O risco está aberto (Identificado, Avaliado ou Em tratamento) e o seu status não mudou | A última mudança de status no histórico; se não houver nenhuma, a data de criação |
+| Revisão vencida | A data da próxima revisão passou | Essa data |
+| Ação de tratamento vencida ou sem responsável | Uma ação que não está concluída nem cancelada passou do prazo, ou não tem responsável | O prazo mais antigo entre as vencidas; para uma ação sem responsável que não está vencida, a data de criação do risco |
+| Impacto alto sem ação de tratamento | O risco é Alto ou Crítico, está no status **Avaliado** e não tem nenhuma ação | O dia em que entrou no status Avaliado |
+
+**Prazo e níveis.** Cada risco tem um prazo em dias que depende do seu **nível** (o residual; se faltar, o inerente; se
+faltarem os dois, Médio) e do seu **tipo** (a categoria raiz). Os valores iniciais são Crítico 7, Alto 15, Médio 45 e
+Baixo 90 dias, e o administrador pode alterá-los em cada entidade (guia de administração, 4.2). Um risco aparece na lista
+quando os dias de algum dos seus motivos alcançam o prazo, e o **nível de escalonamento** é o mais alto atingido por
+algum dos seus motivos, contando desde o dia em que esse motivo começou:
+
+| Nível | É atingido em | Quem é avisado |
+|---|---|---|
+| 1 | O prazo | O proprietário do risco |
+| 2 | O dobro do prazo | O grupo responsável ou, se não houver, o supervisor do proprietário (o proprietário também é avisado) |
+| 3 | O triplo do prazo | O Comitê (os usuários que podem aceitar riscos) |
+
+Se o proprietário não tem supervisor e o risco não tem grupo, o aviso vai direto para o Comitê.
+
+**A tela.** Filtra-se por entidade, nível e motivo. Cada linha é um risco, do mais urgente ao menos (a urgência cresce
+com o nível do risco e com quantas vezes ele ultrapassou o prazo). As colunas são: **Risco** (link para o formulário),
+**Entidade**, **Nível**, **Por que está negligenciado** (cada motivo com os seus dias; passando o cursor sobre os dias
+você vê a data em que começou; abaixo, o prazo do risco), **Escalonamento** (1/3, 2/3 ou 3/3 com o seu texto) e
+**Proprietário** ("Sem responsável" se não houver). Quem tem o direito "Categorias, apetite e tolerância" vê também os
+avisos que a próxima execução enviaria. A partir desta tela nada é enviado.
+
+**Avisos.** Uma vez por dia o ERM envia os avisos devidos, mas somente se o administrador ativou as notificações (guia
+de administração, 5.1). O mesmo aviso não se repete antes de 7 dias, e se o motivo desaparece não há mais avisos. Você só
+recebe avisos de riscos que pode ver, e cada um fica no histórico do risco.
+
+**O que fazer.** Tratar a causa: mudar o status quando ele realmente mudou, registrar a revisão, dar a cada ação um
+responsável e um prazo, acrescentar uma ação a um risco Alto ou Crítico que não tem nenhuma. Quando o motivo
+desaparece, o risco sai da lista.
 
 ## 6. Indicadores-chave de risco (KRI)
 
@@ -404,6 +453,9 @@ Se o administrador ativou as notificações do GLPI, o plugin avisa por e-mail:
   ações atrasadas ou que vencem em 7 dias, revisão atrasada ou nos próximos 14 dias, residual acima do apetite ou
   da tolerância, KRI em alerta ou com medição pendente, plano concluído sem atingir o alvo e avaliação abaixo
   do histórico de perdas. O mesmo alerta se repete no máximo uma vez por semana.
+- **Escalonamento de riscos negligenciados**, se o administrador ativou essa notificação: o proprietário, o grupo ou
+  supervisor e o Comitê são avisados, por níveis, quando um risco continua negligenciado (veja 5.2). O mesmo aviso se
+  repete no máximo a cada 7 dias.
 
 Tudo isso também está sempre à vista em **Meu espaço ERM** e no painel.
 
@@ -594,5 +646,13 @@ antecipou; o histórico do risco registra isso.
 administrador.
 
 **Onde vejo o que tenho que fazer?** Em **Meu espaço ERM**.
+
+**Por que o meu risco está em Riscos negligenciados?** Veja a coluna **Por que está negligenciado**: ela informa o motivo
+e os dias. Trate a causa (atualize o status, registre a revisão, dê a cada ação um responsável e um prazo, acrescente uma
+ação se um risco Alto ou Crítico não tem nenhuma) e o risco sai da lista.
+
+**Por que o meu supervisor ou o Comitê recebeu um aviso do meu risco?** Porque o risco continuou negligenciado por o
+dobro (grupo ou supervisor) ou o triplo (Comitê) do seu prazo. O prazo depende do nível e do tipo do risco e é definido
+pelo administrador para cada entidade.
 
 O glossário completo está em **Ajuda e glossário** dentro da ferramenta.

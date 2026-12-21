@@ -5,6 +5,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-21
+### Added
+- **Neglected risks.** New screen **Corporate risks (ERM) > Neglected risks** with the risks nobody is treating, most
+  urgent first, with the reason in plain language, the days, the deadline and the escalation level reached, and filters
+  by entity, level and reason. Four reasons: stuck in the current status, review overdue, treatment action overdue or
+  without a responsible, and high or critical impact in "Assessed" status with no action. Closed and accepted risks
+  never count. Nothing is stored per risk: the age is computed on every query (the status entry comes from the GLPI
+  history, in one query for all the risks).
+- **Deadlines matrix** in the "Corporate risks (ERM)" tab of each entity: days by residual level (else inherent, else
+  medium) and root category, with a general row, inheritance between entities and a range of 1 to 365. Starter values:
+  Critical 7, High 15, Medium 45, Low 90 days. Same right as the review policy; each change is logged in the entity
+  history. Levels 1, 2 and 3 are reached at 1, 2 and 3 times the deadline, counted from the start of each reason.
+- **Escalation.** Level 1 tells the owner; level 2 the owner and the responsible group, else the owner's supervisor,
+  else the Committee; level 3 the Committee (users holding the accept right through a non-Super-Admin profile). Nobody
+  is notified of a risk they cannot see. The same level and reason is not repeated within 7 days and a lower level is
+  never sent after a higher one in the same episode. Each notice is recorded in the new table
+  `glpi_plugin_erm_escalations` and in the history of the risk. New daily automatic action `ermescalate` and new
+  notification event `erm_escalation`.
+- The screen shows, to whoever holds the configuration right, a preview of the notices the next run would send.
+- High-level API: `GET /Risk/Neglected`, `POST /Risk/Neglected/Escalate` (a simulation by default; the real run needs the
+  ERM configuration right on every entity that would be notified, never the accept right), and `GET`/`PUT
+  /Entity/{id}/NeglectPolicy`. New table `glpi_plugin_erm_neglectpolicies`.
+- Contextual help (guides, glossary and FAQ) and documentation (user manual, administration guide, API guide, quick
+  guides, change control, security review) in Spanish, English and Brazilian Portuguese.
+
+### Changed
+- **Administrator step.** The escalation notification is created **inactive**: for e-mails to leave, enable it in
+  Setup > Notifications > Notifications (and GLPI notifications and e-mail). While it is inactive nothing is sent and
+  nothing is recorded as sent. Because ages count from the start of each reason, the first run after enabling it can
+  notify the whole backlog at the level each risk has already reached: enable it deliberately, after checking the
+  preview. An update of the plugin creates the tables, the automatic action and the notification, and never touches an
+  existing notification.
+
+### Security
+- A real escalation through the API never uses the right to accept risks, so service and AI accounts, which must not
+  have it, cannot be given a way to accept anything through it. Service and AI accounts are never part of the Committee
+  as long as they are not granted that right; Super-Admin profiles are not used as a Committee fallback.
+
 ## [2.8.0] - 2026-12-20
 ### Changed
 - ERM now reads GRC Manager only through its documented integration surface (its classes, `canView()` and

@@ -121,6 +121,23 @@ Each action can be linked to tickets and project tasks (own table `glpi_plugin_e
 - GLPI does not enforce the mandatory fields of ticket templates when a ticket is created by code, and its business
   rules may move the ticket to another entity; this is documented in the administration guide.
 
+## Neglected risks (2.9.0)
+
+The neglected risks screen, the escalation and their API routes add no profile right. What was designed and tested:
+
+- **The list and the simulation** use the rules of the register (rights, entities, "See own"): a user never sees a risk
+  they could not see in the register, on screen or through the API.
+- **A real escalation through the API** needs the right to change the ERM settings (`plugin_erm_config` with Update) on
+  every entity that would be notified, and never the right to accept risks, so service and AI accounts, which must not
+  have the latter, cannot be given a way to accept anything through it. The simulation needs only read access and sends
+  and writes nothing.
+- **Recipients**: nobody receives a notice about a risk they cannot see (each candidate is checked in their own session).
+  The Committee comes only from non-Super-Admin profiles that hold the accept right; there is no Super-Admin fallback.
+- **The daily action** reads all the entities with no user and notifies only the people above; the notification is
+  created inactive so that enabling it is an administrator's decision.
+- The notices record only ids, level, reason and date (no free text of the risk beyond what the e-mail shows its
+  recipients).
+
 ## Automated controls
 
 Every change goes in through a pull request and the main branch is protected: nothing is published with continuous
