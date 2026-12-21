@@ -436,6 +436,7 @@ class Risk extends CommonDBTM
             }
         }
         $DB->delete('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $riskId]);
+        $DB->delete('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId]);
         $this->deleteChildrenAndRelationsFromDb([Review::class, Action::class, Indicator::class]);
         // Link tables are not GLPI relations (CommonDBConnexity): clean them explicitly
         $DB->delete(Risk_Item::getTable(), ['plugin_erm_risks_id' => $this->getID()]);
