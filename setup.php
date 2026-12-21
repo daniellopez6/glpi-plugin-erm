@@ -38,6 +38,7 @@ use GlpiPlugin\Erm\Event;
 use GlpiPlugin\Erm\Event_Item;
 use GlpiPlugin\Erm\Indicator;
 use GlpiPlugin\Erm\MySpace;
+use GlpiPlugin\Erm\Neglected;
 use GlpiPlugin\Erm\Help;
 use GlpiPlugin\Erm\Profile;
 use GlpiPlugin\Erm\Report;
@@ -96,7 +97,7 @@ function plugin_init_erm(): void
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['erm'] = 'ti ti-speakerphone';
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['erm'] = [$sector => [
-        Dashboard::class, MySpace::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
+        Dashboard::class, MySpace::class, Neglected::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
         Consolidated::class, Report::class, Category::class, Help::class,
     ]];
 }

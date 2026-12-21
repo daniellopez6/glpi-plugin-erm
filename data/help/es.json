@@ -33,6 +33,10 @@
     {
      "text": "Revisar la tarjeta Ejecución verificada (acciones con evidencia, hechas a tiempo y discrepancias entre lo declarado y el trabajo real) y abrir el detalle de cada número",
      "link": "dashboard"
+    },
+    {
+     "text": "Revisar la pantalla Riesgos desatendidos: riesgos que nadie está tratando (estado detenido, revisión o acciones vencidas, impacto alto sin tratamiento) y definir los plazos en la pestaña Riesgos corporativos de cada entidad",
+     "link": "neglected"
     }
    ],
    "when": "Semanal: tablero y reportes recibidos. Trimestral: foto e informe. Anual: apetito y metodología."
@@ -109,6 +113,10 @@
     {
      "text": "Analizar el informe trimestral y el mapa integral",
      "link": "report"
+    },
+    {
+     "text": "Mirar la pantalla Riesgos desatendidos: los avisos de nivel 3 llegan al Comité cuando un riesgo sigue sin tratarse al triple de su plazo",
+     "link": "neglected"
     }
    ],
    "when": "En cada reunión del Comité, con el informe trimestral."
@@ -289,6 +297,11 @@
    "term": "Ejecución verificada",
    "definition": "Estado de una acción calculado a partir del trabajo asociado (sin trabajo, hecha, demorada, en curso, planificada). Solo informa: no cambia el estado declarado de la acción.",
    "example": "Una acción declarada \"Hecha\" cuyo ticket sigue abierto aparece con una discrepancia."
+  },
+  {
+   "term": "Riesgo desatendido",
+   "definition": "Riesgo que nadie está tratando: lleva demasiado tiempo en el mismo estado, su revisión o sus acciones de tratamiento están vencidas, o tiene impacto alto y ninguna acción de tratamiento. Cada riesgo tiene un plazo en días según su nivel y tipo; al superarlo aparece en la pantalla Riesgos desatendidos y se avisa a su responsable.",
+   "example": "Un riesgo crítico evaluado sin acciones desde hace 7 días o más."
   }
  ],
  "faq": [
@@ -339,6 +352,18 @@
   {
    "q": "¿Quién es el solicitante y el asignado cuando creo un ticket desde una acción?",
    "a": "El solicitante sos vos y el asignado es el responsable de la acción. Si el responsable no puede ser asignado, el ticket se crea sin asignado y recibís un aviso. El ticket toma la entidad de la acción."
+  },
+  {
+   "q": "¿Qué significa que un riesgo está desatendido?",
+   "a": "Que nadie lo está tratando. Ocurre cuando lleva demasiado tiempo en el mismo estado, cuando su revisión o sus acciones están vencidas (o sin responsable), o cuando un riesgo alto o crítico fue evaluado y no tiene acciones de tratamiento. Los riesgos cerrados y aceptados nunca cuentan."
+  },
+  {
+   "q": "¿Cómo funcionan los niveles de escalamiento?",
+   "a": "El plazo depende del nivel y del tipo del riesgo (pestaña Riesgos corporativos de la entidad). Al cumplirse el plazo se avisa al responsable (nivel 1); al doble, al grupo o, si no hay, al supervisor (nivel 2); al triple, al Comité, los usuarios que pueden aceptar riesgos (nivel 3). Si no hay supervisor el aviso va directo al Comité. El mismo aviso no se repite antes de 7 días."
+  },
+  {
+   "q": "¿A quién se avisa y por qué no me llega un correo?",
+   "a": "Al responsable, al grupo o supervisor y al Comité, solo si pueden ver el riesgo. Los correos salen solo si el administrador activó las notificaciones y la notificación de escalamiento; si no, la pantalla igual muestra los riesgos. Las cuentas de servicio o de IA nunca reciben el derecho de aceptar, así que nunca son el Comité."
   }
  ]
 }

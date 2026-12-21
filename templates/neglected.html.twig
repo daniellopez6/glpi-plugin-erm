@@ -1,0 +1,105 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{% import '@erm/_help.html.twig' as help %}
+<div class="container-fluid">
+   <div class="d-flex align-items-center mb-3">
+      <h2 class="m-0"><i class="ti ti-alarm me-2"></i>{{ __('Neglected risks', 'erm') }}</h2>
+      <a href="{{ help_url }}" class="btn btn-outline-secondary ms-auto"><i class="ti ti-help me-1"></i>{{ __('Help and glossary', 'erm') }}</a>
+   </div>
+
+{{ help.box(__('What is a neglected risk?', 'erm'), [
+   __('A risk is neglected when nobody is treating it: it stays in the same status, its review or its actions are overdue, or a high impact risk has no treatment action.', 'erm'),
+   __('Each risk has a deadline in days that depends on its level and its type. When it is exceeded the risk appears here, most urgent first.', 'erm'),
+   __('If it stays neglected the notice goes up: level 1 at the deadline (the owner), level 2 at twice the deadline (the group or the supervisor), level 3 at three times (the Committee).', 'erm'),
+   __('Notices are sent by e-mail only if the administrator has enabled the notifications. The deadlines are set in the Corporate risks tab of each entity.', 'erm')
+]) }}
+
+   <form method="get" action="{{ action }}" class="card card-body mb-3">
+      <div class="row g-2 align-items-end">
+         <div class="col-md-3">
+            <label class="form-label" for="neglected_entity">{{ __('Entity', 'erm') }}</label>
+            <select class="form-select" id="neglected_entity" name="entities_id">
+               <option value="0">{{ __('All', 'erm') }}</option>
+               {% for id, name in entities %}<option value="{{ id }}" {{ id == filters.entities_id ? 'selected' }}>{{ name }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-3">
+            <label class="form-label" for="neglected_level">{{ __('Level', 'erm') }}</label>
+            <select class="form-select" id="neglected_level" name="level">
+               <option value="">{{ __('All', 'erm') }}</option>
+               {% for k, l in levels %}<option value="{{ k }}" {{ k == filters.level ? 'selected' }}>{{ l }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-4">
+            <label class="form-label" for="neglected_reason">{{ __('Reason', 'erm') }}</label>
+            <select class="form-select" id="neglected_reason" name="reason">
+               <option value="">{{ __('All', 'erm') }}</option>
+               {% for k, l in reasons %}<option value="{{ k }}" {{ k == filters.reason ? 'selected' }}>{{ l }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'erm') }}</button>
+         </div>
+      </div>
+   </form>
+
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-alarm me-2"></i>{{ __('Risks nobody is treating', 'erm') }} ({{ rows|length }})</h3></div>
+      <div class="table-responsive"><table class="table card-table table-vcenter">
+         <thead><tr>
+            <th>{{ __('Risk', 'erm') }}</th><th>{{ __('Entity', 'erm') }}</th><th>{{ __('Level', 'erm') }}</th>
+            <th>{{ __('Why it is neglected', 'erm') }}</th><th>{{ __('Escalation', 'erm') }}</th><th>{{ __('Owner', 'erm') }}</th>
+         </tr></thead>
+         <tbody>
+         {% for r in rows %}
+            <tr>
+               <td><a href="{{ risk_url }}?id={{ r.id }}">{{ r.name }}</a></td>
+               <td class="small">{{ r.entity }}</td>
+               {# built by Scale::badge() (escaped) #}
+               <td>{{ r.badge|raw }}</td>
+               <td>
+                  <ul class="list-unstyled mb-0">
+                  {% for x in r.reasons %}
+                     <li>{{ x.label }}: <span title="{{ x.since }}">{{ _n('%d day', '%d days', x.days, 'erm')|format(x.days) }}</span></li>
+                  {% endfor %}
+                  </ul>
+                  <div class="small text-muted">{{ _n('Deadline: %d day', 'Deadline: %d days', r.deadline, 'erm')|format(r.deadline) }}</div>
+               </td>
+               <td class="text-nowrap"><span class="badge bg-orange-lt">{{ r.escalation }}/3</span> <span class="small">{{ r.escalation_label }}</span></td>
+               <td>{{ r.owner ?: __('No owner', 'erm') }}</td>
+            </tr>
+         {% else %}<tr><td colspan="6" class="text-muted">{{ __('No risk is neglected with these filters.', 'erm') }}</td></tr>{% endfor %}
+         </tbody></table></div>
+   </div>
+
+   {% if preview is not null %}
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-mail-forward me-2"></i>{{ __('Notices the next run would send', 'erm') }} ({{ preview.total }})</h3></div>
+      <div class="card-body text-muted small pb-0">{{ __('Preview only: nothing is sent from this screen. The notices go out in the daily automatic action, and only if the notifications are enabled.', 'erm') }}</div>
+      <div class="table-responsive"><table class="table card-table table-vcenter">
+         <thead><tr><th>{{ __('Risk', 'erm') }}</th><th>{{ __('Escalation', 'erm') }}</th><th>{{ __('Why it is neglected', 'erm') }}</th><th>{{ __('Recipients', 'erm') }}</th></tr></thead>
+         <tbody>
+         {% for n in preview.items %}
+            <tr>
+               <td><a href="{{ risk_url }}?id={{ n.risk_id }}">{{ n.risk }}</a></td>
+               <td><span class="badge bg-orange-lt">{{ n.level }}/3</span> <span class="small">{{ escalations[n.level] }}</span></td>
+               <td>{{ n.reason }}</td>
+               <td class="small">{{ n.recipients }}</td>
+            </tr>
+         {% else %}<tr><td colspan="4" class="text-muted">{{ __('No notice is due today.', 'erm') }}</td></tr>{% endfor %}
+         </tbody></table></div>
+   </div>
+   {% endif %}
+</div>

@@ -24,7 +24,7 @@ final class HelpContent
 {
     /** Pages a role task can link to. */
     public const LINKS = ['dashboard', 'myspace', 'wizard', 'library', 'risks', 'actions', 'events', 'concern', 'ai',
-                          'consolidated', 'report', 'categories', 'methodology'];
+                          'consolidated', 'report', 'categories', 'methodology', 'neglected'];
 
     /**
      * @return array{roles: list<array<string,mixed>>, glossary: list<array<string,string>>, faq: list<array<string,string>>}

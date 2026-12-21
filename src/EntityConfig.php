@@ -135,6 +135,7 @@ class EntityConfig extends CommonDBTM
         }
         TemplateRenderer::getInstance()->display('@erm/entity_config.html.twig', [
             'policy'     => self::policyScreen($entityId),
+            'neglect'    => self::neglectScreen($entityId),
             'thresholds' => $thresholds,
             'inherited_thresholds' => !array_filter($own, fn($v) => $v !== null) && array_filter($effective, fn($v) => $v !== null),
             'entity_id'  => $entityId,
@@ -189,6 +190,24 @@ class EntityConfig extends CommonDBTM
             'preview_count' => $preview['count'],
             'confirm'       => $confirm,
             'action'        => plugin_erm_url('front/reviewpolicy.form.php'),
+        ];
+    }
+
+    /**
+     * Neglected-risk deadlines section of the entity tab, ready to show.
+     *
+     * @return array<string,mixed>
+     */
+    private static function neglectScreen(int $entityId): array
+    {
+        return [
+            'rows'       => NeglectConfig::matrixView($entityId),
+            'level_keys' => array_keys(NeglectPolicy::DEFAULT_DAYS),
+            'levels'     => Scale::levels(),
+            'origins'    => ['own' => __('This entity', 'erm'), 'inherited' => __('Inherited', 'erm'), 'starter' => __('Starter value', 'erm')],
+            'can_edit'   => NeglectConfig::canConfigure($entityId),
+            'action'     => plugin_erm_url('front/neglectpolicy.form.php'),
+            'list_url'   => Neglected::getSearchURL(),
         ];
     }
 

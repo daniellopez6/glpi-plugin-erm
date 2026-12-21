@@ -179,4 +179,44 @@ final class NeglectConfig
         }
         return $changed;
     }
+
+    /**
+     * Matrix of an entity for the screen: the general row plus a row per root category with a key, a cell per level
+     * with the saved value of the entity, the effective value and its origin ('own', 'inherited' or 'starter').
+     *
+     * @return list<array{key:string, name:string, cells:list<array{level:string, input:string, effective:int, origin:string}>}>
+     */
+    public static function matrixView(int $entityId): array
+    {
+        $entityChain = EntityConfig::entityChain($entityId);
+        $overrides = self::overrides();
+        $roots = [self::GENERAL => __('General (categories without their own value)', 'erm')];
+        foreach (EntityConfig::categoriesVisibleFrom($entityId) as $cat) {
+            if ($cat['parent'] === 0 && $cat['key'] !== '') {
+                $roots[$cat['key']] = $cat['name'];
+            }
+        }
+        $rows = [];
+        foreach ($roots as $key => $name) {
+            $cells = [];
+            foreach (array_keys(NeglectPolicy::DEFAULT_DAYS) as $level) {
+                $effective = NeglectPolicy::defaultDays($level);
+                $origin = 'starter';
+                foreach (array_unique([(string) $key, self::GENERAL]) as $lookup) {
+                    foreach ($entityChain as $eid) {
+                        $days = NeglectPolicy::validDays($overrides[$lookup][$eid][$level] ?? null);
+                        if ($days !== null) {
+                            $effective = $days;
+                            $origin = $eid === $entityId ? 'own' : 'inherited';
+                            break 2;
+                        }
+                    }
+                }
+                $own = $overrides[(string) $key][$entityId][$level] ?? null;
+                $cells[] = ['level' => $level, 'input' => $own === null ? '' : (string) $own, 'effective' => $effective, 'origin' => $origin];
+            }
+            $rows[] = ['key' => (string) $key, 'name' => $name, 'cells' => $cells];
+        }
+        return $rows;
+    }
 }
