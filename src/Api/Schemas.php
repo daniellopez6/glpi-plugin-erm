@@ -27,6 +27,7 @@ use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Event;
 use GlpiPlugin\Erm\Indicator;
 use GlpiPlugin\Erm\IndicatorValue;
+use GlpiPlugin\Erm\NeglectRules;
 use GlpiPlugin\Erm\Review;
 use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\Risk;
@@ -152,6 +153,72 @@ final class Schemas
             'closedOn' => $day,
             'comment' => self::string(),
         ]);
+    }
+
+    /**
+     * A neglected risk, as GET /Risk/Neglected lists it. Documentation only (no itemtype): the route reads the rows
+     * with the rules of the screen.
+     *
+     * @return array<string,mixed>
+     */
+    public static function neglectedRisk(): array
+    {
+        $reasons = ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => [
+            'reason' => self::reasonKey(),
+            'since' => self::date(true) + ['description' => 'Y-m-d the reason started'],
+            'days' => self::integer(true) + ['description' => 'Days since then'],
+        ]]];
+        return self::child(
+            'Risk that the people responsible leave untreated, most urgent first. A risk is listed once at least one reason reached its deadline',
+            [
+                'id' => self::integer(true),
+                'name' => self::string(true),
+                'entities_id' => self::integer(true),
+                'level' => self::string(true) + ['enum' => array_keys(Scale::levels()), 'description' => 'Residual level, else inherent, else medium'],
+                'owner_id' => self::integer(true) + ['description' => '0 when the risk has no owner'],
+                'deadline_days' => self::integer(true) + ['description' => 'Days a reason may last before the first notice, from the deadlines matrix'],
+                'escalation_level' => self::integer(true) + ['minimum' => 1, 'maximum' => 3,
+                    'description' => '1 the owner, 2 the group or supervisor, 3 the Committee (the highest over the reasons)'],
+                'urgency' => self::number(true) + ['description' => 'Higher first'],
+                'reasons' => $reasons,
+            ]
+        ) + ['example' => [
+            'id' => 12, 'name' => 'Supplier of backups without contract', 'entities_id' => 0, 'level' => 'high', 'owner_id' => 7,
+            'deadline_days' => 15, 'escalation_level' => 2, 'urgency' => 2.4,
+            'reasons' => [['reason' => 'overdue_review', 'since' => '2026-10-01', 'days' => 36]],
+        ]];
+    }
+
+    /**
+     * Result of POST /Risk/Neglected/Escalate: the notices a run would send (dry run) or sent.
+     *
+     * @return array<string,mixed>
+     */
+    public static function escalationRun(): array
+    {
+        return self::child(
+            'Notices of an escalation run. With dry_run true nothing is sent or written and sent is 0. sent is also 0 when the administrator has not enabled notifications',
+            [
+                'ok' => self::boolean(true),
+                'dry_run' => self::boolean(true),
+                'sent' => self::integer(true),
+                'plan' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => ['type' => Schema::TYPE_OBJECT, 'properties' => [
+                    'risk_id' => self::integer(true),
+                    'level' => self::integer(true) + ['minimum' => 1, 'maximum' => 3],
+                    'reason' => self::reasonKey(),
+                    'days' => self::integer(true),
+                    'recipients' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => self::integer(true)],
+                ]]],
+            ]
+        ) + ['example' => [
+            'ok' => true, 'dry_run' => true, 'sent' => 0,
+            'plan' => [['risk_id' => 12, 'level' => 2, 'reason' => 'overdue_review', 'days' => 36, 'recipients' => [7, 3]]],
+        ]];
+    }
+
+    private static function reasonKey(): array
+    {
+        return self::string(true) + ['enum' => NeglectRules::REASONS];
     }
 
     /** @return array<string,mixed> */

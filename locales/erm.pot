@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 01:37+0000\n"
+"POT-Creation-Date: 2026-12-21 01:52+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -113,7 +113,7 @@ msgstr ""
 msgid "Associated work: %s deleted from GLPI"
 msgstr ""
 
-#: setup.php:108
+#: setup.php:109
 msgid "ERM - Enterprise Risk Management"
 msgstr ""
 
@@ -605,7 +605,7 @@ msgstr ""
 msgid "Invalid value in \"%s\"."
 msgstr ""
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/WriteController.php:235 src/Api/WriteController.php:286
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:177 src/Api/NeglectController.php:214 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/WriteController.php:235 src/Api/WriteController.php:286
 msgid "Unknown field: %s"
 msgstr ""
 
@@ -613,28 +613,32 @@ msgstr ""
 msgid "The change was rejected."
 msgstr ""
 
+#: src/Api/NeglectController.php:263 src/Api/PolicyController.php:277 src/EntityConfig.php:531 src/NeglectConfig.php:175 src/Neglected.php:143 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
+msgid "General"
+msgstr ""
+
+#: src/Api/NeglectController.php:265 src/Api/NeglectController.php:281 src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/WriteController.php:485
+msgid "You do not have the right to make this change."
+msgstr ""
+
+#: src/Api/NeglectController.php:266 src/Api/PolicyController.php:281 src/EntityConfig.php:528 src/Neglected.php:140
+msgid "Unknown risk category \"%s\"."
+msgstr ""
+
+#: src/Api/NeglectController.php:267 src/Api/PolicyController.php:282 src/EntityConfig.php:534 src/Neglected.php:145
+msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
+msgstr ""
+
+#: src/Api/NeglectController.php:269 src/Neglected.php:148
+msgid "The days must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+msgstr ""
+
 #: src/Api/PolicyController.php:165
 msgid "The review policy starting point does not exist."
 msgstr ""
 
-#: src/Api/PolicyController.php:277 src/EntityConfig.php:531 src/NeglectConfig.php:175 src/Neglected.php:143 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
-msgid "General"
-msgstr ""
-
 #: src/Api/PolicyController.php:279 src/EntityConfig.php:521
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
-msgstr ""
-
-#: src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/WriteController.php:485
-msgid "You do not have the right to make this change."
-msgstr ""
-
-#: src/Api/PolicyController.php:281 src/EntityConfig.php:528 src/Neglected.php:140
-msgid "Unknown risk category \"%s\"."
-msgstr ""
-
-#: src/Api/PolicyController.php:282 src/EntityConfig.php:534 src/Neglected.php:145
-msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
 msgstr ""
 
 #: src/Api/PolicyController.php:284 src/EntityConfig.php:540
@@ -1487,10 +1491,6 @@ msgstr ""
 
 #: src/NeglectRules.php:49
 msgid "High impact with no treatment action"
-msgstr ""
-
-#: src/Neglected.php:148
-msgid "The days must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
 #: src/Neglected.php:38 templates/neglected.html.twig:18
