@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-21
+### Added
+- **Type of risk in the self-service report.** The "Report a risk or an incident" form has a new optional list "Type
+  of risk" (the taxonomy roots and the operational categories, "I don't know" first). It is stored with the report,
+  shown to the reviewers in the inbox and pre-fills the category when the report is registered as a corporate risk.
+  When GLPI GRC Manager is active, "Technology and information security" is not offered and the form shows the link
+  "Is this an information security issue? Report it here" to GRC Manager's own self-service report, only to users who
+  hold its report-risk right. Without GRC Manager every category is offered and there is no link. A value that is not
+  offered is stored as empty. New nullable column `glpi_plugin_erm_concerns.category_key`, added by the plugin update.
+
 ## [2.9.0] - 2026-12-21
 ### Added
 - **Neglected risks.** New screen **Corporate risks (ERM) > Neglected risks** with the risks nobody is treating, most

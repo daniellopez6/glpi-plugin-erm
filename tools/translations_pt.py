@@ -1075,4 +1075,9 @@ PT = {
  'Preview only: nothing is sent from this screen. The notices go out in the daily automatic action, and only if the notifications are enabled.': 'Apenas pré-visualização: nada é enviado a partir desta tela. Os avisos saem na ação automática diária, e somente se as notificações estiverem ativadas.',
  'Recipients': 'Destinatários',
  'Nothing was saved: the form was incomplete.': 'Nada foi salvo: o formulário estava incompleto.',
+ "I don't know": 'Não sei',
+ 'Type of risk (optional)': 'Tipo de risco (opcional)',
+ 'Type of risk': 'Tipo de risco',
+ 'Is this an information security issue?': 'É um assunto de segurança da informação?',
+ 'Report it here': 'Relate aqui',
 }
