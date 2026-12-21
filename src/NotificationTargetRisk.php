@@ -30,11 +30,13 @@ class NotificationTargetRisk extends NotificationTarget
     public const EVENT_OWNER = 'erm_owner_assigned';
     public const EVENT_ACTION = 'erm_action_assigned';
     public const EVENT_ACTION_DONE = 'erm_action_done';
+    public const EVENT_ESCALATION = 'erm_escalation';
 
     public const RISK_OWNER = 4101;
     public const RISK_GROUP = 4102;
     public const ACTION_RESPONSIBLES = 4103;
     public const KRI_RESPONSIBLES = 4104;
+    public const ESCALATION_RECIPIENTS = 4105;
 
     public function getEvents()
     {
@@ -43,6 +45,7 @@ class NotificationTargetRisk extends NotificationTarget
             self::EVENT_OWNER  => __('A corporate risk has been assigned to you', 'erm'),
             self::EVENT_ACTION => __('A treatment action has been assigned to you', 'erm'),
             self::EVENT_ACTION_DONE => __('A treatment action of your risk has been completed', 'erm'),
+            self::EVENT_ESCALATION => __('A corporate risk is not being treated (escalation)', 'erm'),
         ];
     }
 
@@ -75,6 +78,7 @@ class NotificationTargetRisk extends NotificationTarget
         $this->addTarget(self::RISK_GROUP, __('Responsible group of the risk', 'erm'));
         $this->addTarget(self::ACTION_RESPONSIBLES, __('Responsibles of the alerted actions', 'erm'));
         $this->addTarget(self::KRI_RESPONSIBLES, __('Responsibles of the alerted KRIs', 'erm'));
+        $this->addTarget(self::ESCALATION_RECIPIENTS, __('People called by the escalation level', 'erm'));
     }
 
     public function addSpecificTargets($data, $options)
@@ -97,6 +101,10 @@ class NotificationTargetRisk extends NotificationTarget
                 break;
             case self::KRI_RESPONSIBLES:
                 $this->addUsers(array_column(array_filter($alerts, fn($a) => str_starts_with($a['type'], 'kri_')), 'users_id'));
+                break;
+            case self::ESCALATION_RECIPIENTS:
+                // Explicit user ids chosen by Escalation::plan (already limited to people who can see the risk)
+                $this->addUsers((array) ($options['recipients'] ?? []));
                 break;
         }
     }
@@ -133,11 +141,12 @@ class NotificationTargetRisk extends NotificationTarget
         $this->data['##erm.owner##'] = $risk->fields['users_id'] ? getUserName((int) $risk->fields['users_id']) : '';
         $this->data['##erm.residual##'] = Scale::levels()[$risk->fields['residual_level']] ?? '';
         $this->data['##erm.url##'] = $this->formatURL($options['additionnaloption']['usertype'] ?? self::GLPI_USER, Risk::class . '_' . $risk->getID());
+        $this->data['##erm.escalation##'] = sprintf(__('Escalation level %d', 'erm'), (int) ($options['level'] ?? 0));
         $this->data['##erm.alerts.number##'] = (string) count($options['alerts'] ?? []);
         $alerts = [];
         foreach ($options['alerts'] ?? [] as $a) {
             $alerts[] = [
-                '##alert.type##'  => $labels[$a['type']] ?? $a['type'],
+                '##alert.type##'  => $labels[$a['type']] ?? NeglectRules::reasonLabels()[$a['type']] ?? $a['type'],
                 '##alert.label##' => $a['label'],
                 '##alert.date##'  => $a['date'] ?? '',
                 '##alert.responsible##' => !empty($a['users_id']) ? getUserName((int) $a['users_id']) : '',
@@ -160,6 +169,7 @@ class NotificationTargetRisk extends NotificationTarget
             'erm.action' => __('Event', 'erm'), 'erm.code' => __('Code', 'erm'), 'erm.name' => __('Risk', 'erm'),
             'erm.entity' => \Entity::getTypeName(1), 'erm.owner' => __('Risk owner', 'erm'),
             'erm.residual' => __('Residual level', 'erm'), 'erm.alerts.number' => __('Number of alerts', 'erm'),
+            'erm.escalation' => __('Escalation level', 'erm'),
             'alert.type' => __('Alert', 'erm'), 'alert.label' => __('Detail', 'erm'), 'alert.date' => __('Date', 'erm'),
             'alert.responsible' => __('Responsible', 'erm'),
         ];

@@ -39,16 +39,41 @@ final class NeglectedRisks
      */
     public static function list(array $filters = [], ?string $today = null): array
     {
-        global $DB;
         if (!Rights::canReadSome()) {
             return [];
         }
+        return self::read($filters, $today, true);
+    }
+
+    /**
+     * Every neglected risk of every entity, with no rights check: only for the automatic action, which runs without
+     * a user. Whoever is told about each risk is decided (and checked against their rights) by the escalation.
+     *
+     * @param array{entities_id?:int, level?:string, reason?:string} $filters
+     * @return list<array{risk_id:int, name:string, entities_id:int, level:string, owner_id:int,
+     *     reasons:list<array{reason:string, since:string, days:int}>, escalation_level:int, deadline:int, urgency:float}>
+     */
+    public static function listForSystem(array $filters = [], ?string $today = null): array
+    {
+        return self::read($filters, $today, false);
+    }
+
+    /**
+     * @param array{entities_id?:int, level?:string, reason?:string} $filters
+     * @return list<array{risk_id:int, name:string, entities_id:int, level:string, owner_id:int,
+     *     reasons:list<array{reason:string, since:string, days:int}>, escalation_level:int, deadline:int, urgency:float}>
+     */
+    private static function read(array $filters, ?string $today, bool $restricted): array
+    {
+        global $DB;
         $today ??= date('Y-m-d');
         $where = [
             'is_deleted' => 0,
             'NOT'        => ['status' => self::EXCLUDED_STATUSES],
-            'id'         => Rights::visibleRisksSubQuery(),
         ];
+        if ($restricted) {
+            $where['id'] = Rights::visibleRisksSubQuery();
+        }
         if (!empty($filters['entities_id'])) {
             $where['entities_id'] = array_values(array_map('intval', getSonsOf('glpi_entities', (int) $filters['entities_id'])));
         }

@@ -1030,4 +1030,13 @@ PT = {
  "RPO: %d h": "RPO: %d h",
  "MTPD: %d h": "MTPD: %d h",
  "Not set": "Não definido",
+ 'A corporate risk is not being treated (escalation)': 'Um risco corporativo não está sendo tratado (escalonamento)',
+ 'risk not being treated': 'risco sem tratamento',
+ 'this risk has not been treated within its deadline.': 'este risco não foi tratado dentro do prazo.',
+ '%d days without attention': '%d dias sem atenção',
+ 'Escalation notice level %1$d sent: %2$s': 'Aviso de escalonamento nível %1$d enviado: %2$s',
+ 'Escalation level %d': 'Escalonamento nível %d',
+ 'Escalation level': 'Nível de escalonamento',
+ 'People called by the escalation level': 'Pessoas convocadas pelo nível de escalonamento',
+ 'Escalation of corporate risks that are not being treated': 'Escalonamento de riscos corporativos que não estão sendo tratados',
 }

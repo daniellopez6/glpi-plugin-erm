@@ -34,9 +34,11 @@ class Notifier extends CommonGLPI
 
     public static function cronInfo($name)
     {
-        return $name === 'ermalerts'
-            ? ['description' => __('Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)', 'erm')]
-            : [];
+        return match ($name) {
+            'ermalerts'    => ['description' => __('Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)', 'erm')],
+            'ermescalate'  => ['description' => __('Escalation of corporate risks that are not being treated', 'erm')],
+            default        => [],
+        };
     }
 
     /**
@@ -61,6 +63,20 @@ class Notifier extends CommonGLPI
                 $sent++;
             }
         }
+        $task->addVolume($sent);
+        return $sent > 0 ? 1 : 0;
+    }
+
+    /**
+     * Daily escalation of neglected risks (all entities, no user): each notice goes out inside the owner's session
+     * when the owner can have one. A failure on one risk does not stop the others.
+     *
+     * @param CronTask $task
+     */
+    public static function cronErmescalate($task): int
+    {
+        $result = Escalation::run(date('Y-m-d'), false, null, true);
+        $sent = (int) ($result['sent'] ?? 0);
         $task->addVolume($sent);
         return $sent > 0 ? 1 : 0;
     }

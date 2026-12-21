@@ -589,6 +589,13 @@ function plugin_erm_install(): bool
         'hourmax' => 8,
         'comment' => '',
     ]);
+    CronTask::register(Notifier::class, 'ermescalate', DAY_TIMESTAMP, [
+        'mode'    => CronTask::MODE_EXTERNAL,
+        'state'   => CronTask::STATE_WAITING,
+        'hourmin' => 6,
+        'hourmax' => 8,
+        'comment' => '',
+    ]);
     plugin_erm_install_notifications();
     CronTask::register(Indicator::class, 'ermkri', DAY_TIMESTAMP, [
         'mode'    => CronTask::MODE_EXTERNAL,
@@ -643,6 +650,12 @@ function plugin_erm_install_notifications(): void
             'subject' => __('A treatment action of your risk has been completed', 'erm') . ' (##erm.code##)',
             'targets' => [NotificationTargetRisk::RISK_OWNER],
         ],
+        NotificationTargetRisk::EVENT_ESCALATION => [
+            'name'    => __('A corporate risk is not being treated (escalation)', 'erm'),
+            'subject' => '##erm.code## - ##erm.escalation##: ' . __('risk not being treated', 'erm'),
+            'targets' => [NotificationTargetRisk::ESCALATION_RECIPIENTS],
+            'intro'   => '##erm.escalation##: ' . __('this risk has not been treated within its deadline.', 'erm'),
+        ],
         NotificationTargetRisk::EVENT_ACTION => [
             'name'    => __('A treatment action has been assigned to you', 'erm'),
             'subject' => __('A treatment action has been assigned to you', 'erm') . ' (##erm.code##)',
@@ -658,8 +671,8 @@ function plugin_erm_install_notifications(): void
         $templateId = $DB->insertId();
         $DB->insert('glpi_notificationtemplatetranslations', [
             'notificationtemplates_id' => $templateId, 'language' => '', 'subject' => $def['subject'],
-            'content_text' => $header . $alertsText . $footer,
-            'content_html' => $headerHtml . $alertsHtml . $footerHtml,
+            'content_text' => $header . (isset($def['intro']) ? $def['intro'] . "\n\n" : '') . $alertsText . $footer,
+            'content_html' => $headerHtml . (isset($def['intro']) ? '<p><b>' . $def['intro'] . '</b></p>' : '') . $alertsHtml . $footerHtml,
         ]);
         $DB->insert('glpi_notifications', ['name' => $name, 'entities_id' => 0, 'itemtype' => $itemtype, 'event' => $event,
                                           'is_recursive' => 1, 'is_active' => 1, 'date_mod' => $now, 'date_creation' => $now]);

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:13+0000\n"
+"POT-Creation-Date: 2026-12-21 00:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -88,23 +88,35 @@ msgstr "Risco registrado. Confira as sugestões no formulário para completá-lo
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr "Riscos dos sistemas de IA da organização (ISO/IEC 42001, AI Act)."
 
-#: hook.php:632 hook.php:633 src/NotificationTargetRisk.php:129 src/Notifier.php:32
+#: hook.php:639 hook.php:640 src/NotificationTargetRisk.php:137 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr "Alertas de riscos corporativos"
 
-#: hook.php:637 hook.php:638 src/NotificationTargetRisk.php:43
+#: hook.php:644 hook.php:645 src/NotificationTargetRisk.php:45
 msgid "A corporate risk has been assigned to you"
 msgstr "Um risco corporativo foi atribuído a você"
 
-#: hook.php:642 hook.php:643 src/NotificationTargetRisk.php:45
+#: hook.php:649 hook.php:650 src/NotificationTargetRisk.php:47
 msgid "A treatment action of your risk has been completed"
 msgstr "Uma ação de tratamento do seu risco foi concluída"
 
-#: hook.php:647 hook.php:648 src/NotificationTargetRisk.php:44
+#: hook.php:654 src/NotificationTargetRisk.php:48
+msgid "A corporate risk is not being treated (escalation)"
+msgstr "Um risco corporativo não está sendo tratado (escalonamento)"
+
+#: hook.php:655
+msgid "risk not being treated"
+msgstr "risco sem tratamento"
+
+#: hook.php:657
+msgid "this risk has not been treated within its deadline."
+msgstr "este risco não foi tratado dentro do prazo."
+
+#: hook.php:660 hook.php:661 src/NotificationTargetRisk.php:46
 msgid "A treatment action has been assigned to you"
 msgstr "Uma ação de tratamento foi atribuída a você"
 
-#: hook.php:775 tests/Integration/ActionItemTest.php:40
+#: hook.php:788 tests/Integration/ActionItemTest.php:40
 #, python-format
 msgid "Associated work: %s deleted from GLPI"
 msgstr "Trabalho associado: %s excluído do GLPI"
@@ -122,7 +134,7 @@ msgstr "ERM - Gestão de Riscos Corporativos"
 msgid "Status"
 msgstr "Situação"
 
-#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:458
+#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:458
 #: templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74
 #: templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255
 #: templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98
@@ -130,7 +142,7 @@ msgstr "Situação"
 msgid "Risk"
 msgstr "Risco"
 
-#: src/Action.php:102 src/NotificationTargetRisk.php:164 templates/action_form.html.twig:24
+#: src/Action.php:102 src/NotificationTargetRisk.php:174 templates/action_form.html.twig:24
 #: templates/action_items_tab.html.twig:22 templates/actions_tab.html.twig:48 templates/actions_tab.html.twig:95
 #: templates/indicators_tab.html.twig:35
 msgid "Responsible"
@@ -1024,7 +1036,7 @@ msgstr "Ative as notificações por e-mail do GLPI para que as pessoas recebam o
 msgid "Uncategorized"
 msgstr "Sem categoria"
 
-#: src/Dashboard.php:546 src/Notifier.php:173
+#: src/Dashboard.php:546 src/Notifier.php:189
 #, python-format
 msgid "Residual level: %s"
 msgstr "Nível residual: %s"
@@ -1146,6 +1158,15 @@ msgstr "O apetite a risco ERM da categoria \"%s\" foi alterado"
 msgid "ERM settings"
 msgstr "Configurações do ERM"
 
+#: src/Escalation.php:209
+#, python-format
+msgid "%d days without attention"
+msgstr "%d dias sem atenção"
+
+#: src/Escalation.php:232
+msgid "Escalation notice level %1$d sent: %2$s"
+msgstr "Aviso de escalonamento nível %1$d enviado: %2$s"
+
 #: src/Event.php:116
 msgid "The occurrence date is required."
 msgstr "A data de ocorrência é obrigatória."
@@ -1154,7 +1175,7 @@ msgstr "A data de ocorrência é obrigatória."
 msgid "The detection date cannot be earlier than the occurrence date."
 msgstr "A data de detecção não pode ser anterior à data de ocorrência."
 
-#: src/Event.php:169 src/NotificationTargetRisk.php:160 templates/event_form.html.twig:27 templates/event_form.html.twig:28
+#: src/Event.php:169 src/NotificationTargetRisk.php:169 templates/event_form.html.twig:27 templates/event_form.html.twig:28
 #: templates/events_tab.html.twig:81
 msgid "Event"
 msgstr "Evento"
@@ -1593,132 +1614,145 @@ msgstr "Ação de tratamento vencida ou sem responsável"
 msgid "High impact with no treatment action"
 msgstr "Impacto alto sem ação de tratamento"
 
-#: src/NotificationTargetRisk.php:160 src/Report.php:262 src/Risk.php:460 templates/dashboard.html.twig:170
+#: src/NotificationTargetRisk.php:144
+#, python-format
+msgid "Escalation level %d"
+msgstr "Escalonamento nível %d"
+
+#: src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:460 templates/dashboard.html.twig:170
 #: templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/items_tab.html.twig:23
 #: templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr "Código"
 
-#: src/NotificationTargetRisk.php:162 src/Risk.php:465 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:171 src/Risk.php:465 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr "Nível residual"
 
-#: src/NotificationTargetRisk.php:162
+#: src/NotificationTargetRisk.php:171
 msgid "Number of alerts"
 msgstr "Número de alertas"
 
-#: src/NotificationTargetRisk.php:163
+#: src/NotificationTargetRisk.php:172
+msgid "Escalation level"
+msgstr "Nível de escalonamento"
+
+#: src/NotificationTargetRisk.php:173
 msgid "Alert"
 msgstr "Alerta"
 
-#: src/NotificationTargetRisk.php:163
+#: src/NotificationTargetRisk.php:173
 msgid "Detail"
 msgstr "Detalhe"
 
-#: src/NotificationTargetRisk.php:163 templates/aiassessments_tab.html.twig:28 templates/concern.html.twig:42
+#: src/NotificationTargetRisk.php:173 templates/aiassessments_tab.html.twig:28 templates/concern.html.twig:42
 #: templates/concern.html.twig:57 templates/indicators_tab.html.twig:61 templates/report.html.twig:45
 #: templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:71
 msgid "Date"
 msgstr "Data"
 
-#: src/NotificationTargetRisk.php:170
+#: src/NotificationTargetRisk.php:180
 msgid "Alerts"
 msgstr "Alertas"
 
-#: src/NotificationTargetRisk.php:42
+#: src/NotificationTargetRisk.php:44
 msgid "Corporate risk alerts (daily digest)"
 msgstr "Alertas de riscos corporativos (resumo diário)"
 
-#: src/NotificationTargetRisk.php:52
+#: src/NotificationTargetRisk.php:55
 msgid "You are the owner of this risk"
 msgstr "Você é o proprietário deste risco"
 
-#: src/NotificationTargetRisk.php:53
+#: src/NotificationTargetRisk.php:56
 msgid "Treatment action assigned to you"
 msgstr "Ação de tratamento atribuída a você"
 
-#: src/NotificationTargetRisk.php:54
+#: src/NotificationTargetRisk.php:57
 msgid "Treatment action completed"
 msgstr "Ação de tratamento concluída"
 
-#: src/NotificationTargetRisk.php:55
+#: src/NotificationTargetRisk.php:58
 msgid "Treatment plan completed"
 msgstr "Plano de tratamento concluído"
 
-#: src/NotificationTargetRisk.php:56
+#: src/NotificationTargetRisk.php:59
 msgid "Overdue treatment action"
 msgstr "Ação de tratamento atrasada"
 
-#: src/NotificationTargetRisk.php:57
+#: src/NotificationTargetRisk.php:60
 msgid "Treatment action due soon"
 msgstr "Ação de tratamento com prazo próximo"
 
-#: src/NotificationTargetRisk.php:58
+#: src/NotificationTargetRisk.php:61
 msgid "Risk review overdue"
 msgstr "Revisão do risco atrasada"
 
-#: src/NotificationTargetRisk.php:59
+#: src/NotificationTargetRisk.php:62
 msgid "Risk review due soon"
 msgstr "Revisão do risco com prazo próximo"
 
-#: src/NotificationTargetRisk.php:60
+#: src/NotificationTargetRisk.php:63
 msgid "Residual risk above appetite"
 msgstr "Risco residual acima do apetite"
 
-#: src/NotificationTargetRisk.php:61
+#: src/NotificationTargetRisk.php:64
 msgid "KRI in alert"
 msgstr "KRI em alerta"
 
-#: src/NotificationTargetRisk.php:62
+#: src/NotificationTargetRisk.php:65
 msgid "KRI measurement pending"
 msgstr "Medição de KRI pendente"
 
-#: src/NotificationTargetRisk.php:63
+#: src/NotificationTargetRisk.php:66
 msgid "Residual risk above tolerance"
 msgstr "Risco residual acima da tolerância"
 
-#: src/NotificationTargetRisk.php:64
+#: src/NotificationTargetRisk.php:67
 msgid "Assessment below the loss history"
 msgstr "Avaliação abaixo do histórico de perdas"
 
-#: src/NotificationTargetRisk.php:65
+#: src/NotificationTargetRisk.php:68
 msgid "Treatment completed without reaching the target"
 msgstr "Tratamento concluído sem atingir o alvo"
 
-#: src/NotificationTargetRisk.php:66
+#: src/NotificationTargetRisk.php:69
 msgid "Risk acceptance expires soon"
 msgstr "Aceitação do risco vence em breve"
 
-#: src/NotificationTargetRisk.php:67
+#: src/NotificationTargetRisk.php:70
 msgid "Risk acceptance expired"
 msgstr "Aceitação do risco vencida"
 
-#: src/NotificationTargetRisk.php:68
+#: src/NotificationTargetRisk.php:71
 msgid "Linked ISMS control failed its last test"
 msgstr "Controle do SGSI vinculado falhou no último teste"
 
-#: src/NotificationTargetRisk.php:74 src/NotificationTargetRisk.php:161 src/Profile.php:127 src/Report.php:263
+#: src/NotificationTargetRisk.php:77 src/NotificationTargetRisk.php:170 src/Profile.php:127 src/Report.php:263
 #: src/Risk.php:462 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28
 msgid "Risk owner"
 msgstr "Proprietário do risco"
 
-#: src/NotificationTargetRisk.php:75
+#: src/NotificationTargetRisk.php:78
 msgid "Responsible group of the risk"
 msgstr "Grupo responsável pelo risco"
 
-#: src/NotificationTargetRisk.php:76
+#: src/NotificationTargetRisk.php:79
 msgid "Responsibles of the alerted actions"
 msgstr "Responsáveis pelas ações alertadas"
 
-#: src/NotificationTargetRisk.php:77
+#: src/NotificationTargetRisk.php:80
 msgid "Responsibles of the alerted KRIs"
 msgstr "Responsáveis pelos KRIs alertados"
 
-#: src/Notifier.php:127
+#: src/NotificationTargetRisk.php:81
+msgid "People called by the escalation level"
+msgstr "Pessoas convocadas pelo nível de escalonamento"
+
+#: src/Notifier.php:143
 msgid "All actions are closed and the risk is at its target level."
 msgstr "Todas as ações estão encerradas e o risco está no nível-alvo."
 
-#: src/Notifier.php:128
+#: src/Notifier.php:144
 msgid ""
 "All actions are closed but the residual risk is above the target: update the assessment if the controls improved, or "
 "review the plan."
@@ -1726,28 +1760,28 @@ msgstr ""
 "Todas as ações estão encerradas, mas o risco residual está acima do alvo: atualize a avaliação se os controles "
 "melhoraram ou revise o plano."
 
-#: src/Notifier.php:129
+#: src/Notifier.php:145
 msgid "All actions are closed. Update the residual assessment and record a review."
 msgstr "Todas as ações estão encerradas. Atualize a avaliação residual e registre uma revisão."
 
-#: src/Notifier.php:167
+#: src/Notifier.php:183
 msgid "Review of the risk"
 msgstr "Revisão do risco"
 
-#: src/Notifier.php:190
+#: src/Notifier.php:206
 msgid "Formal acceptance of the risk"
 msgstr "Aceitação formal do risco"
 
-#: src/Notifier.php:205
+#: src/Notifier.php:221
 #, python-format
 msgid "%d linked control(s) failed their last test"
 msgstr "%d controle(s) vinculado(s) falharam no último teste"
 
-#: src/Notifier.php:212
+#: src/Notifier.php:228
 msgid "All actions are closed but the residual risk is above the target"
 msgstr "Todas as ações estão encerradas, mas o risco residual está acima do alvo"
 
-#: src/Notifier.php:218
+#: src/Notifier.php:234
 #, python-format
 msgid "%d loss events in %d years"
 msgstr "%d eventos de perda em %d anos"
@@ -1755,6 +1789,10 @@ msgstr "%d eventos de perda em %d anos"
 #: src/Notifier.php:38
 msgid "Corporate risk e-mail alerts (overdue actions and reviews, KRIs, risks above tolerance)"
 msgstr "Alertas por e-mail de riscos corporativos (ações e revisões atrasadas, KRIs, riscos acima da tolerância)"
+
+#: src/Notifier.php:39
+msgid "Escalation of corporate risks that are not being treated"
+msgstr "Escalonamento de riscos corporativos que não estão sendo tratados"
 
 #: src/Profile.php:120
 msgid "Risk manager"
