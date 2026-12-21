@@ -73,7 +73,17 @@
 - [ ] Implement; run unit, integration and qa on the lab; regenerate locales and add es/pt translations for new strings; commit.
 
 ### Task 4: screen and configuration
-`front/neglected.php`, deadlines screen, menu entry, contextual help and accessibility as in 2.7.0.
+
+**Files:** create `src/Neglected.php` (menu/page class: `getTypeName`, `getMenuContent`/`canView`, `show()`), `front/neglected.php`, `front/neglectpolicy.form.php` (POST: save matrix, CSRF by GLPI), `templates/neglected.html.twig`, `templates/neglect_policy.html.twig`; modify `setup.php` (register the class and menu entry next to `MySpace`/`Dashboard`), `src/EntityConfig.php` and `templates/entity_config.html.twig` (a "Neglected risks deadlines" section in the entity tab, beside the review policy one), the help (`src/HelpContent.php`, `templates/help.html.twig`/`_help.html.twig`, help JSON in the three languages the way 2.7.0 added entries), tests `tests/Integration/NeglectedScreenTest.php` (also add the new templates to the compile test list in `TemplatesCompileTest.php`).
+
+**Interfaces:**
+- Consumes `NeglectedRisks::list(array $filters = [], ?string $today = null): array` (rows `risk_id, name, entities_id, level, owner_id, reasons[{reason,since,days}], escalation_level, deadline, urgency`), `NeglectRules::reasonLabels()`, `NeglectConfig::saveMatrix(int $entityId, array $cells): array` (`['saved','errors'=>[{code,cell}]]`) and `canConfigure(int $entityId): bool`, `NeglectConfig::overrides()`, `NeglectPolicy::DEFAULT_DAYS`, `Escalation::plan(string $today, ?array $filters = null)` (dry run, no side effects) for a "what would be notified" preview visible only to who can configure.
+- `Neglected::canView(): bool` is `Rights::canReadSome()`. Screen: table sorted by urgency (already sorted by `list()`), columns risk (link to the risk, name escaped by Twig autoescape), entity, level badge (use `Scale::badge` as other screens), reasons in plain words with days ("Evaluated for 45 days", use the reason labels), escalation level shown as 1/2/3 with a text label (never colour only), owner; filters by entity, level and reason (GET, validated); empty state sentence; no inline script; labels tied to inputs; same look as `dashboard.html.twig`/`myspace.html.twig`.
+- Deadlines form: matrix of root category (plus `*` "Any other") by the 4 levels, empty cell means inherit, shows the effective value and its source like the review policy matrix does, per-cell error messages from `saveMatrix`, a Save button, and the default values as placeholders.
+- Contextual help entries (es/en/pt_BR): what neglected means, how levels work, who is notified, that notices need the administrator to enable the notification.
+
+- [ ] Integration tests first: page renders for a user with rights and is denied (AccessDenied) without; risk names with HTML are escaped; filters reject unknown values; entity the user cannot see is not selectable/ignored; the deadlines POST requires `canConfigure` and surfaces `saveMatrix` errors; menu entry present only with the right; templates compile in `TemplatesCompileTest`.
+- [ ] Implement; run unit, integration and qa on the lab (read the qa output, not only the exit code: phpcs errors have printed with exit 0 before); regenerate locales (new strings need es/pt translations; source-line refs after your final edit); commit.
 
 ### Task 5: API
 `GET /Risk/Neglected`, `POST /Risk/Neglected/Escalate` with `dry_run`; admin right for real send; OpenAPI schema and contract tests.
