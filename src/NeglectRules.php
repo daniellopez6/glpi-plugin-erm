@@ -28,7 +28,7 @@ final class NeglectRules
     /** Closed list of reasons, in the order they are reported. */
     public const REASONS = ['stalled_state', 'overdue_review', 'overdue_action', 'no_treatment'];
 
-    /** Escalation reaches level 2 and 3 at these multiples of the deadline. */
+    /** Level 1 is reached at 1x the deadline, level 2 at 2x and level 3 at 3x. */
     public const LEVEL_MULTIPLES = [1, 2, 3];
 
     private const LEVEL_WEIGHT = ['low' => 1, 'medium' => 2, 'high' => 3, 'critical' => 4];
@@ -62,7 +62,7 @@ final class NeglectRules
     public static function reasons(array $risk, array $actions, string $today, ?string $stateSince): array
     {
         $status = (string) ($risk['status'] ?? '');
-        if (in_array($status, self::EXCLUDED_STATUSES, true)) {
+        if (self::day($today) === null || in_array($status, self::EXCLUDED_STATUSES, true)) {
             return [];
         }
         $found = [];
@@ -165,14 +165,13 @@ final class NeglectRules
         return $oldest;
     }
 
-    /** The Y-m-d part of a date or datetime, or null when empty. */
+    /** The Y-m-d part of a date or datetime, or null when empty or not a real date. */
     private static function day(mixed $value): ?string
     {
-        if (!is_string($value) || strlen($value) < 10) {
+        if (!is_string($value) || preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T].*)?$/s', $value, $m) !== 1) {
             return null;
         }
-        $day = substr($value, 0, 10);
-        return $day === '0000-00-00' ? null : $day;
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? substr($value, 0, 10) : null;
     }
 
     private static function daysBetween(string $from, string $to): int

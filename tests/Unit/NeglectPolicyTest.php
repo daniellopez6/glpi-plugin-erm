@@ -56,6 +56,21 @@ final class NeglectPolicyTest extends TestCase
         $this->assertSame(3, NeglectPolicy::resolve('x', 'high', $overrides, [7, 1]));
     }
 
+    public function testRootCategoryBeatsWildcardEvenFromFartherEntity(): void
+    {
+        $o = ['financial' => [1 => ['high' => 5]], '*' => [5 => ['high' => 9]]];
+        $this->assertSame(5, NeglectPolicy::resolve('financial', 'high', $o, [5, 1]));
+        $this->assertSame(9, NeglectPolicy::resolve('fraud', 'high', $o, [5, 1]));
+    }
+
+    public function testInvalidCellInClosestEntityFallsThroughToFartherOne(): void
+    {
+        $o = ['financial' => [5 => ['high' => 0], 1 => ['high' => 6]], '*' => [5 => ['high' => 9]]];
+        $this->assertSame(6, NeglectPolicy::resolve('financial', 'high', $o, [5, 1]));
+        $o = ['financial' => [5 => ['high' => 'x']], '*' => [5 => ['high' => 9]]];
+        $this->assertSame(9, NeglectPolicy::resolve('financial', 'high', $o, [5, 1]));
+    }
+
     public function testResolveIgnoresInvalidCells(): void
     {
         $overrides = ['*' => [1 => ['high' => 0, 'medium' => 400, 'low' => 'abc']]];

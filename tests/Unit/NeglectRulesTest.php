@@ -164,12 +164,61 @@ final class NeglectRulesTest extends TestCase
         $this->assertSame(0, NeglectRules::level(0, 7));
     }
 
-    public function testUrgencyOrdersByLevelAndAgeAgainstDeadline(): void
+    public function testUrgencyExactValues(): void
+    {
+        $this->assertSame(4.0, NeglectRules::urgency('critical', 15, 15));
+        $this->assertSame(6.0, NeglectRules::urgency('high', 30, 15));
+        $this->assertSame(1.0, NeglectRules::urgency('low', 90, 90));
+        $this->assertSame(NeglectRules::urgency('medium', 10, 5), NeglectRules::urgency('bogus', 10, 5));
+        $this->assertSame(0.0, NeglectRules::urgency('high', -3, 15));
+        $this->assertSame(10.0, NeglectRules::urgency('medium', 5, 0));
+    }
+
+    public function testUrgencyOrdering(): void
     {
         $this->assertGreaterThan(NeglectRules::urgency('high', 15, 15), NeglectRules::urgency('critical', 15, 15));
         $this->assertGreaterThan(NeglectRules::urgency('high', 15, 15), NeglectRules::urgency('high', 30, 15));
-        $this->assertSame(NeglectRules::urgency('medium', 10, 5), NeglectRules::urgency('medium', 10, 5));
         $this->assertGreaterThan(NeglectRules::urgency('medium', 50, 45), NeglectRules::urgency('critical', 10, 7));
+    }
+
+    public function testMalformedDatesNeverThrow(): void
+    {
+        foreach (['2026-13-45', 'abc', 'abcdefghij', '2026-02-30', '', null] as $bad) {
+            $risk = $this->risk(['review_date' => $bad, 'date_creation' => $bad]);
+            $actions = [['status' => 'open', 'due_date' => $bad, 'users_id' => 1]];
+            $this->assertSame([], NeglectRules::reasons($risk, $actions, self::TODAY, $bad));
+        }
+        $r = NeglectRules::reasons($this->risk(), [], self::TODAY, '2026-13-45');
+        $this->assertSame('2026-12-20', $r[0]['since'], 'bad stateSince falls back to creation date');
+        $r = NeglectRules::reasons($this->risk(['review_date' => '2026-13-45']), [], self::TODAY, null);
+        $this->assertSame(['stalled_state'], array_column($r, 'reason'));
+        $actions = [['status' => 'open', 'due_date' => 'abc', 'users_id' => 1]];
+        $this->assertSame(['stalled_state'], array_column(NeglectRules::reasons($this->risk(), $actions, self::TODAY, null), 'reason'));
+        $this->assertSame([], NeglectRules::reasons($this->risk(), [], 'garbage', null));
+    }
+
+    public function testNoTreatmentUsesInherentLevelWhenNoResidual(): void
+    {
+        $risk = $this->risk(['status' => 'assessed', 'residual_level' => '', 'inherent_level' => 'critical']);
+        $this->assertContains('no_treatment', array_column(NeglectRules::reasons($risk, [], self::TODAY, null), 'reason'));
+        $risk = $this->risk(['status' => 'assessed', 'residual_level' => 'low', 'inherent_level' => 'critical']);
+        $this->assertNotContains('no_treatment', array_column(NeglectRules::reasons($risk, [], self::TODAY, null), 'reason'));
+    }
+
+    public function testReasonLabelsCoverEveryReason(): void
+    {
+        $labels = NeglectRules::reasonLabels();
+        $this->assertSame(NeglectRules::REASONS, array_keys($labels));
+        foreach ($labels as $label) {
+            $this->assertNotSame('', $label);
+        }
+    }
+
+    public function testLevelClampsDeadlineAndIgnoresNegativeDays(): void
+    {
+        $this->assertSame(1, NeglectRules::level(1, 0));
+        $this->assertSame(3, NeglectRules::level(3, -5));
+        $this->assertSame(0, NeglectRules::level(-10, 7));
     }
 
     public function testEffectiveLevelFallbacks(): void
