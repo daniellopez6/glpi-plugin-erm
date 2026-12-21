@@ -57,7 +57,20 @@
 - [ ] No new translatable strings except where unavoidable; if you add any, run the locale tools and add es/pt translations.
 
 ### Task 3: escalation and notice
-`Escalation::plan(string $today)` (pure-ish, returns what would be sent), recipients, new notification event, `Notifier::cronErmescalate` registered in `hook.php`, `asOwner` session, 7-day non-repeat, history entry. Tests per Review Focus.
+
+**Files:** create `src/Escalation.php`, `tests/Unit/EscalationTest.php` (pure parts), `tests/Integration/EscalationTest.php`; modify `src/Notifier.php` (add `cronErmescalate` + `cronInfo` entry), `src/NotificationTargetRisk.php` (new event), `hook.php` (register cron `ermescalate`, daily, same options as `ermalerts`, and the notification template/event the way `ermalerts` is installed; also removal on uninstall), `src/Risk.php` only if a history line helper is needed.
+
+**Interfaces:**
+- Consumes `NeglectedRisks::list(array $filters = [], ?string $today = null): array` (rows with `risk_id, entities_id, level, owner_id, reasons[], escalation_level, deadline, urgency`), `NeglectRules`, `Rights::acceptorsOf(int $entityId, int|array $exclude = 0): array`, `Reminder::REPEAT_DAYS`, `Notifier::asOwner(int $userId, callable $fn)`, table `glpi_plugin_erm_escalations (plugin_erm_risks_id, level, reason, date_sent, recipients JSON)`.
+- Produces pure `Escalation::recipientsFor(int $level, array $ctx): array` where `$ctx = ['owner' => int, 'group_members' => list<int>, 'supervisor' => int, 'committee' => list<int>]` returns user ids: level 1 owner; level 2 group members if any, else the supervisor if any, else the committee (owner stays in as well); level 3 the committee. De-duplicated, ints only, never 0.
+- Produces pure `Escalation::due(array $row, array $sent, string $today): list<array>` returning the notices to send, each `['level' => int, 'reason' => string]`, from the row's reasons (the reason's own level via `NeglectRules::level(days, deadline)`), skipping any (level, reason) already in `$sent` (rows of the escalations table) sent less than `Reminder::REPEAT_DAYS` days ago, and never sending a lower level than one already sent for that reason in an active episode; one notice per reason at its highest due level.
+- Produces `Escalation::plan(string $today, ?array $filters = null): array` (reads `NeglectedRisks::list`, the escalation history and the real recipients; no side effects; list of `['risk_id','level','reason','days','recipients' => list<int>']`) and `Escalation::run(string $today, bool $dryRun = true): array` returning the same plan plus `['sent' => int]` when not dry-run; real run raises the notification event, records one row in `glpi_plugin_erm_escalations` per notice, and adds a line to the risk history. Dry-run changes nothing and sends nothing.
+- `Notifier::cronErmescalate($task): int` calls `Escalation::run(date('Y-m-d'), false)`, running each risk's notice inside `Notifier::asOwner` of the owner when the owner exists and is active (else no session switch, recipients computed without it), exception-safe per risk like `cronErmalerts`.
+- Notification: new event constant in `NotificationTargetRisk` for escalation with its own label and template body (es/en/pt via translations), recipients taken from the plan (explicit user ids), nothing sent if the administrator has not enabled notifications (do not enable them yourself).
+
+- [ ] Unit tests first for `recipientsFor` and `due`: each level, missing group/supervisor fallbacks, duplicates, owner 0, repeat window at 6/7 days, no lower level after a higher one, reason that disappeared yields nothing.
+- [ ] Integration tests: dry-run sends and writes nothing; a real run writes exactly one row per notice and a history line; a second run the same day writes nothing; a user without read right on the risk is never in the recipients of level 1 or 2 nor shown in plan output they cannot see; closed/accepted risks produce nothing; with notifications disabled nothing is sent but the run does not fail.
+- [ ] Implement; run unit, integration and qa on the lab; regenerate locales and add es/pt translations for new strings; commit.
 
 ### Task 4: screen and configuration
 `front/neglected.php`, deadlines screen, menu entry, contextual help and accessibility as in 2.7.0.
