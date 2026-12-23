@@ -1,6 +1,6 @@
 # Guia de administração - ERM (Gestão de Riscos Corporativos)
 
-Versão do plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
+Versão do plugin: 2.10.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalação
 
@@ -261,6 +261,53 @@ nível, na próxima vez que a lista for exibida ou a ação automática rodar.
 **Visualização prévia.** Quem tem Atualizar nesse mesmo direito vê também, abaixo da lista da tela **Riscos
 negligenciados**, os avisos que a próxima execução enviaria (até 50; a partir da tela nada é enviado). Serve para
 conferir o efeito de uma mudança antes de ativar as notificações.
+
+### 4.3 Catálogo de normas (2.10.0)
+
+O catálogo e o que ele significa para quem o usa estão na [seção 5.3 do manual](user-manual.md#53-catálogo-de-normas-2100).
+Quem administra decide quais normas se aplicam a cada entidade e pode acrescentar as próprias da organização.
+
+**Direitos.** Nenhum direito novo. Quem administra precisa de **Categorias, apetite e tolerância** (`plugin_erm_config`)
+com **Atualizar** e acesso à entidade (o mesmo direito da política de revisão e dos prazos de riscos negligenciados); com
+somente leitura os campos ficam desabilitados e o Salvar não aparece. Quem pode ler riscos vê a tela Normas; vincular um
+risco a áreas exige o direito de atualizar esse risco. Não é preciso mudar nenhum perfil depois de atualizar.
+
+**Ativar normas.** Em **Administração > Entidades > (sua entidade) > aba "Riscos corporativos (ERM)" > Normas do
+catálogo**, cada norma tem três opções: **Herdar**, **Ativada** e **Desativada**, e a tela mostra o que vale e de onde
+vem (inativa por padrão, definida nesta entidade, herdada da entidade mãe).
+- Vale a escolha explícita da entidade mais próxima, então uma **subentidade pode desativar** uma norma que a mãe ativou
+  (e o contrário). Sem nenhuma escolha, uma norma fica **inativa**.
+- A ISO/IEC 27001 pode ser ativada para mostrar o cartão "Gerida no GRC Manager", sem áreas.
+- Cada mudança fica no histórico da entidade.
+- Desativar uma norma não apaga nada: os vínculos dos riscos são mantidos (e aparecem como inativos), e a norma deixa de
+  aparecer na tela de cobertura e nos seletores.
+
+**Normas próprias.** Na mesma aba, seção **Normas próprias**:
+- **Chave**: de 2 a 53 caracteres, letras minúsculas, dígitos, `_` ou `-`; o ERM acrescenta o prefixo `custom:`. Não
+  pode ser alterada depois e é **única em toda a árvore de entidades** (não usada por um ancestral nem por uma
+  subentidade). **Nome** (obrigatório, até 255 caracteres) e comentário.
+- **Áreas**: até 40, cada uma com chave (mesma regra, única dentro da norma), nome, um **resumo de até 280 caracteres**
+  e **categorias sugeridas** opcionais (as categorias da biblioteca de riscos cujos riscos costumam pertencer a essa
+  área). O formulário oferece três linhas em branco; deixe vazias as que não usar. **A chave de uma área existente
+  é mostrada como texto e não pode ser alterada. Uma área com riscos vinculados não pode ser removida nem renomeada: o
+  salvamento é recusado com uma mensagem que nomeia a área e o número de riscos vinculados; desvincule antes esses riscos.**
+- **Também para subentidades**: uma norma definida em uma entidade é vista por essa entidade e, se você marcar, por suas
+  subentidades, que podem ativá-la ou não. Na subentidade aparece como "definida na entidade ...; só pode ser alterada
+  lá".
+- Tudo é validado antes de salvar e nada é salvo se algo estiver errado: cada erro diz qual chave ou campo.
+- **Excluir** pede uma confirmação e **apaga** a norma, suas áreas, suas ativações e os vínculos dos riscos com suas
+  áreas (na entidade e nas subentidades que alcançava). Não pode ser desfeito.
+- Escreva com as suas próprias palavras: o conteúdo que acompanha o plugin também é de redação própria e ninguém deve
+  colar aqui o texto de uma norma. O que você escrever fica no seu banco de dados.
+
+**Atualização.** A atualização do plugin cria quatro tabelas (`glpi_plugin_erm_standards`,
+`glpi_plugin_erm_standardareas`, `glpi_plugin_erm_standardsactive`, `glpi_plugin_erm_risks_standardareas`; o conteúdo que
+acompanha o plugin está nos seus arquivos, não no banco) e as remove ao desinstalar. Nada existente é modificado nem
+apagado e **todas as normas começam inativas**, então nada novo aparece até você ativar alguma. Excluir um risco
+definitivamente remove seus vínculos.
+
+**Idiomas.** O conteúdo que acompanha o plugin existe em espanhol, inglês e português do Brasil e segue o idioma de cada
+usuário; as normas próprias aparecem como você as escreveu.
 
 ## 5. Notificações por e-mail
 

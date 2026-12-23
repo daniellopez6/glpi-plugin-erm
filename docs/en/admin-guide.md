@@ -1,6 +1,6 @@
 # Administration guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.9.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.10.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Installation
 
@@ -259,6 +259,52 @@ the list is shown or the automatic action runs.
 **Preview.** Whoever holds Update on that same right also sees, below the list on the **Neglected risks** screen, the
 notices the next run would send (up to 50; nothing is sent from the screen). It is the way to check the effect of a
 change before the notifications are enabled.
+
+### 4.3 Standards catalogue (2.10.0)
+
+The catalogue and what it means for the people who use it are in [section 5.3 of the manual](user-manual.md#53-standards-catalogue-2100).
+The administrator decides which standards apply to each entity and may add the organization's own.
+
+**Rights.** No new right. The administrator needs **Categories, appetite and tolerance** (`plugin_erm_config`) with
+**Update** and access to the entity (the same right as the review policy and the neglected risks deadlines); with read
+access only the fields are disabled and Save is hidden. Whoever can read risks sees the Standards screen; linking a risk
+to areas needs the right to update that risk. No profile has to be changed after upgrading.
+
+**Activating standards.** In **Administration > Entities > (your entity) > tab "Corporate risks (ERM)" > Standards of
+the catalogue**, each standard has three options: **Inherit**, **On** and **Off**, and the screen shows what applies and
+where it comes from (inactive by default, set in this entity, inherited from the parent entity).
+- The explicit choice of the closest entity wins, so a **sub-entity can switch off** a standard its parent switched on
+  (and the other way round). Without any choice a standard is **inactive**.
+- ISO/IEC 27001 can be switched on to show the "Managed in GRC Manager" card, with no areas.
+- Each change is recorded in the history of the entity.
+- Deactivating a standard does not delete anything: the links of the risks are kept (and shown as inactive), and the
+  standard stops appearing in the coverage screen and in the pickers.
+
+**Own standards.** In the same tab, section **Own standards**:
+- **Key**: 2 to 53 characters, lowercase letters, digits, `_` or `-`; ERM adds the `custom:` prefix. It cannot be changed
+  afterwards and it is **unique along the entity tree** (not used by an ancestor nor by a sub-entity). **Name**
+  (required, up to 255 characters) and comment.
+- **Areas**: up to 40, each with a key (same rule, unique inside the standard), a name, a **summary of at most 280
+  characters** and optional **suggested categories** (the categories of the risk library whose risks usually belong to
+  that area). The form offers three blank rows; leave blank what you do not use. **The key of an existing area is shown
+  as text and cannot be changed. An area that has linked risks cannot be removed or renamed: the save is refused with a
+  message that names the area and the number of linked risks; unlink those risks first.**
+- **Also for sub-entities**: a standard defined in an entity is seen by that entity and, if you tick it, by its
+  sub-entities, which can activate it or not. In a sub-entity it is shown as "defined in the entity ...; it can only be
+  changed there".
+- Everything is validated before saving and nothing is saved if anything is wrong: each error says which key or field.
+- **Delete** asks for a confirmation and **removes** the standard, its areas, its activations and the links of the
+  risks to its areas (in the entity and sub-entities it covered). It cannot be undone.
+- Write your own words: the shipped content is also in our own wording and nobody should paste the text of a standard
+  here. What you write is stored in your database.
+
+**Upgrading.** The plugin update creates four tables (`glpi_plugin_erm_standards`, `glpi_plugin_erm_standardareas`,
+`glpi_plugin_erm_standardsactive`, `glpi_plugin_erm_risks_standardareas`; the shipped content is in the files of the
+plugin, not in the database) and removes them on uninstall. Nothing existing is changed or deleted and **every standard
+starts inactive**, so nothing new appears until you activate some. Purging a risk removes its links.
+
+**Languages.** The shipped content exists in Spanish, English and Brazilian Portuguese and follows the language of each
+user; your own standards are shown as you wrote them.
 
 ## 5. E-mail notifications
 

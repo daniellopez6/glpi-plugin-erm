@@ -1,6 +1,6 @@
 # User manual - ERM (Enterprise Risk Management)
 
-Plugin version: 2.9.x · GLPI 12
+Plugin version: 2.10.x · GLPI 12
 
 This manual explains how to use the corporate risk register day to day. Installation and permissions are covered in the
 [administration guide](admin-guide.md).
@@ -72,6 +72,7 @@ Menu **Corporate risks (ERM)** (the plugin always has its own top-level menu, al
 - **Corporate risks (ERM)**: dashboard.
 - **My ERM workspace**: my actions, my indicators and my risks.
 - **Neglected risks**: risks nobody is treating, most urgent first, with the reason and the escalation level.
+- **Standards**: coverage of the risks by the standards each entity follows (ISO 9001, 37001, 37301, 26000 and your own), area by area.
 - **Integrated risk map**: corporate, information security and supplier risks together.
 - **Board report**: PDF report and quarterly snapshots.
 - **Corporate risk register**: list and search.
@@ -267,6 +268,62 @@ more. You only receive notices about risks you can see, and each one is recorded
 **What to do.** Treat the cause: change the status when it has really changed, record the review, give each action a
 responsible and a due date, add an action to a High or Critical risk that has none. When the reason disappears the risk
 leaves the list.
+
+### 5.3 Standards catalogue (2.10.0)
+
+The standards catalogue answers a question that comes up before every audit: **for each standard that applies to my
+organization, which areas are covered by treated risks and which are left uncovered?** It does not certify anything and
+does not score compliance: it shows how the risks of the register cover the themes of each standard.
+
+**What ships.** ISO 9001 (quality), ISO 37001 (anti-bribery), ISO 37301 (compliance) and ISO 26000 (social
+responsibility). Each one has 10 to 11 **areas**, named by theme in plain words ("Reliability of suppliers", "Conflicts
+of interest"), each with a short summary in our own wording. ERM stores **no text of any standard**: of each one only its
+number and public title are quoted. **The content is a draft to be validated by someone who knows the standard, and a
+guide that does not replace the standard**; the screen says so. ISO/IEC 27001 appears as a card **Managed in GRC
+Manager**: its controls and evidence live there, ERM defines no areas for it. Your own standards (for example an
+occupational safety one) can be added by the administrator (administration guide, 4.3).
+
+**Standards start inactive.** Nothing shows until the administrator activates the standards that apply to the entity.
+
+**Where.**
+- Screen: menu **Corporate risks (ERM) > Standards**. You need permission to see risks. One card per active standard,
+  with the number of areas in each state and a table with, for each area, its name and summary, its state (text and icon,
+  never colour alone), the linked risks (with a link to the form) and how many are treated, untreated or pending. The
+  **Entity** filter shows the entity and its children (only those you can access).
+- Tab **Standards** of each risk: the areas the risk is linked to.
+
+**Linking a risk to areas (tab Standards of the risk).**
+- **Linked areas**: standard and area, with a button to remove the link. Changing links needs the right to update the
+  risk; without it the tab is read only.
+- **Suggested areas**: ERM proposes the areas of the active standards that usually relate to the category of the risk
+  (or to its parent category). **A suggestion is only a proposal: nothing is linked until you confirm it with Confirm.**
+  "Dismiss for now" links nothing and stores nothing: the suggestion simply shows again next time. A category without an
+  internal key (renamed or your own) gives no suggestions.
+- **Link another area**: pick any area of the active standards of the risk's entity.
+- If the standard is later deactivated the links are **kept** and shown as "standard not active for this entity"; an area
+  that left the catalogue is shown as "area no longer in the catalog". They do not count in the coverage screen.
+
+**How the states are computed.** Only the risks **you can read** are counted or listed. Each linked risk is:
+
+| Risk state | When |
+|---|---|
+| Treated | Closed; or Accepted with a valid acceptance (valid or about to expire); or In treatment with at least one action (cancelled actions do not count) |
+| Untreated | In treatment with no action; or Accepted with an expired acceptance or with no acceptance date; or Identified or Assessed with a High or Critical level |
+| Pending | Identified or Assessed with a Low or Medium level (or without a level), and any other status: it is neither one nor the other yet |
+
+The level used is the residual one; if it is missing, the inherent one. Each **area** is then:
+
+| Area state | When |
+|---|---|
+| Uncovered | No readable risk is linked to it |
+| At risk | At least one linked risk is untreated |
+| Covered | It has linked risks and none is untreated (pending risks do not make an area at risk) |
+
+An area with no risk is "uncovered", which is not the same as at risk: it means nobody has asked yet whether that theme
+applies. Use the list of uncovered areas to prepare an audit.
+
+**The Managed in GRC Manager card.** For ISO/IEC 27001 the card has no areas or counts. It links to GRC Manager only if
+GRC Manager is active and you may view its risks.
 
 ## 6. Key risk indicators (KRI)
 

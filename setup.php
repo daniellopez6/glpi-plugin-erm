@@ -29,6 +29,7 @@ use GlpiPlugin\Erm\AiSystem;
 use GlpiPlugin\Erm\Api\NeglectController;
 use GlpiPlugin\Erm\Api\PolicyController;
 use GlpiPlugin\Erm\Api\ReadController;
+use GlpiPlugin\Erm\Api\StandardsController;
 use GlpiPlugin\Erm\Api\WriteController;
 use GlpiPlugin\Erm\Category;
 use GlpiPlugin\Erm\Concern;
@@ -44,10 +45,11 @@ use GlpiPlugin\Erm\Help;
 use GlpiPlugin\Erm\Profile;
 use GlpiPlugin\Erm\Report;
 use GlpiPlugin\Erm\Review;
+use GlpiPlugin\Erm\Standards;
 use GlpiPlugin\Erm\Risk;
 use GlpiPlugin\Erm\Risk_Item;
 
-define('PLUGIN_ERM_VERSION', '2.9.1');
+define('PLUGIN_ERM_VERSION', '2.10.0');
 define('PLUGIN_ERM_MIN_GLPI', '12.0.0');
 define('PLUGIN_ERM_MAX_GLPI', '12.99.99');
 
@@ -68,6 +70,7 @@ function plugin_init_erm(): void
     Plugin::registerClass(Action_Item::class, ['addtabon' => array_merge([Action::class], Action_Item::getLinkableItemtypes())]);
     Plugin::registerClass(Risk::class, ['document_types' => true, 'notificationtemplates_types' => true]);
     Plugin::registerClass(Review::class, ['addtabon' => [Risk::class]]);
+    Plugin::registerClass(Standards::class, ['addtabon' => [Risk::class]]);
     Plugin::registerClass(EntityConfig::class, ['addtabon' => ['Entity']]);
     Plugin::registerClass(Event::class, ['document_types' => true]);
     Plugin::registerClass(AiSystem::class, ['document_types' => true]);
@@ -92,13 +95,13 @@ function plugin_init_erm(): void
     }
 
     // Routes and schemas of the high-level API
-    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class, NeglectController::class];
+    $PLUGIN_HOOKS[Hooks::API_CONTROLLERS]['erm'] = [ReadController::class, WriteController::class, PolicyController::class, NeglectController::class, StandardsController::class];
 
     // Simplified interface: report a risk or an incident
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY]['erm'] = '/front/concern.php';
     $PLUGIN_HOOKS[Hooks::HELPDESK_MENU_ENTRY_ICON]['erm'] = 'ti ti-speakerphone';
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['erm'] = [$sector => [
-        Dashboard::class, MySpace::class, Neglected::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
+        Dashboard::class, MySpace::class, Neglected::class, Standards::class, Risk::class, Action::class, Event::class, Concern::class, AiSystem::class,
         Consolidated::class, Report::class, Category::class, Help::class,
     ]];
 }

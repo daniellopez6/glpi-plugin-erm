@@ -105,6 +105,7 @@ class Risk extends CommonDBTM
         $tabs = [];
         $this->addDefaultFormTab($tabs);
         $this->addStandardTab(Review::class, $tabs, $options);
+        $this->addStandardTab(Standards::class, $tabs, $options);
         $this->addStandardTab(Action::class, $tabs, $options);
         $this->addStandardTab(Indicator::class, $tabs, $options);
         $this->addStandardTab(Event_Item::class, $tabs, $options);
@@ -436,6 +437,7 @@ class Risk extends CommonDBTM
             }
         }
         $DB->delete('glpi_plugin_erm_escalations', ['plugin_erm_risks_id' => $riskId]);
+        $DB->delete('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId]);
         $this->deleteChildrenAndRelationsFromDb([Review::class, Action::class, Indicator::class]);
         // Link tables are not GLPI relations (CommonDBConnexity): clean them explicitly
         $DB->delete(Risk_Item::getTable(), ['plugin_erm_risks_id' => $this->getID()]);

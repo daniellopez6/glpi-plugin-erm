@@ -1,6 +1,6 @@
 # Manual de usuario - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.9.x · GLPI 12
+Versión del plugin: 2.10.x · GLPI 12
 
 Este manual explica cómo usar el registro de riesgos corporativos día a día. La instalación y los permisos
 están en la [guía de administración](admin-guide.md).
@@ -71,6 +71,7 @@ Menú **Riesgos corporativos (ERM)** (el plugin siempre tiene su propio menú de
 - **Riesgos corporativos (ERM)**: tablero.
 - **Mi espacio ERM**: mis acciones, mis indicadores y mis riesgos.
 - **Riesgos desatendidos**: riesgos que nadie está tratando, del más urgente al menos, con el motivo y el nivel de escalamiento.
+- **Normas**: cobertura de los riesgos por las normas que sigue cada entidad (ISO 9001, 37001, 37301, 26000 y las propias), área por área.
 - **Mapa integral de riesgos**: riesgos corporativos, de seguridad de la información y de proveedores juntos.
 - **Informe de Directorio**: informe en PDF y fotos trimestrales.
 - **Registro de riesgos corporativos**: lista y búsqueda.
@@ -265,6 +266,63 @@ hay más. Sólo recibís avisos de riesgos que podés ver, y cada uno queda en e
 **Qué hacer.** Tratar la causa: cambiar el estado cuando realmente cambió, registrar la revisión, darle a cada acción un
 responsable y una fecha de vencimiento, agregar una acción a un riesgo Alto o Crítico que no tiene ninguna. Cuando el
 motivo desaparece, el riesgo sale de la lista.
+
+### 5.3 Catálogo de normas (2.10.0)
+
+El catálogo de normas responde una pregunta que aparece antes de cada auditoría: **de cada norma que aplica a mi
+organización, ¿qué áreas están cubiertas por riesgos tratados y cuáles quedan al descubierto?** No certifica nada ni
+puntúa el cumplimiento: muestra cómo los riesgos del registro cubren los temas de cada norma.
+
+**Qué trae.** ISO 9001 (calidad), ISO 37001 (antisoborno), ISO 37301 (cumplimiento) e ISO 26000 (responsabilidad
+social). Cada una tiene de 10 a 11 **áreas**, nombradas por tema en palabras simples ("Confiabilidad de los proveedores",
+"Conflictos de intereses"), cada una con un resumen breve de redacción propia. ERM **no guarda texto de ninguna norma**:
+de cada una sólo se cita su número y su título público. **El contenido es un borrador a validar por quien conozca la
+norma, y una guía que no reemplaza a la norma**; la pantalla lo avisa. ISO/IEC 27001 aparece como una tarjeta **Gestionada
+en GRC Manager**: sus controles y evidencias están allí y ERM no define áreas para ella. Quien administra puede agregar
+normas propias (por ejemplo una de seguridad laboral): guía de administración, 4.3.
+
+**Las normas empiezan inactivas.** No se ve nada hasta que quien administra activa las normas que aplican a la entidad.
+
+**Dónde.**
+- Pantalla: menú **Riesgos corporativos (ERM) > Normas**. Hace falta permiso para ver riesgos. Una tarjeta por cada
+  norma activa, con la cantidad de áreas en cada estado y una tabla con, por cada área, su nombre y resumen, su estado
+  (texto e ícono, nunca sólo color), los riesgos vinculados (con enlace a la ficha) y cuántos están tratados, sin tratar
+  o pendientes. El filtro **Entidad** muestra la entidad y sus hijas (sólo las que podés ver).
+- Pestaña **Normas** de cada riesgo: las áreas a las que el riesgo está vinculado.
+
+**Vincular un riesgo con áreas (pestaña Normas del riesgo).**
+- **Áreas vinculadas**: norma y área, con un botón para quitar el vínculo. Cambiar vínculos requiere el derecho de
+  actualizar el riesgo; sin él la pestaña es de sólo lectura.
+- **Áreas sugeridas**: ERM propone las áreas de las normas activas que suelen relacionarse con la categoría del riesgo
+  (o con su categoría padre). **Una sugerencia es sólo una propuesta: no se vincula nada hasta que la confirmes con
+  Confirmar.** "Descartar por ahora" no vincula ni guarda nada: la sugerencia vuelve a aparecer la próxima vez. Una
+  categoría sin clave interna (renombrada o propia) no da sugerencias.
+- **Vincular otra área**: elegí cualquier área de las normas activas de la entidad del riesgo.
+- Si después se desactiva la norma, los vínculos **se conservan** y se muestran como "norma no activa para esta
+  entidad"; un área que salió del catálogo se muestra como "área que ya no está en el catálogo". No cuentan en la
+  pantalla de cobertura.
+
+**Cómo se calculan los estados.** Sólo se cuentan o listan los riesgos que **podés leer**. Cada riesgo vinculado está:
+
+| Estado del riesgo | Cuándo |
+|---|---|
+| Tratado | Cerrado; o Aceptado con aceptación vigente (vigente o por vencer); o En tratamiento con al menos una acción (las canceladas no cuentan) |
+| Sin tratar | En tratamiento sin acciones; o Aceptado con la aceptación vencida o sin fecha de aceptación; o Identificado o Evaluado con nivel Alto o Crítico |
+| Pendiente | Identificado o Evaluado con nivel Bajo o Medio (o sin nivel), y cualquier otro estado: todavía no es ni una cosa ni la otra |
+
+El nivel que se usa es el residual; si falta, el inherente. Cada **área** queda así:
+
+| Estado del área | Cuándo |
+|---|---|
+| Al descubierto | No tiene ningún riesgo legible vinculado |
+| En riesgo | Al menos un riesgo vinculado está sin tratar |
+| Cubierta | Tiene riesgos vinculados y ninguno está sin tratar (los pendientes no ponen el área en riesgo) |
+
+Un área sin riesgos está "al descubierto", que no es lo mismo que en riesgo: significa que nadie se preguntó todavía si
+ese tema aplica. Usá la lista de áreas al descubierto para preparar una auditoría.
+
+**La tarjeta Gestionada en GRC Manager.** Para ISO/IEC 27001 la tarjeta no tiene áreas ni conteos. Enlaza a GRC Manager
+sólo si GRC Manager está activo y podés ver sus riesgos.
 
 ## 6. Indicadores clave de riesgo (KRI)
 

@@ -283,6 +283,46 @@ function plugin_erm_install(): bool
             PRIMARY KEY (`id`),
             KEY `risk_level_reason` (`plugin_erm_risks_id`,`level`,`reason`),
             KEY `date_sent` (`date_sent`)",
+        // Custom standards of an entity (keys prefixed "custom:"), shared with sub-entities when is_recursive. Shipped
+        // standards live in data/standards and are not stored here.
+        'glpi_plugin_erm_standards' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$sign} NOT NULL DEFAULT '0',
+            `is_recursive` tinyint NOT NULL DEFAULT '1',
+            `skey` varchar(64) NOT NULL DEFAULT '',
+            `name` varchar(255) NOT NULL DEFAULT '',
+            `comment` text,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`entities_id`,`skey`)",
+        'glpi_plugin_erm_standardareas' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `plugin_erm_standards_id` int {$sign} NOT NULL DEFAULT '0',
+            `akey` varchar(64) NOT NULL DEFAULT '',
+            `name` varchar(255) NOT NULL DEFAULT '',
+            `summary` text,
+            `suggest_categories` text,
+            `sortorder` int NOT NULL DEFAULT '0',
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`plugin_erm_standards_id`,`akey`)",
+        // Standards switched on or off per entity (an explicit row of the closest entity wins; no row = off)
+        'glpi_plugin_erm_standardsactive' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$sign} NOT NULL DEFAULT '0',
+            `standard_key` varchar(64) NOT NULL DEFAULT '',
+            `is_active` tinyint NOT NULL DEFAULT '0',
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`entities_id`,`standard_key`)",
+        // Risk to thematic area links, by text keys so shipped and custom areas share the table
+        'glpi_plugin_erm_risks_standardareas' => "
+            `id` int {$sign} NOT NULL AUTO_INCREMENT,
+            `plugin_erm_risks_id` int {$sign} NOT NULL DEFAULT '0',
+            `standard_key` varchar(64) NOT NULL DEFAULT '',
+            `area_key` varchar(64) NOT NULL DEFAULT '',
+            `users_id` int {$sign} NOT NULL DEFAULT '0',
+            `date_creation` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `unicity` (`plugin_erm_risks_id`,`standard_key`,`area_key`),
+            KEY `standard_key` (`standard_key`)",
         // Settings of the whole installation. No itemtype on purpose: only the plugin screens write it (ApiSettings)
         'glpi_plugin_erm_settings' => "
             `id` int {$sign} NOT NULL AUTO_INCREMENT,
@@ -718,7 +758,8 @@ function plugin_erm_uninstall(): bool
               'glpi_plugin_erm_events_items', 'glpi_plugin_erm_reviews', 'glpi_plugin_erm_alerts',
               'glpi_plugin_erm_snapshots', 'glpi_plugin_erm_aisystems', 'glpi_plugin_erm_aiassessments',
               'glpi_plugin_erm_concerns', 'glpi_plugin_erm_reviewpolicies', 'glpi_plugin_erm_settings',
-              'glpi_plugin_erm_neglectpolicies', 'glpi_plugin_erm_escalations'] as $table
+              'glpi_plugin_erm_neglectpolicies', 'glpi_plugin_erm_escalations', 'glpi_plugin_erm_standards',
+              'glpi_plugin_erm_standardareas', 'glpi_plugin_erm_standardsactive', 'glpi_plugin_erm_risks_standardareas'] as $table
     ) {
         $DB->dropTable($table, true);
     }

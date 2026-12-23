@@ -1,6 +1,6 @@
 # Guías rápidas por rol - ERM
 
-Versión del plugin: 2.9.x · GLPI 12
+Versión del plugin: 2.10.x · GLPI 12
 
 Una página por rol: qué hacer, dónde y cada cuánto. Lo mismo está dentro de la herramienta en
 **Riesgos corporativos (ERM) > Ayuda y glosario** (o **Guía de mi rol** en "Mi espacio ERM"). El detalle de cada pantalla está en
@@ -81,6 +81,8 @@ anterior a lo que da la regla, es porque algo la adelantó; el historial del rie
   y el trabajo real) y abrir el detalle de cada número.
 - Mirar semanalmente la pantalla **Riesgos desatendidos** (riesgos que nadie está tratando, con el motivo y el nivel de
   escalamiento) y definir sus plazos en la entidad.
+- Revisar la pantalla **Normas** antes de cada auditoría: las áreas **al descubierto** y **en riesgo** de cada norma activa, y
+  verificar que los riesgos estén vinculados a las áreas correctas.
 
 ### Guía de una página: configurar la política de revisión en cinco minutos
 
@@ -119,6 +121,23 @@ tolerancia" con Actualizar).
    la primera ejecución puede avisar de todo el atraso. Las notificaciones de GLPI y el correo deben estar activados.
 5. **Hacé el seguimiento.** Los dueños tratan sus riesgos; cada aviso enviado queda en el historial del riesgo. El mismo
    aviso no se repite antes de 7 días.
+
+### Guía de una página: normas y su cobertura en cinco pasos
+
+Dónde: **Riesgos corporativos (ERM) > Normas**; la activación, en **Administración > Entidades > (tu entidad) > pestaña
+"Riesgos corporativos (ERM)" > Normas del catálogo** (requiere el derecho "Categorías, apetito y tolerancia" con
+Actualizar).
+
+1. **Activá las normas que aplican** (administración): **Activada** en cada una; las subentidades heredan o la
+   desactivan. Empiezan inactivas. El contenido es un borrador a validar por quien conozca la norma.
+2. **Agregá las propias** si necesitás una que no está en el catálogo (por ejemplo seguridad laboral): clave, nombre y
+   hasta 40 áreas con un resumen en tus palabras.
+3. **Vinculá los riesgos.** En la pestaña **Normas** de cada riesgo, confirmá las sugerencias que correspondan o elegí
+   las áreas a mano. Nada se vincula sin que una persona lo confirme.
+4. **Leé la cobertura.** Las áreas al descubierto no tienen riesgos; las en riesgo tienen algún riesgo sin tratar
+   (identificado o evaluado como Alto o Crítico, en tratamiento sin acciones, o con la aceptación vencida).
+5. **Actuá.** Tratá los riesgos sin tratar y decidí si las áreas al descubierto aplican a la organización. ISO/IEC 27001
+   se gestiona en GRC Manager.
 
 ## Comité de riesgos o Directorio
 

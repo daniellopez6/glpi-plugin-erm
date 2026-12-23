@@ -1,0 +1,78 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+<div class="container-fluid">
+   <div class="alert alert-warning small" role="note">{{ __('Draft content: the areas and summaries shipped with ERM must be validated by someone who knows the standard. They are a guide and do not replace the standard.', 'erm') }}</div>
+
+   <form method="post" action="{{ action }}" class="card mb-3">
+      <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="plugin_erm_risks_id" value="{{ risk_id }}">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-certificate me-2"></i>{{ __('Linked areas', 'erm') }} ({{ linked|length }})</h3></div>
+      <div class="table-responsive"><table class="table card-table table-vcenter">
+         <thead><tr>
+            <th scope="col">{{ __('Standard', 'erm') }}</th><th scope="col">{{ __('Area', 'erm') }}</th>
+            {% if can_edit %}<th scope="col">{{ __('Actions', 'erm') }}</th>{% endif %}
+         </tr></thead>
+         <tbody>
+         {% for l in linked %}
+            <tr>
+               <td>{{ l.standard_number ? l.standard_number ~ ' - ' : '' }}{{ l.standard_title }}{% if not l.active %} <span class="small text-muted">({{ __('standard not active for this entity', 'erm') }})</span>{% endif %}</td>
+               <td><b>{{ l.area_name }}</b>{% if l.orphan %} <span class="small text-muted">({{ __('area no longer in the catalog', 'erm') }})</span>{% endif %}<div class="small text-muted">{{ l.summary }}</div></td>
+               {% if can_edit %}
+               <td><button type="submit" name="remove" value="{{ l.standard_key }}/{{ l.area_key }}" class="btn btn-sm btn-outline-danger" aria-label="{{ __('Remove the link to %s', 'erm')|format(l.area_name) }}"><i class="ti ti-unlink me-1"></i>{{ __('Remove', 'erm') }}</button></td>
+               {% endif %}
+            </tr>
+         {% else %}<tr><td colspan="{{ can_edit ? 3 : 2 }}" class="text-muted">{{ __('This risk is not linked to any standard area.', 'erm') }}</td></tr>{% endfor %}
+         </tbody></table></div>
+
+      {% if can_edit and suggestions %}
+      <div class="card-body border-top">
+         <h4 class="h5">{{ __('Suggested areas', 'erm') }}</h4>
+         <p class="small text-muted">{{ __('Suggestions come from the category of the risk. Nothing is linked until you confirm it.', 'erm') }}</p>
+         <ul class="list-unstyled mb-0">
+         {% for s in suggestions %}
+            <li class="mb-2">
+               <b>{{ s.area_name }}</b> <span class="small text-muted">({{ s.standard_number ? s.standard_number ~ ' - ' : '' }}{{ s.standard_title }})</span>
+               <div class="small text-muted">{{ s.summary }}</div>
+               <button type="submit" name="confirm" value="{{ s.standard_key }}/{{ s.area_key }}" class="btn btn-sm btn-primary" aria-label="{{ __('Link the area %s', 'erm')|format(s.area_name) }}"><i class="ti ti-link me-1"></i>{{ __('Confirm', 'erm') }}</button>
+               <button type="submit" name="dismiss" value="{{ s.standard_key }}/{{ s.area_key }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ __('Dismiss the suggestion %s for now', 'erm')|format(s.area_name) }}">{{ __('Dismiss for now', 'erm') }}</button>
+            </li>
+         {% endfor %}
+         </ul>
+      </div>
+      {% endif %}
+
+      {% if can_edit and groups %}
+      <div class="card-body border-top">
+         <div class="row g-2 align-items-end">
+            <div class="col-md-8">
+               <label class="form-label" for="standards_pick">{{ __('Link another area', 'erm') }}</label>
+               <select class="form-select" id="standards_pick" name="pair">
+                  <option value="">{{ __('Choose a standard area', 'erm') }}</option>
+                  {% for g in groups %}
+                  <optgroup label="{{ g.label }}">
+                     {% for o in g.options %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}
+                  </optgroup>
+                  {% endfor %}
+               </select>
+            </div>
+            <div class="col-md-2">
+               <button type="submit" name="add" value="1" class="btn btn-primary w-100"><i class="ti ti-link me-1"></i>{{ __('Link', 'erm') }}</button>
+            </div>
+         </div>
+      </div>
+      {% endif %}
+      <div class="card-footer small"><a href="{{ list_url }}">{{ __('See the coverage of the standards', 'erm') }}</a></div>
+   </form>
+</div>

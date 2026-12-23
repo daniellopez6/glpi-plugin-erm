@@ -1,6 +1,6 @@
 # API guide - ERM (Enterprise Risk Management)
 
-Plugin version: 2.9.x · GLPI 12.0.x · PHP 8.2+
+Plugin version: 2.10.x · GLPI 12.0.x · PHP 8.2+
 
 Since 2.6.0 the plugin publishes its data and operations in GLPI's **high-level API** (the one with OpenAPI and OAuth 2),
 under the prefix `/ERM`. It is meant for integrations and AI agents: it follows the same rights, entities and rules as
@@ -271,6 +271,63 @@ the entity; an entity that does not exist and one the user cannot reach receive 
   empty body is `ok` and leaves no history; each change leaves a line in the history of the entity. The answer is the
   one of every write (section 7); `id` is the id of the entity.
 
+### Standards
+
+The standards catalogue (user manual, 5.3) has five routes. The language of the names follows that of the token user.
+The shipped content is a draft to be validated by someone who knows the standard and a guide that does not replace the
+standard. **Own standards are created, changed and deleted only in the entity screen, not through the API in this
+version.**
+
+**`GET /Standards`** returns an array with the standards available to the active entity of the token, or to the one in
+`entities_id`: `key`, `number`, `title`, `managed_in_grc`, `custom`, `active` and `area_count`. An entity out of reach is
+`not_allowed` (403) and an unknown parameter `unknown_field` (422), with `{"errors":[{"code","field","message"}]}`.
+
+**`GET /Standards/{key}/Coverage`** returns the coverage of an **active** standard: `standard`, `summary` (areas
+`uncovered`, `at_risk` and `covered`) and `areas`, each with `key`, `name`, `summary`, `state`, `counts` (`treated`,
+`untreated`, `pending`) and `risks` (`id`, `name`, `state`). Only risks the user can read are counted or listed. A
+standard managed in GRC Manager has no areas. An unknown or inactive standard is `not_found` (404). Filter:
+`entities_id` (the entity and its children). The rules are those of the screen (user manual, 5.3).
+
+**`GET /Risk/{id}/StandardAreas`** returns `risk_id`, `links` (`standard`, `area`, `standard_number`, `standard_title`,
+`area_name`, `summary`, `orphan` and `standard_active`) and `suggestions` (the same without the last two). It needs read
+access to the risk; one that does not exist and one the user cannot read are the same 404. **A suggestion is a
+proposal: it is never linked on its own.**
+
+**`PUT /Risk/{id}/StandardAreas`** **replaces the whole set** of areas of the risk with the one sent:
+
+```json
+{"links": [{"standard": "iso9001", "area": "supplier_reliability"}], "dry_run": false}
+```
+
+- **It is a simulation unless `dry_run=false` is sent** (like `BringForward`): a simulation validates, reports and
+  changes nothing. `dry_run` is read as in section 7; odd values (`null`, `""`, a list, `"maybe"`) are `invalid_value` and
+  nothing is changed.
+- It needs the right to edit the risk's assessment, not only to accept it: a profile with just the acceptance right is
+  refused (**also as a simulation**). Every **new** pair must exist in the catalogue of the
+  entity of the risk and its standard must be active there: `unknown_area` or `standard_inactive` otherwise, with
+  `standard` and `area` in the error. **Pairs already linked are kept** if sent back even if the standard was deactivated
+  or the area left the catalogue; leaving a pair out removes it.
+- The answer: `ok`, `dryRun`, `saved` (links added), `removed` (taken away), `removedLinks` (the pairs removed, or that
+  would be) and `errors` (`code`, `standard`, `area`, `field`, `message`). Each change leaves a line in the history of
+  the risk. Other fields in the body are `unknown_field`; a `links` that is not a list, or an item without exactly
+  `standard` and `area`, `invalid_value`.
+
+**`GET /Entity/{id}/Standards`** returns `entity` `{id,name}` and `standards`: for each one `key`, `number`, `title`,
+`custom`, `managed_in_grc`, `explicit` (this entity's own choice: `true`, `false` or `null` if it inherits), `effective`
+(what applies) and `source_entity` (the entity whose choice applies; `null` if nobody chose, because a standard is
+**inactive by default**). It needs the ERM configuration right (**Categories, appetite and tolerance**) and access to the
+entity; an entity that does not exist and one out of reach receive the same 403.
+
+**`PUT /Entity/{id}/Standards`** body `{"standards": {"iso9001": true, "iso37001": false, "iso37301": null}}`: `true`
+activates, `false` deactivates, `null` removes the choice of the entity so that it inherits; the keys not sent are not
+touched. Everything is validated first and saved in one transaction. An unknown key is `unknown_key` (422, `field`
+`standards.<key>`), a value that is not `true`, `false` or `null`, `invalid_value`. It needs the configuration right with
+Update on the entity (**also as a simulation**). **Here the default is to apply** (`dry_run=true` simulates), unlike
+`PUT /Risk/{id}/StandardAreas`. The answer is that of every write (section 7); each change leaves a line in the history
+of the entity.
+
+Neither route creates rights: service and AI accounts keep not having the right to accept risks and nothing here uses it.
+
 ## 7. Writing: response, dry_run and status codes
 
 Every write answers the same JSON (`BringForward` adds its counters):
@@ -347,6 +404,10 @@ data, no history, no queued notifications. It goes in the body (`"dry_run": true
 | `invalid_itemtype` | 422 | `itemtype` is neither `Ticket` nor `ProjectTask` (only in `POST /Action/{id}/Item`) |
 | `invalid_target` | 422 | The ticket or task does not exist, the user cannot see it, it is a template or the id is not an integer: the same answer in every case |
 | `already_linked` | 422 | That work is already linked to the action |
+| `unknown_area` | 422 | The area does not exist in the catalogue of the entity of the risk (`PUT /Risk/{id}/StandardAreas`) |
+| `standard_inactive` | 422 | The standard of a new pair is not active for the entity of the risk |
+| `invalid_pair` | 422 | A link without a standard or without an area |
+| `unknown_key` | 422 | The standard key does not exist for the entity (`PUT /Entity/{id}/Standards`) |
 | `rule_rejected` | 422 | A rule refused the change without giving its reason |
 
 The `ticket_rejected` code exists only for the screen (creating a ticket from the action); no API route creates tickets, so the API never returns it. A `linkId` that does not belong to the action returns `not_found`.
@@ -631,4 +692,31 @@ curl -s -X POST -H "$AUTH" -H "$JSON" "$API/ERM/Risk/Neglected/Escalate?dry_run=
 curl -s -H "$AUTH" "$API/ERM/Entity/0/NeglectPolicy"
 curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/NeglectPolicy?dry_run=true" \
   -d '{"cells":{"*":{"critical":5,"low":null}}}'
+```
+
+**Standards: list, coverage, risk areas and activation**
+
+```bash
+curl -s -H "$AUTH" "$API/ERM/Standards"
+# [{"key":"iso9001","number":"ISO 9001","title":"Quality management systems","managed_in_grc":false,"custom":false,"active":true,"area_count":11}]
+curl -s -H "$AUTH" "$API/ERM/Standards/iso9001/Coverage"
+# {"standard":{...},"summary":{"uncovered":10,"at_risk":1,"covered":0},"areas":[{"key":"supplier_reliability","name":"...",
+#   "state":"at_risk","counts":{"treated":0,"untreated":1,"pending":0},"risks":[{"id":12,"name":"...","state":"untreated"}]}]}
+curl -s -H "$AUTH" "$API/ERM/Risk/12/StandardAreas"
+# {"risk_id":12,"links":[],"suggestions":[{"standard":"iso9001","area":"supplier_reliability","area_name":"...",...}]}
+
+# Simulation (the default): what would be linked and what removed
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Risk/12/StandardAreas" \
+  -d '{"links":[{"standard":"iso9001","area":"supplier_reliability"}]}'
+# {"ok":true,"dryRun":true,"saved":1,"removed":0,"removedLinks":[],"errors":[]}
+# Real: dry_run=false
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Risk/12/StandardAreas" \
+  -d '{"links":[{"standard":"iso9001","area":"supplier_reliability"}],"dry_run":false}'
+# A pair of an inactive standard
+# {"ok":false,"dryRun":false,"saved":0,"removed":0,"removedLinks":[],"errors":[{"code":"standard_inactive","standard":"iso37001","area":"tone_from_top",...}]}
+
+# Activation: read, then switch on (applies) and let a sub-entity inherit
+curl -s -H "$AUTH" "$API/ERM/Entity/0/Standards"
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/0/Standards" -d '{"standards":{"iso9001":true}}'
+curl -s -X PUT -H "$AUTH" -H "$JSON" "$API/ERM/Entity/2/Standards?dry_run=true" -d '{"standards":{"iso9001":null}}'
 ```

@@ -1,0 +1,256 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * ERM - Enterprise Risk Management plugin for GLPI
+ * Copyright (C) 2026 daniellopez6
+ * https://github.com/daniellopez6/glpi-plugin-erm
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Erm;
+
+use Session;
+
+/**
+ * Reads the standards catalogue against the risk register: coverage per standard and area, the areas of a risk and
+ * the suggestions to confirm. Only risks the current user can read are counted or listed.
+ */
+final class StandardsReader
+{
+    private static int $queryCount = 0;
+
+    /** Queries made by the last coverage() call. */
+    public static function lastQueryCount(): int
+    {
+        return self::$queryCount;
+    }
+
+    private static function language(?string $glpiLanguage): string
+    {
+        return $glpiLanguage ?? (string) ($_SESSION['glpilanguage'] ?? 'en_GB');
+    }
+
+    /**
+     * Standards active for an entity, with their areas, in catalogue order. [] when the user cannot read risks or has
+     * no access to the entity (the entity comes from the caller).
+     */
+    public static function activeStandards(int $entityId, ?string $glpiLanguage = null): array
+    {
+        if (!Rights::canReadSome() || !Session::haveAccessToEntity($entityId)) {
+            return [];
+        }
+        $catalog = StandardsConfig::catalog($entityId, self::language($glpiLanguage));
+        $out = [];
+        foreach (StandardsConfig::activeKeys($entityId) as $key) {
+            if (isset($catalog[$key])) {
+                $out[] = $catalog[$key];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Coverage of an active standard. The entity that decides which standards are active is the filter's entity or,
+     * without it, the active entity of the session; the filter also limits the risks to that entity and its
+     * sub-entities. An inactive or unknown standard gives []. A standard managed in GRC gives only that flag.
+     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Three queries whatever the number of risks: links, risks, action counts (cancelled actions do not count).
+     *
+     * @param array{entities_id?:int} $filters
+     * @return array<string,mixed> ['standard'=>..., 'summary'=>..., 'areas'=>[...]] or ['standard'=>..., 'managed_in_grc'=>true] or []
+     */
+    public static function coverage(string $standardKey, array $filters = [], ?string $today = null, ?string $glpiLanguage = null): array
+    {
+        global $DB;
+        self::$queryCount = 0;
+        $today ??= date('Y-m-d');
+        $entityId = isset($filters['entities_id']) ? (int) $filters['entities_id'] : (int) Session::getActiveEntity();
+        // The entity may come from the caller: no access to it, no information about it
+        if (!Rights::canReadSome() || !Session::haveAccessToEntity($entityId) || !in_array($standardKey, StandardsConfig::activeKeys($entityId), true)) {
+            return [];
+        }
+        $standard = StandardsConfig::catalog($entityId, self::language($glpiLanguage))[$standardKey] ?? null;
+        if ($standard === null) {
+            return [];
+        }
+        $head = ['key' => $standard['key'], 'number' => $standard['number'], 'title' => $standard['title'],
+            'custom' => $standard['custom'], 'managed_in_grc' => $standard['managed_in_grc']];
+        if ($standard['managed_in_grc']) {
+            return ['standard' => $head, 'managed_in_grc' => true];
+        }
+
+        // Links, restricted to the risks the user can read
+        $links = [];
+        self::$queryCount++;
+        foreach (
+            $DB->request([
+                'FROM'  => 'glpi_plugin_erm_risks_standardareas',
+                'WHERE' => ['standard_key' => $standardKey, 'plugin_erm_risks_id' => Rights::visibleRisksSubQuery()],
+            ]) as $link
+        ) {
+            $links[(int) $link['plugin_erm_risks_id']][] = (string) $link['area_key'];
+        }
+        $risks = [];
+        $actions = [];
+        if ($links !== []) {
+            // Only the entity tree that decided the activation (the filter's entity or the active one)
+            $where = [
+                'id'          => array_keys($links),
+                'is_deleted'  => 0,
+                'entities_id' => array_values(array_map('intval', getSonsOf('glpi_entities', $entityId))),
+            ];
+            self::$queryCount++;
+            foreach ($DB->request(['FROM' => Risk::getTable(), 'WHERE' => $where, 'ORDER' => 'id']) as $row) {
+                $risks[(int) $row['id']] = $row;
+            }
+            if ($risks !== []) {
+                self::$queryCount++;
+                foreach (
+                    $DB->request([
+                        'SELECT'  => ['plugin_erm_risks_id', 'COUNT' => 'id AS n'],
+                        'FROM'    => Action::getTable(),
+                        'WHERE'   => ['plugin_erm_risks_id' => array_keys($risks), 'NOT' => ['status' => 'cancelled']],
+                        'GROUPBY' => 'plugin_erm_risks_id',
+                    ]) as $row
+                ) {
+                    $actions[(int) $row['plugin_erm_risks_id']] = (int) $row['n'];
+                }
+            }
+        }
+
+        $perArea = array_fill_keys(array_column($standard['areas'], 'key'), []);
+        $activeIn = [];
+        foreach ($risks as $id => $risk) {
+            // A sub-entity may have switched the standard off (or not know a same-key custom standard of another tree)
+            $eid = (int) $risk['entities_id'];
+            $activeIn[$eid] ??= in_array($standardKey, StandardsConfig::activeKeys($eid), true);
+            if (!$activeIn[$eid]) {
+                continue;
+            }
+            $state = StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today);
+            foreach ($links[$id] as $areaKey) {
+                if (isset($perArea[$areaKey])) {
+                    $perArea[$areaKey][] = ['id' => $id, 'name' => (string) $risk['name'], 'state' => $state];
+                }
+            }
+        }
+        $areas = [];
+        $states = [];
+        foreach ($standard['areas'] as $area) {
+            $list = $perArea[$area['key']];
+            $riskStates = array_column($list, 'state');
+            $states[$area['key']] = $riskStates;
+            $counts = array_count_values($riskStates) + ['treated' => 0, 'untreated' => 0, 'pending' => 0];
+            $areas[] = [
+                'key'     => $area['key'],
+                'name'    => $area['name'],
+                'summary' => $area['summary'],
+                'state'   => StandardsCoverage::areaState($riskStates),
+                'risks'   => $list,
+                'counts'  => ['treated' => $counts['treated'], 'untreated' => $counts['untreated'], 'pending' => $counts['pending']],
+            ];
+        }
+        return ['standard' => $head, 'summary' => StandardsCoverage::summary($states), 'areas' => $areas];
+    }
+
+    /**
+     * Every link of a risk as stored, in creation order, with what a screen or the API prints. Links to an area that is
+     * no longer in the catalog (orphan) or to a standard that is not active for the risk's entity are kept in the list so
+     * that nothing is lost silently. [] when the user cannot read the risk.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function linksOf(int $riskId, ?string $glpiLanguage = null): array
+    {
+        global $DB;
+        $risk = $DB->request([
+            'FROM'  => Risk::getTable(),
+            'WHERE' => ['AND' => [['id' => $riskId], ['id' => Rights::visibleRisksSubQuery()], ['is_deleted' => 0]]],
+        ])->current();
+        if ($risk === null || !Rights::canReadSome()) {
+            return [];
+        }
+        $entityId = (int) $risk['entities_id'];
+        $catalog = StandardsConfig::catalog($entityId, self::language($glpiLanguage));
+        $active = StandardsConfig::activeKeys($entityId);
+        $rows = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId], 'ORDER' => 'id']) as $row) {
+            $std = (string) $row['standard_key'];
+            $areaName = null;
+            $summary = '';
+            foreach ($catalog[$std]['areas'] ?? [] as $area) {
+                if ($area['key'] === $row['area_key']) {
+                    $areaName = $area['name'];
+                    $summary = $area['summary'];
+                }
+            }
+            $rows[] = [
+                'standard_key' => $std, 'area_key' => (string) $row['area_key'],
+                'standard_title' => $catalog[$std]['title'] ?? $std, 'standard_number' => $catalog[$std]['number'] ?? '',
+                'area_name' => $areaName ?? (string) $row['area_key'], 'summary' => $summary,
+                'orphan' => $areaName === null, 'active' => in_array($std, $active, true),
+            ];
+        }
+        return $rows;
+    }
+
+    /**
+     * Areas linked to a risk and the areas the standards active for its entity suggest for its category (those not
+     * linked yet). [] when the user cannot read the risk. Suggestions are proposals: nothing is linked from here.
+     *
+     * @return array{linked:list<array<string,mixed>>, suggestions:list<array<string,mixed>>}|array{}
+     */
+    public static function forRisk(int $riskId, ?string $glpiLanguage = null): array
+    {
+        global $DB;
+        $risk = $DB->request([
+            'FROM'  => Risk::getTable(),
+            'WHERE' => ['AND' => [['id' => $riskId], ['id' => Rights::visibleRisksSubQuery()], ['is_deleted' => 0]]],
+        ])->current();
+        if ($risk === null || !Rights::canReadSome()) {
+            return [];
+        }
+        $entityId = (int) $risk['entities_id'];
+        $catalog = StandardsConfig::catalog($entityId, self::language($glpiLanguage));
+        $active = StandardsConfig::activeKeys($entityId);
+
+        $linkedKeys = [];
+        $linked = [];
+        foreach ($DB->request(['FROM' => 'glpi_plugin_erm_risks_standardareas', 'WHERE' => ['plugin_erm_risks_id' => $riskId], 'ORDER' => 'id']) as $row) {
+            $std = (string) $row['standard_key'];
+            $linkedKeys[$std . '/' . $row['area_key']] = true;
+            foreach ($catalog[$std]['areas'] ?? [] as $area) {
+                if ($area['key'] === $row['area_key']) {
+                    $linked[] = [
+                        'standard_key' => $std, 'standard_title' => $catalog[$std]['title'], 'standard_number' => $catalog[$std]['number'],
+                        'area_key' => $area['key'], 'area_name' => $area['name'], 'summary' => $area['summary'],
+                        'active' => in_array($std, $active, true),
+                    ];
+                }
+            }
+        }
+
+        $categoryKey = (string) (EntityConfig::categories()[(int) $risk['plugin_erm_categories_id']]['key'] ?? '');
+        $suggestions = [];
+        foreach ($active as $std) {
+            $areas = $catalog[$std]['areas'] ?? [];
+            $byKey = array_column($areas, null, 'key');
+            foreach (StandardsCoverage::suggest($categoryKey, $areas) as $areaKey) {
+                if (!isset($linkedKeys[$std . '/' . $areaKey])) {
+                    $suggestions[] = [
+                        'standard_key' => $std, 'standard_title' => $catalog[$std]['title'], 'standard_number' => $catalog[$std]['number'],
+                        'area_key' => $areaKey, 'area_name' => $byKey[$areaKey]['name'], 'summary' => $byKey[$areaKey]['summary'],
+                    ];
+                }
+            }
+        }
+        return ['linked' => $linked, 'suggestions' => $suggestions];
+    }
+}

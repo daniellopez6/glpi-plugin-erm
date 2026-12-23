@@ -1,0 +1,405 @@
+{
+  "standards": [
+    {
+      "key": "iso9001",
+      "number": "ISO 9001",
+      "title": "Sistemas de gestión de la calidad",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "customer_expectations",
+          "name": "Saber qué valora el cliente",
+          "summary": "Vender algo que el cliente no pidió realmente, o no notar que cambian sus prioridades, genera devoluciones, cuentas perdidas y reclamos. El riesgo crece cuando las necesidades se suponen en lugar de verificarse.",
+          "suggest_categories": [
+            "strategic.business",
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "delivery_consistency",
+          "name": "Entrega consistente al cliente",
+          "summary": "La brecha entre lo prometido y lo entregado, por traspasos apurados, productos que salen sin revisar o especificaciones poco claras, daña la confianza y trae penalidades, costos de garantía y pérdida de clientes recurrentes.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "supplier_reliability",
+          "name": "Confiabilidad de los proveedores",
+          "summary": "Insumos y trabajos tercerizados que llegan tarde, defectuosos o distintos de lo acordado trasladan sus problemas directamente a los clientes de la empresa. Elegir solo por precio oculta ese costo.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "process_design",
+          "name": "Cómo fluye el trabajo",
+          "summary": "Los procesos que viven en la cabeza de las personas, se superponen o no tienen responsable producen retrabajo, demoras y resultados dispares. El negocio depende de pocos individuos y no logra repetir sus buenos resultados.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "change_control",
+          "name": "Cambios sin sorpresas",
+          "summary": "Modificar un producto, herramienta o procedimiento sin pensar en los efectos colaterales introduce defectos y sorpresas nuevas. Improvisar bajo presión es una fuente común de fallas repetidas.",
+          "suggest_categories": [
+            "operational.processes",
+            "strategic.projects"
+          ]
+        },
+        {
+          "key": "people_competence",
+          "name": "Personal preparado y bien informado",
+          "summary": "Personas asignadas a tareas para las que no están preparadas, o que no ven cómo su trabajo afecta al cliente, cometen errores evitables. La rotación y la capacitación escasa agravan la exposición.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "knowledge_records",
+          "name": "Conocimiento y registros escritos",
+          "summary": "Sin instrucciones confiables ni evidencia de lo hecho, la empresa no puede repetir lo que funciona, defenderse en un conflicto ni recuperarse cuando se van las personas con experiencia. Las copias desactualizadas suman confusión.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "complaints_and_errors",
+          "name": "Tratamiento de errores y reclamos",
+          "summary": "Los reclamos ignorados, enterrados o arreglados solo en la superficie se repiten y se multiplican. Atacar las causas de fondo protege tanto la relación con el cliente como la estructura de costos.",
+          "suggest_categories": [
+            "operational.processes",
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "results_measurement",
+          "name": "Detectar a tiempo el deterioro",
+          "summary": "Si nadie sigue defectos, demoras ni la opinión de los clientes, el deterioro pasa inadvertido hasta que se vuelve crisis. Indicadores mal elegidos también dan una falsa tranquilidad.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "management_involvement",
+          "name": "Involucramiento de la dirección",
+          "summary": "Cuando la dirección siente que la calidad es tarea de otros, las prioridades se desdibujan, faltan recursos y los problemas los descubre el cliente en lugar de la propia empresa. Sin respaldo desde arriba, todo lo demás se debilita.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "learning_and_improvement",
+          "name": "Aprendizaje y mejora",
+          "summary": "Una empresa que deja de aprender de auditorías, incidentes y comentarios se estanca mientras la competencia avanza. La mejora librada al azar depende de la buena voluntad y se diluye con la carga de trabajo.",
+          "suggest_categories": [
+            "strategic.business"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso37001",
+      "number": "ISO 37001",
+      "title": "Sistemas de gestión antisoborno",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "tone_from_top",
+          "name": "Ejemplo desde la dirección",
+          "summary": "Si los líderes toleran o premian los resultados a cualquier precio, el personal concluye que el soborno es aceptable. Una postura visible y coherente desde arriba es lo que vuelve creíbles las reglas.",
+          "suggest_categories": [
+            "strategic.governance",
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "exposure_mapping",
+          "name": "Dónde podría aparecer un soborno",
+          "summary": "Las actividades con funcionarios, permisos, aduanas o contratos grandes tienen más exposición. Si no se sabe qué operaciones y países son los más expuestos, la protección apunta a los lugares equivocados.",
+          "suggest_categories": [
+            "fraud",
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "partner_vetting",
+          "name": "Conocer a socios e intermediarios",
+          "summary": "Agentes, distribuidores y consultores pueden pagar sobornos en su nombre, y la empresa responde por ello. Verificaciones superficiales y contratos vagos dificultan detectarlo o demostrar que no se sabía.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "gifts_and_hospitality",
+          "name": "Dar y recibir favores",
+          "summary": "Obsequios, viajes, patrocinios y aportes pueden usarse para comprar influencia o parecerlo. Sin límites claros ni registros, gestos honestos se vuelven indefendibles.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "payment_safeguards",
+          "name": "Controles en pagos y contabilidad",
+          "summary": "Pagos inusuales, efectivo, facturas fraccionadas o descripciones vagas son formas típicas de ocultar un soborno. Rutinas débiles de aprobación y registro contable permiten que pasen inadvertidos.",
+          "suggest_categories": [
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "purchasing_integrity",
+          "name": "Integridad en compras y licitaciones",
+          "summary": "Adjudicaciones dirigidas a un proveedor favorecido, comisiones ocultas y precios inflados drenan dinero y generan exposición legal. Concentrar la decisión en una sola persona lo facilita.",
+          "suggest_categories": [
+            "operational.third_parties",
+            "fraud"
+          ]
+        },
+        {
+          "key": "conflicts_of_interest",
+          "name": "Conflictos de interés",
+          "summary": "Familiares, negocios paralelos o cargos externos pueden inclinar decisiones hacia el beneficio personal sin que se note. Si no se declaran ni se gestionan, se descubren recién cuando el daño ya está hecho.",
+          "suggest_categories": [
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "people_and_pressure",
+          "name": "Contratación, capacitación y presión sobre el personal",
+          "summary": "Metas agresivas, poca verificación al contratar y falta de orientación ante dilemas empujan a tomar atajos. Quienes están en puestos expuestos necesitan saber qué hacer cuando les ofrecen algo.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "speaking_up",
+          "name": "Canales seguros para dar alerta",
+          "summary": "Si las personas temen represalias o dudan de que pase algo, callan y la empresa se entera de la irregularidad por la prensa o por un fiscal. La confianza en el canal importa tanto como su existencia.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance"
+          ]
+        },
+        {
+          "key": "suspicion_response",
+          "name": "Respuesta ante sospechas",
+          "summary": "Reaccionar tarde, con sesgos o sin dejar registro ante un presunto soborno destruye evidencia, expone a sanciones y transmite que nada pasará. Una buena respuesta limita el daño y la responsabilidad.",
+          "suggest_categories": [
+            "compliance.litigation",
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "independent_oversight",
+          "name": "Supervisión independiente",
+          "summary": "Cuando quien vigila el soborno depende de los vigilados, o no tiene autoridad ni tiempo, los problemas se filtran antes de llegar al directorio. La independencia y el acceso son lo que da valor a la supervisión.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso37301",
+      "number": "ISO 37301",
+      "title": "Sistemas de gestión del compliance",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "applicable_rules",
+          "name": "Saber qué reglas aplican",
+          "summary": "Leyes, permisos, contratos y compromisos voluntarios se acumulan entre países y actividades. Pasar por alto una que le corresponde es la vía más común hacia multas y paralizaciones.",
+          "suggest_categories": [
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "integrity_culture",
+          "name": "Cultura de hacer lo correcto",
+          "summary": "Las reglas solas no alcanzan cuando los hábitos, incentivos y ejemplos cotidianos apuntan a otro lado. Una cultura que disculpa los atajos debilita cualquier otro control.",
+          "suggest_categories": [
+            "strategic.governance",
+            "operational.people"
+          ]
+        },
+        {
+          "key": "compliance_role",
+          "name": "Peso real de la función de compliance",
+          "summary": "Una función de compliance con poco personal, escondida en un área o desautorizada por el negocio no puede frenar problemas. Dónde está ubicada y quién la respalda determina si importa.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "prioritising_risks",
+          "name": "Priorizar los riesgos de cumplimiento",
+          "summary": "Repartir el esfuerzo de manera pareja hace que las obligaciones más riesgosas reciban poca atención. Sin un orden honesto, el poco tiempo disponible se va en temas fáciles mientras los graves esperan.",
+          "suggest_categories": [
+            "compliance"
+          ]
+        },
+        {
+          "key": "rules_into_practice",
+          "name": "Llevar las reglas a la práctica diaria",
+          "summary": "Las políticas guardadas en una carpeta no cambian conductas. Cuando los procedimientos, sistemas y listas de verificación no reflejan las obligaciones, se cumple por suerte o no se cumple.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "awareness_and_training",
+          "name": "Personal que conoce las reglas",
+          "summary": "No se puede esperar que cumpla una regla quien nunca la escuchó ni vio un ejemplo. Las charlas genéricas y únicas dejan sin preparar a los puestos más expuestos.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "partner_conduct",
+          "name": "Conducta de socios y contratistas",
+          "summary": "El trabajo tercerizado, los revendedores y las alianzas pueden infringir normas de las que la empresa sigue siendo responsable. Elegirlos y controlarlos solo por precio deja un punto ciego.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "concerns_channel",
+          "name": "Canal de denuncias",
+          "summary": "Empleados y terceros suelen ver los problemas primero. Un canal desconocido, poco confiable o ignorado desperdicia esa alerta temprana y lleva a las personas hacia reguladores o medios.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance"
+          ]
+        },
+        {
+          "key": "breaches_and_fixes",
+          "name": "Gestión de incumplimientos y sus causas",
+          "summary": "Tratar cada incumplimiento como un desliz aislado, sin preguntar por qué ocurrió, invita a la repetición y a sanciones mayores. Aplicar consecuencias coherentes también cuenta para la credibilidad.",
+          "suggest_categories": [
+            "compliance.litigation"
+          ]
+        },
+        {
+          "key": "monitoring_and_reporting",
+          "name": "Una visión honesta para la dirección",
+          "summary": "Si la dirección no recibe una visión periódica y honesta del estado de cumplimiento, decide a ciegas. Controles que nadie lee o que solo muestran buenas noticias ocultan la exposición real.",
+          "suggest_categories": [
+            "compliance"
+          ]
+        },
+        {
+          "key": "regulatory_change",
+          "name": "Mantenerse al día con los cambios",
+          "summary": "Nuevas leyes, fallos y expectativas de las autoridades llegan sin pausa. Una empresa que se entera tarde tiene poco tiempo para adaptarse y lo paga con sanciones o proyectos apurados.",
+          "suggest_categories": [
+            "compliance.regulatory"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso26000",
+      "number": "ISO 26000",
+      "title": "Guía de responsabilidad social",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "stakeholder_accountability",
+          "name": "Rendir cuentas ante los afectados",
+          "summary": "Las decisiones que ignoran a quienes afecta la empresa, como personal, vecinos y clientes, llevan al conflicto y a perder la licencia social. Hacerse cargo de las consecuencias de lo que se hace construye credibilidad.",
+          "suggest_categories": [
+            "strategic.governance",
+            "reputational"
+          ]
+        },
+        {
+          "key": "ethical_behaviour",
+          "name": "Actuar con justicia más allá de la ley",
+          "summary": "Una conducta legal pero vista como injusta, engañosa o abusiva puede arruinar una reputación de la noche a la mañana. Los valores compartidos deben vivirse, no solo declararse.",
+          "suggest_categories": [
+            "reputational",
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "respect_for_rights",
+          "name": "Daño a los derechos básicos de las personas",
+          "summary": "Operar sin ver discriminación, trabajo forzoso o daño a grupos vulnerables, dentro de la empresa o de su cadena, genera daño legal, económico y moral. Los puntos ciegos son típicos en sedes lejanas.",
+          "suggest_categories": [
+            "esg.social"
+          ]
+        },
+        {
+          "key": "working_conditions",
+          "name": "Trabajo justo y seguro",
+          "summary": "Condiciones inseguras o injustas, jornadas excesivas o falta de voz para los trabajadores causan accidentes, rotación, conflicto y sanciones. El personal que se siente respetado es también fuente de resiliencia.",
+          "suggest_categories": [
+            "operational.people",
+            "esg.social"
+          ]
+        },
+        {
+          "key": "environmental_footprint",
+          "name": "Huella ambiental",
+          "summary": "La contaminación, los residuos, el uso intensivo de energía o agua y los impactos climáticos traen multas, mayores costos y presión de clientes e inversores. Ignorarlos hoy suele significar pagar más mañana.",
+          "suggest_categories": [
+            "esg.climate",
+            "esg"
+          ]
+        },
+        {
+          "key": "fair_dealing",
+          "name": "Trato leal en el mercado",
+          "summary": "Buscar ventajas indebidas, como pactar precios, engañar a rivales o abusar de una posición dominante, invita a investigaciones y a perder confianza. Competir con honestidad protege las relaciones a largo plazo.",
+          "suggest_categories": [
+            "compliance.regulatory",
+            "reputational"
+          ]
+        },
+        {
+          "key": "consumer_care",
+          "name": "Cuidado de los consumidores",
+          "summary": "Promesas engañosas, productos inseguros, mala atención posventa o uso indebido de datos de clientes dañan a las personas y atraen reclamos, retiros del mercado y a los reguladores. Tratar al consumidor como aliado reduce estos riesgos.",
+          "suggest_categories": [
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "community_impact",
+          "name": "Impacto en la comunidad local",
+          "summary": "Plantas, proyectos o un crecimiento que perturban a los vecinos, el empleo o los recursos locales pueden provocar protestas, permisos bloqueados y daño reputacional. Los buenos lazos locales facilitan operar.",
+          "suggest_categories": [
+            "esg.social",
+            "reputational"
+          ]
+        },
+        {
+          "key": "value_chain_influence",
+          "name": "Prácticas de proveedores y socios",
+          "summary": "Los proveedores y socios con malas prácticas laborales o ambientales se vuelven su problema cuando salen a la luz. Usar el poder de compra para elevar estándares reduce sorpresas y protege la marca.",
+          "suggest_categories": [
+            "operational.third_parties",
+            "esg"
+          ]
+        },
+        {
+          "key": "openness_about_impacts",
+          "name": "Apertura sobre los impactos",
+          "summary": "Ocultar o maquillar la información sobre los efectos sociales y ambientales de la empresa erosiona la confianza cuando la verdad aparece. Informar con claridad y regularidad cuesta menos que reconstruir la credibilidad.",
+          "suggest_categories": [
+            "reputational"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso27001",
+      "number": "ISO/IEC 27001",
+      "title": "Sistemas de gestión de la seguridad de la información",
+      "managed_in_grc": true,
+      "areas": []
+    }
+  ]
+}

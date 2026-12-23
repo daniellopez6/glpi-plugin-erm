@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-21 08:28+0000\n"
+"POT-Creation-Date: 2026-12-23 19:18+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "The saved search of the KRI could not be executed."
 msgstr ""
 
-#: front/neglectpolicy.form.php:23
+#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:170
 msgid "Nothing was saved: the form was incomplete."
 msgstr ""
 
@@ -77,51 +77,51 @@ msgstr ""
 msgid "Risk registered. Check the suggestions on the form to complete it."
 msgstr ""
 
-#: hook.php:453 src/Category.php:243
+#: hook.php:493 src/Category.php:243
 msgid "Risks of the AI systems of the organization (ISO/IEC 42001, AI Act)."
 msgstr ""
 
-#: hook.php:646 hook.php:647 src/NotificationTargetRisk.php:137 src/Notifier.php:32
+#: hook.php:686 hook.php:687 src/NotificationTargetRisk.php:137 src/Notifier.php:32
 msgid "Corporate risk alerts"
 msgstr ""
 
-#: hook.php:651 hook.php:652 src/NotificationTargetRisk.php:45
+#: hook.php:691 hook.php:692 src/NotificationTargetRisk.php:45
 msgid "A corporate risk has been assigned to you"
 msgstr ""
 
-#: hook.php:656 hook.php:657 src/NotificationTargetRisk.php:47
+#: hook.php:696 hook.php:697 src/NotificationTargetRisk.php:47
 msgid "A treatment action of your risk has been completed"
 msgstr ""
 
-#: hook.php:661 src/NotificationTargetRisk.php:48
+#: hook.php:701 src/NotificationTargetRisk.php:48
 msgid "A corporate risk is not being treated (escalation)"
 msgstr ""
 
-#: hook.php:662
+#: hook.php:702
 msgid "risk not being treated"
 msgstr ""
 
-#: hook.php:664
+#: hook.php:704
 msgid "this risk has not been treated within its deadline."
 msgstr ""
 
-#: hook.php:671 hook.php:672 src/NotificationTargetRisk.php:46
+#: hook.php:711 hook.php:712 src/NotificationTargetRisk.php:46
 msgid "A treatment action has been assigned to you"
 msgstr ""
 
-#: hook.php:799 tests/Integration/ActionItemTest.php:40
+#: hook.php:840 tests/Integration/ActionItemTest.php:40
 msgid "Associated work: %s deleted from GLPI"
 msgstr ""
 
-#: setup.php:109
+#: setup.php:112
 msgid "ERM - Enterprise Risk Management"
 msgstr ""
 
-#: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:469 templates/action_form.html.twig:26 templates/action_items_tab.html.twig:22 templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:45 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
+#: src/Action.php:100 src/AiSystem.php:244 src/Event.php:174 src/Risk.php:471 templates/action_form.html.twig:26 templates/action_items_tab.html.twig:22 templates/action_items_tab.html.twig:62 templates/actions_tab.html.twig:48 templates/aiassessment_form.html.twig:25 templates/aiassessments_tab.html.twig:28 templates/aisystem_form.html.twig:25 templates/concern.html.twig:45 templates/event_form.html.twig:33 templates/events_tab.html.twig:81 templates/myspace.html.twig:41 templates/myspace.html.twig:98 templates/risk_form.html.twig:96 templates/risk_list.html.twig:30
 msgid "Status"
 msgstr ""
 
-#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:458 templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98 templates/neglected.html.twig:62 templates/neglected.html.twig:92 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
+#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:460 templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98 templates/neglected.html.twig:62 templates/neglected.html.twig:92 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr ""
 
@@ -605,7 +605,7 @@ msgstr ""
 msgid "Invalid value in \"%s\"."
 msgstr ""
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/WriteController.php:235 src/Api/WriteController.php:286
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/StandardsController.php:193 src/Api/StandardsController.php:287 src/Api/StandardsController.php:335 src/Api/WriteController.php:235 src/Api/WriteController.php:286
 msgid "Unknown field: %s"
 msgstr ""
 
@@ -617,19 +617,19 @@ msgstr ""
 msgid "You do not have the right to change the ERM settings of every entity that would be notified."
 msgstr ""
 
-#: src/Api/NeglectController.php:280 src/Api/PolicyController.php:277 src/EntityConfig.php:531 src/NeglectConfig.php:175 src/Neglected.php:143 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
+#: src/Api/NeglectController.php:280 src/Api/PolicyController.php:277 src/EntityConfig.php:532 src/NeglectConfig.php:175 src/Neglected.php:143 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:114 src/ReviewPolicyConfig.php:283
 msgid "General"
 msgstr ""
 
-#: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/WriteController.php:485
+#: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/StandardsController.php:314 src/Api/StandardsController.php:368 src/Api/StandardsController.php:391 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr ""
 
-#: src/Api/NeglectController.php:283 src/Api/PolicyController.php:281 src/EntityConfig.php:528 src/Neglected.php:140
+#: src/Api/NeglectController.php:283 src/Api/PolicyController.php:281 src/EntityConfig.php:529 src/Neglected.php:140
 msgid "Unknown risk category \"%s\"."
 msgstr ""
 
-#: src/Api/NeglectController.php:284 src/Api/PolicyController.php:282 src/EntityConfig.php:534 src/Neglected.php:145
+#: src/Api/NeglectController.php:284 src/Api/PolicyController.php:282 src/EntityConfig.php:535 src/Neglected.php:145
 msgid "Unknown risk level \"%1$s\" (category \"%2$s\")."
 msgstr ""
 
@@ -641,12 +641,36 @@ msgstr ""
 msgid "The review policy starting point does not exist."
 msgstr ""
 
-#: src/Api/PolicyController.php:279 src/EntityConfig.php:521
+#: src/Api/PolicyController.php:279 src/EntityConfig.php:522
 msgid "The number of days for events must be a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/Api/PolicyController.php:284 src/EntityConfig.php:540
+#: src/Api/PolicyController.php:284 src/EntityConfig.php:541
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
+msgstr ""
+
+#: src/Api/StandardsController.php:114
+msgid "Unknown or inactive standard."
+msgstr ""
+
+#: src/Api/StandardsController.php:313 src/Standards.php:149
+msgid "Unknown standard \"%s\"."
+msgstr ""
+
+#: src/Api/StandardsController.php:365
+msgid "Unknown area \"%s\"."
+msgstr ""
+
+#: src/Api/StandardsController.php:366 src/Standards.php:163
+msgid "The standard of \"%s\" is not active for the entity of the risk."
+msgstr ""
+
+#: src/Api/StandardsController.php:367
+msgid "Each link needs a standard and an area."
+msgstr ""
+
+#: src/Api/StandardsController.php:397
+msgid "The risk does not exist or you cannot read it."
 msgstr ""
 
 #: src/Api/WriteController.php:433
@@ -657,11 +681,11 @@ msgstr ""
 msgid "You are not allowed to change the field \"%s\"."
 msgstr ""
 
-#: src/Api/WriteController.php:467 src/Risk.php:273
+#: src/Api/WriteController.php:467 src/Risk.php:274
 msgid "You are not allowed to accept risks: this is done by the Risk Committee or the Board."
 msgstr ""
 
-#: src/ApiSettings.php:53 src/EntityConfig.php:410 src/EntityConfig.php:524 src/Neglected.php:137
+#: src/ApiSettings.php:53 src/EntityConfig.php:411 src/EntityConfig.php:525 src/Neglected.php:137
 msgid "You are not allowed to change the ERM settings of this entity."
 msgstr ""
 
@@ -1069,39 +1093,39 @@ msgstr ""
 msgid "Acceptance expired or expiring"
 msgstr ""
 
-#: src/EntityConfig.php:184 src/EntityConfig.php:207
+#: src/EntityConfig.php:185 src/EntityConfig.php:208
 msgid "This entity"
 msgstr ""
 
-#: src/EntityConfig.php:184 src/EntityConfig.php:207 templates/entity_config.html.twig:131
+#: src/EntityConfig.php:185 src/EntityConfig.php:208 templates/entity_config.html.twig:131
 msgid "Inherited"
 msgstr ""
 
-#: src/EntityConfig.php:184 src/EntityConfig.php:207
+#: src/EntityConfig.php:185 src/EntityConfig.php:208
 msgid "Starter value"
 msgstr ""
 
-#: src/EntityConfig.php:218
+#: src/EntityConfig.php:219
 msgid "Standard (starter values)"
 msgstr ""
 
-#: src/EntityConfig.php:219
+#: src/EntityConfig.php:220
 msgid "Demanding (half the time)"
 msgstr ""
 
-#: src/EntityConfig.php:220
+#: src/EntityConfig.php:221
 msgid "Annual (everything once a year)"
 msgstr ""
 
-#: src/EntityConfig.php:421
+#: src/EntityConfig.php:422
 msgid "Invalid amount for impact \"%s\"."
 msgstr ""
 
-#: src/EntityConfig.php:426
+#: src/EntityConfig.php:427
 msgid "The minimum amounts must increase with the impact level."
 msgstr ""
 
-#: src/EntityConfig.php:464
+#: src/EntityConfig.php:465
 msgid "ERM risk appetite changed for category \"%s\""
 msgstr ""
 
@@ -1153,7 +1177,7 @@ msgstr ""
 msgid "Net loss"
 msgstr ""
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:461 templates/dashboard.html.twig:239 templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/entity_config.html.twig:192 templates/event_form.html.twig:32 templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:463 templates/dashboard.html.twig:239 templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/entity_config.html.twig:192 templates/event_form.html.twig:32 templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr ""
 
@@ -1165,7 +1189,7 @@ msgstr ""
 msgid "Root cause"
 msgstr ""
 
-#: src/Event.php:181 src/Risk.php:476 templates/action_items_tab.html.twig:116
+#: src/Event.php:181 src/Risk.php:478 templates/action_items_tab.html.twig:116
 msgid "Description"
 msgstr ""
 
@@ -1189,7 +1213,7 @@ msgstr[1] ""
 msgid "Linked risks and items"
 msgstr ""
 
-#: src/Help.php:30 templates/help.html.twig:16 templates/neglected.html.twig:19
+#: src/Help.php:30 templates/help.html.twig:16 templates/neglected.html.twig:19 templates/standards.html.twig:19
 msgid "Help and glossary"
 msgstr ""
 
@@ -1521,11 +1545,11 @@ msgstr ""
 msgid "Escalation level %d"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:460 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/items_tab.html.twig:23 templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
+#: src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:462 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/items_tab.html.twig:23 templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:171 src/Risk.php:465 templates/risk_form.html.twig:82
+#: src/NotificationTargetRisk.php:171 src/Risk.php:467 templates/risk_form.html.twig:82
 msgid "Residual level"
 msgstr ""
 
@@ -1625,7 +1649,7 @@ msgstr ""
 msgid "Linked ISMS control failed its last test"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:77 src/NotificationTargetRisk.php:170 src/Profile.php:127 src/Report.php:263 src/Risk.php:462 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28 tests/Integration/EscalationTest.php:440 tests/Integration/EscalationTest.php:444 tests/Integration/EscalationTest.php:448 tests/Integration/EscalationTest.php:456
+#: src/NotificationTargetRisk.php:77 src/NotificationTargetRisk.php:170 src/Profile.php:127 src/Report.php:263 src/Risk.php:464 templates/consolidated.html.twig:74 templates/risk_form.html.twig:52 templates/risk_list.html.twig:28 tests/Integration/EscalationTest.php:440 tests/Integration/EscalationTest.php:444 tests/Integration/EscalationTest.php:448 tests/Integration/EscalationTest.php:456
 msgid "Risk owner"
 msgstr ""
 
@@ -1761,7 +1785,7 @@ msgstr ""
 msgid "Update only own risks"
 msgstr ""
 
-#: src/Profile.php:53
+#: src/Profile.php:53 templates/standards_config.html.twig:145
 msgid "Create"
 msgstr ""
 
@@ -2061,47 +2085,47 @@ msgstr ""
 msgid "You cannot move this item to an entity you have no access to."
 msgstr ""
 
-#: src/Risk.php:157
+#: src/Risk.php:158
 msgid "The risk must have a name."
 msgstr ""
 
-#: src/Risk.php:220
+#: src/Risk.php:221
 msgid "Accepting risks through the API is not allowed: it has to be done on screen."
 msgstr ""
 
-#: src/Risk.php:232
+#: src/Risk.php:233
 msgid "The acceptance must be valid until a future date."
 msgstr ""
 
-#: src/Risk.php:248
+#: src/Risk.php:249
 msgid "The risk changed after its formal acceptance, so the acceptance was revoked: the Risk Committee must accept it again."
 msgstr ""
 
-#: src/Risk.php:257 src/Risk.php:282
+#: src/Risk.php:258 src/Risk.php:283
 msgid "The owner, the responsible group and the responsibles of the actions and KRIs of a risk cannot accept it (segregation of duties)."
 msgstr ""
 
-#: src/Risk.php:274
+#: src/Risk.php:275
 msgid "You are not allowed to revoke the acceptance of a risk."
 msgstr ""
 
-#: src/Risk.php:278
+#: src/Risk.php:279
 msgid "To accept the risk, the treatment decision must be \"Accept\"."
 msgstr ""
 
-#: src/Risk.php:322
+#: src/Risk.php:323
 msgid "The code %s is already used in this entity."
 msgstr ""
 
-#: src/Risk.php:356
+#: src/Risk.php:357
 msgid "A mitigated or transferred risk cannot be closed without a treatment plan."
 msgstr ""
 
-#: src/Risk.php:382 tests/Integration/ReviewPolicyTriggersTest.php:273 tests/Integration/ReviewPolicyTriggersTest.php:278
+#: src/Risk.php:383 tests/Integration/ReviewPolicyTriggersTest.php:273 tests/Integration/ReviewPolicyTriggersTest.php:278
 msgid "level increased"
 msgstr ""
 
-#: src/Risk.php:383 tests/Integration/ReviewPolicyTriggersTest.php:302 tests/Integration/ReviewPolicyTriggersTest.php:310
+#: src/Risk.php:384 tests/Integration/ReviewPolicyTriggersTest.php:302 tests/Integration/ReviewPolicyTriggersTest.php:310
 msgid "first evaluation"
 msgstr ""
 
@@ -2111,131 +2135,131 @@ msgid_plural "Corporate risks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Risk.php:414 tests/Integration/ApiAcceptanceTest.php:207
+#: src/Risk.php:415 tests/Integration/ApiAcceptanceTest.php:207
 msgid "Risk accepted via API"
 msgstr ""
 
-#: src/Risk.php:415
+#: src/Risk.php:416
 msgid "Acceptance extended via API"
 msgstr ""
 
-#: src/Risk.php:416 tests/Integration/ApiAcceptanceTest.php:176
+#: src/Risk.php:417 tests/Integration/ApiAcceptanceTest.php:176
 msgid "Acceptance revoked automatically (change made via API)"
 msgstr ""
 
-#: src/Risk.php:417 tests/Integration/ApiAcceptanceTest.php:177 tests/Integration/ApiAcceptanceTest.php:186
+#: src/Risk.php:418 tests/Integration/ApiAcceptanceTest.php:177 tests/Integration/ApiAcceptanceTest.php:186
 msgid "Acceptance revoked via API"
 msgstr ""
 
-#: src/Risk.php:463
+#: src/Risk.php:465
 msgid "Group"
 msgstr ""
 
-#: src/Risk.php:464 templates/risk_form.html.twig:61
+#: src/Risk.php:466 templates/risk_form.html.twig:61
 msgid "Inherent level"
 msgstr ""
 
-#: src/Risk.php:466
+#: src/Risk.php:468
 msgid "Inherent score"
 msgstr ""
 
-#: src/Risk.php:467
+#: src/Risk.php:469
 msgid "Residual score"
 msgstr ""
 
-#: src/Risk.php:468 templates/aiassessment_form.html.twig:42
+#: src/Risk.php:470 templates/aiassessment_form.html.twig:42
 msgid "Treatment"
 msgstr ""
 
-#: src/Risk.php:470 templates/risk_form.html.twig:64
+#: src/Risk.php:472 templates/risk_form.html.twig:64
 msgid "Maximum economic impact"
 msgstr ""
 
-#: src/Risk.php:471 templates/risk_form.html.twig:63
+#: src/Risk.php:473 templates/risk_form.html.twig:63
 msgid "Minimum economic impact"
 msgstr ""
 
-#: src/Risk.php:472 templates/risk_form.html.twig:62
+#: src/Risk.php:474 templates/risk_form.html.twig:62
 msgid "Velocity"
 msgstr ""
 
-#: src/Risk.php:473 templates/risk_form.html.twig:79
+#: src/Risk.php:475 templates/risk_form.html.twig:79
 msgid "Trend"
 msgstr ""
 
-#: src/Risk.php:474 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
+#: src/Risk.php:476 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:48 templates/reviews_tab.html.twig:75 templates/risk_form.html.twig:116 templates/risk_list.html.twig:30
 msgid "Next review"
 msgstr ""
 
-#: src/Risk.php:475 templates/risk_form.html.twig:68
+#: src/Risk.php:477 templates/risk_form.html.twig:68
 msgid "Control effectiveness"
 msgstr ""
 
-#: src/Risk.php:517
+#: src/Risk.php:519
 msgid "valid until %s"
 msgstr ""
 
-#: src/Risk.php:519
+#: src/Risk.php:521
 msgid "Accepted by %1$s on %2$s"
 msgstr ""
 
-#: src/Risk.php:525
+#: src/Risk.php:527
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr ""
 
-#: src/Risk.php:528
+#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:76
 msgid "Pending"
 msgstr ""
 
-#: src/Risk.php:530
+#: src/Risk.php:532
 msgid "It must be accepted by the Risk Committee or the Board. Can accept it: %s."
 msgstr ""
 
-#: src/Risk.php:531
+#: src/Risk.php:533
 msgid "It must be accepted by the Risk Committee or the Board, but nobody has the \"Accept risks\" right in this entity."
 msgstr ""
 
-#: src/Risk.php:540
+#: src/Risk.php:542
 msgid "Accountable for the treatment: %s (risk owner)"
 msgstr ""
 
-#: src/Risk.php:541
+#: src/Risk.php:543
 msgid "Accountable for the treatment: nobody yet - assign a risk owner"
 msgstr ""
 
-#: src/Risk.php:553 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
+#: src/Risk.php:555 templates/actions_tab.html.twig:54 templates/myspace.html.twig:47
 msgid "overdue"
 msgstr ""
 
-#: src/Risk.php:554
+#: src/Risk.php:556
 msgid "no responsible"
 msgstr ""
 
-#: src/Risk.php:555
+#: src/Risk.php:557
 msgid "due %s"
 msgstr ""
 
-#: src/Risk.php:560
+#: src/Risk.php:562
 msgid "No actions yet: add them in the treatment plan."
 msgstr ""
 
-#: src/Risk.php:563 tests/Integration/ActionWorkScreenTest.php:248 tests/Integration/ActionWorkScreenTest.php:250
+#: src/Risk.php:565 tests/Integration/ActionWorkScreenTest.php:248 tests/Integration/ActionWorkScreenTest.php:250
 msgid "Discrepancies between declared and actual work: %d"
 msgstr ""
 
-#: src/Risk.php:565
+#: src/Risk.php:567
 msgid "Open the treatment plan"
 msgstr ""
 
-#: src/Risk.php:624
+#: src/Risk.php:626
 msgid "%1$s from %2$s"
 msgstr ""
 
-#: src/Risk.php:627
+#: src/Risk.php:629
 msgid "Economic criteria of your company: %s."
 msgstr ""
 
-#: src/Risk.php:628
+#: src/Risk.php:630
 msgid "Take the worst consequence among money, customers, regulators, reputation and people: a regulatory sanction or a public incident can be \"Major\" even with a small loss."
 msgstr ""
 
@@ -2311,11 +2335,11 @@ msgstr ""
 msgid "Link with"
 msgstr ""
 
-#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23
+#: src/Risk_Item.php:223 src/Risk_Item.php:257 templates/action_items_tab.html.twig:62 templates/action_items_tab.html.twig:101 templates/event_items_tab.html.twig:18 templates/event_items_tab.html.twig:49 templates/indicators_tab.html.twig:63 templates/items_tab.html.twig:23 templates/standards_config.html.twig:98 templates/standards_config.html.twig:136
 msgid "Comment"
 msgstr ""
 
-#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:102 templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113
+#: src/Risk_Item.php:224 src/Risk_Item.php:258 templates/action_items_tab.html.twig:102 templates/event_items_tab.html.twig:50 templates/events_tab.html.twig:113 templates/standards_tab.html.twig:71
 msgid "Link"
 msgstr ""
 
@@ -2493,6 +2517,164 @@ msgstr[1] ""
 msgid "Quarterly snapshot of the corporate risk profile"
 msgstr ""
 
+#: src/Standards.php:105
+msgid "Uncovered"
+msgstr ""
+
+#: src/Standards.php:106
+msgid "At risk"
+msgstr ""
+
+#: src/Standards.php:107
+msgid "Covered"
+msgstr ""
+
+#: src/Standards.php:120 templates/standards.html.twig:76
+msgid "Treated"
+msgstr ""
+
+#: src/Standards.php:120 templates/standards.html.twig:76 tests/Integration/StandardsScreenTest.php:181
+msgid "Untreated"
+msgstr ""
+
+#: src/Standards.php:148
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: src/Standards.php:150
+msgid "The key \"%s\" is not valid: use 2 to 53 lowercase letters, digits, \"_\" or \"-\"."
+msgstr ""
+
+#: src/Standards.php:151
+msgid "The key \"%s\" is already used by another standard of this entity tree."
+msgstr ""
+
+#: src/Standards.php:152
+msgid "The name of the standard is required."
+msgstr ""
+
+#: src/Standards.php:153
+msgid "The name of the standard is too long."
+msgstr ""
+
+#: src/Standards.php:154
+msgid "A standard can have at most %d areas."
+msgstr ""
+
+#: src/Standards.php:155
+msgid "The key of the area \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\"."
+msgstr ""
+
+#: src/Standards.php:156
+msgid "The key of the area \"%s\" is repeated."
+msgstr ""
+
+#: src/Standards.php:157
+msgid "The area \"%s\" needs a name."
+msgstr ""
+
+#: src/Standards.php:158
+msgid "The name of the area \"%s\" is too long."
+msgstr ""
+
+#: src/Standards.php:159
+msgid "The summary of the area \"%1$s\" is longer than %2$d characters."
+msgstr ""
+
+#: src/Standards.php:160
+msgid "The suggested categories of the area \"%s\" are not valid."
+msgstr ""
+
+#: src/Standards.php:161
+msgid "Choose a standard area first."
+msgstr ""
+
+#: src/Standards.php:162
+msgid "Unknown standard area \"%s\"."
+msgstr ""
+
+#: src/Standards.php:165
+msgid "The area \"%1$s\" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first."
+msgid_plural "The area \"%1$s\" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Standards.php:169
+msgid "Tick the confirmation box to delete the standard."
+msgstr ""
+
+#: src/Standards.php:315
+msgid "Suggestion dismissed for now: nothing was linked."
+msgstr ""
+
+#: src/Standards.php:329
+msgid "Standard areas saved."
+msgstr ""
+
+#: src/Standards.php:388 tests/Integration/StandardsScreenTest.php:526
+msgid "Not active (default)"
+msgstr ""
+
+#: src/Standards.php:390
+msgid "Active (set in this entity)"
+msgstr ""
+
+#: src/Standards.php:390
+msgid "Not active (set in this entity)"
+msgstr ""
+
+#: src/Standards.php:392 tests/Integration/StandardsScreenTest.php:525
+msgid "Active (inherited from the parent entity)"
+msgstr ""
+
+#: src/Standards.php:392
+msgid "Not active (inherited from the parent entity)"
+msgstr ""
+
+#: src/Standards.php:43 templates/standards.html.twig:18
+msgid "Standards"
+msgstr ""
+
+#: src/Standards.php:475
+msgid "Active standards saved."
+msgstr ""
+
+#: src/Standards.php:494
+msgid "Custom standard saved."
+msgstr ""
+
+#: src/Standards.php:500
+msgid "Custom standard deleted."
+msgstr ""
+
+#: src/StandardsConfig.php:256
+msgid "ERM standard \"%1$s\": %2$s"
+msgstr ""
+
+#: src/StandardsConfig.php:258
+msgid "inherited from the parent entity"
+msgstr ""
+
+#: src/StandardsConfig.php:258
+msgid "activated"
+msgstr ""
+
+#: src/StandardsConfig.php:258
+msgid "deactivated"
+msgstr ""
+
+#: src/StandardsConfig.php:398
+msgid "ERM custom standard \"%s\" saved"
+msgstr ""
+
+#: src/StandardsConfig.php:433
+msgid "ERM custom standard \"%s\" deleted"
+msgstr ""
+
+#: src/StandardsConfig.php:505 src/StandardsConfig.php:570 src/StandardsConfig.php:594
+msgid "Standard areas changed: %1$d linked, %2$d removed"
+msgstr ""
+
 #: templates/_help.html.twig:20
 msgid "(click to read)"
 msgstr ""
@@ -2637,11 +2819,11 @@ msgstr ""
 msgid "%1$d of %2$d actions closed"
 msgstr ""
 
-#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146 templates/entity_config.html.twig:212 templates/myspace.html.twig:56
+#: templates/actions_tab.html.twig:65 templates/entity_config.html.twig:17 templates/entity_config.html.twig:146 templates/entity_config.html.twig:212 templates/myspace.html.twig:56 templates/standards_config.html.twig:41 templates/standards_config.html.twig:109
 msgid "Save"
 msgstr ""
 
-#: templates/actions_tab.html.twig:78
+#: templates/actions_tab.html.twig:78 templates/standards_config.html.twig:114
 msgid "Delete"
 msgstr ""
 
@@ -2937,7 +3119,7 @@ msgstr ""
 msgid "Highest linked level"
 msgstr ""
 
-#: templates/consolidated.html.twig:57
+#: templates/consolidated.html.twig:57 templates/standards.html.twig:76
 msgid "Linked risks"
 msgstr ""
 
@@ -2949,7 +3131,7 @@ msgstr ""
 msgid "High and critical risks of all sources"
 msgstr ""
 
-#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:188 templates/neglected.html.twig:32 templates/neglected.html.twig:62 templates/risk_list.html.twig:27
+#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:188 templates/neglected.html.twig:32 templates/neglected.html.twig:62 templates/risk_list.html.twig:27 templates/standards.html.twig:36
 msgid "Entity"
 msgstr ""
 
@@ -3609,7 +3791,7 @@ msgstr ""
 msgid "New indicator"
 msgstr ""
 
-#: templates/indicators_tab.html.twig:79
+#: templates/indicators_tab.html.twig:79 templates/standards_config.html.twig:94 templates/standards_config.html.twig:132
 msgid "Name"
 msgstr ""
 
@@ -3741,7 +3923,7 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: templates/neglected.html.twig:53
+#: templates/neglected.html.twig:53 templates/standards.html.twig:43
 msgid "Filter"
 msgstr ""
 
@@ -4347,4 +4529,216 @@ msgstr ""
 
 #: templates/risk_wizard.html.twig:97
 msgid "Register the risk"
+msgstr ""
+
+#: templates/standards.html.twig:23 templates/standards_config.html.twig:22 templates/standards_tab.html.twig:16 tests/Integration/StandardsScreenTest.php:183
+msgid "Draft content: the areas and summaries shipped with ERM must be validated by someone who knows the standard. They are a guide and do not replace the standard."
+msgstr ""
+
+#: templates/standards.html.twig:26
+msgid "How to read this screen"
+msgstr ""
+
+#: templates/standards.html.twig:27
+msgid "Each card is a standard that is active for the entity. Its areas are themes; a risk is linked to the areas it affects in the Standards tab of the risk."
+msgstr ""
+
+#: templates/standards.html.twig:28
+msgid "An area is Uncovered when no risk is linked to it, At risk when some linked risk is untreated, and Covered otherwise."
+msgstr ""
+
+#: templates/standards.html.twig:29
+msgid "A risk is Treated when it is closed, accepted with a valid acceptance, or in treatment with at least one action. It is Untreated when it is identified or assessed with a high or critical level, in treatment without actions, or its acceptance has expired. Low and medium risks not yet treated are Pending."
+msgstr ""
+
+#: templates/standards.html.twig:30
+msgid "Only the risks you are allowed to read are counted and listed. The standards are activated in the Corporate risks tab of the entity."
+msgstr ""
+
+#: templates/standards.html.twig:38
+msgid "Active entity"
+msgstr ""
+
+#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:256 tests/Integration/StandardsScreenTest.php:267
+msgid "Managed in GRC Manager"
+msgstr ""
+
+#: templates/standards.html.twig:56
+msgid "The controls and evidence of this standard are managed in GRC Manager; ERM does not duplicate them and defines no areas for it."
+msgstr ""
+
+#: templates/standards.html.twig:57
+msgid "Open GRC Manager"
+msgstr ""
+
+#: templates/standards.html.twig:62 tests/Integration/StandardsScreenTest.php:184
+msgid "Defined by your organization."
+msgstr ""
+
+#: templates/standards.html.twig:63
+msgid "It is a guide and does not replace the standard."
+msgstr ""
+
+#: templates/standards.html.twig:75 templates/standards_tab.html.twig:24
+msgid "Area"
+msgstr ""
+
+#: templates/standards.html.twig:75
+msgid "State"
+msgstr ""
+
+#: templates/standards.html.twig:87
+msgid "No linked risks"
+msgstr ""
+
+#: templates/standards.html.twig:98 tests/Integration/StandardsScreenTest.php:150 tests/Integration/StandardsScreenTest.php:155
+msgid "No standard is active for this entity."
+msgstr ""
+
+#: templates/standards.html.twig:99 tests/Integration/StandardsScreenTest.php:151 tests/Integration/StandardsScreenTest.php:156
+msgid "Activate them in the Corporate risks tab of the entity."
+msgstr ""
+
+#: templates/standards_config.html.twig:104 templates/standards_config.html.twig:142
+msgid "Also for sub-entities"
+msgstr ""
+
+#: templates/standards_config.html.twig:112
+msgid "I confirm that I delete this standard, its areas and the links of the risks to them"
+msgstr ""
+
+#: templates/standards_config.html.twig:124
+msgid "New own standard"
+msgstr ""
+
+#: templates/standards_config.html.twig:127
+msgid "Key"
+msgstr ""
+
+#: templates/standards_config.html.twig:129
+msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
+msgstr ""
+
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:521
+msgid "Standards of the catalogue"
+msgstr ""
+
+#: templates/standards_config.html.twig:21
+msgid "Choose the standards that apply to this entity. Each setting can be on, off or inherited from the parent entity; a sub-entity may switch off a standard its parent switched on."
+msgstr ""
+
+#: templates/standards_config.html.twig:23 templates/standards_tab.html.twig:76
+msgid "See the coverage of the standards"
+msgstr ""
+
+#: templates/standards_config.html.twig:28
+msgid "defined by your organization"
+msgstr ""
+
+#: templates/standards_config.html.twig:28
+msgid "managed in GRC Manager"
+msgstr ""
+
+#: templates/standards_config.html.twig:30
+msgid "Inherit"
+msgstr ""
+
+#: templates/standards_config.html.twig:30
+msgid "On"
+msgstr ""
+
+#: templates/standards_config.html.twig:30
+msgid "Off"
+msgstr ""
+
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:60
+msgid "Area key"
+msgstr ""
+
+#: templates/standards_config.html.twig:50 templates/standards_config.html.twig:63
+msgid "Area name"
+msgstr ""
+
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:65
+msgid "Summary"
+msgstr ""
+
+#: templates/standards_config.html.twig:51 templates/standards_config.html.twig:67
+msgid "Suggested categories"
+msgstr ""
+
+#: templates/standards_config.html.twig:79
+msgid "Own standards"
+msgstr ""
+
+#: templates/standards_config.html.twig:81
+msgid "Add the standards your organization follows that are not in the catalogue (for example an occupational safety standard). Each one has up to %d areas; the key of the standard is unique in the entity tree. Own standards are inherited by the sub-entities when \"Also for sub-entities\" is ticked."
+msgstr ""
+
+#: templates/standards_config.html.twig:90
+msgid "Defined in the entity \"%s\"; it can only be changed there."
+msgstr ""
+
+#: templates/standards_tab.html.twig:21
+msgid "Linked areas"
+msgstr ""
+
+#: templates/standards_tab.html.twig:24
+msgid "Standard"
+msgstr ""
+
+#: templates/standards_tab.html.twig:25
+msgid "Actions"
+msgstr ""
+
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:447
+msgid "standard not active for this entity"
+msgstr ""
+
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:446
+msgid "area no longer in the catalog"
+msgstr ""
+
+#: templates/standards_tab.html.twig:33
+msgid "Remove the link to %s"
+msgstr ""
+
+#: templates/standards_tab.html.twig:33
+msgid "Remove"
+msgstr ""
+
+#: templates/standards_tab.html.twig:36
+msgid "This risk is not linked to any standard area."
+msgstr ""
+
+#: templates/standards_tab.html.twig:41
+msgid "Suggested areas"
+msgstr ""
+
+#: templates/standards_tab.html.twig:42
+msgid "Suggestions come from the category of the risk. Nothing is linked until you confirm it."
+msgstr ""
+
+#: templates/standards_tab.html.twig:48
+msgid "Link the area %s"
+msgstr ""
+
+#: templates/standards_tab.html.twig:48
+msgid "Confirm"
+msgstr ""
+
+#: templates/standards_tab.html.twig:49
+msgid "Dismiss the suggestion %s for now"
+msgstr ""
+
+#: templates/standards_tab.html.twig:49
+msgid "Dismiss for now"
+msgstr ""
+
+#: templates/standards_tab.html.twig:60
+msgid "Link another area"
+msgstr ""
+
+#: templates/standards_tab.html.twig:62
+msgid "Choose a standard area"
 msgstr ""

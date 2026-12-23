@@ -1,0 +1,102 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{% import '@erm/_help.html.twig' as help %}
+<div class="container-fluid">
+   <div class="d-flex align-items-center mb-3">
+      <h2 class="m-0"><i class="ti ti-certificate me-2"></i>{{ __('Standards', 'erm') }}</h2>
+      <a href="{{ help_url }}" class="btn btn-outline-secondary ms-auto"><i class="ti ti-help me-1"></i>{{ __('Help and glossary', 'erm') }}</a>
+   </div>
+
+   <div class="alert alert-warning" role="note">
+      <i class="ti ti-info-circle me-1"></i>{{ __('Draft content: the areas and summaries shipped with ERM must be validated by someone who knows the standard. They are a guide and do not replace the standard.', 'erm') }}
+   </div>
+
+{{ help.box(__('How to read this screen', 'erm'), [
+   __('Each card is a standard that is active for the entity. Its areas are themes; a risk is linked to the areas it affects in the Standards tab of the risk.', 'erm'),
+   __('An area is Uncovered when no risk is linked to it, At risk when some linked risk is untreated, and Covered otherwise.', 'erm'),
+   __('A risk is Treated when it is closed, accepted with a valid acceptance, or in treatment with at least one action. It is Untreated when it is identified or assessed with a high or critical level, in treatment without actions, or its acceptance has expired. Low and medium risks not yet treated are Pending.', 'erm'),
+   __('Only the risks you are allowed to read are counted and listed. The standards are activated in the Corporate risks tab of the entity.', 'erm')
+]) }}
+
+   <form method="get" action="{{ action }}" class="card card-body mb-3">
+      <div class="row g-2 align-items-end">
+         <div class="col-md-6">
+            <label class="form-label" for="standards_entity">{{ __('Entity', 'erm') }}</label>
+            <select class="form-select" id="standards_entity" name="entities_id">
+               <option value="" {{ filters.entities_id is null ? 'selected' }}>{{ __('Active entity', 'erm') }}</option>
+               {% for id, name in entities %}<option value="{{ id }}" {{ filters.entities_id is not null and id == filters.entities_id ? 'selected' }}>{{ name }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="ti ti-filter me-1"></i>{{ __('Filter', 'erm') }}</button>
+         </div>
+      </div>
+   </form>
+
+   {% for card in cards %}
+   <div class="card mb-3">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-certificate me-2"></i>{{ card.standard.number ? card.standard.number ~ ' - ' : '' }}{{ card.standard.title }}</h3>
+      </div>
+      {% if card.managed_in_grc %}
+         <div class="card-body">
+            <p class="mb-2"><i class="ti ti-shield-check me-1"></i><b>{{ __('Managed in GRC Manager', 'erm') }}</b></p>
+            <p class="text-muted mb-2">{{ __('The controls and evidence of this standard are managed in GRC Manager; ERM does not duplicate them and defines no areas for it.', 'erm') }}</p>
+            {% if card.grc_url %}<a href="{{ card.grc_url }}" class="btn btn-outline-primary"><i class="ti ti-external-link me-1"></i>{{ __('Open GRC Manager', 'erm') }}</a>{% endif %}
+         </div>
+      {% else %}
+         {% if card.standard.custom %}
+         <div class="card-body pb-0 small text-muted">
+            {{ __('Defined by your organization.', 'erm') }}{% if card.comment %} {{ card.comment }}{% endif %}
+            {{ __('It is a guide and does not replace the standard.', 'erm') }}
+         </div>
+         {% endif %}
+         <div class="card-body pb-0">
+            <ul class="list-inline mb-0">
+            {% for s in card.summary_rows %}
+               <li class="list-inline-item me-3"><i class="{{ s.icon }} me-1" aria-hidden="true"></i>{{ s.label }}: <b>{{ s.count }}</b></li>
+            {% endfor %}
+            </ul>
+         </div>
+         <div class="table-responsive"><table class="table card-table table-vcenter">
+            <thead><tr>
+               <th scope="col">{{ __('Area', 'erm') }}</th><th scope="col">{{ __('State', 'erm') }}</th>
+               <th scope="col">{{ __('Linked risks', 'erm') }}</th><th scope="col">{{ __('Treated', 'erm') }} / {{ __('Untreated', 'erm') }} / {{ __('Pending', 'erm') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for area in card.areas %}
+               <tr>
+                  <td><b>{{ area.name }}</b><div class="small text-muted">{{ area.summary }}</div></td>
+                  <td class="text-nowrap"><i class="{{ area.state_icon }} me-1" aria-hidden="true"></i>{{ area.state_label }}</td>
+                  <td>
+                     <ul class="list-unstyled mb-0">
+                     {% for r in area.risks %}
+                        <li><a href="{{ risk_url }}?id={{ r.id }}">{{ r.name }}</a> <span class="small text-muted">({{ r.state_label }})</span></li>
+                     {% else %}<li class="text-muted">{{ __('No linked risks', 'erm') }}</li>{% endfor %}
+                     </ul>
+                  </td>
+                  <td class="text-nowrap">{{ area.counts.treated }} / {{ area.counts.untreated }} / {{ area.counts.pending }}</td>
+               </tr>
+            {% endfor %}
+            </tbody></table></div>
+      {% endif %}
+   </div>
+   {% else %}
+   <div class="card mb-3"><div class="card-body text-muted">
+      {{ __('No standard is active for this entity.', 'erm') }}
+      {% if can_config %}{{ __('Activate them in the Corporate risks tab of the entity.', 'erm') }}{% endif %}
+   </div></div>
+   {% endfor %}
+</div>

@@ -4,7 +4,7 @@ This document describes how changes to the plugin are controlled: how they are c
 they are published, how they are released and what the person administering the installation should do when
 upgrading. It describes what is done today; if the process changes, it is updated here in the same change.
 
-Plugin version: 2.9.x · GLPI 12.0.x · PHP 8.2+ · Status: **beta**
+Plugin version: 2.10.x · GLPI 12.0.x · PHP 8.2+ · Status: **beta**
 
 ## 1. Scope and responsibilities
 
@@ -89,6 +89,7 @@ The plugin status (`beta` or stable) is stated in `plugin.xml` and in `README.md
 
 | Version | What to check |
 |---|---|
+| 2.10.0 | Four new tables: `glpi_plugin_erm_standards` and `glpi_plugin_erm_standardareas` (own standards and their areas), `glpi_plugin_erm_standardsactive` (activation by entity) and `glpi_plugin_erm_risks_standardareas` (links between risks and areas); the plugin update creates them (`plugin:install --force erm` after replacing the folder), nothing existing is modified or deleted, and they are dropped on uninstall. **Every standard starts inactive**: nothing new is visible until an administrator activates standards in the entity tab. No new profile right and no data migration. New screen **Standards**, tab **Standards** in the risk, section in the entity tab and five high-level API routes. The shipped content (ISO 9001, 37001, 37301, 26000) is a draft to be validated by someone who knows the standard. |
 | 2.9.1 | New nullable column `glpi_plugin_erm_concerns.category_key` (type of risk chosen in the self-service report); it is added automatically by the plugin update (`plugin:install --force erm` after replacing the folder), safe to repeat, and removed with the table on uninstall. Existing reports keep it empty. No new right and no other data migration. |
 | 2.9.0 | New tables `glpi_plugin_erm_neglectpolicies` (deadlines by entity, category and level) and `glpi_plugin_erm_escalations` (notices sent); both are created by the plugin update (`plugin:install --force erm` after replacing the folder) and dropped on uninstall. New automatic action `ermescalate` (daily) and new notification event `erm_escalation`, **created inactive**: an administrator must enable it (and GLPI notifications) for e-mails to leave; nothing is recorded as sent while it is inactive, and the first run after enabling can notify the whole backlog. No new profile right and no data migration. New screen **Neglected risks**, deadlines section in the entity tab and four high-level API routes. |
 | 2.8.0 | No schema change. ERM reads GRC Manager only through its documented surface and requires GRC Manager 2.113.0 or later for the controls of each risk (earlier versions: those controls are hidden; the integrated map and GRC risks keep working). The owner of supplier risks is no longer shown; the failed-controls e-mail alert uses the risk owner's session. |

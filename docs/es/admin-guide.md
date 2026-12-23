@@ -1,6 +1,6 @@
 # Guía de administración - ERM (Gestión de Riesgos Corporativos)
 
-Versión del plugin: 2.9.x · GLPI 12.0.x · PHP 8.2+
+Versión del plugin: 2.10.x · GLPI 12.0.x · PHP 8.2+
 
 ## 1. Instalación
 
@@ -262,6 +262,53 @@ subirles el nivel, la próxima vez que se muestre la lista o corra la acción au
 **Vista previa.** Quien tiene Actualizar en ese mismo derecho ve además, debajo de la lista de la pantalla **Riesgos
 desatendidos**, los avisos que enviaría la próxima ejecución (hasta 50; desde la pantalla no se envía nada). Sirve para
 comprobar el efecto de un cambio antes de activar las notificaciones.
+
+### 4.3 Catálogo de normas (2.10.0)
+
+El catálogo y lo que significa para quienes lo usan están en la [sección 5.3 del manual](user-manual.md#53-catálogo-de-normas-2100).
+Quien administra decide qué normas aplican a cada entidad y puede agregar las propias de la organización.
+
+**Derechos.** Ningún derecho nuevo. Quien administra necesita **Categorías, apetito y tolerancia** (`plugin_erm_config`)
+con **Actualizar** y acceso a la entidad (el mismo derecho que la política de revisión y los plazos de riesgos
+desatendidos); con sólo lectura los campos se muestran deshabilitados y no aparece Guardar. Quien puede leer riesgos ve
+la pantalla Normas; vincular un riesgo con áreas requiere el derecho de actualizar ese riesgo. No hace falta cambiar
+ningún perfil después de actualizar.
+
+**Activar normas.** En **Administración > Entidades > (tu entidad) > pestaña "Riesgos corporativos (ERM)" > Normas del
+catálogo**, cada norma tiene tres opciones: **Heredar**, **Activada** y **Desactivada**, y la pantalla muestra qué rige y
+de dónde viene (inactiva por defecto, definida en esta entidad, heredada de la entidad padre).
+- Gana la elección explícita de la entidad más cercana, así que una **subentidad puede desactivar** una norma que activó
+  su padre (y al revés). Sin ninguna elección, una norma está **inactiva**.
+- ISO/IEC 27001 se puede activar para mostrar la tarjeta "Gestionada en GRC Manager", sin áreas.
+- Cada cambio queda en el historial de la entidad.
+- Desactivar una norma no borra nada: los vínculos de los riesgos se conservan (y se muestran como inactivos), y la norma
+  deja de aparecer en la pantalla de cobertura y en los selectores.
+
+**Normas propias.** En la misma pestaña, sección **Normas propias**:
+- **Clave**: de 2 a 53 caracteres, letras minúsculas, dígitos, `_` o `-`; ERM agrega el prefijo `custom:`. No se puede
+  cambiar después y es **única en todo el árbol de entidades** (no la usa un ancestro ni una subentidad). **Nombre**
+  (obligatorio, hasta 255 caracteres) y comentario.
+- **Áreas**: hasta 40, cada una con clave (misma regla, única dentro de la norma), nombre, un **resumen de hasta 280
+  caracteres** y **categorías sugeridas** opcionales (las categorías de la biblioteca de riesgos cuyos riesgos suelen
+  pertenecer a esa área). El formulario ofrece tres filas en blanco; dejá vacías las que no uses. **La clave de un área existente
+  se muestra como texto y no se puede cambiar. Un área con riesgos vinculados no se puede quitar ni renombrar: el guardado se
+  rechaza con un mensaje que nombra el área y la cantidad de riesgos vinculados; desvinculá primero esos riesgos.**
+- **También para subentidades**: una norma definida en una entidad la ven esa entidad y, si lo tildás, sus subentidades,
+  que pueden activarla o no. En una subentidad se muestra como "definida en la entidad ...; sólo se puede cambiar allí".
+- Todo se valida antes de guardar y no se guarda nada si algo está mal: cada error dice qué clave o campo.
+- **Eliminar** pide una confirmación y **borra** la norma, sus áreas, sus activaciones y los vínculos de los riesgos con
+  sus áreas (en la entidad y las subentidades que alcanzaba). No se puede deshacer.
+- Escribí con tus propias palabras: el contenido que trae el plugin también es de redacción propia y nadie debería pegar
+  aquí el texto de una norma. Lo que escribas se guarda en tu base de datos.
+
+**Actualización.** La actualización del plugin crea cuatro tablas (`glpi_plugin_erm_standards`,
+`glpi_plugin_erm_standardareas`, `glpi_plugin_erm_standardsactive`, `glpi_plugin_erm_risks_standardareas`; el contenido
+que trae el plugin está en sus archivos, no en la base) y las elimina al desinstalar. No se modifica ni se borra nada
+existente y **todas las normas empiezan inactivas**, así que no aparece nada nuevo hasta que actives alguna. Purgar un
+riesgo elimina sus vínculos.
+
+**Idiomas.** El contenido que trae el plugin existe en español, inglés y portugués de Brasil y sigue el idioma de cada
+usuario; las normas propias se muestran como las escribiste.
 
 ## 5. Notificaciones por correo
 

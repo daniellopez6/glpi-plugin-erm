@@ -1,0 +1,405 @@
+{
+  "standards": [
+    {
+      "key": "iso9001",
+      "number": "ISO 9001",
+      "title": "Quality management systems",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "customer_expectations",
+          "name": "Knowing what customers value",
+          "summary": "Selling what the customer did not really ask for, or missing changes in what they value, leads to returns, lost accounts and disputes. The risk grows when needs are assumed rather than checked.",
+          "suggest_categories": [
+            "strategic.business",
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "delivery_consistency",
+          "name": "Consistent delivery to the customer",
+          "summary": "Gaps between what was promised and what is delivered, caused by rushed hand-offs, unchecked output or unclear specifications, damage trust and bring penalties, warranty costs and lost repeat business.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "supplier_reliability",
+          "name": "Reliability of suppliers",
+          "summary": "Inputs and outsourced work that arrive late, defective or different from what was agreed pass their problems straight to your customers. Choosing suppliers on price alone hides this cost.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "process_design",
+          "name": "How the work flows",
+          "summary": "Processes that live in people's heads, overlap or have no clear owner produce rework, delays and inconsistent results. The business depends on a few individuals and cannot repeat its own good outcomes.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "change_control",
+          "name": "Changes without surprises",
+          "summary": "Changing a product, tool or procedure without thinking through side effects introduces new defects and surprises. Improvisation under pressure is a common source of recurring failures.",
+          "suggest_categories": [
+            "operational.processes",
+            "strategic.projects"
+          ]
+        },
+        {
+          "key": "people_competence",
+          "name": "Prepared, well-informed staff",
+          "summary": "Staff placed in tasks they are not prepared for, or who do not grasp how their work affects the customer, cause avoidable errors. Turnover and thin training make the exposure worse.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "knowledge_records",
+          "name": "Written know-how and records",
+          "summary": "Without reliable instructions and evidence of what was done, the company cannot repeat success, prove its case in a dispute or recover when experienced people leave. Outdated copies in circulation add confusion.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "complaints_and_errors",
+          "name": "Handling errors and complaints",
+          "summary": "Complaints that are ignored, buried or fixed only on the surface repeat themselves and spread. Dealing with root causes protects both the customer relationship and the cost structure.",
+          "suggest_categories": [
+            "operational.processes",
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "results_measurement",
+          "name": "Spotting decline early",
+          "summary": "If nobody tracks defects, delays and customer opinion, deterioration goes unseen until it becomes a crisis. Poorly chosen indicators can also give false comfort.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "management_involvement",
+          "name": "Management involvement",
+          "summary": "When managers treat quality as someone else's job, priorities drift, resources run short and problems are found late by customers instead of inside the company. Weak sponsorship quietly erodes everything below it.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "learning_and_improvement",
+          "name": "Learning and getting better",
+          "summary": "A company that stops learning from audits, incidents and feedback stagnates while competitors move forward. Improvement left to chance depends on goodwill and fades under workload.",
+          "suggest_categories": [
+            "strategic.business"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso37001",
+      "number": "ISO 37001",
+      "title": "Anti-bribery management systems",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "tone_from_top",
+          "name": "Tone set by leadership",
+          "summary": "If leaders tolerate or reward results at any price, staff conclude that bribery is acceptable. A visible, consistent stance from the top is what makes rules believable.",
+          "suggest_categories": [
+            "strategic.governance",
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "exposure_mapping",
+          "name": "Where bribes could appear",
+          "summary": "Activities with officials, permits, customs or large contracts carry higher exposure. Not knowing which of your operations and countries are most exposed leaves protection aimed at the wrong places.",
+          "suggest_categories": [
+            "fraud",
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "partner_vetting",
+          "name": "Vetting partners and intermediaries",
+          "summary": "Agents, distributors and consultants can pay bribes on your behalf, and you answer for it. Limited background checks and vague contracts make that hard to detect or prove you did not know.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "gifts_and_hospitality",
+          "name": "Giving and receiving favours",
+          "summary": "Presents, trips, sponsorships and contributions can be used to buy influence or look like it. Without clear limits and records, honest gestures become indefensible.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "payment_safeguards",
+          "name": "Payment and accounting safeguards",
+          "summary": "Unusual payments, cash, split invoices or vague descriptions are classic ways to hide a bribe. Weak approval and bookkeeping routines let them pass unnoticed.",
+          "suggest_categories": [
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "purchasing_integrity",
+          "name": "Integrity in buying and tenders",
+          "summary": "Awards steered to a favoured supplier, kickbacks and inflated prices drain money and create legal exposure. Concentrated decisions in one person make this easy.",
+          "suggest_categories": [
+            "operational.third_parties",
+            "fraud"
+          ]
+        },
+        {
+          "key": "conflicts_of_interest",
+          "name": "Conflicts of interest",
+          "summary": "Relatives, side businesses or outside roles can quietly bend decisions toward private gain. Unless declared and managed, they are discovered only after the damage.",
+          "suggest_categories": [
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "people_and_pressure",
+          "name": "Hiring, training and pressure on staff",
+          "summary": "Aggressive targets, poor screening of new hires and no guidance on dilemmas push people toward shortcuts. Staff in exposed roles need to know what to do when offered something.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "speaking_up",
+          "name": "Safe ways to speak up",
+          "summary": "If people fear retaliation or doubt anything will happen, they stay silent and the company hears about wrongdoing from the press or a prosecutor. Trust in the channel is as important as its existence.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance"
+          ]
+        },
+        {
+          "key": "suspicion_response",
+          "name": "Responding to suspicions",
+          "summary": "A slow, biased or undocumented reaction to a suspected bribe destroys evidence, exposes the company to sanctions and signals that nothing will happen. Good response limits both damage and liability.",
+          "suggest_categories": [
+            "compliance.litigation",
+            "fraud.internal"
+          ]
+        },
+        {
+          "key": "independent_oversight",
+          "name": "Independent oversight",
+          "summary": "When the person watching for bribery reports to those being watched, or has no authority or time, problems are filtered before reaching the board. Independence and access are what give oversight value.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso37301",
+      "number": "ISO 37301",
+      "title": "Compliance management systems",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "applicable_rules",
+          "name": "Knowing which rules apply",
+          "summary": "Laws, permits, contracts and voluntary commitments pile up across countries and activities. Missing one that applies to you is the most common route to fines and forced stops.",
+          "suggest_categories": [
+            "compliance.regulatory"
+          ]
+        },
+        {
+          "key": "integrity_culture",
+          "name": "Culture of doing the right thing",
+          "summary": "Rules alone do not hold when daily habits, incentives and examples point elsewhere. A culture that excuses shortcuts makes every other control weaker.",
+          "suggest_categories": [
+            "strategic.governance",
+            "operational.people"
+          ]
+        },
+        {
+          "key": "compliance_role",
+          "name": "Real weight of the compliance function",
+          "summary": "A compliance function that is understaffed, buried in a department or overruled by the business cannot stop problems. Where it sits and who backs it decide whether it matters.",
+          "suggest_categories": [
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "prioritising_risks",
+          "name": "Prioritising compliance risks",
+          "summary": "Spreading effort evenly means the riskiest obligations get too little attention. Without an honest ranking, scarce time goes to easy topics while serious ones wait.",
+          "suggest_categories": [
+            "compliance"
+          ]
+        },
+        {
+          "key": "rules_into_practice",
+          "name": "Turning rules into daily practice",
+          "summary": "Policies that sit in a folder do not change behaviour. When procedures, systems and checklists do not reflect the obligations, people comply by luck or not at all.",
+          "suggest_categories": [
+            "operational.processes"
+          ]
+        },
+        {
+          "key": "awareness_and_training",
+          "name": "Staff who know the rules",
+          "summary": "Staff who never heard about a rule or never saw an example cannot be expected to follow it. Generic, one-off sessions leave the most exposed roles unprepared.",
+          "suggest_categories": [
+            "operational.people"
+          ]
+        },
+        {
+          "key": "partner_conduct",
+          "name": "Conduct of partners and contractors",
+          "summary": "Outsourced work, resellers and joint ventures can breach rules for which you remain accountable. Choosing and monitoring them only by price leaves a blind spot.",
+          "suggest_categories": [
+            "operational.third_parties"
+          ]
+        },
+        {
+          "key": "concerns_channel",
+          "name": "Whistleblowing channel",
+          "summary": "Employees and outsiders often see problems first. A channel that is unknown, untrusted or ignored wastes that early warning and pushes people toward regulators or media.",
+          "suggest_categories": [
+            "fraud.internal",
+            "compliance"
+          ]
+        },
+        {
+          "key": "breaches_and_fixes",
+          "name": "Handling breaches and fixing causes",
+          "summary": "Treating each breach as an isolated slip, without asking why it happened, invites repetition and bigger sanctions. Consistent consequences also matter for credibility.",
+          "suggest_categories": [
+            "compliance.litigation"
+          ]
+        },
+        {
+          "key": "monitoring_and_reporting",
+          "name": "An honest view for leadership",
+          "summary": "If leadership gets no regular, honest view of compliance status, it decides blind. Checks that nobody reads or that only show good news hide the real exposure.",
+          "suggest_categories": [
+            "compliance"
+          ]
+        },
+        {
+          "key": "regulatory_change",
+          "name": "Keeping pace with change",
+          "summary": "New laws, court rulings and expectations from authorities arrive continuously. A company that notices late has little time to adapt and pays for it in penalties or rushed projects.",
+          "suggest_categories": [
+            "compliance.regulatory"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso26000",
+      "number": "ISO 26000",
+      "title": "Guidance on social responsibility",
+      "managed_in_grc": false,
+      "areas": [
+        {
+          "key": "stakeholder_accountability",
+          "name": "Answering to those affected",
+          "summary": "Decisions that ignore the people affected by the company, such as staff, neighbours and customers, lead to conflict and loss of social licence. Owning the consequences of what you do builds credibility.",
+          "suggest_categories": [
+            "strategic.governance",
+            "reputational"
+          ]
+        },
+        {
+          "key": "ethical_behaviour",
+          "name": "Acting fairly beyond the law",
+          "summary": "Behaviour that is legal but widely seen as unfair, deceptive or exploitative can wreck a reputation overnight. Shared values need to be lived, not only declared.",
+          "suggest_categories": [
+            "reputational",
+            "strategic.governance"
+          ]
+        },
+        {
+          "key": "respect_for_rights",
+          "name": "Harm to people's basic rights",
+          "summary": "Operations that overlook discrimination, forced work or harm to vulnerable groups, in the company or its chain, create legal, financial and moral damage. Blind spots are typical in distant sites.",
+          "suggest_categories": [
+            "esg.social"
+          ]
+        },
+        {
+          "key": "working_conditions",
+          "name": "Fair and safe work",
+          "summary": "Unsafe or unfair conditions, excessive hours or lack of a voice for workers cause accidents, turnover, conflict and sanctions. Staff who feel respected are also a source of resilience.",
+          "suggest_categories": [
+            "operational.people",
+            "esg.social"
+          ]
+        },
+        {
+          "key": "environmental_footprint",
+          "name": "Environmental footprint",
+          "summary": "Pollution, waste, heavy use of energy or water and climate impacts bring fines, higher costs and pressure from customers and investors. Ignoring them today often means paying more tomorrow.",
+          "suggest_categories": [
+            "esg.climate",
+            "esg"
+          ]
+        },
+        {
+          "key": "fair_dealing",
+          "name": "Fair dealing in the market",
+          "summary": "Unfair advantage-seeking, such as price fixing, misleading rivals or abusing a dominant position, invites investigations and loss of trust. Honest competition protects long-term relationships.",
+          "suggest_categories": [
+            "compliance.regulatory",
+            "reputational"
+          ]
+        },
+        {
+          "key": "consumer_care",
+          "name": "Care for consumers",
+          "summary": "Misleading claims, unsafe products, poor after-sales support or misuse of customer data harm people and draw complaints, recalls and the attention of regulators. Treating consumers as partners lowers these risks.",
+          "suggest_categories": [
+            "compliance.consumer"
+          ]
+        },
+        {
+          "key": "community_impact",
+          "name": "Impact on the local community",
+          "summary": "Plants, projects or growth that disrupt neighbours, jobs or local resources can provoke protests, blocked permits and reputational harm. Positive local ties make operating easier.",
+          "suggest_categories": [
+            "esg.social",
+            "reputational"
+          ]
+        },
+        {
+          "key": "value_chain_influence",
+          "name": "Practices of suppliers and partners",
+          "summary": "Suppliers and partners with poor labour or environmental practices become your problem when exposed. Using purchasing power to raise standards reduces surprises and protects the brand.",
+          "suggest_categories": [
+            "operational.third_parties",
+            "esg"
+          ]
+        },
+        {
+          "key": "openness_about_impacts",
+          "name": "Openness about impacts",
+          "summary": "Hiding or polishing information about the company's social and environmental effects erodes trust once the truth emerges. Plain, regular reporting is cheaper than rebuilding credibility.",
+          "suggest_categories": [
+            "reputational"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "iso27001",
+      "number": "ISO/IEC 27001",
+      "title": "Information security management systems",
+      "managed_in_grc": true,
+      "areas": []
+    }
+  ]
+}
