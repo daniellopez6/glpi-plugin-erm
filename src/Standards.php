@@ -281,7 +281,7 @@ class Standards extends CommonGLPI
             'linked'      => $data['linked'],
             'suggestions' => $data['suggestions'],
             'groups'      => $groups,
-            'can_edit'    => $item->canUpdateItem(),
+            'can_edit'    => StandardsConfig::canEditLinks($item),
             'action'      => plugin_erm_url('front/standards.form.php'),
             'list_url'    => self::getSearchURL(),
         ]);
@@ -308,7 +308,7 @@ class Standards extends CommonGLPI
     public static function saveLinksFromPost(int $riskId, array $post): array
     {
         $risk = new Risk();
-        if (!$risk->getFromDB($riskId) || !$risk->canViewItem() || !$risk->canUpdateItem()) {
+        if (!$risk->getFromDB($riskId) || !$risk->canViewItem() || !StandardsConfig::canEditLinks($risk)) {
             throw new AccessDeniedHttpException();
         }
         if (isset($post['dismiss'])) {

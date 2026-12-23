@@ -308,7 +308,8 @@ propuesta: nunca se vincula sola.**
 - **Es una simulación salvo que se envíe `dry_run=false`** (como `BringForward`): una simulación valida, informa y no
   cambia nada. `dry_run` se interpreta como en la sección 7; los valores raros (`null`, `""`, una lista, `"maybe"`) son
   `invalid_value` y no se cambia nada.
-- Requiere el derecho de actualizar el riesgo (**también como simulación**). Cada par **nuevo** debe existir en el
+- Requiere el derecho de editar la evaluación del riesgo, no solo de aceptarlo: un perfil con solo el derecho de
+  aceptación es rechazado (**también como simulación**). Cada par **nuevo** debe existir en el
   catálogo de la entidad del riesgo y su norma debe estar activa allí: si no, `unknown_area` o `standard_inactive`, con
   `standard` y `area` en el error. **Los pares ya vinculados se conservan** si se reenvían aunque la norma se haya
   desactivado o el área haya salido del catálogo; dejar un par afuera lo quita.

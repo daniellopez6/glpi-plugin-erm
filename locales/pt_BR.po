@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 09:42+0000\n"
+"POT-Creation-Date: 2026-12-23 19:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -2903,7 +2903,7 @@ msgstr "Norma própria ERM \"%s\" salva"
 msgid "ERM custom standard \"%s\" deleted"
 msgstr "Norma própria ERM \"%s\" excluída"
 
-#: src/StandardsConfig.php:505 src/StandardsConfig.php:561 src/StandardsConfig.php:585
+#: src/StandardsConfig.php:505 src/StandardsConfig.php:570 src/StandardsConfig.php:594
 msgid "Standard areas changed: %1$d linked, %2$d removed"
 msgstr "Áreas de normas alteradas: %1$d vinculadas, %2$d removidas"
 

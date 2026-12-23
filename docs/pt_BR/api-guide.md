@@ -305,7 +305,8 @@ leitura ao risco; um que não existe e um que o usuário não pode ler dão o me
 - **É uma simulação, a menos que se envie `dry_run=false`** (como `BringForward`): uma simulação valida, informa e não
   altera nada. `dry_run` é lido como na seção 7; valores estranhos (`null`, `""`, uma lista, `"maybe"`) são
   `invalid_value` e nada é alterado.
-- Exige o direito de atualizar o risco (**também como simulação**). Cada par **novo** deve existir no catálogo da
+- Exige o direito de editar a avaliação do risco, não apenas de aceitá-lo: um perfil só com o direito de aceitação é
+  recusado (**também como simulação**). Cada par **novo** deve existir no catálogo da
   entidade do risco e sua norma deve estar ativa ali: senão, `unknown_area` ou `standard_inactive`, com `standard` e
   `area` no erro. **Os pares já vinculados são mantidos** se reenviados, mesmo que a norma tenha sido desativada ou a área
   tenha saído do catálogo; deixar um par de fora o remove.

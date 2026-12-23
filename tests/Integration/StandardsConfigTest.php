@@ -18,6 +18,7 @@
 namespace GlpiPlugin\Erm\Tests\Integration;
 
 use GlpiPlugin\Erm\EntityConfig;
+use GlpiPlugin\Erm\Rights;
 use GlpiPlugin\Erm\StandardsConfig;
 
 /** Standards catalogue data access: catalogue, activation with inheritance, custom standards and risk links. */
@@ -283,6 +284,26 @@ final class StandardsConfigTest extends IntegrationTestCase
     }
 
     // ---- links ----
+
+    /** A profile that can read risks and accept them, but not edit the assessment, must not change the links. */
+    public function testAcceptanceOnlyProfileCannotChangeLinks(): void
+    {
+        global $DB;
+        $risk = $this->risk(0);
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $area = $this->firstShippedArea();
+        $uid = $this->createUser('audit');
+        $DB->update('glpi_profilerights', ['rights' => READ], ['profiles_id' => $this->roleProfile('audit'), 'name' => 'plugin_erm']);
+        $DB->update('glpi_profilerights', ['rights' => UPDATE], ['profiles_id' => $this->roleProfile('audit'), 'name' => Rights::ACCEPT]);
+        $this->loginAs($uid);
+        $item = new \GlpiPlugin\Erm\Risk();
+        $item->getFromDB($risk);
+        $this->assertTrue($item->canUpdateItem(), 'it may update the acceptance decision');
+        $this->assertFalse(StandardsConfig::canEditLinks($item));
+        $this->assertSame(['saved' => 0, 'removed' => 0, 'errors' => [['code' => 'not_allowed', 'key' => null]]], StandardsConfig::linkAreas($risk, [['iso9001', $area]]));
+        $this->assertSame(0, countElementsInTable('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $risk]));
+    }
 
     public function testLinkAreasRequiresActiveStandardAndKnownArea(): void
     {

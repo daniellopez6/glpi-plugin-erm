@@ -454,7 +454,7 @@ final class StandardsConfig
     {
         global $DB;
         $risk = new Risk();
-        if (!$risk->getFromDB($riskId) || (int) ($risk->fields['is_deleted'] ?? 0) === 1 || !$risk->canUpdateItem()) {
+        if (!$risk->getFromDB($riskId) || (int) ($risk->fields['is_deleted'] ?? 0) === 1 || !self::canEditLinks($risk)) {
             return ['saved' => 0, 'removed' => 0, 'errors' => [['code' => 'not_allowed', 'key' => null]]];
         }
         $entityId = (int) $risk->fields['entities_id'];
@@ -515,11 +515,20 @@ final class StandardsConfig
         return ['saved' => count($add), 'removed' => count($remove), 'errors' => []];
     }
 
+    /**
+     * Whether the user may change the standard areas linked to this risk. The links are part of the assessment, not
+     * of the acceptance decision: a profile that only has the right to accept risks must not change them.
+     */
+    public static function canEditLinks(Risk $risk): bool
+    {
+        return $risk->canUpdateItem() && $risk->canEditAssessment();
+    }
+
     /** The risk to change, only when it exists, is not deleted and the user may update it. */
     private static function updatableRisk(int $riskId): ?Risk
     {
         $risk = new Risk();
-        if (!$risk->getFromDB($riskId) || (int) ($risk->fields['is_deleted'] ?? 0) === 1 || !$risk->canUpdateItem()) {
+        if (!$risk->getFromDB($riskId) || (int) ($risk->fields['is_deleted'] ?? 0) === 1 || !self::canEditLinks($risk)) {
             return null;
         }
         return $risk;

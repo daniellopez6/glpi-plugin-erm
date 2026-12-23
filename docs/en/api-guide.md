@@ -302,7 +302,8 @@ proposal: it is never linked on its own.**
 - **It is a simulation unless `dry_run=false` is sent** (like `BringForward`): a simulation validates, reports and
   changes nothing. `dry_run` is read as in section 7; odd values (`null`, `""`, a list, `"maybe"`) are `invalid_value` and
   nothing is changed.
-- It needs the right to update the risk (**also as a simulation**). Every **new** pair must exist in the catalogue of the
+- It needs the right to edit the risk's assessment, not only to accept it: a profile with just the acceptance right is
+  refused (**also as a simulation**). Every **new** pair must exist in the catalogue of the
   entity of the risk and its standard must be active there: `unknown_area` or `standard_inactive` otherwise, with
   `standard` and `area` in the error. **Pairs already linked are kept** if sent back even if the standard was deactivated
   or the area left the catalogue; leaving a pair out removes it.
