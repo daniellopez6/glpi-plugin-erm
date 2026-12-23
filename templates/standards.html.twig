@@ -94,9 +94,17 @@
       {% endif %}
    </div>
    {% else %}
-   <div class="card mb-3"><div class="card-body text-muted">
-      {{ __('No standard is active for this entity.', 'erm') }}
-      {% if can_config %}{{ __('Activate them in the Corporate risks tab of the entity.', 'erm') }}{% endif %}
-   </div></div>
+   <div class="alert alert-info d-flex align-items-start mb-3" role="status" id="erm-standards-empty">
+      <i class="ti ti-info-circle fs-2 me-3"></i>
+      <div>
+         <strong>{{ __('No standard is active for this entity.', 'erm') }}</strong>
+         <p class="mb-2">{{ __('Standards start switched off in every entity. Activate the ones your organisation follows (ISO 9001, 37001, 37301, 26000 or your own) and this screen will show which of their areas are covered by treated risks.', 'erm') }}</p>
+         {% if can_config %}
+            <a class="btn btn-primary" href="{{ config_url }}"><i class="ti ti-settings me-1"></i>{{ __('Activate standards', 'erm') }}</a>
+         {% else %}
+            <p class="mb-0 text-muted">{{ __('Ask someone with the ERM configuration right on this entity to activate them.', 'erm') }}</p>
+         {% endif %}
+      </div>
+   </div>
    {% endfor %}
 </div>

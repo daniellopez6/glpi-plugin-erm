@@ -230,6 +230,7 @@ class Standards extends CommonGLPI
             'filters'     => $filters + ['entities_id' => null],
             'entities'    => $entities,
             'can_config'  => StandardsConfig::canConfigure($entityId),
+            'config_url'  => \Entity::getFormURLWithID($entityId) . '&forcetab=' . rawurlencode(EntityConfig::class . '$1'),
             'riskstates'  => self::riskStateLabels(),
             'risk_url'    => Risk::getFormURL(),
             'action'      => self::getSearchURL(),
