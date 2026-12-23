@@ -90,6 +90,32 @@ final class DashboardStandardsTest extends IntegrationTestCase
         $this->assertStringContainsString(htmlescape(__('View detail in Standards', 'erm')), $html);
     }
 
+    private function seedRisk(array $o, string $area): void
+    {
+        global $DB;
+        $DB->insert('glpi_plugin_erm_risks', $o + [
+            'name' => 'dst-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
+            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0,
+            'residual_level' => 'medium', 'inherent_level' => 'medium',
+        ]);
+        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => (int) $DB->insertId(),
+            'standard_key' => 'iso9001', 'area_key' => $area]);
+    }
+
+    public function testOverviewNumbersReachTheDashboardRows(): void
+    {
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        [$a, $b] = $areas = array_column(StandardsConfig::catalog(0, 'en_GB')['iso9001']['areas'], 'key');
+        $this->seedRisk(['status' => 'closed'], $a);                                  // covered
+        $this->seedRisk(['status' => 'identified', 'residual_level' => 'high'], $b);  // at risk
+        $total = count($areas);
+        $rows = Dashboard::standardsOverview();
+        $this->assertCount(1, $rows);
+        $this->assertSame([1, 1, $total - 2, $total], [$rows[0]['full'], $rows[0]['partial'], $rows[0]['none'], $rows[0]['total']]);
+        $this->assertStringContainsString(htmlescape(sprintf('1 full, 1 partial, %d not covered of %d', $total - 2, $total)), $this->dashboard());
+    }
+
     public function testRowsComputeBarWidths(): void
     {
         $rows = Dashboard::standardsRows([$this->row(['basis' => 'grc', 'full' => 1, 'partial' => 1, 'none' => 1, 'total' => 3])]);

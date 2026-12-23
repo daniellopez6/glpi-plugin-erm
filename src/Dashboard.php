@@ -342,7 +342,6 @@ class Dashboard extends CommonGLPI
             $rows[] = [
                 'key'     => (string) $r['key'],
                 'name'    => (string) ($r['number'] !== '' ? $r['number'] : $r['title']),
-                'title'   => (string) ($r['number'] !== '' ? $r['title'] : ''),
                 'basis'   => $r['basis'] === 'grc' ? __('By effectiveness tests (GRC)', 'erm') : __('By areas linked to risks', 'erm'),
                 'full'    => (int) $r['full'],
                 'partial' => (int) $r['partial'],
