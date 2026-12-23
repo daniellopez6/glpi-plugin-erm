@@ -318,6 +318,42 @@ class Dashboard extends CommonGLPI
     }
 
     /**
+     * Coverage by standard of the active entity for the main dashboard (null when there is nothing to show).
+     *
+     * @return list<array<string,mixed>>|null
+     */
+    public static function standardsOverview(): ?array
+    {
+        $rows = self::standardsRows(StandardsReader::overview(Session::getActiveEntity()));
+        return $rows === [] ? null : $rows;
+    }
+
+    /**
+     * The overview rows with the name to print and the bar widths.
+     *
+     * @param list<array<string,mixed>> $overview StandardsReader::overview() result
+     * @return list<array<string,mixed>>
+     */
+    public static function standardsRows(array $overview): array
+    {
+        $rows = [];
+        foreach ($overview as $r) {
+            $total = (int) $r['total'];
+            $rows[] = [
+                'key'     => (string) $r['key'],
+                'name'    => (string) ($r['number'] !== '' ? $r['number'] : $r['title']),
+                'title'   => (string) ($r['number'] !== '' ? $r['title'] : ''),
+                'basis'   => $r['basis'] === 'grc' ? __('By effectiveness tests (GRC)', 'erm') : __('By areas linked to risks', 'erm'),
+                'full'    => (int) $r['full'],
+                'partial' => (int) $r['partial'],
+                'none'    => (int) $r['none'],
+                'total'   => $total,
+            ] + Standards::barWidths((int) $r['full'], (int) $r['partial'], $total);
+        }
+        return $rows;
+    }
+
+    /**
      * "Getting started" checklist of the implementation (only for those who manage the ERM configuration), or null.
      *
      * @param list<array<string,mixed>> $risks
@@ -486,6 +522,8 @@ class Dashboard extends CommonGLPI
            'portfolio_ale' => Scale::money(self::portfolioAle($risks)),
            'ai'          => self::aiGovernance(),
            'ai_url'      => AiSystem::getSearchURL(),
+           'standards_overview' => self::standardsOverview(),
+           'standards_url' => Standards::getSearchURL(),
            'ai_form_url' => AiSystem::getFormURL(),
            'pending_reports' => Concern::canReview() ? Concern::countPending() : null,
            'reports_url' => Concern::getSearchURL(),

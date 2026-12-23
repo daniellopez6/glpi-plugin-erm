@@ -235,6 +235,19 @@ class Standards extends CommonGLPI
     }
 
     /**
+     * Bar widths (whole percent) of a full / partial / none split; all 0 when there is nothing to measure.
+     *
+     * @return array{full_pct:int,partial_pct:int,none_pct:int}
+     */
+    public static function barWidths(int $full, int $partial, int $total): array
+    {
+        $fullPct = self::percent($full, $total);
+        $partialPct = self::percent($partial, $total);
+        return ['full_pct' => $fullPct, 'partial_pct' => $partialPct,
+                'none_pct' => $total > 0 ? max(0, 100 - $fullPct - $partialPct) : 0];
+    }
+
+    /**
      * One row per Annex A theme with the counts and the bar widths (whole percent) the template prints.
      *
      * @param array<string,mixed> $grc StandardsReader::grcCoverage() result
@@ -246,8 +259,6 @@ class Standards extends CommonGLPI
         $rows = [];
         foreach ($grc['themes'] ?? [] as $code => $t) {
             $total = (int) $t['total'];
-            $fullPct = self::percent((int) $t['full'], $total);
-            $partialPct = self::percent((int) $t['partial'], $total);
             $rows[] = [
                 'code'        => (string) $code,
                 'name'        => $names[$code] ?? (string) $code,
@@ -256,10 +267,7 @@ class Standards extends CommonGLPI
                 'partial'     => (int) $t['partial'],
                 'none'        => (int) $t['none'],
                 'risks'       => (int) $t['risks'],
-                'full_pct'    => $fullPct,
-                'partial_pct' => $partialPct,
-                'none_pct'    => $total > 0 ? max(0, 100 - $fullPct - $partialPct) : 0,
-            ];
+            ] + self::barWidths((int) $t['full'], (int) $t['partial'], $total);
         }
         return $rows;
     }
