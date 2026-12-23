@@ -272,6 +272,76 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringNotContainsString('/stub/grc-risks', $html);
     }
 
+    private const GRC_NS = 'GlpiPlugin\\Grcmanager\\';
+
+    private function requireGrc(): void
+    {
+        if (!\Plugin::isPluginActive('grcmanager')) {
+            $this->markTestSkipped('GLPI GRC Manager is not installed');
+        }
+    }
+
+    /** @param list<string> $results test results, oldest first */
+    private function grcControl(string $code, array $results = []): void
+    {
+        global $DB;
+        $DB->insert((self::GRC_NS . 'Control')::getTable(), ['code' => $code, 'theme' => 'organizational']);
+        $id = (int) $DB->insertId();
+        foreach ($results as $i => $result) {
+            $DB->insert((self::GRC_NS . 'ControlTest')::getTable(), ['plugin_grcmanager_controls_id' => $id,
+                'test_date' => '2026-01-' . sprintf('%02d', $i + 1), 'result' => $result]);
+        }
+    }
+
+    public function testGrcCardShowsThemeTableWhenFiguresExist(): void
+    {
+        $this->requireGrc();
+        StandardsConfig::setActive(0, ['iso27001' => true]);
+        $this->loginAsSuperAdmin();
+        \GlpiPlugin\Erm\GrcReader::resetCache();
+        $n = random_int(1000, 9000);
+        $this->grcControl("A.5.$n", ['effective']);
+        $this->grcControl('A.8.' . $n, ['ineffective']);
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+
+        $this->assertStringContainsString('id="erm-standard-grc-themes"', $html);
+        $this->assertStringContainsString(htmlescape(__('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm')), $html);
+        foreach (['A.5', 'A.6', 'A.7', 'A.8'] as $theme) {
+            $this->assertStringContainsString('id="erm-standard-grc-theme-' . $theme . '"', $html);
+        }
+        $this->assertStringContainsString('scope="row"', $html);
+        $this->assertStringContainsString('role="img"', $html);
+        $this->assertStringContainsString(htmlescape(__('Managed in GRC Manager', 'erm')), $html);
+        \GlpiPlugin\Erm\GrcReader::resetCache();
+    }
+
+    public function testGrcCardKeepsManagedInGrcTextWithoutFigures(): void
+    {
+        StandardsConfig::setActive(0, ['iso27001' => true]);
+        // an audit user without any GRC Manager right: no figures (fail closed), the plain card stays
+        $uid = $this->createUser('audit');
+        $this->loginAs($uid);
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+        $this->assertStringContainsString(htmlescape(__('Managed in GRC Manager', 'erm')), $html);
+        $this->assertStringNotContainsString('erm-standard-grc-themes', $html);
+    }
+
+    public function testGrcThemeRowsGuardAgainstZeroTotals(): void
+    {
+        $rows = Standards::grcThemeRows(['total' => 0, 'full' => 0, 'partial' => 0, 'none' => 0, 'themes' => [
+            'A.5' => ['total' => 0, 'full' => 0, 'partial' => 0, 'none' => 0, 'risks' => 0],
+            'A.6' => ['total' => 4, 'full' => 1, 'partial' => 1, 'none' => 2, 'risks' => 3],
+        ]]);
+        $this->assertSame(0, $rows[0]['full_pct']);
+        $this->assertSame(0, $rows[0]['none_pct']);
+        $this->assertSame('A.6', $rows[1]['code']);
+        $this->assertSame(25, $rows[1]['full_pct']);
+        $this->assertSame(25, $rows[1]['partial_pct']);
+        $this->assertSame(50, $rows[1]['none_pct']);
+        $this->assertSame(3, $rows[1]['risks']);
+        $this->assertNotSame('', $rows[1]['name']);
+    }
+
     // ---- risk tab ----
 
     private function riskObject(int $id): \GlpiPlugin\Erm\Risk
