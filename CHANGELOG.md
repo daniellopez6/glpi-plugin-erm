@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-23
+### Changed
+- **Standards screen with no active standard.** Instead of a single grey line, it shows a highlighted notice that explains
+  that standards start switched off in every entity, with an **Activate standards** button that opens the Corporate risks
+  tab of the entity (or, without the configuration right, who to ask).
+- Corrected the 2.10.0 entry below: linking a risk to standard areas needs the right to edit the risk's assessment, not
+  only to accept it (the check was already enforced in 2.10.0).
+
 ## [2.10.0] - 2026-12-21
 ### Added
 - **Standards catalogue.** New screen **Corporate risks (ERM) > Standards**: for each standard active in the entity, a card
@@ -19,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   a card **Managed in GRC Manager**, with no areas of its own and a link to GRC Manager only if it is active and the user
   may view it.
 - **Standards tab in each risk.** Linked areas (removable), areas suggested from the category of the risk (a proposal:
-  nothing is linked until the person confirms it) and a manual picker. Changing links needs the right to update the risk.
+  nothing is linked until the person confirms it) and a manual picker. Changing links needs the right to edit the risk's assessment (a profile that can only accept risks cannot change them).
 - **Activation by entity** in the "Corporate risks (ERM)" tab of the entity, with inheritance (Inherit, On, Off): a
   sub-entity can switch off a standard its parent switched on. Standards start inactive. Same right as the review policy
   (no new right); each change is logged in the entity history.
@@ -37,7 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   security review) in Spanish and English; user manual, administration guide and quick guides also in Brazilian Portuguese.
 
 ### Security
-- No new profile right: seeing the screen needs to read risks, linking a risk needs the right to update it, activating
+- No new profile right: seeing the screen needs to read risks, linking a risk needs the right to edit its assessment, activating
   standards and defining own ones needs the ERM configuration right on the entity. Service and AI accounts are not given
   anything to accept risks through these routes.
 

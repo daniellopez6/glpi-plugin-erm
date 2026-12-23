@@ -143,17 +143,21 @@ final class StandardsScreenTest extends IntegrationTestCase
         Standards::show([], self::TODAY);
     }
 
-    public function testEmptyStateSentenceAndPointerToTheEntityConfigurationOnlyForWhoCanConfigure(): void
+    public function testEmptyStateExplainsAndOffersTheActivationButtonOnlyToWhoCanConfigure(): void
     {
         $this->loginAsSuperAdmin();
         $html = $this->render(fn() => Standards::show([], self::TODAY));
+        $this->assertStringContainsString('id="erm-standards-empty"', $html);
         $this->assertStringContainsString(htmlescape(__('No standard is active for this entity.', 'erm')), $html);
-        $this->assertStringContainsString(htmlescape(__('Activate them in the Corporate risks tab of the entity.', 'erm')), $html);
+        $this->assertStringContainsString(htmlescape(__('Activate standards', 'erm')), $html);
+        $this->assertStringContainsString('forcetab=', $html, 'the button opens the tab of the entity');
+        $this->assertStringNotContainsString(htmlescape(__('Ask someone with the ERM configuration right on this entity to activate them.', 'erm')), $html);
 
         $this->loginAs($this->createUser('audit'));
         $html = $this->render(fn() => Standards::show([], self::TODAY));
         $this->assertStringContainsString(htmlescape(__('No standard is active for this entity.', 'erm')), $html);
-        $this->assertStringNotContainsString(htmlescape(__('Activate them in the Corporate risks tab of the entity.', 'erm')), $html);
+        $this->assertStringContainsString(htmlescape(__('Ask someone with the ERM configuration right on this entity to activate them.', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('Activate standards', 'erm')), $html, 'no button without the configuration right');
     }
 
     public function testCardsShowCountsStatesAsTextDraftNoticeAndEscapeNames(): void
