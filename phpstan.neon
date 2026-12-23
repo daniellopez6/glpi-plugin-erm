@@ -16,6 +16,9 @@ parameters:
     scanDirectories:
         - ../../src
     treatPhpDocTypesAsCertain: false
+    # The ignored patterns below depend on the PHPStan release (newer ones stop reporting some of them):
+    # an ignore that no longer matches must not fail the build.
+    reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         # GLPI GRC Manager is an optional dependency, not available during analysis.
         -
