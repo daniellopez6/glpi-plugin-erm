@@ -79,6 +79,20 @@ final class StandardsCoverage
     }
 
     /**
+     * Coverage state shown on the map for an area state.
+     *
+     * @return string full | partial | none
+     */
+    public static function coverageState(string $areaState): string
+    {
+        return match ($areaState) {
+            'covered' => 'full',
+            'at_risk' => 'partial',
+            default => 'none',
+        };
+    }
+
+    /**
      * Number of areas in each state.
      *
      * @param array<array-key, list<string>> $areasRiskStates risk states of each area
