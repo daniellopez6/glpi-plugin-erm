@@ -161,6 +161,67 @@ final class StandardsReader
     }
 
     /**
+     * Coverage of the GRC controls by effectiveness tests (ISO 27001 Annex A). [] when GRC Manager is not active or the
+     * user cannot read its controls or control tests (fail closed). Read only through GrcReader.
+     *
+     * @return array<string,mixed> ControlCoverage::summarize() result or []
+     */
+    public static function grcCoverage(): array
+    {
+        if (
+            !\Plugin::isPluginActive('grcmanager')
+            || !GrcAccess::canRead(GrcReader::NS . 'Control')
+            || !GrcAccess::canRead(GrcReader::NS . 'ControlTest')
+        ) {
+            return [];
+        }
+        $rows = GrcReader::visibleRows(GrcReader::NS . 'Control', ['code']);
+        $last = GrcReader::lastTests(array_map(static fn(array $r): int => (int) $r['id'], $rows));
+        $risks = GrcReader::controlRisks();
+        $controls = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            $controls[] = ['code' => (string) ($row['code'] ?? ''), 'last' => $last[$id]['result'] ?? null,
+                'risks' => count($risks[$id] ?? [])];
+        }
+        return ControlCoverage::summarize($controls);
+    }
+
+    /**
+     * One row per active standard (catalogue order) with its full / partial / none counts. Catalogue standards count
+     * their areas; the one managed in GRC counts controls by last test and is left out without GRC figures. [] when the
+     * user cannot read risks or has no access to the entity.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function overview(int $entityId, ?string $today = null, ?string $glpiLanguage = null): array
+    {
+        $rows = [];
+        foreach (self::activeStandards($entityId, $glpiLanguage) as $std) {
+            $row = ['key' => $std['key'], 'number' => $std['number'], 'title' => $std['title']];
+            if ($std['managed_in_grc']) {
+                $grc = self::grcCoverage();
+                if ($grc === []) {
+                    continue;
+                }
+                $rows[] = $row + ['basis' => 'grc', 'full' => $grc['full'], 'partial' => $grc['partial'],
+                    'none' => $grc['none'], 'total' => $grc['total'], 'themes' => $grc['themes']];
+                continue;
+            }
+            $cov = self::coverage($std['key'], ['entities_id' => $entityId], $today, $glpiLanguage);
+            if (!isset($cov['summary'])) {
+                continue;
+            }
+            $counts = ['full' => 0, 'partial' => 0, 'none' => 0];
+            foreach ($cov['summary'] as $areaState => $n) {
+                $counts[StandardsCoverage::coverageState((string) $areaState)] += (int) $n;
+            }
+            $rows[] = $row + ['basis' => 'areas'] + $counts + ['total' => array_sum($counts)];
+        }
+        return $rows;
+    }
+
+    /**
      * Every link of a risk as stored, in creation order, with what a screen or the API prints. Links to an area that is
      * no longer in the catalog (orphan) or to a standard that is not active for the risk's entity are kept in the list so
      * that nothing is lost silently. [] when the user cannot read the risk.
