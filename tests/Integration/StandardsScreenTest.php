@@ -299,10 +299,22 @@ final class StandardsScreenTest extends IntegrationTestCase
         StandardsConfig::setActive(0, ['iso27001' => true]);
         $this->loginAsSuperAdmin();
         \GlpiPlugin\Erm\GrcReader::resetCache();
+        $before = \GlpiPlugin\Erm\StandardsReader::grcCoverage();
         $n = random_int(1000, 9000);
-        $this->grcControl("A.5.$n", ['effective']);
-        $this->grcControl('A.8.' . $n, ['ineffective']);
+        $this->grcControl("A.5.$n", ['ineffective', 'effective']);
+        $this->grcControl('A.8.' . $n, ['effective', 'ineffective']);
+        \GlpiPlugin\Erm\GrcReader::resetCache();
+        $after = \GlpiPlugin\Erm\StandardsReader::grcCoverage();
+        $this->assertSame($before['themes']['A.5']['full'] + 1, $after['themes']['A.5']['full']);
+        $this->assertSame($before['themes']['A.8']['partial'] + 1, $after['themes']['A.8']['partial']);
         $html = $this->render(fn() => Standards::show([], self::TODAY));
+        $label = static fn(array $t): string => htmlescape(__('Full', 'erm') . ': ' . $t['full'] . ', ' . __('Partial', 'erm')
+            . ': ' . $t['partial'] . ', ' . __('None', 'erm') . ': ' . $t['none']);
+        foreach (['A.5', 'A.8'] as $theme) {
+            $row = substr($html, (int) strpos($html, 'id="erm-standard-grc-theme-' . $theme . '"'));
+            $row = substr($row, 0, (int) strpos($row, '</tr>'));
+            $this->assertStringContainsString('aria-label="' . $label($after['themes'][$theme]) . '"', $row);
+        }
 
         $this->assertStringContainsString('id="erm-standard-grc-themes"', $html);
         $this->assertStringContainsString(htmlescape(__('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm')), $html);
@@ -334,6 +346,10 @@ final class StandardsScreenTest extends IntegrationTestCase
         ]]);
         $this->assertSame(0, $rows[0]['full_pct']);
         $this->assertSame(0, $rows[0]['none_pct']);
+        $over = Standards::grcThemeRows(['themes' => ['A.7' => ['total' => 3, 'full' => 1, 'partial' => 1, 'none' => 1, 'risks' => 0]]]);
+        $this->assertSame(33, $over[0]['full_pct']);
+        $this->assertSame(33, $over[0]['partial_pct']);
+        $this->assertSame(34, $over[0]['none_pct'], 'never above 100 in total');
         $this->assertSame('A.6', $rows[1]['code']);
         $this->assertSame(25, $rows[1]['full_pct']);
         $this->assertSame(25, $rows[1]['partial_pct']);

@@ -197,10 +197,6 @@ class Standards extends CommonGLPI
             $grc = !empty($cov['managed_in_grc']) ? StandardsReader::grcCoverage() : [];
             $card['grc_coverage'] = $grc === [] ? null : [
                 'title'       => __('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm'),
-                'total'       => $grc['total'],
-                'full'        => $grc['full'],
-                'partial'     => $grc['partial'],
-                'none'        => $grc['none'],
                 'themes'      => self::grcThemeRows($grc),
             ];
             foreach ($card['areas'] as &$area) {
@@ -250,6 +246,8 @@ class Standards extends CommonGLPI
         $rows = [];
         foreach ($grc['themes'] ?? [] as $code => $t) {
             $total = (int) $t['total'];
+            $fullPct = self::percent((int) $t['full'], $total);
+            $partialPct = self::percent((int) $t['partial'], $total);
             $rows[] = [
                 'code'        => (string) $code,
                 'name'        => $names[$code] ?? (string) $code,
@@ -258,9 +256,9 @@ class Standards extends CommonGLPI
                 'partial'     => (int) $t['partial'],
                 'none'        => (int) $t['none'],
                 'risks'       => (int) $t['risks'],
-                'full_pct'    => self::percent((int) $t['full'], $total),
-                'partial_pct' => self::percent((int) $t['partial'], $total),
-                'none_pct'    => self::percent((int) $t['none'], $total),
+                'full_pct'    => $fullPct,
+                'partial_pct' => $partialPct,
+                'none_pct'    => $total > 0 ? max(0, 100 - $fullPct - $partialPct) : 0,
             ];
         }
         return $rows;
