@@ -294,6 +294,14 @@ alcance es `not_allowed` (403) y un parámetro desconocido `unknown_field` (422)
 leer. Una norma gestionada en GRC Manager no tiene áreas. Una norma desconocida o inactiva es `not_found` (404). Filtro:
 `entities_id` (la entidad y sus hijas). Las reglas son las de la pantalla (manual de usuario, 5.3).
 
+**`GET /Standards/Overview`** (2.11.0) devuelve `standards`: una fila por norma activa con `key`, `number`, `title`,
+`basis` (`areas`: por áreas vinculadas a riesgos; `grc`: por pruebas de efectividad de GRC Manager), `full`, `partial`,
+`none` y `total`. Sólo la fila `grc` (ISO 27001) trae además `themes` (`A.5` a `A.8`, cada uno con `full`, `partial`,
+`none`, `total` y `risks`); esa fila aparece sólo si GRC Manager está activo y el usuario puede leerlo. Filtro:
+`entities_id` (la entidad y sus hijas; no afecta las cifras de 27001, que son globales a GRC). Una entidad fuera de
+alcance es `not_allowed` (403) y un parámetro desconocido o un `entities_id` inválido, `unknown_field` / `invalid_value`
+(422). `Overview` no es una clave de norma. Las reglas están en el manual de usuario, 5.3.
+
 **`GET /Risk/{id}/StandardAreas`** devuelve `risk_id`, `links` (`standard`, `area`, `standard_number`, `standard_title`,
 `area_name`, `summary`, `orphan` y `standard_active`) y `suggestions` (lo mismo sin los dos últimos). Requiere acceso de
 lectura al riesgo; uno que no existe y uno que el usuario no puede leer dan el mismo 404. **Una sugerencia es una

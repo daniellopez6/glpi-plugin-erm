@@ -85,7 +85,7 @@ final class DashboardStandardsTest extends IntegrationTestCase
         $html = $this->dashboard();
         $this->assertStringContainsString('id="erm-standards-overview"', $html);
         $this->assertStringContainsString('ISO 9001', $html);
-        $this->assertStringContainsString(htmlescape(sprintf('%d full, %d partial, %d not covered of %d', 0, 0, $n, $n)), $html);
+        $this->assertStringContainsString(htmlescape(sprintf(__('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm'), 0, 0, $n, $n)), $html);
         $this->assertStringContainsString(htmlescape(__('By areas linked to risks', 'erm')), $html);
         $this->assertStringContainsString(htmlescape(__('View detail in Standards', 'erm')), $html);
     }
@@ -113,7 +113,7 @@ final class DashboardStandardsTest extends IntegrationTestCase
         $rows = Dashboard::standardsOverview();
         $this->assertCount(1, $rows);
         $this->assertSame([1, 1, $total - 2, $total], [$rows[0]['full'], $rows[0]['partial'], $rows[0]['none'], $rows[0]['total']]);
-        $this->assertStringContainsString(htmlescape(sprintf('1 full, 1 partial, %d not covered of %d', $total - 2, $total)), $this->dashboard());
+        $this->assertStringContainsString(htmlescape(sprintf(__('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm'), 1, 1, $total - 2, $total)), $this->dashboard());
     }
 
     public function testRowsComputeBarWidths(): void
@@ -130,9 +130,9 @@ final class DashboardStandardsTest extends IntegrationTestCase
         $this->assertStringContainsString('width:25%;background:#f59e0b', $html);
         $this->assertStringContainsString('width:50%;background:#e5e7eb', $html);
         $this->assertStringContainsString('role="img"', $html);
-        $this->assertStringContainsString('1 full, 1 partial, 2 not covered of 4', $html);
-        foreach (['Full coverage', 'Partial coverage', 'Not covered'] as $label) {
-            $this->assertStringContainsString($label, $html);
+        $this->assertStringContainsString(htmlescape(sprintf(__('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm'), 1, 1, 2, 4)), $html);
+        foreach ([__('Full coverage', 'erm'), __('Partial coverage', 'erm'), __('Not covered', 'erm')] as $label) {
+            $this->assertStringContainsString(htmlescape($label), $html);
         }
         $this->assertStringContainsString('href="/std"', $html);
     }
@@ -140,7 +140,7 @@ final class DashboardStandardsTest extends IntegrationTestCase
     public function testBarsDoNotBreakWithZeroTotal(): void
     {
         $html = $this->card(Dashboard::standardsRows([$this->row(['full' => 0, 'partial' => 0, 'none' => 0, 'total' => 0])]));
-        $this->assertStringContainsString('0 full, 0 partial, 0 not covered of 0', $html);
+        $this->assertStringContainsString(htmlescape(sprintf(__('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm'), 0, 0, 0, 0)), $html);
         $this->assertSame(3, substr_count($html, 'width:0%'));
         $this->assertStringNotContainsString('width:-', $html);
     }

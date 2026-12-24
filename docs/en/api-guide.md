@@ -288,6 +288,14 @@ version.**
 standard managed in GRC Manager has no areas. An unknown or inactive standard is `not_found` (404). Filter:
 `entities_id` (the entity and its children). The rules are those of the screen (user manual, 5.3).
 
+**`GET /Standards/Overview`** (2.11.0) returns `standards`: one row per active standard with `key`, `number`, `title`,
+`basis` (`areas`: from areas linked to risks; `grc`: from GRC Manager effectiveness tests), `full`, `partial`, `none`
+and `total`. Only the `grc` row (ISO 27001) also carries `themes` (`A.5` to `A.8`, each with `full`, `partial`, `none`,
+`total` and `risks`); that row appears only if GRC Manager is active and the user can read it. Filter: `entities_id`
+(the entity and its children; it does not affect the 27001 figures, which are global to GRC). An entity out of scope is
+`not_allowed` (403) and an unknown parameter or an invalid `entities_id` is `unknown_field` / `invalid_value` (422).
+`Overview` is not a standard key. The rules are in the user manual, 5.3.
+
 **`GET /Risk/{id}/StandardAreas`** returns `risk_id`, `links` (`standard`, `area`, `standard_number`, `standard_title`,
 `area_name`, `summary`, `orphan` and `standard_active`) and `suggestions` (the same without the last two). It needs read
 access to the risk; one that does not exist and one the user cannot read are the same 404. **A suggestion is a

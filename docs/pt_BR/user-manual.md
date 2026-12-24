@@ -326,6 +326,29 @@ esse tema se aplica. Use a lista de áreas descobertas para preparar uma auditor
 **O cartão Gerida no GRC Manager.** Para a ISO/IEC 27001 o cartão não tem áreas nem contagens. Ele leva ao GRC Manager
 somente se o GRC Manager estiver ativo e você puder ver seus riscos.
 
+**Mapa de cobertura por norma (2.11.0).** Além do detalhe por área, o painel principal tem um bloco **Cobertura por
+norma** (com um link para a tela Normas): uma barra por norma ativa com quantas áreas ou controles estão com **Cobertura
+completa**, **Cobertura parcial** ou **Sem cobertura**. As regras:
+
+| Base | Completa | Parcial | Sem cobertura |
+|---|---|---|---|
+| ISO 27001, por testes de efetividade (GRC Manager), por controle | O último teste de efetividade do controle foi efetivo | Tem testes, mas o último foi parcial ou não efetivo | Não tem nenhum teste |
+| Normas do catálogo, por áreas vinculadas a riscos | Tem riscos vinculados e nenhum está sem tratamento | Algum risco vinculado está sem tratamento | Não tem riscos vinculados |
+
+**O GRC Manager é a fonte de verdade para a ISO 27001 e o ERM não compete com ele.** Os números da 27001 são lidos do
+GRC Manager quando ele está ativo e o usuário pode lê-lo; aparecem por tema do Anexo A (A.5 organizacionais, A.6
+pessoas, A.7 físicos, A.8 tecnológicos) na tela Normas e no painel. Sem o GRC Manager (ou sem permissão para lê-lo) a
+linha da 27001 simplesmente não aparece e o ERM mostra apenas as próprias normas. O ERM não grava nada no GRC.
+
+**Limites a conhecer.**
+- "Por testes de efetividade" **não é uma medida de conformidade nem de implementação**: indica quais controles têm um
+  teste recente e como ele resultou, nada mais.
+- O GRC Manager não documenta a aplicabilidade nem a implementação de um controle: um controle que não se aplica e não
+  tem testes conta como **Sem cobertura**.
+- Os testes **ainda não vencem**: um teste efetivo de anos atrás continua contando como cobertura completa.
+- Os números da 27001 são **globais à instalação do GRC Manager, não por entidade do ERM** (os controles não têm
+  entidade); o filtro Entidade afeta apenas as normas do catálogo e os riscos vinculados aos temas.
+
 ## 6. Indicadores-chave de risco (KRI)
 
 Aba **Indicadores (KRI)**:

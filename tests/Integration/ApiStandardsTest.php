@@ -370,7 +370,7 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['colour' => '1'])['status']);
     }
 
-    public function testOverviewMatchesSchemaAndIsNotTakenAsAStandardKey(): void
+    public function testOverviewMatchesSchemaAndIsNotCapturedByTheStandardKeyRoute(): void
     {
         $this->activate(0, ['iso9001' => true]);
         $this->loginAsSuperAdmin();
@@ -385,7 +385,8 @@ final class ApiStandardsTest extends ApiTestCase
             }
             $this->assertMatches($rowSchema, $row);
         }
-        // Overview is not a standard key: the key route needs /Coverage, and Overview has no such standard
+        // The real guard against /Standards/{key}/Coverage capturing "Overview" is the 200 body above (a route
+        // capture would answer not_found). The 404 below only checks that no such sub-route exists.
         $this->assertSame(404, $this->call('GET', '/ERM/Standards/Overview/Coverage')['status']);
     }
 

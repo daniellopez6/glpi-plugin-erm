@@ -324,6 +324,29 @@ ese tema aplica. Usá la lista de áreas al descubierto para preparar una audito
 **La tarjeta Gestionada en GRC Manager.** Para ISO/IEC 27001 la tarjeta no tiene áreas ni conteos. Enlaza a GRC Manager
 sólo si GRC Manager está activo y podés ver sus riesgos.
 
+**Mapa de cobertura por norma (2.11.0).** Además del detalle por área, el tablero principal tiene un bloque
+**Cobertura por norma** (con un enlace a la pantalla Normas): una barra por norma activa con cuántas áreas o controles
+están **Cubierta completa**, **Cubierta parcial** o **Sin cubrir**. Las reglas son estas:
+
+| Base | Completa | Parcial | Sin cubrir |
+|---|---|---|---|
+| ISO 27001, por pruebas de efectividad (GRC Manager), por control | La última prueba de efectividad del control fue efectiva | Tiene pruebas pero la última fue parcial o no efectiva | No tiene ninguna prueba |
+| Normas del catálogo, por área vinculada a riesgos | Tiene riesgos vinculados y ninguno está sin tratar | Algún riesgo vinculado está sin tratar | No tiene riesgos vinculados |
+
+**GRC Manager es la fuente de verdad para ISO 27001 y ERM no compite con él.** Las cifras de 27001 se leen de GRC
+Manager cuando está activo y el usuario puede leerlo; se muestran por tema del Anexo A (A.5 organizacionales, A.6
+personas, A.7 físicos, A.8 tecnológicos) en la pantalla Normas y en el tablero. Sin GRC Manager (o sin permiso para
+leerlo) la fila de 27001 simplemente no aparece y ERM muestra sólo sus propias normas. ERM no escribe nada en GRC.
+
+**Límites que conviene conocer.**
+- "Por pruebas de efectividad" **no es una medida de cumplimiento ni de implementación**: dice qué controles tienen una
+  prueba reciente y cómo salió, nada más.
+- GRC Manager no documenta la aplicabilidad ni la implementación de un control: un control que no aplica y no tiene
+  pruebas cuenta como **Sin cubrir**.
+- Las pruebas **todavía no vencen**: una prueba efectiva de hace años sigue contando como cubierta completa.
+- Las cifras de 27001 son **globales a la instalación de GRC Manager, no por entidad de ERM** (los controles no tienen
+  entidad); el filtro Entidad sólo afecta a las normas del catálogo y a los riesgos vinculados a los temas.
+
 ## 6. Indicadores clave de riesgo (KRI)
 
 Pestaña **Indicadores (KRI)**:
