@@ -154,9 +154,20 @@ final class ApiStandardsTest extends ApiTestCase
 
     public function testSchemasAndTheirExamplesAgree(): void
     {
-        foreach (['standard', 'standardCoverage', 'standardLinks', 'standardLinksResult', 'standardActivation'] as $method) {
+        foreach (['standard', 'standardCoverage', 'standardsOverview', 'standardLinks', 'standardLinksResult', 'standardActivation'] as $method) {
             $schema = Schemas::$method();
             $this->assertArrayHasKey('example', $schema, $method);
+            if ($method === 'standardsOverview') {
+                // themes is optional (only rows of GRC standards): each row is checked against the schema with or without it
+                foreach ($schema['example']['standards'] as $i => $row) {
+                    $rowSchema = $schema['properties']['standards']['items'];
+                    if (!isset($row['themes'])) {
+                        unset($rowSchema['properties']['themes']);
+                    }
+                    $this->assertMatches($rowSchema, $row, "$method example row $i");
+                }
+                continue;
+            }
             $this->assertMatches($schema, $schema['example'], $method . ' example');
         }
     }
@@ -169,12 +180,13 @@ final class ApiStandardsTest extends ApiTestCase
         $paths = $r['body']['paths'];
         $this->assertArrayHasKey('get', $paths['/ERM/Standards']);
         $this->assertArrayHasKey('get', $paths['/ERM/Standards/{key}/Coverage']);
+        $this->assertArrayHasKey('get', $paths['/ERM/Standards/Overview']);
         $this->assertArrayHasKey('get', $paths['/ERM/Risk/{id}/StandardAreas']);
         $this->assertArrayHasKey('put', $paths['/ERM/Risk/{id}/StandardAreas']);
         $this->assertArrayHasKey('get', $paths['/ERM/Entity/{id}/Standards']);
         $this->assertArrayHasKey('put', $paths['/ERM/Entity/{id}/Standards']);
         $this->assertStringContainsString('Custom standards cannot be created', $paths['/ERM/Entity/{id}/Standards']['put']['description']);
-        foreach (['ERMStandard', 'ERMStandardCoverage', 'ERMStandardLinks', 'ERMStandardLinksResult', 'ERMStandardActivation'] as $schema) {
+        foreach (['ERMStandard', 'ERMStandardCoverage', 'ERMStandardsOverview', 'ERMStandardLinks', 'ERMStandardLinksResult', 'ERMStandardActivation'] as $schema) {
             $this->assertArrayHasKey($schema, $r['body']['components']['schemas']);
         }
     }
@@ -324,6 +336,57 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame(422, $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['entities_id' => '-1'])['status']);
         $this->assertSame(422, $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['level' => 'high'])['status']);
         $this->assertSame(403, $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['entities_id' => '99999'])['status']);
+    }
+
+    // ---- GET /ERM/Standards/Overview ----
+
+    public function testOverviewRequiresReadRights(): void
+    {
+        $this->loginAs($this->userWithRights('owner', [\GlpiPlugin\Erm\Rights::RISK => 0]));
+        $this->assertSame(403, $this->call('GET', '/ERM/Standards/Overview')['status']);
+    }
+
+    public function testOverviewReturnsRowsAndRespectsEntityFilter(): void
+    {
+        [$a, $b] = $this->areas;
+        $e = $this->entity('std-ov');
+        $other = $this->entity('std-ox');
+        $this->activate($e, ['iso9001' => true]);
+        $uid = $this->createUser('owner');
+        $this->link($this->risk(['entities_id' => $e, 'users_id' => $uid, 'status' => 'closed']), 'iso9001', $a);
+        $this->link($this->risk(['entities_id' => $e, 'users_id' => $uid, 'status' => 'identified', 'residual_level' => 'high']), 'iso9001', $b);
+        global $DB;
+        $DB->update('glpi_profiles_users', ['entities_id' => $e, 'is_recursive' => 0], ['users_id' => $uid]);
+        $this->loginAs($uid);
+        $r = $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => (string) $e]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $this->assertSame(['standards'], array_keys($r['body']));
+        $row = array_column($r['body']['standards'], null, 'key')['iso9001'];
+        $this->assertSame('areas', $row['basis']);
+        $this->assertSame([1, 1, count($this->areas) - 2, count($this->areas)], [$row['full'], $row['partial'], $row['none'], $row['total']]);
+        $this->assertArrayNotHasKey('themes', $row);
+        $this->assertSame(403, $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => (string) $other])['status']);
+        $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => 'x'])['status']);
+        $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['colour' => '1'])['status']);
+    }
+
+    public function testOverviewMatchesSchemaAndIsNotTakenAsAStandardKey(): void
+    {
+        $this->activate(0, ['iso9001' => true]);
+        $this->loginAsSuperAdmin();
+        $r = $this->call('GET', '/ERM/Standards/Overview');
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $schema = Schemas::standardsOverview();
+        $this->assertNotSame([], $r['body']['standards']);
+        foreach ($r['body']['standards'] as $row) {
+            $rowSchema = $schema['properties']['standards']['items'];
+            if (!isset($row['themes'])) {
+                unset($rowSchema['properties']['themes']);
+            }
+            $this->assertMatches($rowSchema, $row);
+        }
+        // Overview is not a standard key: the key route needs /Coverage, and Overview has no such standard
+        $this->assertSame(404, $this->call('GET', '/ERM/Standards/Overview/Coverage')['status']);
     }
 
     // ---- /ERM/Risk/{id}/StandardAreas ----

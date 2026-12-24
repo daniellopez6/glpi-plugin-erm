@@ -290,6 +290,47 @@ final class Schemas
         ]];
     }
 
+    /**
+     * Result of GET /Standards/Overview.
+     *
+     * @return array<string,mixed>
+     */
+    public static function standardsOverview(): array
+    {
+        $figures = [
+            'full' => self::integer(true), 'partial' => self::integer(true), 'none' => self::integer(true), 'total' => self::integer(true),
+        ];
+        $theme = ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => $figures + ['risks' => self::integer(true)]];
+        $row = ['type' => Schema::TYPE_OBJECT, 'properties' => [
+            'key' => self::string(true),
+            'number' => self::string(true),
+            'title' => self::string(true),
+            'basis' => self::string(true) + ['enum' => ['grc', 'areas'], 'description' => 'grc: figures from the last effective tests of the controls in GRC Manager; areas: from the areas covered by the risks'],
+        ] + $figures + [
+            'themes' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'description' => 'Only when basis is grc: figures per Annex theme (A.5 to A.8)', 'properties' => [
+                'A.5' => $theme, 'A.6' => $theme, 'A.7' => $theme, 'A.8' => $theme,
+            ]],
+        ]];
+        return self::child(
+            'One row per active standard with how many of its areas or controls are fully covered, partially covered or not covered. A standard managed in GRC Manager appears only when the user may read its controls and tests',
+            ['standards' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $row]]
+        ) + ['example' => [
+            'standards' => [[
+                'key' => 'iso9001', 'number' => 'ISO 9001', 'title' => 'Quality management systems', 'basis' => 'areas',
+                'full' => 1, 'partial' => 1, 'none' => 8, 'total' => 10,
+            ], [
+                'key' => 'iso27001', 'number' => 'ISO/IEC 27001', 'title' => 'Information security management', 'basis' => 'grc',
+                'full' => 3, 'partial' => 1, 'none' => 4, 'total' => 8,
+                'themes' => [
+                    'A.5' => ['full' => 2, 'partial' => 0, 'none' => 1, 'total' => 3, 'risks' => 2],
+                    'A.6' => ['full' => 1, 'partial' => 0, 'none' => 1, 'total' => 2, 'risks' => 0],
+                    'A.7' => ['full' => 0, 'partial' => 1, 'none' => 1, 'total' => 2, 'risks' => 1],
+                    'A.8' => ['full' => 0, 'partial' => 0, 'none' => 1, 'total' => 1, 'risks' => 0],
+                ],
+            ]],
+        ]];
+    }
+
     /** @return array<string,mixed> */
     private static function linkedArea(bool $withStatus): array
     {
