@@ -82,6 +82,78 @@ abstract class IntegrationTestCase extends TestCase
         return $uid;
     }
 
+    protected const GRC_NS = 'GlpiPlugin\\Grcmanager\\';
+
+    /** Inserts an ERM risk row (identified, medium, root entity by default); $o overrides any column. */
+    protected function insertErmRisk(array $o = []): int
+    {
+        global $DB;
+        $DB->insert('glpi_plugin_erm_risks', $o + [
+            'name' => 'it-risk-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
+            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0, 'status' => 'identified',
+            'residual_level' => 'medium', 'inherent_level' => 'medium',
+        ]);
+        return (int) $DB->insertId();
+    }
+
+    protected function linkStandardArea(int $riskId, string $standard, string $area): void
+    {
+        global $DB;
+        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standard, 'area_key' => $area]);
+    }
+
+    protected function requireGrc(): void
+    {
+        if (!\Plugin::isPluginActive('grcmanager')) {
+            $this->markTestSkipped('GLPI GRC Manager is not installed');
+        }
+    }
+
+    /** Rights field name of a GRC Manager class (only call when GRC Manager is installed). */
+    protected function rightOf(string $class): string
+    {
+        return (self::GRC_NS . $class)::$rightname;
+    }
+
+    /** User of the audit role whose profile reads exactly the given GRC Manager classes (GRC Manager must be installed). */
+    protected function userReadingGrc(array $classes, int $entity = 0, bool $recursive = true): int
+    {
+        global $DB;
+        $uid = $this->createUser('audit');
+        $DB->update('glpi_profiles_users', ['entities_id' => $entity, 'is_recursive' => (int) $recursive], ['users_id' => $uid]);
+        $pid = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $uid]])->current()['profiles_id'];
+        $rights = [];
+        foreach (['Risk', 'Control', 'ControlTest'] as $c) {
+            $rights[$this->rightOf($c)] = ($rights[$this->rightOf($c)] ?? 0) | (in_array($c, $classes, true) ? READ : 0);
+        }
+        foreach ($rights as $name => $value) {
+            $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name]);
+            $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name, 'rights' => $value]);
+        }
+        return $uid;
+    }
+
+    /**
+     * GRC Manager control with its tests and linked GRC risks (GRC Manager must be installed). Controls are global in
+     * GRC Manager: they carry no entity, the entity of a link is the one of its risk.
+     * @param list<string> $results test results, oldest first
+     * @param list<int> $risks
+     */
+    protected function grcControl(string $code, array $results = [], array $risks = []): int
+    {
+        global $DB;
+        $DB->insert((self::GRC_NS . 'Control')::getTable(), ['code' => $code, 'theme' => 'organizational']);
+        $id = (int) $DB->insertId();
+        foreach ($risks as $riskId) {
+            $DB->insert('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id' => $id, 'plugin_grcmanager_risks_id' => $riskId]);
+        }
+        foreach ($results as $i => $result) {
+            $DB->insert((self::GRC_NS . 'ControlTest')::getTable(), ['plugin_grcmanager_controls_id' => $id,
+                'test_date' => '2026-01-' . sprintf('%02d', $i + 1), 'result' => $result]);
+        }
+        return $id;
+    }
+
     protected function createGroup(array $memberIds): int
     {
         global $DB;

@@ -88,21 +88,10 @@ final class StandardsScreenTest extends IntegrationTestCase
         return $html;
     }
 
+    /** Risk row closed by default (covers its areas). */
     private function risk(array $o = []): int
     {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks', $o + [
-            'name' => 'scr-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
-            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0, 'status' => 'closed',
-            'residual_level' => 'medium', 'inherent_level' => 'medium',
-        ]);
-        return (int) $DB->insertId();
-    }
-
-    private function link(int $riskId, string $standard, string $area): void
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standard, 'area_key' => $area]);
+        return $this->insertErmRisk($o + ['status' => 'closed']);
     }
 
     private function entity(string $name): int
@@ -167,8 +156,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         $area = $this->firstArea();
         $name = '<b>Bad ' . bin2hex(random_bytes(3)) . '</b>';
         $riskId = $this->risk(['name' => $name, 'status' => 'identified', 'residual_level' => 'high']);
-        $this->link($riskId, 'iso9001', $area['key']);
-        $this->link($this->risk(['status' => 'closed']), 'custom:ohs', 'falls');
+        $this->linkStandardArea($riskId, 'iso9001', $area['key']);
+        $this->linkStandardArea($this->risk(['status' => 'closed']), 'custom:ohs', 'falls');
         $html = $this->render(fn() => Standards::show([], self::TODAY));
 
         $this->assertStringContainsString(htmlescape($name), $html);
@@ -207,8 +196,8 @@ final class StandardsScreenTest extends IntegrationTestCase
             'entities_id' => $a, 'is_recursive' => 0, 'is_dynamic' => 0]);
         $mine = $this->risk(['entities_id' => $a, 'name' => 'visible-' . bin2hex(random_bytes(3))]);
         $other = $this->risk(['entities_id' => $b, 'name' => 'secret-b-' . bin2hex(random_bytes(3))]);
-        $this->link($mine, 'iso9001', $area['key']);
-        $this->link($other, 'iso9001', $area['key']);
+        $this->linkStandardArea($mine, 'iso9001', $area['key']);
+        $this->linkStandardArea($other, 'iso9001', $area['key']);
         StandardsConfig::resetCache();
         $this->loginAs($uid);
         $html = $this->render(fn() => Standards::show(['entities_id' => (string) $a], self::TODAY));
@@ -225,8 +214,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         $owner = $this->createUser('owner');
         $mine = $this->risk(['users_id' => $owner, 'name' => 'mine-' . bin2hex(random_bytes(3))]);
         $notMine = $this->risk(['users_id' => 1, 'name' => 'notmine-' . bin2hex(random_bytes(3))]);
-        $this->link($mine, 'iso9001', $area['key']);
-        $this->link($notMine, 'iso9001', $area['key']);
+        $this->linkStandardArea($mine, 'iso9001', $area['key']);
+        $this->linkStandardArea($notMine, 'iso9001', $area['key']);
         $this->loginAs($owner);
         $html = $this->render(fn() => Standards::show([], self::TODAY));
         $this->assertStringContainsString('mine-', $html);
@@ -270,27 +259,6 @@ final class StandardsScreenTest extends IntegrationTestCase
         $html = $this->render(fn() => Standards::show([], self::TODAY));
         $this->assertStringContainsString(htmlescape(__('Managed in GRC Manager', 'erm')), $html);
         $this->assertStringNotContainsString('/stub/grc-risks', $html);
-    }
-
-    private const GRC_NS = 'GlpiPlugin\\Grcmanager\\';
-
-    private function requireGrc(): void
-    {
-        if (!\Plugin::isPluginActive('grcmanager')) {
-            $this->markTestSkipped('GLPI GRC Manager is not installed');
-        }
-    }
-
-    /** @param list<string> $results test results, oldest first */
-    private function grcControl(string $code, array $results = []): void
-    {
-        global $DB;
-        $DB->insert((self::GRC_NS . 'Control')::getTable(), ['code' => $code, 'theme' => 'organizational']);
-        $id = (int) $DB->insertId();
-        foreach ($results as $i => $result) {
-            $DB->insert((self::GRC_NS . 'ControlTest')::getTable(), ['plugin_grcmanager_controls_id' => $id,
-                'test_date' => '2026-01-' . sprintf('%02d', $i + 1), 'result' => $result]);
-        }
     }
 
     public function testGrcCardShowsThemeTableWhenFiguresExist(): void
@@ -381,7 +349,7 @@ final class StandardsScreenTest extends IntegrationTestCase
         global $DB;
         $this->customStandard();
         $riskId = $this->risk(['plugin_erm_categories_id' => $this->categoryOf('operational')]);
-        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
         $this->loginAsSuperAdmin();
         $html = $this->render(fn() => Standards::displayTabContentForItem($this->riskObject($riskId)));
         $this->assertStringContainsString('Noise', $html);
@@ -401,7 +369,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
         $this->loginAsSuperAdmin();
         $tab = (new Standards())->getTabNameForItem($this->riskObject($riskId));
         $this->assertStringContainsString(htmlescape(Standards::getTypeName(2)), (string) $tab);
@@ -451,7 +419,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk(['plugin_erm_categories_id' => $this->categoryOf('operational')]);
-        $this->link($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
         $this->loginAs($this->createUser('audit'));
         $html = $this->render(fn() => Standards::displayTabContentForItem($this->riskObject($riskId)));
         $this->assertStringContainsString('Noise', $html);
@@ -470,7 +438,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $owner = $this->createUser('owner');
         $notMine = $this->risk(['users_id' => 1]);
-        $this->link($notMine, 'custom:none', 'x');
+        $this->linkStandardArea($notMine, 'custom:none', 'x');
         $this->loginAs($owner);
         $this->expectException(AccessDeniedHttpException::class);
         Standards::saveLinksFromPost($notMine, ['dismiss' => '1']);
@@ -481,9 +449,9 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->customStandard();
         StandardsConfig::setActive(0, ['iso9001' => true]);
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'noise');
-        $this->link($riskId, 'custom:ohs', 'gone');          // area no longer in the catalog
-        $this->link($riskId, 'iso37001', $this->firstArea('iso37001')['key']); // standard not active
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'gone');          // area no longer in the catalog
+        $this->linkStandardArea($riskId, 'iso37001', $this->firstArea('iso37001')['key']); // standard not active
         $this->loginAsSuperAdmin();
         $r = StandardsConfig::addLink($riskId, 'custom:ohs', 'falls');
         $this->assertSame(['saved' => 1, 'errors' => []], $r);
@@ -498,8 +466,8 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'noise');
-        $this->link($riskId, 'custom:ohs', 'gone');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'gone');
         $this->loginAsSuperAdmin();
         $r = Standards::saveLinksFromPost($riskId, ['remove' => 'custom:ohs/gone']);
         $this->assertSame([], $r['messages']);
@@ -514,8 +482,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         // A user who can update (profile right) but whose visibility subquery excludes the risk: own-only profile and a risk of someone else
         $owner = $this->createUser('owner');
         $riskId = $this->risk(['users_id' => $owner]);
-        $this->link($riskId, 'custom:ohs', 'noise');
-        $this->link($riskId, 'custom:ohs', 'gone');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'gone');
         $this->loginAs($owner);
         $DB->update('glpi_plugin_erm_risks', ['users_id' => 1], ['id' => $riskId]);
         try {
@@ -530,9 +498,9 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'noise');
-        $this->link($riskId, 'custom:ohs', 'gone');
-        $this->link($riskId, 'iso37001', $this->firstArea('iso37001')['key']);
+        $this->linkStandardArea($riskId, 'custom:ohs', 'noise');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'gone');
+        $this->linkStandardArea($riskId, 'iso37001', $this->firstArea('iso37001')['key']);
         $this->loginAsSuperAdmin();
         $html = $this->render(fn() => Standards::displayTabContentForItem($this->riskObject($riskId)));
         $this->assertStringContainsString(htmlescape(__('area no longer in the catalog', 'erm')), $html);
@@ -551,7 +519,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'falls');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'falls');
         $std = ['key' => 'custom:ohs', 'name' => 'Safety'];
         // rename falls -> falls2 (a rename is a removal of the old key)
         $r = StandardsConfig::saveCustomStandard(0, $std + ['areas' => $this->areaRows(['falls2', 'noise'])]);
@@ -576,7 +544,7 @@ final class StandardsScreenTest extends IntegrationTestCase
     {
         $this->customStandard();
         $riskId = $this->risk();
-        $this->link($riskId, 'custom:ohs', 'falls');
+        $this->linkStandardArea($riskId, 'custom:ohs', 'falls');
         $std = ['key' => 'custom:ohs', 'name' => 'Safety'];
         $r = StandardsConfig::saveCustomStandard(0, $std + ['areas' => $this->areaRows(['falls', 'fire'])]);
         $this->assertSame([], $r['errors']);

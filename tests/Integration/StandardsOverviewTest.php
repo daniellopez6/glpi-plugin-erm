@@ -26,7 +26,6 @@ use GlpiPlugin\Erm\StandardsReader;
 final class StandardsOverviewTest extends IntegrationTestCase
 {
     private const TODAY = '2026-12-23';
-    private const NS = 'GlpiPlugin\\Grcmanager\\';
 
     /** @var list<string> */
     private array $areas = [];
@@ -48,74 +47,11 @@ final class StandardsOverviewTest extends IntegrationTestCase
         GrcReader::resetCache();
     }
 
-    private function requireGrc(): void
-    {
-        if (!\Plugin::isPluginActive('grcmanager')) {
-            $this->markTestSkipped('GLPI GRC Manager is not installed');
-        }
-    }
-
-    private function risk(array $o = []): int
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks', $o + [
-            'name' => 'ovw-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
-            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0, 'status' => 'identified',
-            'residual_level' => 'medium', 'inherent_level' => 'medium',
-        ]);
-        return (int) $DB->insertId();
-    }
-
-    private function link(int $riskId, string $standard, string $area): void
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standard, 'area_key' => $area]);
-    }
-
-    /** @param list<string> $results test results, oldest first */
-    private function grcControl(string $code, array $results = [], array $risks = []): int
-    {
-        global $DB;
-        $DB->insert((self::NS . 'Control')::getTable(), ['code' => $code, 'theme' => 'organizational']);
-        $id = (int) $DB->insertId();
-        foreach ($risks as $riskId) {
-            $DB->insert('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id' => $id, 'plugin_grcmanager_risks_id' => $riskId]);
-        }
-        foreach ($results as $i => $result) {
-            $DB->insert((self::NS . 'ControlTest')::getTable(), ['plugin_grcmanager_controls_id' => $id,
-                'test_date' => '2026-01-' . sprintf('%02d', $i + 1), 'result' => $result]);
-        }
-        return $id;
-    }
-
     private function grcRisk(string $title): int
     {
         global $DB;
-        $DB->insert((self::NS . 'Risk')::getTable(), ['title' => $title, 'entities_id' => 0, 'is_recursive' => 1]);
+        $DB->insert((self::GRC_NS . 'Risk')::getTable(), ['title' => $title, 'entities_id' => 0, 'is_recursive' => 1]);
         return (int) $DB->insertId();
-    }
-
-    private function rightOf(string $class): string
-    {
-        return (self::NS . $class)::$rightname;
-    }
-
-    /** User of the audit role whose profile reads exactly the given GRC Manager classes. */
-    private function userReading(array $classes): int
-    {
-        global $DB;
-        $uid = $this->createUser('audit');
-        $DB->update('glpi_profiles_users', ['entities_id' => 0, 'is_recursive' => 1], ['users_id' => $uid]);
-        $pid = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $uid]])->current()['profiles_id'];
-        $rights = [];
-        foreach (['Risk', 'Control', 'ControlTest'] as $c) {
-            $rights[$this->rightOf($c)] = ($rights[$this->rightOf($c)] ?? 0) | (in_array($c, $classes, true) ? READ : 0);
-        }
-        foreach ($rights as $name => $value) {
-            $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name]);
-            $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name, 'rights' => $value]);
-        }
-        return $uid;
     }
 
     /** Difference of two summaries (the lab may already hold other controls). */
@@ -180,7 +116,7 @@ final class StandardsOverviewTest extends IntegrationTestCase
     {
         $this->requireGrc();
         $this->grcControl('A.5.' . random_int(1000, 9998), ['effective']);
-        $this->loginAs($this->userReading(['Risk']));
+        $this->loginAs($this->userReadingGrc(['Risk']));
         $this->assertSame([], StandardsReader::grcCoverage(), 'No right on controls: no figures');
     }
 
@@ -191,13 +127,13 @@ final class StandardsOverviewTest extends IntegrationTestCase
             $this->markTestSkipped('This GRC Manager protects controls and tests with one right');
         }
         $this->grcControl('A.5.' . random_int(1000, 9998), ['effective']);
-        $this->loginAs($this->userReading(['Risk', 'Control']));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control']));
         $this->assertSame([], StandardsReader::grcCoverage());
         GrcReader::resetCache();
-        $this->loginAs($this->userReading(['Risk', 'ControlTest']));
+        $this->loginAs($this->userReadingGrc(['Risk', 'ControlTest']));
         $this->assertSame([], StandardsReader::grcCoverage());
         GrcReader::resetCache();
-        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest']));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control', 'ControlTest']));
         $this->assertNotSame([], StandardsReader::grcCoverage());
     }
 
@@ -231,8 +167,8 @@ final class StandardsOverviewTest extends IntegrationTestCase
         [$a, $b] = $this->areas;
         $this->active(['iso9001']);
         $this->loginAsSuperAdmin();
-        $this->link($this->risk(['status' => 'closed']), 'iso9001', $a);                            // covered
-        $this->link($this->risk(['status' => 'identified', 'residual_level' => 'high']), 'iso9001', $b); // at risk
+        $this->linkStandardArea($this->insertErmRisk(['status' => 'closed']), 'iso9001', $a);                            // covered
+        $this->linkStandardArea($this->insertErmRisk(['status' => 'identified', 'residual_level' => 'high']), 'iso9001', $b); // at risk
         $rows = StandardsReader::overview(0, self::TODAY, 'en_GB');
         $this->assertCount(1, $rows);
         $row = $rows[0];
@@ -257,7 +193,7 @@ final class StandardsOverviewTest extends IntegrationTestCase
     public function testOverviewOmitsGrcStandardWithoutGrcFigures(): void
     {
         $this->active(['iso9001', 'iso27001']);
-        $this->loginAs($this->userReading(['Risk']));
+        $this->loginAs($this->userWithoutGrcControlRights());
         $keys = array_column(StandardsReader::overview(0, self::TODAY, 'en_GB'), 'key');
         $this->assertNotContains('iso27001', $keys, 'No right on controls: no figures, no row');
         $this->assertContains('iso9001', $keys);

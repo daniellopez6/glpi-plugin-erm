@@ -53,23 +53,6 @@ final class StandardsReaderTest extends IntegrationTestCase
         return $id;
     }
 
-    private function risk(array $o = []): int
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks', $o + [
-            'name' => 'cov-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
-            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0, 'status' => 'identified',
-            'residual_level' => 'medium', 'inherent_level' => 'medium',
-        ]);
-        return (int) $DB->insertId();
-    }
-
-    private function link(int $riskId, string $standard, string $area): void
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standard, 'area_key' => $area]);
-    }
-
     private function action(int $riskId, string $status = 'planned'): void
     {
         global $DB;
@@ -101,24 +84,24 @@ final class StandardsReaderTest extends IntegrationTestCase
         [$a, $b, $c, $d] = $this->areas;
         StandardsConfig::setActive(0, ['iso9001' => true]);
         $this->loginAsSuperAdmin();
-        $closed = $this->risk(['status' => 'closed']);
-        $acceptedOk = $this->risk(['status' => 'accepted', 'acceptance_valid_until' => '2027-12-31']);
-        $acceptedOld = $this->risk(['status' => 'accepted', 'acceptance_valid_until' => '2026-01-01']);
-        $treatedWith = $this->risk(['status' => 'in_treatment']);
+        $closed = $this->insertErmRisk(['status' => 'closed']);
+        $acceptedOk = $this->insertErmRisk(['status' => 'accepted', 'acceptance_valid_until' => '2027-12-31']);
+        $acceptedOld = $this->insertErmRisk(['status' => 'accepted', 'acceptance_valid_until' => '2026-01-01']);
+        $treatedWith = $this->insertErmRisk(['status' => 'in_treatment']);
         $this->action($treatedWith);
-        $treatedWithout = $this->risk(['status' => 'in_treatment']);
-        $cancelledOnly = $this->risk(['status' => 'in_treatment']);
+        $treatedWithout = $this->insertErmRisk(['status' => 'in_treatment']);
+        $cancelledOnly = $this->insertErmRisk(['status' => 'in_treatment']);
         $this->action($cancelledOnly, 'cancelled');
-        $highOpen = $this->risk(['status' => 'identified', 'residual_level' => 'high']);
-        $lowOpen = $this->risk(['status' => 'assessed', 'residual_level' => 'low']);
+        $highOpen = $this->insertErmRisk(['status' => 'identified', 'residual_level' => 'high']);
+        $lowOpen = $this->insertErmRisk(['status' => 'assessed', 'residual_level' => 'low']);
         foreach ([$closed, $acceptedOk, $treatedWith, $lowOpen] as $id) {
-            $this->link($id, 'iso9001', $a);
+            $this->linkStandardArea($id, 'iso9001', $a);
         }
         foreach ([$acceptedOld, $treatedWithout, $cancelledOnly, $highOpen] as $id) {
-            $this->link($id, 'iso9001', $b);
+            $this->linkStandardArea($id, 'iso9001', $b);
         }
-        $this->link($closed, 'iso9001', $c);
-        $this->link($closed, 'iso37001', $d); // another standard: not counted here
+        $this->linkStandardArea($closed, 'iso9001', $c);
+        $this->linkStandardArea($closed, 'iso37001', $d); // another standard: not counted here
 
         $cov = StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB');
         $this->assertSame('iso9001', $cov['standard']['key']);
@@ -157,11 +140,11 @@ final class StandardsReaderTest extends IntegrationTestCase
         $theirs = $this->entity('theirs', 0);
         $a = $this->areas[0];
         StandardsConfig::setActive(0, ['iso9001' => true]);
-        $visible = $this->risk(['entities_id' => $mine, 'residual_level' => 'high']);
-        $hiddenEntity = $this->risk(['entities_id' => $theirs, 'residual_level' => 'high']);
-        $deleted = $this->risk(['entities_id' => $mine, 'is_deleted' => 1, 'residual_level' => 'high']);
+        $visible = $this->insertErmRisk(['entities_id' => $mine, 'residual_level' => 'high']);
+        $hiddenEntity = $this->insertErmRisk(['entities_id' => $theirs, 'residual_level' => 'high']);
+        $deleted = $this->insertErmRisk(['entities_id' => $mine, 'is_deleted' => 1, 'residual_level' => 'high']);
         foreach ([$visible, $hiddenEntity, $deleted] as $id) {
-            $this->link($id, 'iso9001', $a);
+            $this->linkStandardArea($id, 'iso9001', $a);
         }
         $this->loginAs($this->userOnlyIn('manager', $mine));
         $area = $this->areasOf(StandardsReader::coverage('iso9001', ['entities_id' => $mine], self::TODAY, 'en_GB'))[$a];
@@ -177,10 +160,10 @@ final class StandardsReaderTest extends IntegrationTestCase
         $a = $this->areas[0];
         StandardsConfig::setActive(0, ['iso9001' => true]);
         $uid = $this->createUser('owner');
-        $own = $this->risk(['users_id' => $uid, 'residual_level' => 'high']);
-        $foreign = $this->risk(['users_id' => $uid + 100000, 'residual_level' => 'high']);
-        $this->link($own, 'iso9001', $a);
-        $this->link($foreign, 'iso9001', $a);
+        $own = $this->insertErmRisk(['users_id' => $uid, 'residual_level' => 'high']);
+        $foreign = $this->insertErmRisk(['users_id' => $uid + 100000, 'residual_level' => 'high']);
+        $this->linkStandardArea($own, 'iso9001', $a);
+        $this->linkStandardArea($foreign, 'iso9001', $a);
         $this->loginAs($uid);
         $area = $this->areasOf(StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB'))[$a];
         $this->assertSame([$own], array_column($area['risks'], 'id'));
@@ -194,10 +177,10 @@ final class StandardsReaderTest extends IntegrationTestCase
         $child = $this->entity('c', $parent);
         $a = $this->areas[0];
         StandardsConfig::setActive($parent, ['iso9001' => true]);
-        $inParent = $this->risk(['entities_id' => $parent]);
-        $inChild = $this->risk(['entities_id' => $child]);
-        $this->link($inParent, 'iso9001', $a);
-        $this->link($inChild, 'iso9001', $a);
+        $inParent = $this->insertErmRisk(['entities_id' => $parent]);
+        $inChild = $this->insertErmRisk(['entities_id' => $child]);
+        $this->linkStandardArea($inParent, 'iso9001', $a);
+        $this->linkStandardArea($inChild, 'iso9001', $a);
         $this->loginAsSuperAdmin();
         $all = $this->areasOf(StandardsReader::coverage('iso9001', ['entities_id' => $parent], self::TODAY, 'en_GB'))[$a];
         $this->assertEqualsCanonicalizing([$inParent, $inChild], array_column($all['risks'], 'id'));
@@ -214,8 +197,8 @@ final class StandardsReaderTest extends IntegrationTestCase
             ['key' => 'falls', 'name' => 'Falls', 'summary' => 'Work at height.'], ['key' => 'noise', 'name' => 'Noise', 'summary' => 'Hearing.'],
         ]]);
         StandardsConfig::setActive($e, ['custom:ohs' => true]);
-        $r = $this->risk(['entities_id' => $e, 'residual_level' => 'critical']);
-        $this->link($r, 'custom:ohs', 'falls');
+        $r = $this->insertErmRisk(['entities_id' => $e, 'residual_level' => 'critical']);
+        $this->linkStandardArea($r, 'custom:ohs', 'falls');
         $cov = StandardsReader::coverage('custom:ohs', ['entities_id' => $e], self::TODAY, 'en_GB');
         $this->assertTrue($cov['standard']['custom']);
         $this->assertSame('Occupational safety', $cov['standard']['title']);
@@ -229,16 +212,16 @@ final class StandardsReaderTest extends IntegrationTestCase
         StandardsConfig::setActive(0, ['iso9001' => true]);
         $this->loginAsSuperAdmin();
         for ($i = 0; $i < 5; $i++) {
-            $id = $this->risk(['status' => 'in_treatment']);
+            $id = $this->insertErmRisk(['status' => 'in_treatment']);
             $this->action($id);
-            $this->link($id, 'iso9001', $a);
+            $this->linkStandardArea($id, 'iso9001', $a);
         }
         StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB');
         $five = StandardsReader::lastQueryCount();
         for ($i = 0; $i < 20; $i++) {
-            $id = $this->risk(['status' => 'in_treatment']);
+            $id = $this->insertErmRisk(['status' => 'in_treatment']);
             $this->action($id);
-            $this->link($id, 'iso9001', $this->areas[$i % 3]);
+            $this->linkStandardArea($id, 'iso9001', $this->areas[$i % 3]);
         }
         $cov = StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB');
         $this->assertCount(25, array_merge(...array_column($cov['areas'], 'risks')));
@@ -267,7 +250,7 @@ final class StandardsReaderTest extends IntegrationTestCase
             }
         }
         $this->assertNotNull($target, 'a shipped area suggests an existing category');
-        $risk = $this->risk(['plugin_erm_categories_id' => $target['category']]);
+        $risk = $this->insertErmRisk(['plugin_erm_categories_id' => $target['category']]);
         $res = StandardsReader::forRisk($risk, 'en_GB');
         $suggested = array_map(static fn(array $s): string => $s['standard_key'] . '/' . $s['area_key'], $res['suggestions']);
         $this->assertContains($target['std'] . '/' . $target['area'], $suggested);
@@ -285,7 +268,7 @@ final class StandardsReaderTest extends IntegrationTestCase
     {
         global $DB;
         $this->loginAsSuperAdmin();
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $this->assertSame([], StandardsReader::forRisk($risk, 'en_GB')['suggestions'], 'nothing active');
         StandardsConfig::setActive(0, ['iso9001' => true, 'iso37001' => true, 'iso37301' => true, 'iso26000' => true]);
         StandardsConfig::resetCache();
@@ -313,10 +296,10 @@ final class StandardsReaderTest extends IntegrationTestCase
         $a = $this->areas[0];
         StandardsConfig::setActive($parent, ['iso9001' => true]);
         StandardsConfig::setActive($child, ['iso9001' => false]);
-        $inParent = $this->risk(['entities_id' => $parent]);
-        $inChild = $this->risk(['entities_id' => $child]);
-        $this->link($inParent, 'iso9001', $a);
-        $this->link($inChild, 'iso9001', $a);
+        $inParent = $this->insertErmRisk(['entities_id' => $parent]);
+        $inChild = $this->insertErmRisk(['entities_id' => $child]);
+        $this->linkStandardArea($inParent, 'iso9001', $a);
+        $this->linkStandardArea($inChild, 'iso9001', $a);
         $this->loginAsSuperAdmin();
         \Session::changeActiveEntities($parent, true);
         $area = $this->areasOf(StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB'))[$a];
@@ -329,10 +312,10 @@ final class StandardsReaderTest extends IntegrationTestCase
         $y = $this->entity('y', 0);
         $a = $this->areas[0];
         StandardsConfig::setActive(0, ['iso9001' => true]);
-        $rx = $this->risk(['entities_id' => $x]);
-        $ry = $this->risk(['entities_id' => $y]);
-        $this->link($rx, 'iso9001', $a);
-        $this->link($ry, 'iso9001', $a);
+        $rx = $this->insertErmRisk(['entities_id' => $x]);
+        $ry = $this->insertErmRisk(['entities_id' => $y]);
+        $this->linkStandardArea($rx, 'iso9001', $a);
+        $this->linkStandardArea($ry, 'iso9001', $a);
         $this->loginAsSuperAdmin();
         \Session::changeActiveEntities($x, true);
         $area = $this->areasOf(StandardsReader::coverage('iso9001', [], self::TODAY, 'en_GB'))[$a];
@@ -347,8 +330,8 @@ final class StandardsReaderTest extends IntegrationTestCase
             ['key' => 'zone', 'name' => 'Secret zone', 'summary' => 'Hidden text.'],
         ]]);
         StandardsConfig::setActive($theirs, ['custom:secret' => true, 'iso9001' => true]);
-        $risk = $this->risk(['entities_id' => $theirs]);
-        $this->link($risk, 'custom:secret', 'zone');
+        $risk = $this->insertErmRisk(['entities_id' => $theirs]);
+        $this->linkStandardArea($risk, 'custom:secret', 'zone');
         $this->loginAs($this->userOnlyIn('manager', $mine));
         $this->assertSame([], StandardsReader::coverage('custom:secret', ['entities_id' => $theirs], self::TODAY, 'en_GB'));
         $this->assertSame([], StandardsReader::coverage('iso9001', ['entities_id' => $theirs], self::TODAY, 'en_GB'));
