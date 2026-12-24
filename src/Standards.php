@@ -198,6 +198,8 @@ class Standards extends CommonGLPI
             $card['grc_coverage'] = $grc === [] ? null : [
                 'title'       => __('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm'),
                 'themes'      => self::grcThemeRows($grc),
+                'total'       => (int) $grc['total'],
+                'other'       => (int) $grc['total'] - array_sum(array_column($grc['themes'], 'total')),
             ];
             foreach ($card['areas'] as &$area) {
                 $area['state_label'] = $states[$area['state']] ?? $area['state'];

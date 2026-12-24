@@ -273,7 +273,7 @@ the entity; an entity that does not exist and one the user cannot reach receive 
 
 ### Standards
 
-The standards catalogue (user manual, 5.3) has five routes. The language of the names follows that of the token user.
+The standards catalogue (user manual, 5.3) has six routes. The language of the names follows that of the token user.
 The shipped content is a draft to be validated by someone who knows the standard and a guide that does not replace the
 standard. **Own standards are created, changed and deleted only in the entity screen, not through the API in this
 version.**
@@ -292,7 +292,11 @@ standard managed in GRC Manager has no areas. An unknown or inactive standard is
 `basis` (`areas`: from areas linked to risks; `grc`: from GRC Manager effectiveness tests), `full`, `partial`, `none`
 and `total`. Only the `grc` row (ISO 27001) also carries `themes` (`A.5` to `A.8`, each with `full`, `partial`, `none`,
 `total` and `risks`); that row appears only if GRC Manager is active and the user can read it. Filter: `entities_id`
-(the entity and its children; it does not affect the 27001 figures, which are global to GRC). An entity out of scope is
+(the entity and its children). The 27001 control figures (`full`, `partial`, `none`, `total`) are global to GRC
+Manager and the entity filter does not change them; `themes.*.risks` counts control-risk links (a risk linked to two
+controls of a theme counts twice) of the GRC risks the user can see in the session's active entities, and the filter
+does not change it either. Controls whose code is outside A.5 to A.8 count in `total` but in no theme, so the themes
+may add up to less than `total`. Without GRC figures the 27001 row is absent. An entity out of scope is
 `not_allowed` (403) and an unknown parameter or an invalid `entities_id` is `unknown_field` / `invalid_value` (422).
 `Overview` is not a standard key. The rules are in the user manual, 5.3.
 

@@ -176,16 +176,21 @@ final class StandardsOverviewTest extends IntegrationTestCase
         $this->assertSame(0, $d['themes']['A.6']['total']);
     }
 
-    public function testGrcCoverageEmptyWithoutControlTestRight(): void
+    public function testGrcCoverageEmptyWithoutControlRight(): void
     {
         $this->requireGrc();
         $this->grcControl('A.5.' . random_int(1000, 9998), ['effective']);
         $this->loginAs($this->userReading(['Risk']));
         $this->assertSame([], StandardsReader::grcCoverage(), 'No right on controls: no figures');
-        GrcReader::resetCache();
+    }
+
+    public function testGrcCoverageNeedsBothControlAndControlTestRights(): void
+    {
+        $this->requireGrc();
         if ($this->rightOf('Control') === $this->rightOf('ControlTest')) {
             $this->markTestSkipped('This GRC Manager protects controls and tests with one right');
         }
+        $this->grcControl('A.5.' . random_int(1000, 9998), ['effective']);
         $this->loginAs($this->userReading(['Risk', 'Control']));
         $this->assertSame([], StandardsReader::grcCoverage());
         GrcReader::resetCache();
@@ -194,6 +199,31 @@ final class StandardsOverviewTest extends IntegrationTestCase
         GrcReader::resetCache();
         $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest']));
         $this->assertNotSame([], StandardsReader::grcCoverage());
+    }
+
+    public function testGrcCoverageWithoutRisksLeavesRiskFiguresAtZero(): void
+    {
+        $this->requireGrc();
+        $this->loginAsSuperAdmin();
+        $r = $this->grcRisk('ovw-nr');
+        $this->grcControl('A.5.' . random_int(1000, 9998), ['effective'], [$r]);
+        GrcReader::resetCache();
+        $with = StandardsReader::grcCoverage();
+        $without = StandardsReader::grcCoverage(false);
+        $this->assertGreaterThan(0, $with['themes']['A.5']['risks']);
+        $this->assertSame(0, $without['themes']['A.5']['risks']);
+        $this->assertSame($with['total'], $without['total']);
+    }
+
+    public function testOverviewWithoutThemesHasNoThemesKey(): void
+    {
+        $this->requireGrc();
+        $this->active(['iso27001']);
+        $this->loginAsSuperAdmin();
+        $row = StandardsReader::overview(0, self::TODAY, 'en_GB', false)[0];
+        $this->assertSame('grc', $row['basis']);
+        $this->assertArrayNotHasKey('themes', $row);
+        $this->assertArrayHasKey('themes', StandardsReader::overview(0, self::TODAY, 'en_GB')[0]);
     }
 
     public function testOverviewCountsAreasWithTheThreeStates(): void
@@ -213,25 +243,24 @@ final class StandardsOverviewTest extends IntegrationTestCase
         $this->assertArrayNotHasKey('themes', $row);
     }
 
+    public function testOverviewListsGrcStandardWithThemesWhenThereAreFigures(): void
+    {
+        $this->requireGrc();
+        $this->active(['iso9001', 'iso27001']);
+        $this->loginAsSuperAdmin();
+        $rows = array_column(StandardsReader::overview(0, self::TODAY, 'en_GB'), null, 'key');
+        $this->assertSame('areas', $rows['iso9001']['basis']);
+        $this->assertSame('grc', $rows['iso27001']['basis']);
+        $this->assertSame(['A.5', 'A.6', 'A.7', 'A.8'], array_keys($rows['iso27001']['themes']));
+    }
+
     public function testOverviewOmitsGrcStandardWithoutGrcFigures(): void
     {
         $this->active(['iso9001', 'iso27001']);
-        $this->loginAsSuperAdmin();
-        $withGrc = array_column(StandardsReader::overview(0, self::TODAY, 'en_GB'), 'basis', 'key');
-        $this->assertSame('areas', $withGrc['iso9001']);
-        if (\Plugin::isPluginActive('grcmanager')) {
-            $this->assertSame('grc', $withGrc['iso27001']);
-            $row = array_values(array_filter(StandardsReader::overview(0, self::TODAY, 'en_GB'), fn($r) => $r['key'] === 'iso27001'))[0];
-            $this->assertSame(['A.5', 'A.6', 'A.7', 'A.8'], array_keys($row['themes']));
-            if ($this->rightOf('Control') !== $this->rightOf('ControlTest')) {
-                $this->loginAs($this->userReading(['Risk', 'Control']));
-                $keys = array_column(StandardsReader::overview(0, self::TODAY, 'en_GB'), 'key');
-                $this->assertNotContains('iso27001', $keys);
-            }
-        } else {
-            $this->assertArrayNotHasKey('iso27001', $withGrc);
-        }
-        $this->assertArrayHasKey('iso9001', $withGrc);
+        $this->loginAs($this->userReading(['Risk']));
+        $keys = array_column(StandardsReader::overview(0, self::TODAY, 'en_GB'), 'key');
+        $this->assertNotContains('iso27001', $keys, 'No right on controls: no figures, no row');
+        $this->assertContains('iso9001', $keys);
     }
 
     public function testOverviewEmptyForInaccessibleEntity(): void

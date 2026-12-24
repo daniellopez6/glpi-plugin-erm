@@ -321,8 +321,11 @@ El nivel que se usa es el residual; si falta, el inherente. Cada **área** queda
 Un área sin riesgos está "al descubierto", que no es lo mismo que en riesgo: significa que nadie se preguntó todavía si
 ese tema aplica. Usá la lista de áreas al descubierto para preparar una auditoría.
 
-**La tarjeta Gestionada en GRC Manager.** Para ISO/IEC 27001 la tarjeta no tiene áreas ni conteos. Enlaza a GRC Manager
-sólo si GRC Manager está activo y podés ver sus riesgos.
+**La tarjeta Gestionada en GRC Manager.** Para ISO/IEC 27001 la tarjeta no tiene áreas propias: dice que la norma se
+gestiona en GRC Manager y, si tenés cifras de GRC disponibles, agrega una tabla por tema del Anexo A (A.5 a A.8) con los
+controles en Cubierta completa, Cubierta parcial y Sin cubrir, y una línea con los **Otros controles** (los de código
+fuera de A.5 a A.8; cuentan en el total pero en ningún tema). Enlaza a GRC Manager sólo si GRC Manager está activo y
+podés ver sus riesgos.
 
 **Mapa de cobertura por norma (2.11.0).** Además del detalle por área, el tablero principal tiene un bloque
 **Cobertura por norma** (con un enlace a la pantalla Normas): una barra por norma activa con cuántas áreas o controles
@@ -336,16 +339,22 @@ están **Cubierta completa**, **Cubierta parcial** o **Sin cubrir**. Las reglas 
 **GRC Manager es la fuente de verdad para ISO 27001 y ERM no compite con él.** Las cifras de 27001 se leen de GRC
 Manager cuando está activo y el usuario puede leerlo; se muestran por tema del Anexo A (A.5 organizacionales, A.6
 personas, A.7 físicos, A.8 tecnológicos) en la pantalla Normas y en el tablero. Sin GRC Manager (o sin permiso para
-leerlo) la fila de 27001 simplemente no aparece y ERM muestra sólo sus propias normas. ERM no escribe nada en GRC.
+leerlo) la fila de 27001 no aparece en el tablero ni en la API y ERM muestra sólo sus propias normas; la pantalla Normas
+conserva la tarjeta "Gestionada en GRC Manager" sin cifras. ERM no escribe nada en GRC.
 
 **Límites que conviene conocer.**
 - "Por pruebas de efectividad" **no es una medida de cumplimiento ni de implementación**: dice qué controles tienen una
-  prueba reciente y cómo salió, nada más.
+  prueba y cómo salió la última, nada más.
 - GRC Manager no documenta la aplicabilidad ni la implementación de un control: un control que no aplica y no tiene
   pruebas cuenta como **Sin cubrir**.
 - Las pruebas **todavía no vencen**: una prueba efectiva de hace años sigue contando como cubierta completa.
-- Las cifras de 27001 son **globales a la instalación de GRC Manager, no por entidad de ERM** (los controles no tienen
-  entidad); el filtro Entidad sólo afecta a las normas del catálogo y a los riesgos vinculados a los temas.
+- Las cifras de controles de 27001 (completa, parcial, ninguna y total) son **globales a la instalación de GRC Manager,
+  no por entidad de ERM** (los controles no tienen entidad). Los **vínculos con riesgos** de cada tema son los riesgos de
+  GRC que ves en las entidades activas de tu sesión y con tu derecho sobre Riesgos de GRC. El filtro Entidad no cambia
+  ninguna de las dos cosas: sólo afecta a las normas del catálogo.
+- "Vínculos con riesgos" cuenta vínculos control-riesgo: un riesgo vinculado a dos controles de un tema cuenta dos veces.
+- Los controles cuyo código está fuera de A.5 a A.8 cuentan en el total pero en ningún tema; la pantalla los muestra como
+  **Otros controles**.
 
 ## 6. Indicadores clave de riesgo (KRI)
 

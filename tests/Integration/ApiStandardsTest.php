@@ -370,6 +370,17 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['colour' => '1'])['status']);
     }
 
+    public function testOverviewOmitsTheGrcStandardWithoutGrcFigures(): void
+    {
+        $this->activate(0, ['iso9001' => true, 'iso27001' => true]);
+        $this->loginAs($this->userWithoutGrcControlRights());
+        $r = $this->call('GET', '/ERM/Standards/Overview');
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $keys = array_column($r['body']['standards'], 'key');
+        $this->assertNotContains('iso27001', $keys);
+        $this->assertContains('iso9001', $keys);
+    }
+
     public function testOverviewMatchesSchemaAndIsNotCapturedByTheStandardKeyRoute(): void
     {
         $this->activate(0, ['iso9001' => true]);

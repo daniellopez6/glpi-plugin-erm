@@ -277,7 +277,8 @@ catálogo**, cada norma tem três opções: **Herdar**, **Ativada** e **Desativa
 vem (inativa por padrão, definida nesta entidade, herdada da entidade mãe).
 - Vale a escolha explícita da entidade mais próxima, então uma **subentidade pode desativar** uma norma que a mãe ativou
   (e o contrário). Sem nenhuma escolha, uma norma fica **inativa**.
-- A ISO/IEC 27001 pode ser ativada para mostrar o cartão "Gerida no GRC Manager", sem áreas.
+- A ISO/IEC 27001 pode ser ativada para mostrar o cartão "Gerida no GRC Manager": não tem áreas próprias e, se o usuário tiver números do GRC,
+  acrescenta uma tabela por tema do Anexo A.
 - Cada mudança fica no histórico da entidade.
 - Desativar uma norma não apaga nada: os vínculos dos riscos são mantidos (e aparecem como inativos), e a norma deixa de
   aparecer na tela de cobertura e nos seletores.

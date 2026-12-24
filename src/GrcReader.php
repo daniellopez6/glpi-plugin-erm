@@ -94,6 +94,8 @@ final class GrcReader
      */
     public static function visibleRows(string $class, array $fields, ?array $ids = null): array
     {
+        // Same rows whatever the order or the id in the request: one read per request
+        $fields = array_values(array_unique(array_merge(['id'], self::stableFields($class, $fields))));
         $key = self::cacheKey('rows', $class, implode(',', $fields), $ids === null ? '*' : implode(',', $ids));
         return self::$cache[$key] ??= self::readVisibleRows($class, $fields, $ids);
     }
@@ -174,7 +176,7 @@ final class GrcReader
             return [];
         }
         $out = [];
-        foreach (self::visibleRows(self::NS . 'Control', ['id']) as $control) {
+        foreach (self::visibleRows(self::NS . 'Control', ['id', 'code']) as $control) {
             $linked = array_intersect_key($method((int) $control['id']), $visibleRisks);
             if ($linked) {
                 $out[(int) $control['id']] = $linked;

@@ -305,7 +305,7 @@ final class Schemas
             'key' => self::string(true),
             'number' => self::string(true),
             'title' => self::string(true),
-            'basis' => self::string(true) + ['enum' => ['grc', 'areas'], 'description' => 'grc: figures from the last effective tests of the controls in GRC Manager; areas: from the areas covered by the risks'],
+            'basis' => self::string(true) + ['enum' => ['grc', 'areas'], 'description' => 'grc: figures from the last effectiveness test of each control in GRC Manager; areas: from the areas covered by the risks'],
         ] + $figures + [
             'themes' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'description' => 'Only when basis is grc: figures per Annex theme (A.5 to A.8)', 'properties' => [
                 'A.5' => $theme, 'A.6' => $theme, 'A.7' => $theme, 'A.8' => $theme,

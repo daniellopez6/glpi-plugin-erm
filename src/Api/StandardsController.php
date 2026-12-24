@@ -93,7 +93,7 @@ final class StandardsController extends AbstractController
     #[Route(path: '/Standards/Overview', methods: ['GET'])]
     #[RouteVersion(introduced: '2.0')]
     #[Doc\Route(
-        description: 'Summary of every active standard of the entity: how many areas (or, for a standard managed in GRC Manager, controls by their last effective test) are fully covered, partially covered or not covered. '
+        description: 'Summary of every active standard of the entity: how many areas (or, for a standard managed in GRC Manager, controls by their last effectiveness test) are fully covered, partially covered or not covered. '
             . 'Rows of GRC standards carry themes (Annex A.5 to A.8) and appear only when the user may read the controls and their tests. Only risks the user can read are counted. Filter: entities_id (the entity and its children)',
         parameters: [new Doc\Parameter(name: 'entities_id', schema: new Doc\Schema(type: Doc\Schema::TYPE_INTEGER))],
         responses: [new Doc\Response(new Doc\SchemaReference('ERMStandardsOverview'))]

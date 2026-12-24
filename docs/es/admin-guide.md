@@ -279,7 +279,8 @@ catálogo**, cada norma tiene tres opciones: **Heredar**, **Activada** y **Desac
 de dónde viene (inactiva por defecto, definida en esta entidad, heredada de la entidad padre).
 - Gana la elección explícita de la entidad más cercana, así que una **subentidad puede desactivar** una norma que activó
   su padre (y al revés). Sin ninguna elección, una norma está **inactiva**.
-- ISO/IEC 27001 se puede activar para mostrar la tarjeta "Gestionada en GRC Manager", sin áreas.
+- ISO/IEC 27001 se puede activar para mostrar la tarjeta "Gestionada en GRC Manager": no tiene áreas propias y, si el usuario tiene cifras de GRC,
+  agrega una tabla por tema del Anexo A.
 - Cada cambio queda en el historial de la entidad.
 - Desactivar una norma no borra nada: los vínculos de los riesgos se conservan (y se muestran como inactivos), y la norma
   deja de aparecer en la pantalla de cobertura y en los selectores.

@@ -116,6 +116,15 @@ final class DashboardStandardsTest extends IntegrationTestCase
         $this->assertStringContainsString(htmlescape(sprintf(__('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm'), 1, 1, $total - 2, $total)), $this->dashboard());
     }
 
+    public function testGrcStandardRowIsAbsentWithoutGrcFigures(): void
+    {
+        StandardsConfig::setActive(0, ['iso9001' => true, 'iso27001' => true]);
+        $this->loginAs($this->userWithoutGrcControlRights());
+        $keys = array_column(Dashboard::standardsOverview() ?? [], 'key');
+        $this->assertNotContains('iso27001', $keys);
+        $this->assertContains('iso9001', $keys);
+    }
+
     public function testRowsComputeBarWidths(): void
     {
         $rows = Dashboard::standardsRows([$this->row(['basis' => 'grc', 'full' => 1, 'partial' => 1, 'none' => 1, 'total' => 3])]);

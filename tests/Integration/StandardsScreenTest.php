@@ -308,8 +308,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertSame($before['themes']['A.5']['full'] + 1, $after['themes']['A.5']['full']);
         $this->assertSame($before['themes']['A.8']['partial'] + 1, $after['themes']['A.8']['partial']);
         $html = $this->render(fn() => Standards::show([], self::TODAY));
-        $label = static fn(array $t): string => htmlescape(__('Full', 'erm') . ': ' . $t['full'] . ', ' . __('Partial', 'erm')
-            . ': ' . $t['partial'] . ', ' . __('None', 'erm') . ': ' . $t['none']);
+        $label = static fn(array $t): string => htmlescape(__('Full coverage', 'erm') . ': ' . $t['full'] . ', ' . __('Partial coverage', 'erm')
+            . ': ' . $t['partial'] . ', ' . __('Not covered', 'erm') . ': ' . $t['none']);
         foreach (['A.5', 'A.8'] as $theme) {
             $row = substr($html, (int) strpos($html, 'id="erm-standard-grc-theme-' . $theme . '"'));
             $row = substr($row, 0, (int) strpos($row, '</tr>'));
@@ -317,6 +317,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         }
 
         $this->assertStringContainsString('id="erm-standard-grc-themes"', $html);
+        $other = $after['total'] - array_sum(array_column($after['themes'], 'total'));
+        $this->assertStringContainsString(htmlescape(sprintf(__('Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d.', 'erm'), $other, $after['total'])), $html);
         $this->assertStringContainsString(htmlescape(__('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm')), $html);
         foreach (['A.5', 'A.6', 'A.7', 'A.8'] as $theme) {
             $this->assertStringContainsString('id="erm-standard-grc-theme-' . $theme . '"', $html);

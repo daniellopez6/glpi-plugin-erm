@@ -324,7 +324,7 @@ class Dashboard extends CommonGLPI
      */
     public static function standardsOverview(): ?array
     {
-        $rows = self::standardsRows(StandardsReader::overview(Session::getActiveEntity()));
+        $rows = self::standardsRows(StandardsReader::overview(Session::getActiveEntity(), null, null, false));
         return $rows === [] ? null : $rows;
     }
 

@@ -275,7 +275,8 @@ the catalogue**, each standard has three options: **Inherit**, **On** and **Off*
 where it comes from (inactive by default, set in this entity, inherited from the parent entity).
 - The explicit choice of the closest entity wins, so a **sub-entity can switch off** a standard its parent switched on
   (and the other way round). Without any choice a standard is **inactive**.
-- ISO/IEC 27001 can be switched on to show the "Managed in GRC Manager" card, with no areas.
+- ISO/IEC 27001 can be switched on to show the "Managed in GRC Manager" card: it has no areas of its own, and when the user has GRC figures it adds a
+  table by Annex A theme.
 - Each change is recorded in the history of the entity.
 - Deactivating a standard does not delete anything: the links of the risks are kept (and shown as inactive), and the
   standard stops appearing in the coverage screen and in the pickers.

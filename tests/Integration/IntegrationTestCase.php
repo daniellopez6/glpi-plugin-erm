@@ -66,6 +66,22 @@ abstract class IntegrationTestCase extends TestCase
         return $uid;
     }
 
+    /** User of the audit role who reads ERM risks and holds no right on the GRC Manager controls or their tests. */
+    protected function userWithoutGrcControlRights(): int
+    {
+        global $DB;
+        $uid = $this->createUser('audit');
+        $pid = $this->roleProfile('audit');
+        foreach (['Control', 'ControlTest'] as $class) {
+            $fqcn = 'GlpiPlugin\\Grcmanager\\' . $class;
+            if (class_exists($fqcn)) {
+                $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $fqcn::$rightname]);
+                $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $fqcn::$rightname, 'rights' => 0]);
+            }
+        }
+        return $uid;
+    }
+
     protected function createGroup(array $memberIds): int
     {
         global $DB;

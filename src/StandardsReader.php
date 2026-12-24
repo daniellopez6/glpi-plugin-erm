@@ -162,14 +162,17 @@ final class StandardsReader
 
     /**
      * Coverage of the GRC controls by effectiveness tests (ISO 27001 Annex A). [] when GRC Manager is not active or the
-     * user cannot read its controls or control tests (fail closed). Read only through GrcReader.
+     * user cannot read its controls or control tests, or this GRC Manager lacks the read methods (fail closed). Read
+     * only through GrcReader.
      *
+     * @param bool $withRisks also count the linked risks of each control (costs one query per control); without it the
+     *                        risk figures are 0
      * @return array<string,mixed> ControlCoverage::summarize() result or []
      */
-    public static function grcCoverage(): array
+    public static function grcCoverage(bool $withRisks = true): array
     {
         if (
-            !\Plugin::isPluginActive('grcmanager')
+            !ControlFeed::available()
             || !GrcAccess::canRead(GrcReader::NS . 'Control')
             || !GrcAccess::canRead(GrcReader::NS . 'ControlTest')
         ) {
@@ -177,7 +180,7 @@ final class StandardsReader
         }
         $rows = GrcReader::visibleRows(GrcReader::NS . 'Control', ['code']);
         $last = GrcReader::lastTests(array_map(static fn(array $r): int => (int) $r['id'], $rows));
-        $risks = GrcReader::controlRisks();
+        $risks = $withRisks ? GrcReader::controlRisks() : [];
         $controls = [];
         foreach ($rows as $row) {
             $id = (int) $row['id'];
@@ -190,22 +193,23 @@ final class StandardsReader
     /**
      * One row per active standard (catalogue order) with its full / partial / none counts. Catalogue standards count
      * their areas; the one managed in GRC counts controls by last test and is left out without GRC figures. [] when the
-     * user cannot read risks or has no access to the entity.
+     * user cannot read risks or has no access to the entity. $withThemes false leaves the per-theme figures (and the
+     * linked-risk reading they need) out of the GRC row.
      *
      * @return list<array<string,mixed>>
      */
-    public static function overview(int $entityId, ?string $today = null, ?string $glpiLanguage = null): array
+    public static function overview(int $entityId, ?string $today = null, ?string $glpiLanguage = null, bool $withThemes = true): array
     {
         $rows = [];
         foreach (self::activeStandards($entityId, $glpiLanguage) as $std) {
             $row = ['key' => $std['key'], 'number' => $std['number'], 'title' => $std['title']];
             if ($std['managed_in_grc']) {
-                $grc = self::grcCoverage();
+                $grc = self::grcCoverage($withThemes);
                 if ($grc === []) {
                     continue;
                 }
                 $rows[] = $row + ['basis' => 'grc', 'full' => $grc['full'], 'partial' => $grc['partial'],
-                    'none' => $grc['none'], 'total' => $grc['total'], 'themes' => $grc['themes']];
+                    'none' => $grc['none'], 'total' => $grc['total']] + ($withThemes ? ['themes' => $grc['themes']] : []);
                 continue;
             }
             $cov = self::coverage($std['key'], ['entities_id' => $entityId], $today, $glpiLanguage);

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-24 00:10+0000\n"
+"POT-Creation-Date: 2026-12-24 00:32+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -973,7 +973,7 @@ msgstr ""
 msgid "Corporate risks"
 msgstr ""
 
-#: src/Dashboard.php:345 tests/Integration/DashboardStandardsTest.php:123
+#: src/Dashboard.php:345 tests/Integration/DashboardStandardsTest.php:132
 msgid "By effectiveness tests (GRC)"
 msgstr ""
 
@@ -2215,7 +2215,7 @@ msgstr ""
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr ""
 
-#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:104
+#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:105
 msgid "Pending"
 msgstr ""
 
@@ -2399,7 +2399,7 @@ msgstr ""
 msgid "Accepted"
 msgstr ""
 
-#: src/Scale.php:174 templates/aisystem_form.html.twig:45 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/StandardsScreenTest.php:312
+#: src/Scale.php:174 templates/aisystem_form.html.twig:45
 msgid "None"
 msgstr ""
 
@@ -2537,11 +2537,11 @@ msgstr ""
 msgid "Covered"
 msgstr ""
 
-#: src/Standards.php:120 templates/standards.html.twig:104
+#: src/Standards.php:120 templates/standards.html.twig:105
 msgid "Treated"
 msgstr ""
 
-#: src/Standards.php:120 templates/standards.html.twig:104 tests/Integration/StandardsScreenTest.php:185
+#: src/Standards.php:120 templates/standards.html.twig:105 tests/Integration/StandardsScreenTest.php:185
 msgid "Untreated"
 msgstr ""
 
@@ -2611,31 +2611,31 @@ msgstr[1] ""
 msgid "Tick the confirmation box to delete the standard."
 msgstr ""
 
-#: src/Standards.php:199 tests/Integration/StandardsScreenTest.php:320
+#: src/Standards.php:199 tests/Integration/StandardsScreenTest.php:322
 msgid "ISO/IEC 27001: coverage by effectiveness tests (GRC)"
 msgstr ""
 
-#: src/Standards.php:224
+#: src/Standards.php:226
 msgid "Organizational controls"
 msgstr ""
 
-#: src/Standards.php:225
+#: src/Standards.php:227
 msgid "People controls"
 msgstr ""
 
-#: src/Standards.php:226
+#: src/Standards.php:228
 msgid "Physical controls"
 msgstr ""
 
-#: src/Standards.php:227
+#: src/Standards.php:229
 msgid "Technological controls"
 msgstr ""
 
-#: src/Standards.php:376
+#: src/Standards.php:378
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr ""
 
-#: src/Standards.php:390
+#: src/Standards.php:392
 msgid "Standard areas saved."
 msgstr ""
 
@@ -2643,35 +2643,35 @@ msgstr ""
 msgid "Standards"
 msgstr ""
 
-#: src/Standards.php:449 tests/Integration/StandardsScreenTest.php:616
+#: src/Standards.php:451 tests/Integration/StandardsScreenTest.php:618
 msgid "Not active (default)"
 msgstr ""
 
-#: src/Standards.php:451
+#: src/Standards.php:453
 msgid "Active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:451
+#: src/Standards.php:453
 msgid "Not active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:453 tests/Integration/StandardsScreenTest.php:615
+#: src/Standards.php:455 tests/Integration/StandardsScreenTest.php:617
 msgid "Active (inherited from the parent entity)"
 msgstr ""
 
-#: src/Standards.php:453
+#: src/Standards.php:455
 msgid "Not active (inherited from the parent entity)"
 msgstr ""
 
-#: src/Standards.php:536
+#: src/Standards.php:538
 msgid "Active standards saved."
 msgstr ""
 
-#: src/Standards.php:555
+#: src/Standards.php:557
 msgid "Custom standard saved."
 msgstr ""
 
-#: src/Standards.php:561
+#: src/Standards.php:563
 msgid "Custom standard deleted."
 msgstr ""
 
@@ -3147,7 +3147,7 @@ msgstr ""
 msgid "Highest linked level"
 msgstr ""
 
-#: templates/consolidated.html.twig:57 templates/standards.html.twig:68 templates/standards.html.twig:104
+#: templates/consolidated.html.twig:57 templates/standards.html.twig:105
 msgid "Linked risks"
 msgstr ""
 
@@ -3415,24 +3415,24 @@ msgstr ""
 msgid "View detail in Standards"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:21
+#: templates/dashboard_standards.html.twig:21 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:311
 msgid "Full coverage"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:22
+#: templates/dashboard_standards.html.twig:22 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:311
 msgid "Partial coverage"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:23
+#: templates/dashboard_standards.html.twig:23 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:312
 msgid "Not covered"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:26
+#: templates/dashboard_standards.html.twig:26 tests/Integration/DashboardStandardsTest.php:88 tests/Integration/DashboardStandardsTest.php:116 tests/Integration/DashboardStandardsTest.php:142 tests/Integration/DashboardStandardsTest.php:152
 msgid "%1$d full, %2$d partial, %3$d not covered of %4$d"
 msgstr ""
 
 #: templates/dashboard_standards.html.twig:38
-msgid "ISO 27001 is calculated from GRC Manager effectiveness tests and appears only if GRC is active and you have read access to it. Other standards use the areas linked to risks."
+msgid "ISO 27001 is calculated from GRC Manager effectiveness tests; its figures are global to GRC Manager (not per entity) and appear only if GRC is active and you have read access to it. Other standards use the areas linked to risks."
 msgstr ""
 
 #: templates/entity_config.html.twig:104
@@ -4327,7 +4327,7 @@ msgstr ""
 msgid "Ineffective"
 msgstr ""
 
-#: templates/risk_form.html.twig:75 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/StandardsScreenTest.php:311
+#: templates/risk_form.html.twig:75
 msgid "Partial"
 msgstr ""
 
@@ -4587,31 +4587,31 @@ msgstr ""
 msgid "Register the risk"
 msgstr ""
 
-#: templates/standards.html.twig:103 templates/standards_tab.html.twig:24
+#: templates/standards.html.twig:104 templates/standards_tab.html.twig:24
 msgid "Area"
 msgstr ""
 
-#: templates/standards.html.twig:103
+#: templates/standards.html.twig:104
 msgid "State"
 msgstr ""
 
-#: templates/standards.html.twig:115
+#: templates/standards.html.twig:116
 msgid "No linked risks"
 msgstr ""
 
-#: templates/standards.html.twig:128 tests/Integration/StandardsScreenTest.php:151 tests/Integration/StandardsScreenTest.php:158
+#: templates/standards.html.twig:129 tests/Integration/StandardsScreenTest.php:151 tests/Integration/StandardsScreenTest.php:158
 msgid "No standard is active for this entity."
 msgstr ""
 
-#: templates/standards.html.twig:129
+#: templates/standards.html.twig:130
 msgid "Standards start switched off in every entity. Activate the ones your organisation follows (ISO 9001, 37001, 37301, 26000 or your own) and this screen will show which of their areas are covered by treated risks."
 msgstr ""
 
-#: templates/standards.html.twig:131 tests/Integration/StandardsScreenTest.php:152 tests/Integration/StandardsScreenTest.php:160
+#: templates/standards.html.twig:132 tests/Integration/StandardsScreenTest.php:152 tests/Integration/StandardsScreenTest.php:160
 msgid "Activate standards"
 msgstr ""
 
-#: templates/standards.html.twig:133 tests/Integration/StandardsScreenTest.php:154 tests/Integration/StandardsScreenTest.php:159
+#: templates/standards.html.twig:134 tests/Integration/StandardsScreenTest.php:154 tests/Integration/StandardsScreenTest.php:159
 msgid "Ask someone with the ERM configuration right on this entity to activate them."
 msgstr ""
 
@@ -4643,7 +4643,7 @@ msgstr ""
 msgid "Active entity"
 msgstr ""
 
-#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:260 tests/Integration/StandardsScreenTest.php:271 tests/Integration/StandardsScreenTest.php:326 tests/Integration/StandardsScreenTest.php:337
+#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:260 tests/Integration/StandardsScreenTest.php:271 tests/Integration/StandardsScreenTest.php:328 tests/Integration/StandardsScreenTest.php:339
 msgid "Managed in GRC Manager"
 msgstr ""
 
@@ -4656,7 +4656,7 @@ msgid "Open GRC Manager"
 msgstr ""
 
 #: templates/standards.html.twig:62
-msgid "Full: the last test of the control was effective. Partial: the control has tests but the last one was not effective. None: no test is recorded. This does not measure whether a control is implemented or applicable."
+msgid "Full coverage: the last test of the control was effective. Partial coverage: the control has tests but the last one was not effective. Not covered: no test is recorded. This does not measure whether a control is implemented or applicable."
 msgstr ""
 
 #: templates/standards.html.twig:66
@@ -4667,8 +4667,8 @@ msgstr ""
 msgid "Coverage"
 msgstr ""
 
-#: templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/StandardsScreenTest.php:311
-msgid "Full"
+#: templates/standards.html.twig:68
+msgid "Risk links"
 msgstr ""
 
 #: templates/standards.html.twig:73
@@ -4677,11 +4677,15 @@ msgid_plural "(%d controls)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/standards.html.twig:90 tests/Integration/StandardsScreenTest.php:188
+#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:321
+msgid "Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d."
+msgstr ""
+
+#: templates/standards.html.twig:91 tests/Integration/StandardsScreenTest.php:188
 msgid "Defined by your organization."
 msgstr ""
 
-#: templates/standards.html.twig:91
+#: templates/standards.html.twig:92
 msgid "It is a guide and does not replace the standard."
 msgstr ""
 
@@ -4705,7 +4709,7 @@ msgstr ""
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr ""
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:611
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:613
 msgid "Standards of the catalogue"
 msgstr ""
 
@@ -4777,11 +4781,11 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:537
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:539
 msgid "standard not active for this entity"
 msgstr ""
 
-#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:536
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:538
 msgid "area no longer in the catalog"
 msgstr ""
 

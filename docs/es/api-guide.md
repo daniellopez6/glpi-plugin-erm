@@ -279,7 +279,7 @@ entidad; una entidad que no existe y una a la que el usuario no llega reciben la
 
 ### Normas
 
-El catálogo de normas (manual de usuario, 5.3) tiene cinco rutas. El idioma de los nombres es el del usuario del token.
+El catálogo de normas (manual de usuario, 5.3) tiene seis rutas. El idioma de los nombres es el del usuario del token.
 El contenido que trae el plugin es un borrador a validar por quien conozca la norma y una guía que no reemplaza a la
 norma. **Las normas propias se crean, cambian y borran sólo en la pantalla de la entidad, no por la API en esta
 versión.**
@@ -298,7 +298,11 @@ leer. Una norma gestionada en GRC Manager no tiene áreas. Una norma desconocida
 `basis` (`areas`: por áreas vinculadas a riesgos; `grc`: por pruebas de efectividad de GRC Manager), `full`, `partial`,
 `none` y `total`. Sólo la fila `grc` (ISO 27001) trae además `themes` (`A.5` a `A.8`, cada uno con `full`, `partial`,
 `none`, `total` y `risks`); esa fila aparece sólo si GRC Manager está activo y el usuario puede leerlo. Filtro:
-`entities_id` (la entidad y sus hijas; no afecta las cifras de 27001, que son globales a GRC). Una entidad fuera de
+`entities_id` (la entidad y sus hijas). Las cifras de controles de 27001 (`full`, `partial`, `none`, `total`) son globales a GRC
+Manager y el filtro de entidad no las cambia; `themes.*.risks` cuenta vínculos control-riesgo (un riesgo vinculado a dos
+controles de un tema cuenta dos veces) de los riesgos de GRC que el usuario ve en las entidades activas de la sesión, y
+el filtro tampoco lo cambia. Los controles con código fuera de A.5 a A.8 cuentan en `total` pero en ningún tema, así que
+los temas pueden sumar menos que `total`. Sin cifras de GRC la fila de 27001 no aparece. Una entidad fuera de
 alcance es `not_allowed` (403) y un parámetro desconocido o un `entities_id` inválido, `unknown_field` / `invalid_value`
 (422). `Overview` no es una clave de norma. Las reglas están en el manual de usuario, 5.3.
 
