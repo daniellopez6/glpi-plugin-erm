@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-23
+### Added
+- **Dashboard block "Coverage by standard".** One bar per active standard with how many areas or controls are fully
+  covered, partially covered or not covered, linked to the detail in the Standards screen.
+- **ISO 27001 coverage by Annex A theme.** Calculated from the effectiveness tests of GRC Manager (full: the last test of
+  the control was effective; partial: it has tests but the last was partial or ineffective; none: no test). It appears in
+  the Standards screen and in the dashboard only when GRC Manager is active and the user can read it; otherwise the
+  ISO 27001 row is simply absent. GRC Manager stays the source of truth: ERM reads, never writes, and does not compete
+  with it. "By effectiveness tests" is not a compliance or implementation measure.
+- **API route** `GET /ERM/Standards/Overview` (filter `entities_id`): one row per active standard with `full`, `partial`,
+  `none` and `total`, and `themes` only for the GRC row.
+- No database changes and no new rights.
+
 ## [2.10.1] - 2026-12-23
 ### Changed
 - **Standards screen with no active standard.** Instead of a single grey line, it shows a highlighted notice that explains

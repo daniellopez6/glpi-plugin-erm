@@ -194,6 +194,13 @@ class Standards extends CommonGLPI
             }
             $card = $cov + ['areas' => [], 'summary' => [], 'comment' => $standard['comment'] ?? ''];
             $card['grc_url'] = !empty($cov['managed_in_grc']) ? self::grcUrl() : null;
+            $grc = !empty($cov['managed_in_grc']) ? StandardsReader::grcCoverage() : [];
+            $card['grc_coverage'] = $grc === [] ? null : [
+                'title'       => __('ISO/IEC 27001: coverage by effectiveness tests (GRC)', 'erm'),
+                'themes'      => self::grcThemeRows($grc),
+                'total'       => (int) $grc['total'],
+                'other'       => (int) $grc['total'] - array_sum(array_column($grc['themes'], 'total')),
+            ];
             foreach ($card['areas'] as &$area) {
                 $area['state_label'] = $states[$area['state']] ?? $area['state'];
                 $area['state_icon'] = $icons[$area['state']] ?? 'ti ti-circle';
@@ -210,6 +217,61 @@ class Standards extends CommonGLPI
             $cards[] = $card;
         }
         return $cards;
+    }
+
+    /** ERM's own short wording of the Annex A theme names (no standard text). */
+    private static function grcThemeNames(): array
+    {
+        return [
+            'A.5' => __('Organizational controls', 'erm'),
+            'A.6' => __('People controls', 'erm'),
+            'A.7' => __('Physical controls', 'erm'),
+            'A.8' => __('Technological controls', 'erm'),
+        ];
+    }
+
+    /** Whole percent of $part in $total, 0 when there is nothing to measure. */
+    private static function percent(int $part, int $total): int
+    {
+        return $total > 0 ? (int) round(100 * $part / $total) : 0;
+    }
+
+    /**
+     * Bar widths (whole percent) of a full / partial / none split; all 0 when there is nothing to measure.
+     *
+     * @return array{full_pct:int,partial_pct:int,none_pct:int}
+     */
+    public static function barWidths(int $full, int $partial, int $total): array
+    {
+        $fullPct = self::percent($full, $total);
+        $partialPct = self::percent($partial, $total);
+        return ['full_pct' => $fullPct, 'partial_pct' => $partialPct,
+                'none_pct' => $total > 0 ? max(0, 100 - $fullPct - $partialPct) : 0];
+    }
+
+    /**
+     * One row per Annex A theme with the counts and the bar widths (whole percent) the template prints.
+     *
+     * @param array<string,mixed> $grc StandardsReader::grcCoverage() result
+     * @return list<array<string,mixed>>
+     */
+    public static function grcThemeRows(array $grc): array
+    {
+        $names = self::grcThemeNames();
+        $rows = [];
+        foreach ($grc['themes'] ?? [] as $code => $t) {
+            $total = (int) $t['total'];
+            $rows[] = [
+                'code'        => (string) $code,
+                'name'        => $names[$code] ?? (string) $code,
+                'total'       => $total,
+                'full'        => (int) $t['full'],
+                'partial'     => (int) $t['partial'],
+                'none'        => (int) $t['none'],
+                'risks'       => (int) $t['risks'],
+            ] + self::barWidths((int) $t['full'], (int) $t['partial'], $total);
+        }
+        return $rows;
     }
 
     /** @param array<string,mixed> $get */

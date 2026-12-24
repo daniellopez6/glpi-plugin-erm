@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-23 21:00+0000\n"
+"POT-Creation-Date: 2026-12-24 01:11+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -121,7 +121,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:460 templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98 templates/neglected.html.twig:62 templates/neglected.html.twig:92 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
+#: src/Action.php:101 src/Action_Item.php:607 src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:460 templates/action_form.html.twig:21 templates/action_items_tab.html.twig:22 templates/consolidated.html.twig:74 templates/dashboard.html.twig:174 templates/dashboard.html.twig:243 templates/dashboard.html.twig:259 templates/myspace.html.twig:41 templates/myspace.html.twig:70 templates/myspace.html.twig:98 templates/neglected.html.twig:62 templates/neglected.html.twig:92 templates/risk_form.html.twig:50 templates/risk_list.html.twig:26
 msgid "Risk"
 msgstr ""
 
@@ -605,7 +605,7 @@ msgstr ""
 msgid "Invalid value in \"%s\"."
 msgstr ""
 
-#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/StandardsController.php:193 src/Api/StandardsController.php:287 src/Api/StandardsController.php:335 src/Api/WriteController.php:235 src/Api/WriteController.php:286
+#: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218 src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193 src/Api/StandardsController.php:214 src/Api/StandardsController.php:308 src/Api/StandardsController.php:356 src/Api/WriteController.php:235 src/Api/WriteController.php:286
 msgid "Unknown field: %s"
 msgstr ""
 
@@ -621,7 +621,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/StandardsController.php:314 src/Api/StandardsController.php:368 src/Api/StandardsController.php:391 src/Api/WriteController.php:485
+#: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280 src/Api/PolicyController.php:296 src/Api/StandardsController.php:335 src/Api/StandardsController.php:389 src/Api/StandardsController.php:412 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr ""
 
@@ -649,27 +649,27 @@ msgstr ""
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr ""
 
-#: src/Api/StandardsController.php:114
+#: src/Api/StandardsController.php:135
 msgid "Unknown or inactive standard."
 msgstr ""
 
-#: src/Api/StandardsController.php:313 src/Standards.php:149
+#: src/Api/StandardsController.php:334 src/Standards.php:149
 msgid "Unknown standard \"%s\"."
 msgstr ""
 
-#: src/Api/StandardsController.php:365
+#: src/Api/StandardsController.php:386
 msgid "Unknown area \"%s\"."
 msgstr ""
 
-#: src/Api/StandardsController.php:366 src/Standards.php:163
+#: src/Api/StandardsController.php:387 src/Standards.php:163
 msgid "The standard of \"%s\" is not active for the entity of the risk."
 msgstr ""
 
-#: src/Api/StandardsController.php:367
+#: src/Api/StandardsController.php:388
 msgid "Each link needs a standard and an area."
 msgstr ""
 
-#: src/Api/StandardsController.php:397
+#: src/Api/StandardsController.php:418
 msgid "The risk does not exist or you cannot read it."
 msgstr ""
 
@@ -973,123 +973,131 @@ msgstr ""
 msgid "Corporate risks"
 msgstr ""
 
-#: src/Dashboard.php:363
+#: src/Dashboard.php:345 tests/Integration/DashboardStandardsTest.php:132
+msgid "By effectiveness tests (GRC)"
+msgstr ""
+
+#: src/Dashboard.php:345 tests/Integration/DashboardStandardsTest.php:89
+msgid "By areas linked to risks"
+msgstr ""
+
+#: src/Dashboard.php:398
 msgid "Define the economic impact criteria of the company"
 msgstr ""
 
-#: src/Dashboard.php:364
+#: src/Dashboard.php:399
 msgid "Review the risk appetite and tolerance of each category"
 msgstr ""
 
-#: src/Dashboard.php:365
+#: src/Dashboard.php:400
 msgid "Set the review policy: how often each type of risk is reviewed"
 msgstr ""
 
-#: src/Dashboard.php:366
+#: src/Dashboard.php:401
 msgid "Assign the ERM profiles to the people (owners, committee, manager)"
 msgstr ""
 
-#: src/Dashboard.php:367
+#: src/Dashboard.php:402
 msgid "Register the first %d risks (wizard or library)"
 msgstr ""
 
-#: src/Dashboard.php:368
+#: src/Dashboard.php:403
 msgid "Assess the inherent and residual risk of at least 80% of the risks"
 msgstr ""
 
-#: src/Dashboard.php:369
+#: src/Dashboard.php:404
 msgid "Define key risk indicators (KRIs) for the main risks"
 msgstr ""
 
-#: src/Dashboard.php:370
+#: src/Dashboard.php:405
 msgid "Record the first risk review"
 msgstr ""
 
-#: src/Dashboard.php:371
+#: src/Dashboard.php:406
 msgid "Take the first quarterly snapshot and download the Board report"
 msgstr ""
 
-#: src/Dashboard.php:372
+#: src/Dashboard.php:407
 msgid "Enable GLPI e-mail notifications so that people receive the alerts"
 msgstr ""
 
-#: src/Dashboard.php:416 src/Dashboard.php:556
+#: src/Dashboard.php:451 src/Dashboard.php:593
 msgid "Uncategorized"
 msgstr ""
 
-#: src/Dashboard.php:546 src/Notifier.php:189
+#: src/Dashboard.php:583 src/Notifier.php:189
 msgid "Residual level: %s"
 msgstr ""
 
-#: src/Dashboard.php:550
+#: src/Dashboard.php:587
 msgid "Inherent: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:550
+#: src/Dashboard.php:587
 msgid "Residual: probability %1$s × impact %2$s"
 msgstr ""
 
-#: src/Dashboard.php:556 src/Risk_Item.php:178
+#: src/Dashboard.php:593 src/Risk_Item.php:178
 msgid "Category: %s"
 msgstr ""
 
-#: src/Dashboard.php:559 src/Methodology.php:57 src/Report.php:190 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
+#: src/Dashboard.php:596 src/Methodology.php:57 src/Report.php:190 templates/report.html.twig:22 templates/risk_wizard.html.twig:22
 msgid "Entity: %s"
 msgstr ""
 
-#: src/Dashboard.php:563 src/Scale.php:252
+#: src/Dashboard.php:600 src/Scale.php:252
 msgid "Above tolerance"
 msgstr ""
 
-#: src/Dashboard.php:564 src/Scale.php:255
+#: src/Dashboard.php:601 src/Scale.php:255
 msgid "Above appetite"
 msgstr ""
 
-#: src/Dashboard.php:565 templates/dashboard.html.twig:190
+#: src/Dashboard.php:602 templates/dashboard.html.twig:194
 msgid "Outside appetite"
 msgstr ""
 
-#: src/Dashboard.php:569 templates/dashboard.html.twig:190
+#: src/Dashboard.php:606 templates/dashboard.html.twig:194
 msgid "With overdue actions"
 msgstr ""
 
-#: src/Dashboard.php:572 templates/dashboard.html.twig:191
+#: src/Dashboard.php:609 templates/dashboard.html.twig:195
 msgid "With KRIs in alert"
 msgstr ""
 
-#: src/Dashboard.php:575
+#: src/Dashboard.php:612
 msgid "Underestimated according to loss history"
 msgstr ""
 
-#: src/Dashboard.php:578
+#: src/Dashboard.php:615
 msgid "Treatment not effective or without plan"
 msgstr ""
 
-#: src/Dashboard.php:581 templates/dashboard.html.twig:126
+#: src/Dashboard.php:618 templates/dashboard.html.twig:130
 msgid "With quality suggestions"
 msgstr ""
 
-#: src/Dashboard.php:584
+#: src/Dashboard.php:621
 msgid "Without a current review date"
 msgstr ""
 
-#: src/Dashboard.php:587 tests/Integration/ReviewComplianceTest.php:123
+#: src/Dashboard.php:624 tests/Integration/ReviewComplianceTest.php:123
 msgid "With a late review in the last 12 months"
 msgstr ""
 
-#: src/Dashboard.php:590 tests/Integration/ActionWorkScreenTest.php:612
+#: src/Dashboard.php:627 tests/Integration/ActionWorkScreenTest.php:612
 msgid "With actions without evidence"
 msgstr ""
 
-#: src/Dashboard.php:593 tests/Integration/ActionWorkScreenTest.php:609
+#: src/Dashboard.php:630 tests/Integration/ActionWorkScreenTest.php:609
 msgid "With work finished late"
 msgstr ""
 
-#: src/Dashboard.php:596 tests/Integration/ActionWorkScreenTest.php:597
+#: src/Dashboard.php:633 tests/Integration/ActionWorkScreenTest.php:597
 msgid "With discrepancies between declared and actual work"
 msgstr ""
 
-#: src/Dashboard.php:599
+#: src/Dashboard.php:636
 msgid "Acceptance expired or expiring"
 msgstr ""
 
@@ -1177,7 +1185,7 @@ msgstr ""
 msgid "Net loss"
 msgstr ""
 
-#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:463 templates/dashboard.html.twig:239 templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/entity_config.html.twig:192 templates/event_form.html.twig:32 templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
+#: src/Event.php:178 src/Methodology.php:110 src/Risk.php:463 templates/dashboard.html.twig:243 templates/entity_config.html.twig:69 templates/entity_config.html.twig:118 templates/entity_config.html.twig:192 templates/event_form.html.twig:32 templates/myspace.html.twig:98 templates/risk_form.html.twig:51 templates/risk_list.html.twig:28
 msgid "Category"
 msgstr ""
 
@@ -1545,7 +1553,7 @@ msgstr ""
 msgid "Escalation level %d"
 msgstr ""
 
-#: src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:462 templates/dashboard.html.twig:170 templates/dashboard.html.twig:239 templates/dashboard.html.twig:255 templates/items_tab.html.twig:23 templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
+#: src/NotificationTargetRisk.php:169 src/Report.php:262 src/Risk.php:462 templates/dashboard.html.twig:174 templates/dashboard.html.twig:243 templates/dashboard.html.twig:259 templates/items_tab.html.twig:23 templates/myspace.html.twig:98 templates/risk_form.html.twig:49 templates/risk_list.html.twig:26
 msgid "Code"
 msgstr ""
 
@@ -1903,7 +1911,7 @@ msgstr ""
 msgid "Current"
 msgstr ""
 
-#: src/Report.php:200 templates/dashboard.html.twig:92 templates/dashboard.html.twig:188
+#: src/Report.php:200 templates/dashboard.html.twig:92 templates/dashboard.html.twig:192
 msgid "Active risks"
 msgstr ""
 
@@ -1911,11 +1919,11 @@ msgstr ""
 msgid "Residual %s"
 msgstr ""
 
-#: src/Report.php:204 templates/dashboard.html.twig:237
+#: src/Report.php:204 templates/dashboard.html.twig:241
 msgid "Outside risk appetite"
 msgstr ""
 
-#: src/Report.php:205 templates/dashboard.html.twig:96 templates/dashboard.html.twig:191 templates/risk_list.html.twig:20
+#: src/Report.php:205 templates/dashboard.html.twig:96 templates/dashboard.html.twig:195 templates/risk_list.html.twig:20
 msgid "Maximum economic exposure"
 msgstr ""
 
@@ -1927,7 +1935,7 @@ msgstr ""
 msgid "Net losses of the last 12 months: %1$s. Risks underestimated according to their loss history: %2$d."
 msgstr ""
 
-#: src/Report.php:224 templates/dashboard.html.twig:147 tests/Integration/ActionWorkScreenTest.php:588 tests/Integration/ActionWorkScreenTest.php:653
+#: src/Report.php:224 templates/dashboard.html.twig:151 tests/Integration/ActionWorkScreenTest.php:588 tests/Integration/ActionWorkScreenTest.php:653
 msgid "Verified execution"
 msgstr ""
 
@@ -1963,11 +1971,11 @@ msgstr ""
 msgid "3. Residual heat map"
 msgstr ""
 
-#: src/Report.php:263 templates/actions_tab.html.twig:33 templates/aiassessments_tab.html.twig:28 templates/dashboard.html.twig:255 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:36 templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
+#: src/Report.php:263 templates/actions_tab.html.twig:33 templates/aiassessments_tab.html.twig:28 templates/dashboard.html.twig:259 templates/myspace.html.twig:98 templates/reviews_tab.html.twig:36 templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
 msgid "Residual"
 msgstr ""
 
-#: src/Report.php:263 templates/dashboard.html.twig:239 templates/myspace.html.twig:98 templates/risk_list.html.twig:29
+#: src/Report.php:263 templates/dashboard.html.twig:243 templates/myspace.html.twig:98 templates/risk_list.html.twig:29
 msgid "Position"
 msgstr ""
 
@@ -1975,7 +1983,7 @@ msgstr ""
 msgid "4. Risks outside the appetite"
 msgstr ""
 
-#: src/Report.php:270 templates/dashboard.html.twig:244
+#: src/Report.php:270 templates/dashboard.html.twig:248
 msgid "All residual risks are within appetite."
 msgstr ""
 
@@ -2207,7 +2215,7 @@ msgstr ""
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr ""
 
-#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:76
+#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:105
 msgid "Pending"
 msgstr ""
 
@@ -2529,11 +2537,11 @@ msgstr ""
 msgid "Covered"
 msgstr ""
 
-#: src/Standards.php:120 templates/standards.html.twig:76
+#: src/Standards.php:120 templates/standards.html.twig:105
 msgid "Treated"
 msgstr ""
 
-#: src/Standards.php:120 templates/standards.html.twig:76 tests/Integration/StandardsScreenTest.php:185
+#: src/Standards.php:120 templates/standards.html.twig:105 tests/Integration/StandardsScreenTest.php:174
 msgid "Untreated"
 msgstr ""
 
@@ -2603,47 +2611,67 @@ msgstr[1] ""
 msgid "Tick the confirmation box to delete the standard."
 msgstr ""
 
-#: src/Standards.php:316
+#: src/Standards.php:199 tests/Integration/StandardsScreenTest.php:290
+msgid "ISO/IEC 27001: coverage by effectiveness tests (GRC)"
+msgstr ""
+
+#: src/Standards.php:226
+msgid "Organizational controls"
+msgstr ""
+
+#: src/Standards.php:227
+msgid "People controls"
+msgstr ""
+
+#: src/Standards.php:228
+msgid "Physical controls"
+msgstr ""
+
+#: src/Standards.php:229
+msgid "Technological controls"
+msgstr ""
+
+#: src/Standards.php:378
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr ""
 
-#: src/Standards.php:330
+#: src/Standards.php:392
 msgid "Standard areas saved."
-msgstr ""
-
-#: src/Standards.php:389 tests/Integration/StandardsScreenTest.php:530
-msgid "Not active (default)"
-msgstr ""
-
-#: src/Standards.php:391
-msgid "Active (set in this entity)"
-msgstr ""
-
-#: src/Standards.php:391
-msgid "Not active (set in this entity)"
-msgstr ""
-
-#: src/Standards.php:393 tests/Integration/StandardsScreenTest.php:529
-msgid "Active (inherited from the parent entity)"
-msgstr ""
-
-#: src/Standards.php:393
-msgid "Not active (inherited from the parent entity)"
 msgstr ""
 
 #: src/Standards.php:43 templates/standards.html.twig:18
 msgid "Standards"
 msgstr ""
 
-#: src/Standards.php:476
+#: src/Standards.php:451 tests/Integration/StandardsScreenTest.php:586
+msgid "Not active (default)"
+msgstr ""
+
+#: src/Standards.php:453
+msgid "Active (set in this entity)"
+msgstr ""
+
+#: src/Standards.php:453
+msgid "Not active (set in this entity)"
+msgstr ""
+
+#: src/Standards.php:455 tests/Integration/StandardsScreenTest.php:585
+msgid "Active (inherited from the parent entity)"
+msgstr ""
+
+#: src/Standards.php:455
+msgid "Not active (inherited from the parent entity)"
+msgstr ""
+
+#: src/Standards.php:538
 msgid "Active standards saved."
 msgstr ""
 
-#: src/Standards.php:495
+#: src/Standards.php:557
 msgid "Custom standard saved."
 msgstr ""
 
-#: src/Standards.php:501
+#: src/Standards.php:563
 msgid "Custom standard deleted."
 msgstr ""
 
@@ -2783,11 +2811,11 @@ msgstr ""
 msgid "Example: \"Implement biometric identity validation in the app\" - responsible: Head of Digital Channels - due: 30/06."
 msgstr ""
 
-#: templates/actions_tab.html.twig:22 templates/dashboard.html.twig:128
+#: templates/actions_tab.html.twig:22 templates/dashboard.html.twig:132
 msgid "Target reached"
 msgstr ""
 
-#: templates/actions_tab.html.twig:23 templates/dashboard.html.twig:128
+#: templates/actions_tab.html.twig:23 templates/dashboard.html.twig:132
 msgid "Treatment in progress"
 msgstr ""
 
@@ -2795,7 +2823,7 @@ msgstr ""
 msgid "Plan completed, target not reached: review the plan or the controls"
 msgstr ""
 
-#: templates/actions_tab.html.twig:25 templates/dashboard.html.twig:128
+#: templates/actions_tab.html.twig:25 templates/dashboard.html.twig:132
 msgid "Above target without plan"
 msgstr ""
 
@@ -2803,11 +2831,11 @@ msgstr ""
 msgid "Define the target risk in the main tab to measure the effectiveness of the treatment."
 msgstr ""
 
-#: templates/actions_tab.html.twig:28 templates/dashboard.html.twig:123
+#: templates/actions_tab.html.twig:28 templates/dashboard.html.twig:127
 msgid "Treatment effectiveness"
 msgstr ""
 
-#: templates/actions_tab.html.twig:32 templates/dashboard.html.twig:255 templates/reviews_tab.html.twig:35 templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
+#: templates/actions_tab.html.twig:32 templates/dashboard.html.twig:259 templates/reviews_tab.html.twig:35 templates/reviews_tab.html.twig:48 templates/risk_list.html.twig:29
 msgid "Inherent"
 msgstr ""
 
@@ -3119,7 +3147,7 @@ msgstr ""
 msgid "Highest linked level"
 msgstr ""
 
-#: templates/consolidated.html.twig:57 templates/standards.html.twig:76
+#: templates/consolidated.html.twig:57 templates/standards.html.twig:105
 msgid "Linked risks"
 msgstr ""
 
@@ -3131,7 +3159,7 @@ msgstr ""
 msgid "High and critical risks of all sources"
 msgstr ""
 
-#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:188 templates/neglected.html.twig:32 templates/neglected.html.twig:62 templates/risk_list.html.twig:27 templates/standards.html.twig:36
+#: templates/consolidated.html.twig:74 templates/dashboard.html.twig:192 templates/neglected.html.twig:32 templates/neglected.html.twig:62 templates/risk_list.html.twig:27 templates/standards.html.twig:36
 msgid "Entity"
 msgstr ""
 
@@ -3165,153 +3193,153 @@ msgstr ""
 msgid "Governance gaps"
 msgstr ""
 
-#: templates/dashboard.html.twig:124
+#: templates/dashboard.html.twig:128
 msgid "See risks to act on"
 msgstr ""
 
-#: templates/dashboard.html.twig:127
+#: templates/dashboard.html.twig:131
 msgid "Acceptances to renew"
 msgstr ""
 
-#: templates/dashboard.html.twig:128
+#: templates/dashboard.html.twig:132
 msgid "Plan completed, target not reached"
 msgstr ""
 
-#: templates/dashboard.html.twig:128
+#: templates/dashboard.html.twig:132
 msgid "Without target"
 msgstr ""
 
-#: templates/dashboard.html.twig:136
+#: templates/dashboard.html.twig:140
 msgid "Reviews up to date"
 msgstr ""
 
-#: templates/dashboard.html.twig:137
+#: templates/dashboard.html.twig:141
 msgid "See risks without a current review date"
 msgstr ""
 
-#: templates/dashboard.html.twig:139
+#: templates/dashboard.html.twig:143
 msgid "Active risks with a current review date"
 msgstr ""
 
-#: templates/dashboard.html.twig:140
+#: templates/dashboard.html.twig:144
 msgid "Reviews in the last 12 months done on time"
 msgstr ""
 
-#: templates/dashboard.html.twig:149 tests/Integration/ActionWorkScreenTest.php:550
+#: templates/dashboard.html.twig:153 tests/Integration/ActionWorkScreenTest.php:550
 msgid "How to read this card"
 msgstr ""
 
-#: templates/dashboard.html.twig:150
+#: templates/dashboard.html.twig:154
 msgid "With evidence: actions that have linked work (tickets or project tasks). Click the figure to see the risks that have actions without evidence."
 msgstr ""
 
-#: templates/dashboard.html.twig:151
+#: templates/dashboard.html.twig:155
 msgid "Done on time: of the actions whose linked work is closed, those closed on or before the due date. Click to see the risks with late work."
 msgstr ""
 
-#: templates/dashboard.html.twig:152
+#: templates/dashboard.html.twig:156
 msgid "Discrepancies: the declared status and the real work disagree: declared done but work still pending, work done but not declared, or overdue without work. Click to see those risks."
 msgstr ""
 
-#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:589
+#: templates/dashboard.html.twig:160 tests/Integration/ActionWorkScreenTest.php:589
 msgid "With evidence"
 msgstr ""
 
-#: templates/dashboard.html.twig:156 tests/Integration/ActionWorkScreenTest.php:551
+#: templates/dashboard.html.twig:160 tests/Integration/ActionWorkScreenTest.php:551
 msgid "Click: risks with actions without evidence"
 msgstr ""
 
-#: templates/dashboard.html.twig:157 tests/Integration/ActionWorkScreenTest.php:594 tests/Integration/ActionWorkScreenTest.php:641 tests/Integration/ActionWorkScreenTest.php:642
+#: templates/dashboard.html.twig:161 tests/Integration/ActionWorkScreenTest.php:594 tests/Integration/ActionWorkScreenTest.php:641 tests/Integration/ActionWorkScreenTest.php:642
 msgid "On time (%1$d of %2$d)"
 msgstr ""
 
-#: templates/dashboard.html.twig:158 tests/Integration/ActionWorkScreenTest.php:590
+#: templates/dashboard.html.twig:162 tests/Integration/ActionWorkScreenTest.php:590
 msgid "Discrepancies"
 msgstr ""
 
-#: templates/dashboard.html.twig:165
+#: templates/dashboard.html.twig:169
 msgid "Assessment vs. loss history"
 msgstr ""
 
-#: templates/dashboard.html.twig:167
+#: templates/dashboard.html.twig:171
 msgid "Net losses, last 12 months"
 msgstr ""
 
-#: templates/dashboard.html.twig:167
+#: templates/dashboard.html.twig:171
 msgid "Loss event register"
 msgstr ""
 
-#: templates/dashboard.html.twig:170 templates/events_tab.html.twig:36 templates/events_tab.html.twig:76
+#: templates/dashboard.html.twig:174 templates/events_tab.html.twig:36 templates/events_tab.html.twig:76
 msgid "Loss events"
 msgstr ""
 
-#: templates/dashboard.html.twig:170
+#: templates/dashboard.html.twig:174
 msgid "Probability (assessed → history)"
 msgstr ""
 
-#: templates/dashboard.html.twig:170
+#: templates/dashboard.html.twig:174
 msgid "Impact (assessed → history)"
 msgstr ""
 
-#: templates/dashboard.html.twig:178
+#: templates/dashboard.html.twig:182
 msgid "No risk is underestimated according to its loss history."
 msgstr ""
 
-#: templates/dashboard.html.twig:185
+#: templates/dashboard.html.twig:189
 msgid "Risks by entity"
 msgstr ""
 
-#: templates/dashboard.html.twig:214
+#: templates/dashboard.html.twig:218
 msgid "Heat map - inherent risk"
 msgstr ""
 
-#: templates/dashboard.html.twig:215
+#: templates/dashboard.html.twig:219
 msgid "Heat map - residual risk"
 msgstr ""
 
-#: templates/dashboard.html.twig:221
+#: templates/dashboard.html.twig:225
 msgid "Risks and exposure by category"
 msgstr ""
 
-#: templates/dashboard.html.twig:225 templates/report.html.twig:28 templates/risk_list.html.twig:18
+#: templates/dashboard.html.twig:229 templates/report.html.twig:28 templates/risk_list.html.twig:18
 msgid "%d risk"
 msgid_plural "%d risks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard.html.twig:231
+#: templates/dashboard.html.twig:235
 msgid "Bar length is proportional to the maximum exposure of the category; colours show the residual level."
 msgstr ""
 
-#: templates/dashboard.html.twig:253
+#: templates/dashboard.html.twig:257
 msgid "Top 10 residual risks"
 msgstr ""
 
-#: templates/dashboard.html.twig:253
+#: templates/dashboard.html.twig:257
 msgid "See full register"
 msgstr ""
 
-#: templates/dashboard.html.twig:255 templates/risk_list.html.twig:30
+#: templates/dashboard.html.twig:259 templates/risk_list.html.twig:30
 msgid "Max. impact"
 msgstr ""
 
-#: templates/dashboard.html.twig:268
+#: templates/dashboard.html.twig:272
 msgid "Overdue treatment actions"
 msgstr ""
 
-#: templates/dashboard.html.twig:269
+#: templates/dashboard.html.twig:273
 msgid "See all action plans"
 msgstr ""
 
-#: templates/dashboard.html.twig:274
+#: templates/dashboard.html.twig:278
 msgid "No overdue actions."
 msgstr ""
 
-#: templates/dashboard.html.twig:278
+#: templates/dashboard.html.twig:282
 msgid "KRIs in alert"
 msgstr ""
 
-#: templates/dashboard.html.twig:284
+#: templates/dashboard.html.twig:288
 msgid "No KRI in alert."
 msgstr ""
 
@@ -3377,6 +3405,34 @@ msgstr ""
 
 #: templates/dashboard.html.twig:96
 msgid "Expected annual loss"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:17
+msgid "Coverage by standard"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:18 tests/Integration/DashboardStandardsTest.php:90
+msgid "View detail in Standards"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:21 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:279
+msgid "Full coverage"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:22 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:279
+msgid "Partial coverage"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:23 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:280
+msgid "Not covered"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:26 tests/Integration/DashboardStandardsTest.php:88 tests/Integration/DashboardStandardsTest.php:116 tests/Integration/DashboardStandardsTest.php:142 tests/Integration/DashboardStandardsTest.php:152
+msgid "%1$d full, %2$d partial, %3$d not covered of %4$d"
+msgstr ""
+
+#: templates/dashboard_standards.html.twig:38
+msgid "ISO 27001 is calculated from GRC Manager effectiveness tests; its figures are global to GRC Manager (not per entity) and appear only if GRC is active and you have read access to it. Other standards use the areas linked to risks."
 msgstr ""
 
 #: templates/entity_config.html.twig:104
@@ -4531,23 +4587,35 @@ msgstr ""
 msgid "Register the risk"
 msgstr ""
 
-#: templates/standards.html.twig:100 tests/Integration/StandardsScreenTest.php:151 tests/Integration/StandardsScreenTest.php:158
+#: templates/standards.html.twig:104 templates/standards_tab.html.twig:24
+msgid "Area"
+msgstr ""
+
+#: templates/standards.html.twig:104
+msgid "State"
+msgstr ""
+
+#: templates/standards.html.twig:116
+msgid "No linked risks"
+msgstr ""
+
+#: templates/standards.html.twig:129 tests/Integration/StandardsScreenTest.php:140 tests/Integration/StandardsScreenTest.php:147
 msgid "No standard is active for this entity."
 msgstr ""
 
-#: templates/standards.html.twig:101
+#: templates/standards.html.twig:130
 msgid "Standards start switched off in every entity. Activate the ones your organisation follows (ISO 9001, 37001, 37301, 26000 or your own) and this screen will show which of their areas are covered by treated risks."
 msgstr ""
 
-#: templates/standards.html.twig:103 tests/Integration/StandardsScreenTest.php:152 tests/Integration/StandardsScreenTest.php:160
+#: templates/standards.html.twig:132 tests/Integration/StandardsScreenTest.php:141 tests/Integration/StandardsScreenTest.php:149
 msgid "Activate standards"
 msgstr ""
 
-#: templates/standards.html.twig:105 tests/Integration/StandardsScreenTest.php:154 tests/Integration/StandardsScreenTest.php:159
+#: templates/standards.html.twig:134 tests/Integration/StandardsScreenTest.php:143 tests/Integration/StandardsScreenTest.php:148
 msgid "Ask someone with the ERM configuration right on this entity to activate them."
 msgstr ""
 
-#: templates/standards.html.twig:23 templates/standards_config.html.twig:22 templates/standards_tab.html.twig:16 tests/Integration/StandardsScreenTest.php:187
+#: templates/standards.html.twig:23 templates/standards_config.html.twig:22 templates/standards_tab.html.twig:16 tests/Integration/StandardsScreenTest.php:176
 msgid "Draft content: the areas and summaries shipped with ERM must be validated by someone who knows the standard. They are a guide and do not replace the standard."
 msgstr ""
 
@@ -4575,7 +4643,7 @@ msgstr ""
 msgid "Active entity"
 msgstr ""
 
-#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:260 tests/Integration/StandardsScreenTest.php:271
+#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:249 tests/Integration/StandardsScreenTest.php:260 tests/Integration/StandardsScreenTest.php:296 tests/Integration/StandardsScreenTest.php:307
 msgid "Managed in GRC Manager"
 msgstr ""
 
@@ -4587,24 +4655,38 @@ msgstr ""
 msgid "Open GRC Manager"
 msgstr ""
 
-#: templates/standards.html.twig:62 tests/Integration/StandardsScreenTest.php:188
+#: templates/standards.html.twig:62
+msgid "Full coverage: the last test of the control was effective. Partial coverage: the control has tests but the last one was not effective. Not covered: no test is recorded. This does not measure whether a control is implemented or applicable."
+msgstr ""
+
+#: templates/standards.html.twig:66
+msgid "Theme"
+msgstr ""
+
+#: templates/standards.html.twig:66
+msgid "Coverage"
+msgstr ""
+
+#: templates/standards.html.twig:68
+msgid "Risk links"
+msgstr ""
+
+#: templates/standards.html.twig:73
+msgid "(%d control)"
+msgid_plural "(%d controls)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:289
+msgid "Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d."
+msgstr ""
+
+#: templates/standards.html.twig:91 tests/Integration/StandardsScreenTest.php:177
 msgid "Defined by your organization."
 msgstr ""
 
-#: templates/standards.html.twig:63
+#: templates/standards.html.twig:92
 msgid "It is a guide and does not replace the standard."
-msgstr ""
-
-#: templates/standards.html.twig:75 templates/standards_tab.html.twig:24
-msgid "Area"
-msgstr ""
-
-#: templates/standards.html.twig:75
-msgid "State"
-msgstr ""
-
-#: templates/standards.html.twig:87
-msgid "No linked risks"
 msgstr ""
 
 #: templates/standards_config.html.twig:104 templates/standards_config.html.twig:142
@@ -4627,7 +4709,7 @@ msgstr ""
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr ""
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:525
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:581
 msgid "Standards of the catalogue"
 msgstr ""
 
@@ -4699,11 +4781,11 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:451
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:507
 msgid "standard not active for this entity"
 msgstr ""
 
-#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:450
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:506
 msgid "area no longer in the catalog"
 msgstr ""
 

@@ -51,23 +51,6 @@ final class ApiStandardsTest extends ApiTestCase
         return $id;
     }
 
-    private function risk(array $o = []): int
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks', $o + [
-            'name' => 'api-std-' . bin2hex(random_bytes(3)), 'entities_id' => 0, 'is_deleted' => 0,
-            'plugin_erm_categories_id' => $this->categoryId(), 'users_id' => 0, 'status' => 'identified',
-            'residual_level' => 'medium', 'inherent_level' => 'medium',
-        ]);
-        return (int) $DB->insertId();
-    }
-
-    private function link(int $riskId, string $standard, string $area): void
-    {
-        global $DB;
-        $DB->insert('glpi_plugin_erm_risks_standardareas', ['plugin_erm_risks_id' => $riskId, 'standard_key' => $standard, 'area_key' => $area]);
-    }
-
     private function links(int $riskId): array
     {
         global $DB;
@@ -154,9 +137,20 @@ final class ApiStandardsTest extends ApiTestCase
 
     public function testSchemasAndTheirExamplesAgree(): void
     {
-        foreach (['standard', 'standardCoverage', 'standardLinks', 'standardLinksResult', 'standardActivation'] as $method) {
+        foreach (['standard', 'standardCoverage', 'standardsOverview', 'standardLinks', 'standardLinksResult', 'standardActivation'] as $method) {
             $schema = Schemas::$method();
             $this->assertArrayHasKey('example', $schema, $method);
+            if ($method === 'standardsOverview') {
+                // themes is optional (only rows of GRC standards): each row is checked against the schema with or without it
+                foreach ($schema['example']['standards'] as $i => $row) {
+                    $rowSchema = $schema['properties']['standards']['items'];
+                    if (!isset($row['themes'])) {
+                        unset($rowSchema['properties']['themes']);
+                    }
+                    $this->assertMatches($rowSchema, $row, "$method example row $i");
+                }
+                continue;
+            }
             $this->assertMatches($schema, $schema['example'], $method . ' example');
         }
     }
@@ -169,12 +163,13 @@ final class ApiStandardsTest extends ApiTestCase
         $paths = $r['body']['paths'];
         $this->assertArrayHasKey('get', $paths['/ERM/Standards']);
         $this->assertArrayHasKey('get', $paths['/ERM/Standards/{key}/Coverage']);
+        $this->assertArrayHasKey('get', $paths['/ERM/Standards/Overview']);
         $this->assertArrayHasKey('get', $paths['/ERM/Risk/{id}/StandardAreas']);
         $this->assertArrayHasKey('put', $paths['/ERM/Risk/{id}/StandardAreas']);
         $this->assertArrayHasKey('get', $paths['/ERM/Entity/{id}/Standards']);
         $this->assertArrayHasKey('put', $paths['/ERM/Entity/{id}/Standards']);
         $this->assertStringContainsString('Custom standards cannot be created', $paths['/ERM/Entity/{id}/Standards']['put']['description']);
-        foreach (['ERMStandard', 'ERMStandardCoverage', 'ERMStandardLinks', 'ERMStandardLinksResult', 'ERMStandardActivation'] as $schema) {
+        foreach (['ERMStandard', 'ERMStandardCoverage', 'ERMStandardsOverview', 'ERMStandardLinks', 'ERMStandardLinksResult', 'ERMStandardActivation'] as $schema) {
             $this->assertArrayHasKey($schema, $r['body']['components']['schemas']);
         }
     }
@@ -248,10 +243,10 @@ final class ApiStandardsTest extends ApiTestCase
         [$a, $b] = $this->areas;
         $this->activate(0, ['iso9001' => true]);
         $name = '<b>R&D "plan"</b>';
-        $open = $this->risk(['name' => $name, 'residual_level' => 'high']);
-        $closed = $this->risk(['status' => 'closed']);
-        $this->link($open, 'iso9001', $a);
-        $this->link($closed, 'iso9001', $b);
+        $open = $this->insertErmRisk(['name' => $name, 'residual_level' => 'high']);
+        $closed = $this->insertErmRisk(['status' => 'closed']);
+        $this->linkStandardArea($open, 'iso9001', $a);
+        $this->linkStandardArea($closed, 'iso9001', $b);
         $this->loginAsSuperAdmin();
         $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage');
         $this->assertSame(200, $r['status'], json_encode($r['body']));
@@ -290,10 +285,10 @@ final class ApiStandardsTest extends ApiTestCase
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
         $uid = $this->createUser('owner');
-        $own = $this->risk(['users_id' => $uid, 'residual_level' => 'high']);
-        $foreign = $this->risk(['users_id' => $uid + 100000, 'residual_level' => 'high']);
-        $this->link($own, 'iso9001', $a);
-        $this->link($foreign, 'iso9001', $a);
+        $own = $this->insertErmRisk(['users_id' => $uid, 'residual_level' => 'high']);
+        $foreign = $this->insertErmRisk(['users_id' => $uid + 100000, 'residual_level' => 'high']);
+        $this->linkStandardArea($own, 'iso9001', $a);
+        $this->linkStandardArea($foreign, 'iso9001', $a);
         $this->loginAs($uid);
         $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage');
         $area = array_column($r['body']['areas'], null, 'key')[$a];
@@ -304,8 +299,8 @@ final class ApiStandardsTest extends ApiTestCase
         $hidden = $this->entity('std-h');
         $mine = $this->entity('std-m');
         $this->activate(0, ['iso9001' => true]);
-        $inHidden = $this->risk(['entities_id' => $hidden]);
-        $this->link($inHidden, 'iso9001', $a);
+        $inHidden = $this->insertErmRisk(['entities_id' => $hidden]);
+        $this->linkStandardArea($inHidden, 'iso9001', $a);
         $viewer = $this->createUser('manager');
         $DB->update('glpi_profiles_users', ['entities_id' => $mine, 'is_recursive' => 0], ['users_id' => $viewer]);
         $this->loginAs($viewer);
@@ -326,16 +321,79 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame(403, $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['entities_id' => '99999'])['status']);
     }
 
+    // ---- GET /ERM/Standards/Overview ----
+
+    public function testOverviewRequiresReadRights(): void
+    {
+        $this->loginAs($this->userWithRights('owner', [\GlpiPlugin\Erm\Rights::RISK => 0]));
+        $this->assertSame(403, $this->call('GET', '/ERM/Standards/Overview')['status']);
+    }
+
+    public function testOverviewReturnsRowsAndRespectsEntityFilter(): void
+    {
+        [$a, $b] = $this->areas;
+        $e = $this->entity('std-ov');
+        $other = $this->entity('std-ox');
+        $this->activate($e, ['iso9001' => true]);
+        $uid = $this->createUser('owner');
+        $this->linkStandardArea($this->insertErmRisk(['entities_id' => $e, 'users_id' => $uid, 'status' => 'closed']), 'iso9001', $a);
+        $this->linkStandardArea($this->insertErmRisk(['entities_id' => $e, 'users_id' => $uid, 'status' => 'identified', 'residual_level' => 'high']), 'iso9001', $b);
+        global $DB;
+        $DB->update('glpi_profiles_users', ['entities_id' => $e, 'is_recursive' => 0], ['users_id' => $uid]);
+        $this->loginAs($uid);
+        $r = $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => (string) $e]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $this->assertSame(['standards'], array_keys($r['body']));
+        $row = array_column($r['body']['standards'], null, 'key')['iso9001'];
+        $this->assertSame('areas', $row['basis']);
+        $this->assertSame([1, 1, count($this->areas) - 2, count($this->areas)], [$row['full'], $row['partial'], $row['none'], $row['total']]);
+        $this->assertArrayNotHasKey('themes', $row);
+        $this->assertSame(403, $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => (string) $other])['status']);
+        $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['entities_id' => 'x'])['status']);
+        $this->assertSame(422, $this->call('GET', '/ERM/Standards/Overview', [], ['colour' => '1'])['status']);
+    }
+
+    public function testOverviewOmitsTheGrcStandardWithoutGrcFigures(): void
+    {
+        $this->activate(0, ['iso9001' => true, 'iso27001' => true]);
+        $this->loginAs($this->userWithoutGrcControlRights());
+        $r = $this->call('GET', '/ERM/Standards/Overview');
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $keys = array_column($r['body']['standards'], 'key');
+        $this->assertNotContains('iso27001', $keys);
+        $this->assertContains('iso9001', $keys);
+    }
+
+    public function testOverviewMatchesSchemaAndIsNotCapturedByTheStandardKeyRoute(): void
+    {
+        $this->activate(0, ['iso9001' => true]);
+        $this->loginAsSuperAdmin();
+        $r = $this->call('GET', '/ERM/Standards/Overview');
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $schema = Schemas::standardsOverview();
+        $this->assertNotSame([], $r['body']['standards']);
+        foreach ($r['body']['standards'] as $row) {
+            $rowSchema = $schema['properties']['standards']['items'];
+            if (!isset($row['themes'])) {
+                unset($rowSchema['properties']['themes']);
+            }
+            $this->assertMatches($rowSchema, $row);
+        }
+        // The real guard against /Standards/{key}/Coverage capturing "Overview" is the 200 body above (a route
+        // capture would answer not_found). The 404 below only checks that no such sub-route exists.
+        $this->assertSame(404, $this->call('GET', '/ERM/Standards/Overview/Coverage')['status']);
+    }
+
     // ---- /ERM/Risk/{id}/StandardAreas ----
 
     public function testReadsTheLinksOrphansAndSuggestionsOfARisk(): void
     {
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true, 'iso37001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso9001', $a);
-        $this->link($risk, 'iso9001', 'gone_area');
-        $this->link($risk, 'iso26000', 'whatever');
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso9001', $a);
+        $this->linkStandardArea($risk, 'iso9001', 'gone_area');
+        $this->linkStandardArea($risk, 'iso26000', 'whatever');
         $this->loginAsSuperAdmin();
         $r = $this->call('GET', "/ERM/Risk/$risk/StandardAreas");
         $this->assertSame(200, $r['status'], json_encode($r['body']));
@@ -356,7 +414,7 @@ final class ApiStandardsTest extends ApiTestCase
     public function testSuggestionsAreOnlyProposals(): void
     {
         $this->activate(0, ['iso9001' => true, 'iso37001' => true, 'iso37301' => true, 'iso26000' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $this->loginAsSuperAdmin();
         $before = $this->footprint();
         $r = $this->call('GET', "/ERM/Risk/$risk/StandardAreas");
@@ -368,7 +426,7 @@ final class ApiStandardsTest extends ApiTestCase
     public function testLinksOfAnUnreadableOrMissingRiskAreNotFound(): void
     {
         $uid = $this->createUser('owner');
-        $foreign = $this->risk(['users_id' => $uid + 100000]);
+        $foreign = $this->insertErmRisk(['users_id' => $uid + 100000]);
         $this->loginAs($uid);
         foreach ([$foreign, 999999] as $id) {
             $this->assertSame(404, $this->call('GET', "/ERM/Risk/$id/StandardAreas")['status'], (string) $id);
@@ -382,8 +440,8 @@ final class ApiStandardsTest extends ApiTestCase
     {
         [$a, $b] = $this->areas;
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso9001', $b);
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso9001', $b);
         $this->loginAsSuperAdmin();
         $before = $this->footprint();
         foreach ([[], ['dry_run' => true]] as $extra) {
@@ -403,8 +461,8 @@ final class ApiStandardsTest extends ApiTestCase
     {
         [$a, $b, $c] = $this->areas;
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso9001', $c);
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso9001', $c);
         $this->loginAsSuperAdmin();
         $body = ['links' => [['standard' => 'iso9001', 'area' => $a], ['standard' => 'iso9001', 'area' => $b]], 'dry_run' => false];
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", $body);
@@ -423,7 +481,7 @@ final class ApiStandardsTest extends ApiTestCase
     {
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $this->loginAsSuperAdmin();
         $before = $this->footprint();
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => [
@@ -453,8 +511,8 @@ final class ApiStandardsTest extends ApiTestCase
         $iso = array_column(StandardsConfig::catalog(0, 'en_GB')['iso37001']['areas'], 'key')[0];
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso37001', $iso);
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso37001', $iso);
         $this->loginAsSuperAdmin();
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => [
             ['standard' => 'iso37001', 'area' => $iso], ['standard' => 'iso9001', 'area' => $a],
@@ -467,7 +525,7 @@ final class ApiStandardsTest extends ApiTestCase
     {
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         // Read only: sees every risk, cannot change them
         $this->loginAs($this->createUser('audit'));
         $before = $this->footprint();
@@ -480,7 +538,7 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertSame($before, $this->footprint());
         // Another person's risk: owner profile reads only its own
         $uid = $this->createUser('owner');
-        $own = $this->risk(['users_id' => $uid]);
+        $own = $this->insertErmRisk(['users_id' => $uid]);
         $this->loginAs($uid);
         $r = $this->call('PUT', "/ERM/Risk/$own/StandardAreas", ['links' => [['standard' => 'iso9001', 'area' => $a]], 'dry_run' => false]);
         $this->assertSame(200, $r['status'], json_encode($r['body']));
@@ -490,9 +548,9 @@ final class ApiStandardsTest extends ApiTestCase
     {
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso9001', 'gone_area');
-        $this->link($risk, 'iso9001', $a);
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso9001', 'gone_area');
+        $this->linkStandardArea($risk, 'iso9001', $a);
         $this->loginAsSuperAdmin();
         $echo = ['links' => [['standard' => 'iso9001', 'area' => 'gone_area'], ['standard' => 'iso9001', 'area' => $a]], 'dry_run' => false];
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", $echo);
@@ -520,8 +578,8 @@ final class ApiStandardsTest extends ApiTestCase
     public function testASimulationListsWhatWouldBeRemoved(): void
     {
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
-        $this->link($risk, 'iso9001', 'gone_area');
+        $risk = $this->insertErmRisk();
+        $this->linkStandardArea($risk, 'iso9001', 'gone_area');
         $this->loginAsSuperAdmin();
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => []]);
         $this->assertSame([['standard' => 'iso9001', 'area' => 'gone_area']], $r['body']['removedLinks']);
@@ -531,7 +589,7 @@ final class ApiStandardsTest extends ApiTestCase
     public function testNoReadRightGivesNoCoverageNorLinks(): void
     {
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $uid = $this->userWithRights('owner', [\GlpiPlugin\Erm\Rights::RISK => 0]);
         $this->loginAs($uid);
         $this->assertSame(403, $this->call('GET', '/ERM/Standards/iso9001/Coverage')['status']);
@@ -563,7 +621,7 @@ final class ApiStandardsTest extends ApiTestCase
     {
         $a = $this->areas[0];
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $this->loginAsSuperAdmin();
         $before = $this->footprint();
         $r = $this->call('PUT', "/ERM/Risk/$risk/StandardAreas", ['links' => [['standard' => 'iso9001', 'area' => $a]], 'dry_run' => $flag]);
@@ -582,7 +640,7 @@ final class ApiStandardsTest extends ApiTestCase
     public function testMalformedBodiesAreRejected(): void
     {
         $this->activate(0, ['iso9001' => true]);
-        $risk = $this->risk();
+        $risk = $this->insertErmRisk();
         $this->loginAsSuperAdmin();
         $bad = [
             [['links' => 'iso9001'], [['invalid_value', 'links']]],

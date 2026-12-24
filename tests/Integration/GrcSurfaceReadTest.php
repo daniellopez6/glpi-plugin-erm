@@ -29,37 +29,10 @@ use GlpiPlugin\Erm\Risk_Item;
  */
 final class GrcSurfaceReadTest extends IntegrationTestCase
 {
-    private const NS = 'GlpiPlugin\\Grcmanager\\';
-
     protected function setUp(): void
     {
         parent::setUp();
-        if (!\Plugin::isPluginActive('grcmanager')) {
-            $this->markTestSkipped('GLPI GRC Manager is not installed');
-        }
-    }
-
-    private function rightOf(string $class): string
-    {
-        return (self::NS . $class)::$rightname;
-    }
-
-    /** User of the audit role whose profile reads exactly the given GRC Manager classes. */
-    private function userReading(array $classes, int $entity = 0, bool $recursive = true): int
-    {
-        global $DB;
-        $uid = $this->createUser('audit');
-        $DB->update('glpi_profiles_users', ['entities_id' => $entity, 'is_recursive' => (int) $recursive], ['users_id' => $uid]);
-        $pid = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $uid]])->current()['profiles_id'];
-        $rights = [];
-        foreach (['Risk', 'Control', 'ControlTest'] as $c) {
-            $rights[$this->rightOf($c)] = ($rights[$this->rightOf($c)] ?? 0) | (in_array($c, $classes, true) ? READ : 0);
-        }
-        foreach ($rights as $name => $value) {
-            $DB->delete('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name]);
-            $DB->insert('glpi_profilerights', ['profiles_id' => $pid, 'name' => $name, 'rights' => $value]);
-        }
-        return $uid;
+        $this->requireGrc();
     }
 
     private function entity(string $name): int
@@ -72,25 +45,8 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
     private function grcRisk(string $title, int $entity = 0): int
     {
         global $DB;
-        $DB->insert((self::NS . 'Risk')::getTable(), ['title' => $title, 'entities_id' => $entity, 'is_recursive' => 0]);
+        $DB->insert((self::GRC_NS . 'Risk')::getTable(), ['title' => $title, 'entities_id' => $entity, 'is_recursive' => 0]);
         return (int) $DB->insertId();
-    }
-
-    /** @param list<string> $results test results, oldest first */
-    private function grcControl(string $code, array $results = [], array $risks = []): int
-    {
-        global $DB;
-        // Controls are global in GRC Manager: they carry no entity, the entity of a link is the one of its risk
-        $DB->insert((self::NS . 'Control')::getTable(), ['code' => $code, 'theme' => 'organizational']);
-        $id = (int) $DB->insertId();
-        foreach ($risks as $riskId) {
-            $DB->insert('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_controls_id' => $id, 'plugin_grcmanager_risks_id' => $riskId]);
-        }
-        foreach ($results as $i => $result) {
-            $DB->insert((self::NS . 'ControlTest')::getTable(), ['plugin_grcmanager_controls_id' => $id,
-                'test_date' => '2026-01-' . sprintf('%02d', $i + 1), 'result' => $result]);
-        }
-        return $id;
     }
 
     private function ermRisk(array $links, int $owner = 0, int $entity = 0): int
@@ -119,7 +75,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $direct = $this->grcControl('SRF-1', ['effective', 'ineffective']);
         $this->grcControl('SRF-2', ['partial'], [$isms]);
         $risk = $this->ermRisk([[ControlFeed::GRC_CONTROL, $direct], [Consolidated::GRC_RISK, $isms]]);
-        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest']));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control', 'ControlTest']));
         $this->assertTrue(ControlFeed::available());
         $feed = ControlFeed::controlsByRisk([$risk])[$risk];
         $this->assertSame(['SRF-1', 'SRF-2'], array_column($feed, 'code'));
@@ -136,7 +92,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         if ($this->rightOf('Risk') === $this->rightOf('Control')) {
             $this->markTestSkipped('This GRC Manager protects risks and controls with one right');
         }
-        $this->loginAs($this->userReading(['Control']));
+        $this->loginAs($this->userReadingGrc(['Control']));
         $this->assertSame(['SRF-1'], $this->codes($risk), 'Without the right on risks, controls reached through a GRC risk are not listed');
     }
 
@@ -147,7 +103,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         if ($this->rightOf('Risk') === $this->rightOf('Control')) {
             $this->markTestSkipped('This GRC Manager protects risks and controls with one right');
         }
-        $this->loginAs($this->userReading(['Risk']));
+        $this->loginAs($this->userReadingGrc(['Risk']));
         $this->assertSame([], ControlFeed::controlsByRisk([$risk]));
     }
 
@@ -160,7 +116,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $this->grcControl('SRF-1', ['effective'], [$isms]);
         $this->grcControl('SRF-2', ['effective'], [$foreign]);
         $risk = $this->ermRisk([[Consolidated::GRC_RISK, $isms], [Consolidated::GRC_RISK, $foreign]]);
-        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest'], $mine, false));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control', 'ControlTest'], $mine, false));
         $this->assertSame(['SRF-1'], $this->codes($risk));
     }
 
@@ -173,10 +129,10 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $unseen = $this->grcRisk('Surface unseen', $other);
         $this->grcControl('SRF-1', ['effective'], [$unseen]);
         $risk = $this->ermRisk([[Consolidated::GRC_RISK, $unseen]]);
-        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest'], $mine, false));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control', 'ControlTest'], $mine, false));
         $this->assertSame([], $this->codes($risk));
         $seenRisk = $this->ermRisk([[Consolidated::GRC_RISK, $seen]]);
-        $this->loginAs($this->userReading(['Risk', 'Control', 'ControlTest'], $mine, false));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control', 'ControlTest'], $mine, false));
         $this->assertSame(['SRF-9'], $this->codes($seenRisk), 'The visible linked risk does list its control');
     }
 
@@ -184,7 +140,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
     {
         global $DB;
         $this->grcRisk('Surface ISMS');
-        $DB->insert((self::NS . 'SupplierRisk')::getTable(), ['title' => 'Surface supplier', 'entities_id' => 0, 'is_recursive' => 1, 'risk_level' => 'high']);
+        $DB->insert((self::GRC_NS . 'SupplierRisk')::getTable(), ['title' => 'Surface supplier', 'entities_id' => 0, 'is_recursive' => 1, 'risk_level' => 'high']);
         $this->loginAsSuperAdmin();
         Consolidated::resetCache();
         $rows = Consolidated::grcRisks();
@@ -204,7 +160,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
     public function testCronAlertsUseTheSessionOfTheRiskOwner(): void
     {
         $control = $this->grcControl('SRF-1', ['effective', 'ineffective']);
-        $owner = $this->userReading(['Control', 'ControlTest']);
+        $owner = $this->userReadingGrc(['Control', 'ControlTest']);
         $risk = $this->ermRisk([[ControlFeed::GRC_CONTROL, $control]], $owner);
         $_SESSION = ['marker' => 'cron'];
         $alerts = $this->failedAlerts($risk);
@@ -219,7 +175,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
             $this->markTestSkipped('This GRC Manager protects risks and controls with one right');
         }
         $control = $this->grcControl('SRF-1', ['ineffective']);
-        $owner = $this->userReading(['Risk']);
+        $owner = $this->userReadingGrc(['Risk']);
         $risk = $this->ermRisk([[ControlFeed::GRC_CONTROL, $control]], $owner);
         $this->assertSame([], $this->failedAlerts($risk));
     }
@@ -228,7 +184,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
     {
         global $DB;
         $control = $this->grcControl('SRF-1', ['ineffective']);
-        $owner = $this->userReading(['Control', 'ControlTest']);
+        $owner = $this->userReadingGrc(['Control', 'ControlTest']);
         $risk = $this->ermRisk([[ControlFeed::GRC_CONTROL, $control]], $owner);
         $DB->update('glpi_users', ['is_active' => 0], ['id' => $owner]);
         $this->assertSame([], $this->failedAlerts($risk));
@@ -238,8 +194,8 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
 
     public function testAsOwnerRestoresTheSessionAndAFailureDoesNotBlockTheNextOwner(): void
     {
-        $first = $this->userReading(['Control']);
-        $second = $this->userReading(['Control']);
+        $first = $this->userReadingGrc(['Control']);
+        $second = $this->userReadingGrc(['Control']);
         $_SESSION = ['marker' => 'before'];
         $this->assertNull(Notifier::asOwner($first, function () {
             throw new \RuntimeException('boom');
@@ -254,7 +210,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         global $DB;
         $isms = $this->grcRisk('Surface ISMS');
         $this->grcControl('SRF-1', ['effective'], [$isms]);
-        $this->loginAs($this->userReading(['Risk', 'Control']));
+        $this->loginAs($this->userReadingGrc(['Risk', 'Control']));
         $this->assertCount(1, \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]));
         $DB->delete('glpi_plugin_grcmanager_controls_risks', ['plugin_grcmanager_risks_id' => $isms]);
         $this->assertCount(1, \GlpiPlugin\Erm\GrcReader::controlRisks([$isms]), 'Second read comes from the cache');
@@ -264,7 +220,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
 
     public function testAsOwnerKeepsThePhpSessionOfTheCaller(): void
     {
-        $owner = $this->userReading(['Control']);
+        $owner = $this->userReadingGrc(['Control']);
         $_SESSION = ['valid_id' => 'caller-session', 'marker' => 'caller'];
         $phpSession = session_id();
         $seen = Notifier::asOwner($owner, fn() => [(int) \Session::getLoginUserID(), $_SESSION['valid_id'] ?? null]);
@@ -280,7 +236,7 @@ final class GrcSurfaceReadTest extends IntegrationTestCase
         $b = $this->entity('Surface B');
         $isms = $this->grcRisk('Surface ISMS in A', $a);
         $this->grcControl('SRF-1', ['ineffective'], [$isms]);
-        $owner = $this->userReading(['Risk', 'Control', 'ControlTest'], $a, false);
+        $owner = $this->userReadingGrc(['Risk', 'Control', 'ControlTest'], $a, false);
         // Same profile also in B, and B is the owner's default entity
         $profile = (int) $DB->request(['SELECT' => 'profiles_id', 'FROM' => 'glpi_profiles_users', 'WHERE' => ['users_id' => $owner]])->current()['profiles_id'];
         $DB->insert('glpi_profiles_users', ['users_id' => $owner, 'profiles_id' => $profile, 'entities_id' => $b, 'is_recursive' => 0, 'is_dynamic' => 0]);

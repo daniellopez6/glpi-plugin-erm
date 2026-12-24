@@ -1,0 +1,40 @@
+{#
+ # -------------------------------------------------------------------------
+ # ERM - Enterprise Risk Management plugin for GLPI
+ # Copyright (C) 2026 daniellopez6
+ # https://github.com/daniellopez6/glpi-plugin-erm
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{# Coverage by standard card of the main dashboard. rows: Dashboard::standardsRows() #}
+<div class="card mb-3" id="erm-standards-overview">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-certificate me-2"></i>{{ __('Coverage by standard', 'erm') }}</h3>
+      <div class="card-actions"><a href="{{ standards_url }}">{{ __('View detail in Standards', 'erm') }}</a></div></div>
+   <div class="card-body">
+      <div class="d-flex flex-wrap gap-3 small mb-3">
+         <span><span class="d-inline-block align-middle me-1" style="width:.9rem;height:.9rem;background:#0f766e;border:1px solid #0f766e"></span>{{ __('Full coverage', 'erm') }}</span>
+         <span><span class="d-inline-block align-middle me-1" style="width:.9rem;height:.9rem;background:#f59e0b;border:1px solid #f59e0b"></span>{{ __('Partial coverage', 'erm') }}</span>
+         <span><span class="d-inline-block align-middle me-1" style="width:.9rem;height:.9rem;background:#e5e7eb;border:1px solid #9ca3af"></span>{{ __('Not covered', 'erm') }}</span>
+      </div>
+      {% for r in rows %}
+      {% set counts = __('%1$d full, %2$d partial, %3$d not covered of %4$d', 'erm')|format(r.full, r.partial, r.none, r.total) %}
+      <div class="erm-std-row mb-3" data-standard="{{ r.key }}">
+         <div class="d-flex justify-content-between align-items-baseline">
+            <strong>{{ r.name }}</strong>
+            <span class="small text-muted">{{ r.basis }}</span>
+         </div>
+         <div role="img" aria-label="{{ r.name }}: {{ counts }}" class="d-flex my-1" style="height:.9rem;border:1px solid #9ca3af;background:#e5e7eb;border-radius:3px;overflow:hidden">
+            <div style="width:{{ r.full_pct }}%;background:#0f766e"></div><div style="width:{{ r.partial_pct }}%;background:#f59e0b"></div><div style="width:{{ r.none_pct }}%;background:#e5e7eb"></div>
+         </div>
+         <div class="small">{{ counts }}</div>
+      </div>
+      {% endfor %}
+      <div class="small text-muted">{{ __('ISO 27001 is calculated from GRC Manager effectiveness tests; its figures are global to GRC Manager (not per entity) and appear only if GRC is active and you have read access to it. Other standards use the areas linked to risks.', 'erm') }}</div>
+   </div>
+</div>

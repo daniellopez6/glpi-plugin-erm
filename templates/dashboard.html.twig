@@ -118,6 +118,10 @@
    </div>
    {% endif %}
 
+   {% if standards_overview %}
+   {% include '@erm/dashboard_standards.html.twig' with {'rows': standards_overview, 'standards_url': standards_url} only %}
+   {% endif %}
+
    {% set tc = treatment_counts %}
    <div class="card mb-3">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-target-arrow me-2"></i>{{ __('Treatment effectiveness', 'erm') }}</h3>

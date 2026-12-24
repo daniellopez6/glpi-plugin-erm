@@ -173,4 +173,12 @@ final class StandardsCoverageTest extends TestCase
     {
         $this->assertSame([], StandardsCoverage::suggest('.x', [['key' => 'a', 'suggest_categories' => ['']]]));
     }
+
+    public function testCoverageStateMapsAreaStates(): void
+    {
+        $this->assertSame('full', StandardsCoverage::coverageState('covered'));
+        $this->assertSame('partial', StandardsCoverage::coverageState('at_risk'));
+        $this->assertSame('none', StandardsCoverage::coverageState('uncovered'));
+        $this->assertSame('none', StandardsCoverage::coverageState('bogus'));
+    }
 }

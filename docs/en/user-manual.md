@@ -322,8 +322,40 @@ The level used is the residual one; if it is missing, the inherent one. Each **a
 An area with no risk is "uncovered", which is not the same as at risk: it means nobody has asked yet whether that theme
 applies. Use the list of uncovered areas to prepare an audit.
 
-**The Managed in GRC Manager card.** For ISO/IEC 27001 the card has no areas or counts. It links to GRC Manager only if
-GRC Manager is active and you may view its risks.
+**The Managed in GRC Manager card.** For ISO/IEC 27001 the card has no areas of its own: it says the standard is
+managed in GRC Manager and, when GRC figures are available to you, adds a table by Annex A theme (A.5 to A.8) with the
+controls that are Full coverage, Partial coverage and Not covered, and a line with the **Other controls** (those whose
+code is outside A.5 to A.8; they count in the total but in no theme). It links to GRC Manager only if GRC Manager is
+active and you may view its risks.
+
+**Coverage map by standard (2.11.0).** Besides the detail by area, the main dashboard has a **Coverage by standard**
+block (with a link to the Standards screen): one bar per active standard showing how many areas or controls are
+**Full coverage**, **Partial coverage** or **Not covered**. The rules:
+
+| Basis | Full | Partial | Not covered |
+|---|---|---|---|
+| ISO 27001, by effectiveness tests (GRC Manager), per control | The last effectiveness test of the control was effective | It has tests but the last one was partial or ineffective | It has no test |
+| Catalogue standards, by areas linked to risks | It has linked risks and none is untreated | Some linked risk is untreated | It has no linked risk |
+
+**GRC Manager is the source of truth for ISO 27001 and ERM does not compete with it.** The 27001 figures are read from
+GRC Manager when it is active and the user can read it; they are shown by Annex A theme (A.5 organizational, A.6 people,
+A.7 physical, A.8 technological) in the Standards screen and in the dashboard. Without GRC Manager (or without
+permission to read it) the 27001 row is absent from the dashboard and from the API, and ERM shows only its own
+standards; the Standards screen keeps the "Managed in GRC Manager" card without figures. ERM writes nothing to GRC.
+
+**Limits to keep in mind.**
+- "By effectiveness tests" **is not a measure of compliance or implementation**: it says which controls have a
+  test and how the last one came out, nothing more.
+- GRC Manager does not document the applicability or implementation of a control: a not-applicable control without
+  tests counts as **Not covered**.
+- Tests **do not expire yet**: an effective test from years ago still counts as full coverage.
+- The control figures of 27001 (full, partial, none and total) are **global to the GRC Manager installation, not per
+  ERM entity** (controls have no entity). The **risk links** of each theme are the GRC risks you can see in the active
+  entities of your session and with your GRC Risk right. The Entity filter changes neither: it only affects the
+  catalogue standards.
+- "Risk links" counts control-risk links, so a risk linked to two controls of a theme counts twice.
+- Controls whose code is outside A.5 to A.8 count in the total but in no theme; the screen shows them as **Other
+  controls**.
 
 ## 6. Key risk indicators (KRI)
 

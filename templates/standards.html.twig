@@ -56,6 +56,35 @@
             <p class="text-muted mb-2">{{ __('The controls and evidence of this standard are managed in GRC Manager; ERM does not duplicate them and defines no areas for it.', 'erm') }}</p>
             {% if card.grc_url %}<a href="{{ card.grc_url }}" class="btn btn-outline-primary"><i class="ti ti-external-link me-1"></i>{{ __('Open GRC Manager', 'erm') }}</a>{% endif %}
          </div>
+         {% if card.grc_coverage %}
+         <div class="card-body border-top">
+            <h4 class="h5" id="erm-standard-grc-title">{{ card.grc_coverage.title }}</h4>
+            <p class="small text-muted">{{ __('Full coverage: the last test of the control was effective. Partial coverage: the control has tests but the last one was not effective. Not covered: no test is recorded. This does not measure whether a control is implemented or applicable.', 'erm') }}</p>
+         </div>
+         <div class="table-responsive"><table class="table card-table table-vcenter" id="erm-standard-grc-themes" aria-labelledby="erm-standard-grc-title">
+            <thead><tr>
+               <th scope="col">{{ __('Theme', 'erm') }}</th><th scope="col">{{ __('Coverage', 'erm') }}</th>
+               <th scope="col">{{ __('Full coverage', 'erm') }}</th><th scope="col">{{ __('Partial coverage', 'erm') }}</th><th scope="col">{{ __('Not covered', 'erm') }}</th>
+               <th scope="col">{{ __('Risk links', 'erm') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for t in card.grc_coverage.themes %}
+               <tr id="erm-standard-grc-theme-{{ t.code }}">
+                  <th scope="row"><b>{{ t.code }}</b> {{ t.name }}<div class="small text-muted fw-normal">{{ _n('(%d control)', '(%d controls)', t.total, 'erm')|format(t.total) }}</div></th>
+                  <td style="min-width: 160px;">
+                     <div class="progress" role="img" aria-label="{{ __('Full coverage', 'erm') }}: {{ t.full }}, {{ __('Partial coverage', 'erm') }}: {{ t.partial }}, {{ __('Not covered', 'erm') }}: {{ t.none }}">
+                        <div class="progress-bar bg-success" style="width: {{ t.full_pct }}%"></div>
+                        <div class="progress-bar bg-warning" style="width: {{ t.partial_pct }}%"></div>
+                        <div class="progress-bar bg-secondary" style="width: {{ t.none_pct }}%"></div>
+                     </div>
+                  </td>
+                  <td>{{ t.full }}</td><td>{{ t.partial }}</td><td>{{ t.none }}</td><td>{{ t.risks }}</td>
+               </tr>
+            {% endfor %}
+            </tbody>
+         </table></div>
+         <div class="card-body small text-muted" id="erm-standard-grc-other">{{ __('Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d.', 'erm')|format(card.grc_coverage.other, card.grc_coverage.total) }}</div>
+         {% endif %}
       {% else %}
          {% if card.standard.custom %}
          <div class="card-body pb-0 small text-muted">

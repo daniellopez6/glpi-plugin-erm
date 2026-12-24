@@ -277,7 +277,7 @@ entidade; uma entidade que não existe e uma que o usuário não alcança recebe
 
 ### Normas
 
-O catálogo de normas (manual do usuário, 5.3) tem cinco rotas. O idioma dos nomes é o do usuário do token. O conteúdo
+O catálogo de normas (manual do usuário, 5.3) tem seis rotas. O idioma dos nomes é o do usuário do token. O conteúdo
 que acompanha o plugin é um rascunho a ser validado por quem conhece a norma e um guia que não substitui a norma.
 **As normas próprias são criadas, alteradas e apagadas somente na tela da entidade, não pela API nesta versão.**
 
@@ -290,6 +290,18 @@ alcance é `not_allowed` (403) e um parâmetro desconhecido `unknown_field` (422
 `untreated`, `pending`) e `risks` (`id`, `name`, `state`). Só são contados ou listados os riscos que o usuário pode ler.
 Uma norma gerida no GRC Manager não tem áreas. Uma norma desconhecida ou inativa é `not_found` (404). Filtro:
 `entities_id` (a entidade e suas filhas). As regras são as da tela (manual do usuário, 5.3).
+
+**`GET /Standards/Overview`** (2.11.0) devolve `standards`: uma linha por norma ativa com `key`, `number`, `title`,
+`basis` (`areas`: por áreas vinculadas a riscos; `grc`: por testes de efetividade do GRC Manager), `full`, `partial`,
+`none` e `total`. Somente a linha `grc` (ISO 27001) traz também `themes` (`A.5` a `A.8`, cada um com `full`, `partial`,
+`none`, `total` e `risks`); essa linha aparece apenas se o GRC Manager estiver ativo e o usuário puder lê-lo. Filtro:
+`entities_id` (a entidade e suas filhas). Os números de controles da 27001 (`full`, `partial`, `none`, `total`) são globais ao GRC
+Manager e o filtro de entidade não os altera; `themes.*.risks` conta vínculos controle-risco (um risco vinculado a dois
+controles de um tema conta duas vezes) dos riscos do GRC que o usuário vê nas entidades ativas da sessão, e o filtro
+também não o altera. Os controles com código fora de A.5 a A.8 contam em `total` mas em nenhum tema, então os temas
+podem somar menos que `total`. Sem números do GRC a linha da 27001 não aparece. Uma entidade fora do
+escopo é `not_allowed` (403) e um parâmetro desconhecido ou um `entities_id` inválido, `unknown_field` /
+`invalid_value` (422). `Overview` não é uma chave de norma. As regras estão no manual do usuário, 5.3.
 
 **`GET /Risk/{id}/StandardAreas`** devolve `risk_id`, `links` (`standard`, `area`, `standard_number`, `standard_title`,
 `area_name`, `summary`, `orphan` e `standard_active`) e `suggestions` (o mesmo sem os dois últimos). Exige acesso de
