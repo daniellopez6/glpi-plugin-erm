@@ -211,7 +211,7 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('erm-area-evidence', $html);
         $this->assertStringContainsString(htmlescape(__('Demonstrable', 'erm')), $html);
         $this->assertStringContainsString('id="erm-standard-evidence-iso9001"', $html, 'summary line with counts');
-        $this->assertStringContainsString(htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+        $this->assertSame(1, substr_count($html, htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm'))), 'help text once');
         $this->assertStringNotContainsString(htmlescape(__('Missing review', 'erm')), $html);
         // The summary line always names both; only the area badge must not say "Without support".
         $this->assertDoesNotMatchRegularExpression('/erm-area-evidence[^>]*><i[^>]*><\/i>' . preg_quote(htmlescape(__('Without support', 'erm')), '/') . '/', $html);
@@ -255,13 +255,26 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringNotContainsString('erm-area-evidence', $html);
     }
 
-    public function testEvidenceLineAbsentWithoutCoveredAreas(): void
+    public function testEvidenceLineAbsentWithoutCoveredAreasButHelpStaysOnceInTheBox(): void
     {
         $e = $this->evidenceEntity();
         $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
 
         $this->assertStringNotContainsString('id="erm-standard-evidence-iso9001"', $html);
-        $this->assertStringNotContainsString(htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+        $this->assertSame(1, substr_count($html, htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm'))), 'help is always in the help box');
+    }
+
+    public function testDemonstrableHelpIsShownOnceWithSeveralStandardsWithCoveredAreas(): void
+    {
+        $e = $this->entity('evs2');
+        StandardsConfig::setActive($e, ['iso9001' => true, 'iso37001' => true]);
+        $this->linkStandardArea($this->risk(['entities_id' => $e, 'status' => 'closed']), 'iso9001', $this->firstArea()['key']);
+        $this->linkStandardArea($this->risk(['entities_id' => $e, 'status' => 'closed']), 'iso37001', $this->firstArea('iso37001')['key']);
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringContainsString('id="erm-standard-evidence-iso9001"', $html);
+        $this->assertStringContainsString('id="erm-standard-evidence-iso37001"', $html);
+        $this->assertSame(1, substr_count($html, htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm'))));
     }
 
     public function testRisksTheViewerCannotReadAreNeitherListedNorCounted(): void

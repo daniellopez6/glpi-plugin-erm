@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.12.1] - 2026-12-25
+### Changed
+- The explanation of **Demonstrable** is shown once, in the help box of the Standards screen, instead of repeating it in
+  every standard card. The per-card line with the counts stays. No behavior, API or data changes.
+
 ## [2.12.0] - 2026-12-25
 ### Added
 - **Evidence indicator per area in the Standards screen.** Each covered area shows **Demonstrable** (every treated risk
