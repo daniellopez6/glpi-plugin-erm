@@ -1193,4 +1193,9 @@ PT = {
  "Theme": "Tema",
  "Coverage": "Cobertura",
  ('(%d control)', '(%d controls)'): ("(%d controle)", "(%d controles)"),
+ "Demonstrable": "Demonstrável",
+ "Without support": "Sem respaldo",
+ "Missing review": "Falta revisão",
+ "Missing registered work": "Falta trabalho registrado",
+ "An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.": "Uma área aparece como demonstrável quando os riscos tratados nela têm uma revisão vigente e trabalho registrado. É um guia para a auditoria, não uma medida de conformidade.",
 }

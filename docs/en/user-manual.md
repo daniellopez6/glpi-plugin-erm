@@ -343,6 +343,21 @@ A.7 physical, A.8 technological) in the Standards screen and in the dashboard. W
 permission to read it) the 27001 row is absent from the dashboard and from the API, and ERM shows only its own
 standards; the Standards screen keeps the "Managed in GRC Manager" card without figures. ERM writes nothing to GRC.
 
+**Evidence indicator (2.12.0).** In the Standards screen, each area that is already **Covered** also shows whether
+the coverage can be demonstrated to an auditor:
+
+- **Demonstrable**: every treated risk of the area has support. A closed risk, or an accepted one with a current
+  acceptance, counts as supported (the closing or the dated acceptance is already the record). A risk in treatment is
+  supported only if it has a **current review** (the review date has not passed) and at least one **registered work**:
+  a non-cancelled action with something done on it (a linked ticket, task or similar), not just planned.
+- **Without support**: at least one treated risk lacks something. Under that risk the screen says what is missing:
+  **Missing review** or **Missing registered work**. An area covered only by risks still pending (none treated) is
+  also Without support, because there is nothing to demonstrate.
+
+Areas that are partial or uncovered show no indicator. The line above the table adds up the demonstrable areas and
+those without support. The indicator **does not change** the coverage states or the figures of 2.11.0, it is **not a
+measure of compliance**, and ISO 27001 (managed in GRC Manager) shows nothing new.
+
 **Limits to keep in mind.**
 - "By effectiveness tests" **is not a measure of compliance or implementation**: it says which controls have a
   test and how the last one came out, nothing more.

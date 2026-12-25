@@ -114,6 +114,24 @@ class Standards extends CommonGLPI
         return ['uncovered' => 'ti ti-circle-dashed', 'at_risk' => 'ti ti-alert-triangle', 'covered' => 'ti ti-circle-check'];
     }
 
+    /** @return array<string,string> evidence value => text (never colour only: the template adds an icon) */
+    public static function evidenceLabels(): array
+    {
+        return ['proven' => __('Demonstrable', 'erm'), 'unproven' => __('Without support', 'erm')];
+    }
+
+    /** @return array<string,string> evidence value => icon class */
+    private static function evidenceIcons(): array
+    {
+        return ['proven' => 'ti ti-file-check', 'unproven' => 'ti ti-file-alert'];
+    }
+
+    /** @return array<string,string> missing item (AreaEvidence gap) => text */
+    public static function gapLabels(): array
+    {
+        return ['review' => __('Missing review', 'erm'), 'work' => __('Missing registered work', 'erm')];
+    }
+
     /** @return array<string,string> risk state => text */
     public static function riskStateLabels(): array
     {
@@ -186,6 +204,9 @@ class Standards extends CommonGLPI
         $states = self::stateLabels();
         $icons = self::stateIcons();
         $riskStates = self::riskStateLabels();
+        $evidenceLabels = self::evidenceLabels();
+        $evidenceIcons = self::evidenceIcons();
+        $gapLabels = self::gapLabels();
         $cards = [];
         foreach (StandardsReader::activeStandards($entityId, self::language()) as $standard) {
             $cov = StandardsReader::coverage($standard['key'], $filters + ['entities_id' => $entityId], $today, self::language());
@@ -204,8 +225,12 @@ class Standards extends CommonGLPI
             foreach ($card['areas'] as &$area) {
                 $area['state_label'] = $states[$area['state']] ?? $area['state'];
                 $area['state_icon'] = $icons[$area['state']] ?? 'ti ti-circle';
+                $evidence = $area['evidence'] ?? null;
+                $area['evidence_label'] = $evidence === null ? '' : ($evidenceLabels[$evidence] ?? $evidence);
+                $area['evidence_icon'] = $evidence === null ? '' : ($evidenceIcons[$evidence] ?? 'ti ti-circle');
                 foreach ($area['risks'] as &$risk) {
                     $risk['state_label'] = $riskStates[$risk['state']] ?? $risk['state'];
+                    $risk['gap_labels'] = array_map(static fn($gap) => $gapLabels[$gap] ?? $gap, $risk['gaps'] ?? []);
                 }
                 unset($risk);
             }
@@ -213,6 +238,14 @@ class Standards extends CommonGLPI
             $card['summary_rows'] = [];
             foreach ($states as $key => $label) {
                 $card['summary_rows'][] = ['key' => $key, 'label' => $label, 'icon' => $icons[$key], 'count' => (int) ($card['summary'][$key] ?? 0)];
+            }
+            // Evidence summary only when the card has covered areas (the counts are 0 / 0 otherwise)
+            $card['evidence_rows'] = [];
+            $counts = $card['evidence_summary'] ?? [];
+            if ((int) ($counts['proven'] ?? 0) + (int) ($counts['unproven'] ?? 0) > 0) {
+                foreach ($evidenceLabels as $key => $label) {
+                    $card['evidence_rows'][] = ['key' => $key, 'label' => $label, 'icon' => $evidenceIcons[$key], 'count' => (int) ($counts[$key] ?? 0)];
+                }
             }
             $cards[] = $card;
         }

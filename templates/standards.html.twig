@@ -99,6 +99,16 @@
             {% endfor %}
             </ul>
          </div>
+         {% if card.evidence_rows %}
+         <div class="card-body pb-0 pt-2" id="erm-standard-evidence-{{ card.standard.key }}">
+            <ul class="list-inline mb-1">
+            {% for e in card.evidence_rows %}
+               <li class="list-inline-item me-3"><i class="{{ e.icon }} me-1" aria-hidden="true"></i>{{ e.label }}: <b>{{ e.count }}</b></li>
+            {% endfor %}
+            </ul>
+            <p class="small text-muted mb-0">{{ __('An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.', 'erm') }}</p>
+         </div>
+         {% endif %}
          <div class="table-responsive"><table class="table card-table table-vcenter">
             <thead><tr>
                <th scope="col">{{ __('Area', 'erm') }}</th><th scope="col">{{ __('State', 'erm') }}</th>
@@ -108,11 +118,14 @@
             {% for area in card.areas %}
                <tr>
                   <td><b>{{ area.name }}</b><div class="small text-muted">{{ area.summary }}</div></td>
-                  <td class="text-nowrap"><i class="{{ area.state_icon }} me-1" aria-hidden="true"></i>{{ area.state_label }}</td>
+                  <td class="text-nowrap"><i class="{{ area.state_icon }} me-1" aria-hidden="true"></i>{{ area.state_label }}
+                     {% if area.evidence_label %}<div class="small erm-area-evidence"><i class="{{ area.evidence_icon }} me-1" aria-hidden="true"></i>{{ area.evidence_label }}</div>{% endif %}
+                  </td>
                   <td>
                      <ul class="list-unstyled mb-0">
                      {% for r in area.risks %}
-                        <li><a href="{{ risk_url }}?id={{ r.id }}">{{ r.name }}</a> <span class="small text-muted">({{ r.state_label }})</span></li>
+                        <li><a href="{{ risk_url }}?id={{ r.id }}">{{ r.name }}</a> <span class="small text-muted">({{ r.state_label }})</span>
+                           {% if area.evidence == 'unproven' and r.gap_labels %}<ul class="small text-muted mb-0">{% for g in r.gap_labels %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}</li>
                      {% else %}<li class="text-muted">{{ __('No linked risks', 'erm') }}</li>{% endfor %}
                      </ul>
                   </td>

@@ -183,6 +183,72 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('<th scope="col">', $html);
     }
 
+    /** A risk in treatment with one planned action (no work registered), linked to the area. */
+    private function inTreatment(string $areaKey, string $reviewDate): int
+    {
+        global $DB;
+        $id = $this->risk(['status' => 'in_treatment', 'review_date' => $reviewDate]);
+        $DB->insert('glpi_plugin_erm_actions', ['plugin_erm_risks_id' => $id, 'entities_id' => 0, 'name' => 'a',
+            'users_id' => 1, 'status' => 'planned', 'due_date' => '2027-06-01']);
+        $this->linkStandardArea($id, 'iso9001', $areaKey);
+        return $id;
+    }
+
+    public function testCoveredAreaShowsDemonstrableBadge(): void
+    {
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $this->linkStandardArea($this->risk(['status' => 'closed']), 'iso9001', $this->firstArea()['key']);
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+
+        $this->assertStringContainsString('erm-area-evidence', $html);
+        $this->assertStringContainsString(htmlescape(__('Demonstrable', 'erm')), $html);
+        $this->assertStringContainsString('id="erm-standard-evidence-iso9001"', $html, 'summary line with counts');
+        $this->assertStringContainsString(htmlescape(__('An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('Missing review', 'erm')), $html);
+    }
+
+    public function testUnprovenAreaListsTheMissingItem(): void
+    {
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $areas = StandardsConfig::catalog(0, 'en_GB')['iso9001']['areas'];
+        $this->inTreatment($areas[0]['key'], '2026-01-01');
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+
+        $this->assertStringContainsString(htmlescape(__('Without support', 'erm')), $html);
+        $this->assertStringContainsString(htmlescape(__('Missing review', 'erm')) . '<', $html);
+        $this->assertStringContainsString(htmlescape(__('Missing registered work', 'erm')) . '<', $html);
+
+        // A second risk with a current review lacks only the work.
+        $this->inTreatment($areas[1]['key'], '2027-03-01');
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+        $this->assertSame(1, substr_count($html, htmlescape(__('Missing review', 'erm')) . '<'));
+        $this->assertSame(2, substr_count($html, htmlescape(__('Missing registered work', 'erm')) . '<'));
+    }
+
+    public function testAreaNotCoveredShowsNoBadge(): void
+    {
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $this->linkStandardArea($this->risk(['status' => 'identified', 'residual_level' => 'high']), 'iso9001', $this->firstArea()['key']);
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+
+        $this->assertStringNotContainsString(htmlescape(__('Demonstrable', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('Without support', 'erm')), $html);
+        $this->assertStringNotContainsString('erm-area-evidence', $html);
+    }
+
+    public function testEvidenceLineAbsentWithoutCoveredAreas(): void
+    {
+        $this->loginAsSuperAdmin();
+        StandardsConfig::setActive(0, ['iso9001' => true]);
+        $html = $this->render(fn() => Standards::show([], self::TODAY));
+
+        $this->assertStringNotContainsString('id="erm-standard-evidence-iso9001"', $html);
+        $this->assertStringNotContainsString(htmlescape(__('An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+    }
+
     public function testRisksTheViewerCannotReadAreNeitherListedNorCounted(): void
     {
         global $DB;

@@ -294,6 +294,13 @@ alcance es `not_allowed` (403) y un parámetro desconocido `unknown_field` (422)
 leer. Una norma gestionada en GRC Manager no tiene áreas. Una norma desconocida o inactiva es `not_found` (404). Filtro:
 `entities_id` (la entidad y sus hijas). Las reglas son las de la pantalla (manual de usuario, 5.3).
 
+Desde 2.12.0 cada área trae además `evidence` y cada riesgo `gaps`, y la respuesta agrega `evidence_summary`.
+`evidence` es `proven` o `unproven` en las áreas **cubiertas** y `null` en las parciales o sin cubrir. `gaps` es `null`
+en un riesgo no tratado y, en uno tratado, la lista de lo que falta: `review` (sin revisión vigente) y/o `work` (sin
+trabajo registrado en una acción no cancelada); una lista vacía significa con respaldo. `evidence_summary` es
+`{"proven": n, "unproven": n}` sobre las áreas cubiertas. `summary`, `state` y `counts` no cambian y rigen los mismos
+derechos de lectura. No es una medida de cumplimiento (manual de usuario, 5.3).
+
 **`GET /Standards/Overview`** (2.11.0) devuelve `standards`: una fila por norma activa con `key`, `number`, `title`,
 `basis` (`areas`: por áreas vinculadas a riesgos; `grc`: por pruebas de efectividad de GRC Manager), `full`, `partial`,
 `none` y `total`. Sólo la fila `grc` (ISO 27001) trae además `themes` (`A.5` a `A.8`, cada uno con `full`, `partial`,
