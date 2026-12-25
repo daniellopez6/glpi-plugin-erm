@@ -206,6 +206,8 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('id="erm-standard-evidence-iso9001"', $html, 'summary line with counts');
         $this->assertStringContainsString(htmlescape(__('An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
         $this->assertStringNotContainsString(htmlescape(__('Missing review', 'erm')), $html);
+        // The summary line always names both; only the area badge must not say "Without support".
+        $this->assertDoesNotMatchRegularExpression('/erm-area-evidence[^>]*><i[^>]*><\/i>' . preg_quote(htmlescape(__('Without support', 'erm')), '/') . '/', $html);
     }
 
     public function testUnprovenAreaListsTheMissingItem(): void
@@ -220,11 +222,15 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString(htmlescape(__('Missing review', 'erm')) . '<', $html);
         $this->assertStringContainsString(htmlescape(__('Missing registered work', 'erm')) . '<', $html);
 
-        // A second risk with a current review lacks only the work.
+        // A second risk with a current review lacks only the work (counts relative to the page before it).
+        $review = htmlescape(__('Missing review', 'erm')) . '<';
+        $work = htmlescape(__('Missing registered work', 'erm')) . '<';
+        $reviewBefore = substr_count($html, $review);
+        $workBefore = substr_count($html, $work);
         $this->inTreatment($areas[1]['key'], '2027-03-01');
         $html = $this->render(fn() => Standards::show([], self::TODAY));
-        $this->assertSame(1, substr_count($html, htmlescape(__('Missing review', 'erm')) . '<'));
-        $this->assertSame(2, substr_count($html, htmlescape(__('Missing registered work', 'erm')) . '<'));
+        $this->assertSame($reviewBefore, substr_count($html, $review));
+        $this->assertSame($workBefore + 1, substr_count($html, $work));
     }
 
     public function testAreaNotCoveredShowsNoBadge(): void

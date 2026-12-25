@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: erm\n"
-"POT-Creation-Date: 2026-12-25 14:58+0000\n"
+"POT-Creation-Date: 2026-12-25 15:09+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2537,19 +2537,19 @@ msgstr ""
 msgid "Covered"
 msgstr ""
 
-#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:205 tests/Integration/StandardsScreenTest.php:237
+#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:205 tests/Integration/StandardsScreenTest.php:242
 msgid "Demonstrable"
 msgstr ""
 
-#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:219 tests/Integration/StandardsScreenTest.php:238
+#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:209 tests/Integration/StandardsScreenTest.php:220 tests/Integration/StandardsScreenTest.php:243
 msgid "Without support"
 msgstr ""
 
-#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:208 tests/Integration/StandardsScreenTest.php:220 tests/Integration/StandardsScreenTest.php:226
+#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:208 tests/Integration/StandardsScreenTest.php:221 tests/Integration/StandardsScreenTest.php:225
 msgid "Missing review"
 msgstr ""
 
-#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:221 tests/Integration/StandardsScreenTest.php:227
+#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:222 tests/Integration/StandardsScreenTest.php:226
 msgid "Missing registered work"
 msgstr ""
 
@@ -2627,7 +2627,7 @@ msgstr[1] ""
 msgid "Tick the confirmation box to delete the standard."
 msgstr ""
 
-#: src/Standards.php:220 tests/Integration/StandardsScreenTest.php:356
+#: src/Standards.php:220 tests/Integration/StandardsScreenTest.php:361
 msgid "ISO/IEC 27001: coverage by effectiveness tests (GRC)"
 msgstr ""
 
@@ -2659,7 +2659,7 @@ msgstr ""
 msgid "Standards"
 msgstr ""
 
-#: src/Standards.php:484 tests/Integration/StandardsScreenTest.php:652
+#: src/Standards.php:484 tests/Integration/StandardsScreenTest.php:657
 msgid "Not active (default)"
 msgstr ""
 
@@ -2671,7 +2671,7 @@ msgstr ""
 msgid "Not active (set in this entity)"
 msgstr ""
 
-#: src/Standards.php:488 tests/Integration/StandardsScreenTest.php:651
+#: src/Standards.php:488 tests/Integration/StandardsScreenTest.php:656
 msgid "Active (inherited from the parent entity)"
 msgstr ""
 
@@ -3431,15 +3431,15 @@ msgstr ""
 msgid "View detail in Standards"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:21 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:345
+#: templates/dashboard_standards.html.twig:21 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:350
 msgid "Full coverage"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:22 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:345
+#: templates/dashboard_standards.html.twig:22 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:350
 msgid "Partial coverage"
 msgstr ""
 
-#: templates/dashboard_standards.html.twig:23 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:346
+#: templates/dashboard_standards.html.twig:23 templates/standards.html.twig:67 templates/standards.html.twig:75 tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:351
 msgid "Not covered"
 msgstr ""
 
@@ -4603,7 +4603,7 @@ msgstr ""
 msgid "Register the risk"
 msgstr ""
 
-#: templates/standards.html.twig:109 tests/Integration/StandardsScreenTest.php:207 tests/Integration/StandardsScreenTest.php:249
+#: templates/standards.html.twig:109 tests/Integration/StandardsScreenTest.php:207 tests/Integration/StandardsScreenTest.php:254
 msgid "An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure."
 msgstr ""
 
@@ -4663,7 +4663,7 @@ msgstr ""
 msgid "Active entity"
 msgstr ""
 
-#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:315 tests/Integration/StandardsScreenTest.php:326 tests/Integration/StandardsScreenTest.php:362 tests/Integration/StandardsScreenTest.php:373
+#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:320 tests/Integration/StandardsScreenTest.php:331 tests/Integration/StandardsScreenTest.php:367 tests/Integration/StandardsScreenTest.php:378
 msgid "Managed in GRC Manager"
 msgstr ""
 
@@ -4697,7 +4697,7 @@ msgid_plural "(%d controls)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:355
+#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:360
 msgid "Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d."
 msgstr ""
 
@@ -4729,7 +4729,7 @@ msgstr ""
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr ""
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:647
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:652
 msgid "Standards of the catalogue"
 msgstr ""
 
@@ -4801,11 +4801,11 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:573
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:578
 msgid "standard not active for this entity"
 msgstr ""
 
-#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:572
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:577
 msgid "area no longer in the catalog"
 msgstr ""
 

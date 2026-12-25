@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [2.12.0] - 2026-12-25
 ### Added
 - **Evidence indicator per area in the Standards screen.** Each covered area shows **Demonstrable** (every treated risk
-  is supported: closed, accepted with a current acceptance, or in treatment with a current review and registered work)
+  is supported: closed, accepted with a current acceptance, or in treatment with a current review and at least one non-cancelled action with a valid link)
   or **Without support**, and under the risk it says what is missing (**Missing review** or **Missing registered
   work**). A line above the table adds up both, with a short help text. It is a guide for the audit, not a compliance
   measure.

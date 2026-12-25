@@ -348,8 +348,8 @@ cobertura se puede demostrar ante quien audita:
 - **Demostrable**: todos los riesgos tratados del área tienen respaldo. Un riesgo cerrado, o aceptado con una
   aceptación vigente, cuenta como respaldado (el cierre o la aceptación con fecha ya es el registro). Un riesgo en
   tratamiento solo tiene respaldo si tiene una **revisión vigente** (la fecha de revisión no pasó) y al menos un
-  **trabajo registrado**: una acción no cancelada con algo hecho (un ticket, una tarea u otro vínculo), no solo
-  planificada.
+  **trabajo registrado**: al menos una acción no cancelada con un vínculo válido (ticket, tarea u otro; los
+  vínculos eliminados no cuentan).
 - **Sin respaldo**: al menos un riesgo tratado no lo tiene. Debajo de ese riesgo la pantalla indica qué falta:
   **Falta revisión** o **Falta trabajo registrado**. Un área cubierta solo por riesgos todavía pendientes (ninguno
   tratado) también queda Sin respaldo, porque no hay nada que demostrar.

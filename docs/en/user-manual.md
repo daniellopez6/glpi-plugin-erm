@@ -349,7 +349,7 @@ the coverage can be demonstrated to an auditor:
 - **Demonstrable**: every treated risk of the area has support. A closed risk, or an accepted one with a current
   acceptance, counts as supported (the closing or the dated acceptance is already the record). A risk in treatment is
   supported only if it has a **current review** (the review date has not passed) and at least one **registered work**:
-  a non-cancelled action with something done on it (a linked ticket, task or similar), not just planned.
+  at least one non-cancelled action with a valid link (ticket, task or similar; removed links do not count).
 - **Without support**: at least one treated risk lacks something. Under that risk the screen says what is missing:
   **Missing review** or **Missing registered work**. An area covered only by risks still pending (none treated) is
   also Without support, because there is nothing to demonstrate.
