@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-25
+### Added
+- **Evidence indicator per area in the Standards screen.** Each covered area shows **Demonstrable** (every treated risk
+  is supported: closed, accepted with a current acceptance, or in treatment with a recorded review whose next date has
+  not passed and at least one non-cancelled action with a started or closed linked ticket or project task) or
+  **Without support**, and under the risk it says what is missing (**Missing review** or **Missing registered work**).
+  A line above the table adds up both, with a short help text. It is a guide for the audit, not a compliance measure.
+- **API fields** on `GET /Standards/{key}/Coverage`: `evidence` per area, `gaps` per risk and `evidence_summary`.
+- The coverage states and the figures of 2.11.0 do not change. ISO 27001 stays managed in GRC Manager, which is not
+  touched. No database changes and no new rights.
+
 ## [2.11.0] - 2026-12-23
 ### Added
 - **Dashboard block "Coverage by standard".** One bar per active standard with how many areas or controls are fully

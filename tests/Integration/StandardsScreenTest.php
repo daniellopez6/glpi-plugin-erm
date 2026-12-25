@@ -183,6 +183,87 @@ final class StandardsScreenTest extends IntegrationTestCase
         $this->assertStringContainsString('<th scope="col">', $html);
     }
 
+    /** Fresh entity with iso9001 active, so these tests do not depend on other linked risks. */
+    private function evidenceEntity(): int
+    {
+        $e = $this->entity('evs');
+        StandardsConfig::setActive($e, ['iso9001' => true]);
+        return $e;
+    }
+
+    /** A risk in treatment with one planned action (no work registered), linked to the area. */
+    private function inTreatment(int $e, string $areaKey, string $reviewDate): int
+    {
+        global $DB;
+        $id = $this->risk(['entities_id' => $e, 'status' => 'in_treatment', 'review_date' => $reviewDate, 'last_review_date' => '2025-12-01']);
+        $DB->insert('glpi_plugin_erm_actions', ['plugin_erm_risks_id' => $id, 'entities_id' => $e, 'name' => 'a',
+            'users_id' => 1, 'status' => 'planned', 'due_date' => '2027-06-01']);
+        $this->linkStandardArea($id, 'iso9001', $areaKey);
+        return $id;
+    }
+
+    public function testCoveredAreaShowsDemonstrableBadge(): void
+    {
+        $e = $this->evidenceEntity();
+        $this->linkStandardArea($this->risk(['entities_id' => $e, 'status' => 'closed']), 'iso9001', $this->firstArea()['key']);
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringContainsString('erm-area-evidence', $html);
+        $this->assertStringContainsString(htmlescape(__('Demonstrable', 'erm')), $html);
+        $this->assertStringContainsString('id="erm-standard-evidence-iso9001"', $html, 'summary line with counts');
+        $this->assertStringContainsString(htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('Missing review', 'erm')), $html);
+        // The summary line always names both; only the area badge must not say "Without support".
+        $this->assertDoesNotMatchRegularExpression('/erm-area-evidence[^>]*><i[^>]*><\/i>' . preg_quote(htmlescape(__('Without support', 'erm')), '/') . '/', $html);
+    }
+
+    public function testUnprovenAreaListsTheMissingItem(): void
+    {
+        $e = $this->evidenceEntity();
+        $areas = StandardsConfig::catalog(0, 'en_GB')['iso9001']['areas'];
+        $this->inTreatment($e, $areas[0]['key'], '2026-01-01');
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringContainsString(htmlescape(__('Without support', 'erm')), $html);
+        $this->assertSame(1, substr_count($html, htmlescape(__('Missing review', 'erm')) . '<'));
+        $this->assertSame(1, substr_count($html, htmlescape(__('Missing registered work', 'erm')) . '<'));
+
+        // A second risk with a current recorded review lacks only the work.
+        $this->inTreatment($e, $areas[1]['key'], '2027-03-01');
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+        $this->assertSame(1, substr_count($html, htmlescape(__('Missing review', 'erm')) . '<'));
+        $this->assertSame(2, substr_count($html, htmlescape(__('Missing registered work', 'erm')) . '<'));
+    }
+
+    public function testAreaCoveredOnlyByPendingRisksSaysWhy(): void
+    {
+        $e = $this->evidenceEntity();
+        $this->linkStandardArea($this->risk(['entities_id' => $e, 'status' => 'assessed', 'residual_level' => 'low']), 'iso9001', $this->firstArea()['key']);
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringContainsString(htmlescape(__('Without support', 'erm')) . ': ' . htmlescape(__('No treated risks yet', 'erm')), $html);
+    }
+
+    public function testAreaNotCoveredShowsNoBadge(): void
+    {
+        $e = $this->evidenceEntity();
+        $this->linkStandardArea($this->risk(['entities_id' => $e, 'status' => 'identified', 'residual_level' => 'high']), 'iso9001', $this->firstArea()['key']);
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringNotContainsString(htmlescape(__('Demonstrable', 'erm')), $html);
+        $this->assertStringNotContainsString(htmlescape(__('Without support', 'erm')), $html);
+        $this->assertStringNotContainsString('erm-area-evidence', $html);
+    }
+
+    public function testEvidenceLineAbsentWithoutCoveredAreas(): void
+    {
+        $e = $this->evidenceEntity();
+        $html = $this->render(fn() => Standards::show(['entities_id' => $e], self::TODAY));
+
+        $this->assertStringNotContainsString('id="erm-standard-evidence-iso9001"', $html);
+        $this->assertStringNotContainsString(htmlescape(__('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm')), $html);
+    }
+
     public function testRisksTheViewerCannotReadAreNeitherListedNorCounted(): void
     {
         global $DB;

@@ -259,12 +259,15 @@ final class Schemas
             'id' => self::integer(true),
             'name' => self::string(true),
             'state' => self::string(true) + ['enum' => ['treated', 'untreated', 'pending'], 'description' => 'Treatment state of the risk'],
+            'gaps' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'nullable' => true, 'items' => self::string(true) + ['enum' => ['review', 'work']],
+                'description' => 'What keeps a treated risk from being demonstrable: review (no recorded review whose next date has not passed), work (no non-cancelled action with a started or closed linked ticket or project task). Closed and accepted risks have none. Empty when nothing is missing; null when the risk is not treated'],
         ]];
         $area = ['type' => Schema::TYPE_OBJECT, 'properties' => [
             'key' => self::string(true),
             'name' => self::string(true),
             'summary' => self::string(true),
             'state' => $state + ['description' => 'uncovered: no readable risk linked; at_risk: some linked risk is untreated; covered: otherwise'],
+            'evidence' => self::string(true) + ['nullable' => true, 'enum' => ['proven', 'unproven'], 'description' => 'proven: every treated risk of the area is closed, accepted, or in treatment with a recorded review whose next date has not passed and a non-cancelled action with a started or closed linked ticket or project task; unproven: some is not, or none is treated; null when the area is not covered'],
             'counts' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
                 'treated' => self::integer(true), 'untreated' => self::integer(true), 'pending' => self::integer(true),
             ]],
@@ -277,15 +280,23 @@ final class Schemas
                 'summary' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
                     'uncovered' => self::integer(true), 'at_risk' => self::integer(true), 'covered' => self::integer(true),
                 ]],
+                'evidence_summary' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'description' => 'Covered areas by evidence; zeros for a standard managed in GRC Manager', 'properties' => [
+                    'proven' => self::integer(true), 'unproven' => self::integer(true),
+                ]],
                 'areas' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'items' => $area],
             ]
         ) + ['example' => [
             'standard' => ['key' => 'iso9001', 'number' => 'ISO 9001', 'title' => 'Quality management systems', 'managed_in_grc' => false, 'custom' => false],
-            'summary' => ['uncovered' => 9, 'at_risk' => 1, 'covered' => 0],
+            'summary' => ['uncovered' => 8, 'at_risk' => 1, 'covered' => 1],
+            'evidence_summary' => ['proven' => 1, 'unproven' => 0],
             'areas' => [[
                 'key' => 'supplier_control', 'name' => 'Supplier control', 'summary' => 'Risks of depending on suppliers whose quality is not checked.',
-                'state' => 'at_risk', 'counts' => ['treated' => 0, 'untreated' => 1, 'pending' => 0],
-                'risks' => [['id' => 12, 'name' => 'Supplier of backups without contract', 'state' => 'untreated']],
+                'state' => 'at_risk', 'evidence' => null, 'counts' => ['treated' => 0, 'untreated' => 1, 'pending' => 0],
+                'risks' => [['id' => 12, 'name' => 'Supplier of backups without contract', 'state' => 'untreated', 'gaps' => null]],
+            ], [
+                'key' => 'document_control', 'name' => 'Document control', 'summary' => 'Risks of working with outdated documents.',
+                'state' => 'covered', 'evidence' => 'proven', 'counts' => ['treated' => 1, 'untreated' => 0, 'pending' => 0],
+                'risks' => [['id' => 7, 'name' => 'Outdated procedures in use', 'state' => 'treated', 'gaps' => []]],
             ]],
         ]];
     }

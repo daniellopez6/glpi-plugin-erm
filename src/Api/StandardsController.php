@@ -114,6 +114,7 @@ final class StandardsController extends AbstractController
     #[RouteVersion(introduced: '2.0')]
     #[Doc\Route(
         description: 'Coverage of an active standard by the risks of the register: per area its state (uncovered, at_risk, covered), the counts of treated, untreated and pending risks and those risks. '
+            . 'Each area also says whether its covered state is backed by evidence (proven or unproven, null when it is not covered) and each risk lists the gaps (review, work) that stop it from counting as proven; evidence_summary counts the areas of each kind. '
             . 'Only risks the user can read are counted or listed. A standard managed in GRC Manager has no areas. Unknown or inactive standard: 404. Filter: entities_id (the entity and its children)',
         parameters: [
             new Doc\Parameter(name: 'key', schema: new Doc\Schema(type: Doc\Schema::TYPE_STRING), location: Doc\Parameter::LOCATION_PATH),
@@ -137,6 +138,7 @@ final class StandardsController extends AbstractController
         return new JSONResponse([
             'standard' => $data['standard'],
             'summary' => $data['summary'] ?? ['uncovered' => 0, 'at_risk' => 0, 'covered' => 0],
+            'evidence_summary' => $data['evidence_summary'] ?? ['proven' => 0, 'unproven' => 0],
             'areas' => $data['areas'] ?? [],
         ]);
     }

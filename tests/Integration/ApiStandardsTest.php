@@ -253,10 +253,51 @@ final class ApiStandardsTest extends ApiTestCase
         $this->assertMatches(Schemas::standardCoverage(), $r['body']);
         $areas = array_column($r['body']['areas'], null, 'key');
         $this->assertSame('at_risk', $areas[$a]['state']);
-        $this->assertSame([['id' => $open, 'name' => $name, 'state' => 'untreated']], $areas[$a]['risks']);
+        $this->assertSame($open, $areas[$a]['risks'][0]['id']);
+        $this->assertSame($name, $areas[$a]['risks'][0]['name']);
+        $this->assertSame('untreated', $areas[$a]['risks'][0]['state']);
+        $this->assertCount(1, $areas[$a]['risks']);
         $this->assertSame(['treated' => 0, 'untreated' => 1, 'pending' => 0], $areas[$a]['counts']);
         $this->assertSame('covered', $areas[$b]['state']);
         $this->assertSame(['uncovered' => count($this->areas) - 2, 'at_risk' => 1, 'covered' => 1], $r['body']['summary']);
+    }
+
+    public function testCoverageExposesEvidence(): void
+    {
+        [$a, $b] = $this->areas;
+        $e = $this->entity('ev');
+        $this->activate($e, ['iso9001' => true]);
+        $closed = $this->insertErmRisk(['status' => 'closed', 'entities_id' => $e]);
+        $this->linkStandardArea($closed, 'iso9001', $b);
+        $this->loginAsSuperAdmin();
+        $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['entities_id' => (string) $e]);
+        $this->assertSame(200, $r['status'], json_encode($r['body']));
+        $areas = array_column($r['body']['areas'], null, 'key');
+        $this->assertSame('proven', $areas[$b]['evidence']);
+        $this->assertSame([], $areas[$b]['risks'][0]['gaps']);
+        $this->assertNull($areas[$a]['evidence']);
+        $this->assertSame(['proven' => 1, 'unproven' => 0], $r['body']['evidence_summary']);
+    }
+
+    public function testCoverageKeepsSummaryShape(): void
+    {
+        $this->activate(0, ['iso9001' => true]);
+        $this->loginAsSuperAdmin();
+        $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage');
+        $this->assertSame(['uncovered', 'at_risk', 'covered'], array_keys($r['body']['summary']));
+    }
+
+    public function testCoverageSchemaDescribesEvidence(): void
+    {
+        $schema = Schemas::standardCoverage();
+        $this->assertArrayHasKey('evidence_summary', $schema['properties']);
+        $this->assertSame(['proven', 'unproven'], array_keys($schema['properties']['evidence_summary']['properties']));
+        $area = $schema['properties']['areas']['items']['properties'];
+        $this->assertSame(['proven', 'unproven'], $area['evidence']['enum']);
+        $this->assertTrue($area['evidence']['nullable']);
+        $gaps = $area['risks']['items']['properties']['gaps'];
+        $this->assertTrue($gaps['nullable']);
+        $this->assertSame(['review', 'work'], $gaps['items']['enum']);
     }
 
     public function testManagedInGrcStandardHasNoAreas(): void

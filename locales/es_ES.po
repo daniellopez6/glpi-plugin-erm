@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  erm\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 01:11+0000\n"
+"POT-Creation-Date: 2026-12-25 15:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es_ES\n"
@@ -55,7 +55,7 @@ msgstr "KRI automático medido."
 msgid "The saved search of the KRI could not be executed."
 msgstr "No se pudo ejecutar la búsqueda guardada del KRI."
 
-#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:170
+#: front/neglectpolicy.form.php:23 front/standards.form.php:27 src/Standards.php:188
 msgid "Nothing was saved: the form was incomplete."
 msgstr "No se guardó nada: el formulario estaba incompleto."
 
@@ -646,7 +646,7 @@ msgstr "Valor inválido en \"%s\"."
 
 #: src/Api/ApiInput.php:99 src/Api/ApiInput.php:135 src/Api/NeglectController.php:181 src/Api/NeglectController.php:218
 #: src/Api/PolicyController.php:110 src/Api/PolicyController.php:150 src/Api/PolicyController.php:193
-#: src/Api/StandardsController.php:214 src/Api/StandardsController.php:308 src/Api/StandardsController.php:356
+#: src/Api/StandardsController.php:216 src/Api/StandardsController.php:310 src/Api/StandardsController.php:358
 #: src/Api/WriteController.php:235 src/Api/WriteController.php:286
 #, python-format
 msgid "Unknown field: %s"
@@ -666,8 +666,8 @@ msgid "General"
 msgstr "General"
 
 #: src/Api/NeglectController.php:282 src/Api/NeglectController.php:298 src/Api/PolicyController.php:280
-#: src/Api/PolicyController.php:296 src/Api/StandardsController.php:335 src/Api/StandardsController.php:389
-#: src/Api/StandardsController.php:412 src/Api/WriteController.php:485
+#: src/Api/PolicyController.php:296 src/Api/StandardsController.php:337 src/Api/StandardsController.php:391
+#: src/Api/StandardsController.php:414 src/Api/WriteController.php:485
 msgid "You do not have the right to make this change."
 msgstr "No tiene derecho para hacer este cambio."
 
@@ -696,30 +696,30 @@ msgstr "La cantidad de días para los eventos debe ser un número entero entre %
 msgid "The months between reviews must be a whole number from %1$d to %2$d (category \"%3$s\", level %4$s)."
 msgstr "Los meses entre revisiones deben ser un número entero entre %1$d y %2$d (categoría \"%3$s\", nivel %4$s)."
 
-#: src/Api/StandardsController.php:135
+#: src/Api/StandardsController.php:136
 msgid "Unknown or inactive standard."
 msgstr "Norma desconocida o inactiva."
 
-#: src/Api/StandardsController.php:334 src/Standards.php:149
+#: src/Api/StandardsController.php:336 src/Standards.php:167
 #, python-format
 msgid "Unknown standard \"%s\"."
 msgstr "Norma desconocida \"%s\"."
 
-#: src/Api/StandardsController.php:386
+#: src/Api/StandardsController.php:388
 #, python-format
 msgid "Unknown area \"%s\"."
 msgstr "Área desconocida \"%s\"."
 
-#: src/Api/StandardsController.php:387 src/Standards.php:163
+#: src/Api/StandardsController.php:389 src/Standards.php:181
 #, python-format
 msgid "The standard of \"%s\" is not active for the entity of the risk."
 msgstr "La norma de \"%s\" no está activa para la entidad del riesgo."
 
-#: src/Api/StandardsController.php:388
+#: src/Api/StandardsController.php:390
 msgid "Each link needs a standard and an area."
 msgstr "Cada vínculo necesita una norma y un área."
 
-#: src/Api/StandardsController.php:418
+#: src/Api/StandardsController.php:420
 msgid "The risk does not exist or you cannot read it."
 msgstr "El riesgo no existe o usted no puede leerlo."
 
@@ -2429,7 +2429,7 @@ msgstr "Aceptado por %1$s el %2$s"
 msgid "Does not apply: only risks with the decision \"Accept\" are formally accepted."
 msgstr "No corresponde: sólo se aceptan formalmente los riesgos con la decisión \"Aceptar\"."
 
-#: src/Risk.php:530 src/Standards.php:120 templates/standards.html.twig:105
+#: src/Risk.php:530 src/Standards.php:138 templates/standards.html.twig:115
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -2764,114 +2764,132 @@ msgstr "En riesgo"
 msgid "Covered"
 msgstr "Cubierta"
 
-#: src/Standards.php:120 templates/standards.html.twig:105
+#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:212 tests/Integration/StandardsScreenTest.php:253
+msgid "Demonstrable"
+msgstr "Demostrable"
+
+#: src/Standards.php:120 tests/Integration/StandardsScreenTest.php:217 tests/Integration/StandardsScreenTest.php:227
+#: tests/Integration/StandardsScreenTest.php:244 tests/Integration/StandardsScreenTest.php:254
+msgid "Without support"
+msgstr "Sin respaldo"
+
+#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:215 tests/Integration/StandardsScreenTest.php:228
+#: tests/Integration/StandardsScreenTest.php:234
+msgid "Missing review"
+msgstr "Falta revisión"
+
+#: src/Standards.php:132 tests/Integration/StandardsScreenTest.php:229 tests/Integration/StandardsScreenTest.php:235
+msgid "Missing registered work"
+msgstr "Falta trabajo registrado"
+
+#: src/Standards.php:138 templates/standards.html.twig:115
 msgid "Treated"
 msgstr "Tratado"
 
-#: src/Standards.php:120 templates/standards.html.twig:105 tests/Integration/StandardsScreenTest.php:174
+#: src/Standards.php:138 templates/standards.html.twig:115 tests/Integration/StandardsScreenTest.php:174
 msgid "Untreated"
 msgstr "Sin tratar"
 
-#: src/Standards.php:148
+#: src/Standards.php:166
 msgid "You are not allowed to do this."
 msgstr "No tiene permiso para hacer esto."
 
-#: src/Standards.php:150
+#: src/Standards.php:168
 #, python-format
 msgid "The key \"%s\" is not valid: use 2 to 53 lowercase letters, digits, \"_\" or \"-\"."
 msgstr "La clave \"%s\" no es válida: use de 2 a 53 letras minúsculas, dígitos, \"_\" o \"-\"."
 
-#: src/Standards.php:151
+#: src/Standards.php:169
 #, python-format
 msgid "The key \"%s\" is already used by another standard of this entity tree."
 msgstr "La clave \"%s\" ya la usa otra norma de este árbol de entidades."
 
-#: src/Standards.php:152
+#: src/Standards.php:170
 msgid "The name of the standard is required."
 msgstr "El nombre de la norma es obligatorio."
 
-#: src/Standards.php:153
+#: src/Standards.php:171
 msgid "The name of the standard is too long."
 msgstr "El nombre de la norma es demasiado largo."
 
-#: src/Standards.php:154
+#: src/Standards.php:172
 #, python-format
 msgid "A standard can have at most %d areas."
 msgstr "Una norma puede tener como máximo %d áreas."
 
-#: src/Standards.php:155
+#: src/Standards.php:173
 #, python-format
 msgid "The key of the area \"%s\" is not valid: use 2 to 60 lowercase letters, digits, \"_\" or \"-\"."
 msgstr "La clave del área \"%s\" no es válida: use de 2 a 60 letras minúsculas, dígitos, \"_\" o \"-\"."
 
-#: src/Standards.php:156
+#: src/Standards.php:174
 #, python-format
 msgid "The key of the area \"%s\" is repeated."
 msgstr "La clave del área \"%s\" está repetida."
 
-#: src/Standards.php:157
+#: src/Standards.php:175
 #, python-format
 msgid "The area \"%s\" needs a name."
 msgstr "El área \"%s\" necesita un nombre."
 
-#: src/Standards.php:158
+#: src/Standards.php:176
 #, python-format
 msgid "The name of the area \"%s\" is too long."
 msgstr "El nombre del área \"%s\" es demasiado largo."
 
-#: src/Standards.php:159
+#: src/Standards.php:177
 msgid "The summary of the area \"%1$s\" is longer than %2$d characters."
 msgstr "El resumen del área \"%1$s\" supera los %2$d caracteres."
 
-#: src/Standards.php:160
+#: src/Standards.php:178
 #, python-format
 msgid "The suggested categories of the area \"%s\" are not valid."
 msgstr "Las categorías sugeridas del área \"%s\" no son válidas."
 
-#: src/Standards.php:161
+#: src/Standards.php:179
 msgid "Choose a standard area first."
 msgstr "Primero elija un área de una norma."
 
-#: src/Standards.php:162
+#: src/Standards.php:180
 #, python-format
 msgid "Unknown standard area \"%s\"."
 msgstr "Área de norma desconocida \"%s\"."
 
-#: src/Standards.php:165
+#: src/Standards.php:183
 msgid "The area \"%1$s\" cannot be removed or renamed: %2$d risk is linked to it. Unlink the risk first."
 msgid_plural "The area \"%1$s\" cannot be removed or renamed: %2$d risks are linked to it. Unlink the risks first."
 msgstr[0] "El área \"%1$s\" no se puede quitar ni renombrar: hay %2$d riesgo vinculado. Desvincule antes el riesgo."
 msgstr[1] "El área \"%1$s\" no se puede quitar ni renombrar: hay %2$d riesgos vinculados. Desvincule antes los riesgos."
 
-#: src/Standards.php:169
+#: src/Standards.php:187
 msgid "Tick the confirmation box to delete the standard."
 msgstr "Marque la casilla de confirmación para eliminar la norma."
 
-#: src/Standards.php:199 tests/Integration/StandardsScreenTest.php:290
+#: src/Standards.php:220 tests/Integration/StandardsScreenTest.php:371
 msgid "ISO/IEC 27001: coverage by effectiveness tests (GRC)"
 msgstr "ISO/IEC 27001: cobertura por pruebas de efectividad (GRC)"
 
-#: src/Standards.php:226
+#: src/Standards.php:261
 msgid "Organizational controls"
 msgstr "Controles organizacionales"
 
-#: src/Standards.php:227
+#: src/Standards.php:262
 msgid "People controls"
 msgstr "Controles de personas"
 
-#: src/Standards.php:228
+#: src/Standards.php:263
 msgid "Physical controls"
 msgstr "Controles físicos"
 
-#: src/Standards.php:229
+#: src/Standards.php:264
 msgid "Technological controls"
 msgstr "Controles tecnológicos"
 
-#: src/Standards.php:378
+#: src/Standards.php:413
 msgid "Suggestion dismissed for now: nothing was linked."
 msgstr "Sugerencia descartada por ahora: no se vinculó nada."
 
-#: src/Standards.php:392
+#: src/Standards.php:427
 msgid "Standard areas saved."
 msgstr "Áreas de normas guardadas."
 
@@ -2879,35 +2897,35 @@ msgstr "Áreas de normas guardadas."
 msgid "Standards"
 msgstr "Normas"
 
-#: src/Standards.php:451 tests/Integration/StandardsScreenTest.php:586
+#: src/Standards.php:486 tests/Integration/StandardsScreenTest.php:667
 msgid "Not active (default)"
 msgstr "No activa (por defecto)"
 
-#: src/Standards.php:453
+#: src/Standards.php:488
 msgid "Active (set in this entity)"
 msgstr "Activa (definida en esta entidad)"
 
-#: src/Standards.php:453
+#: src/Standards.php:488
 msgid "Not active (set in this entity)"
 msgstr "No activa (definida en esta entidad)"
 
-#: src/Standards.php:455 tests/Integration/StandardsScreenTest.php:585
+#: src/Standards.php:490 tests/Integration/StandardsScreenTest.php:666
 msgid "Active (inherited from the parent entity)"
 msgstr "Activa (heredada de la entidad padre)"
 
-#: src/Standards.php:455
+#: src/Standards.php:490
 msgid "Not active (inherited from the parent entity)"
 msgstr "No activa (heredada de la entidad padre)"
 
-#: src/Standards.php:538
+#: src/Standards.php:573
 msgid "Active standards saved."
 msgstr "Normas activas guardadas."
 
-#: src/Standards.php:557
+#: src/Standards.php:592
 msgid "Custom standard saved."
 msgstr "Norma propia guardada."
 
-#: src/Standards.php:563
+#: src/Standards.php:598
 msgid "Custom standard deleted."
 msgstr "Norma propia eliminada."
 
@@ -3461,7 +3479,7 @@ msgstr "Nivel corporativo"
 msgid "Highest linked level"
 msgstr "Mayor nivel vinculado"
 
-#: templates/consolidated.html.twig:57 templates/standards.html.twig:105
+#: templates/consolidated.html.twig:57 templates/standards.html.twig:115
 msgid "Linked risks"
 msgstr "Riesgos vinculados"
 
@@ -3762,17 +3780,17 @@ msgid "View detail in Standards"
 msgstr "Ver el detalle en Normas"
 
 #: templates/dashboard_standards.html.twig:21 templates/standards.html.twig:67 templates/standards.html.twig:75
-#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:279
+#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:360
 msgid "Full coverage"
 msgstr "Cubierta completa"
 
 #: templates/dashboard_standards.html.twig:22 templates/standards.html.twig:67 templates/standards.html.twig:75
-#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:279
+#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:360
 msgid "Partial coverage"
 msgstr "Cubierta parcial"
 
 #: templates/dashboard_standards.html.twig:23 templates/standards.html.twig:67 templates/standards.html.twig:75
-#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:280
+#: tests/Integration/DashboardStandardsTest.php:143 tests/Integration/StandardsScreenTest.php:361
 msgid "Not covered"
 msgstr "Sin cubrir"
 
@@ -5151,24 +5169,39 @@ msgstr "¿Cuándo hay que revisarlo?"
 msgid "Register the risk"
 msgstr "Registrar el riesgo"
 
-#: templates/standards.html.twig:104 templates/standards_tab.html.twig:24
+#: templates/standards.html.twig:109 tests/Integration/StandardsScreenTest.php:214
+#: tests/Integration/StandardsScreenTest.php:264
+msgid ""
+"An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded "
+"review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or"
+" project task. It is a guide for the audit, not a compliance measure."
+msgstr ""
+"Un área figura como demostrable cuando cada riesgo tratado en ella está cerrado, aceptado, o en tratamiento con una "
+"revisión registrada cuya próxima fecha no pasó y al menos una acción no cancelada con un ticket o una tarea de "
+"proyecto vinculados, iniciados o cerrados. Es una guía para la auditoría, no una medida de cumplimiento."
+
+#: templates/standards.html.twig:114 templates/standards_tab.html.twig:24
 msgid "Area"
 msgstr "Área"
 
-#: templates/standards.html.twig:104
+#: templates/standards.html.twig:114
 msgid "State"
 msgstr "Estado"
 
-#: templates/standards.html.twig:116
+#: templates/standards.html.twig:122 tests/Integration/StandardsScreenTest.php:244
+msgid "No treated risks yet"
+msgstr "Todavía no hay riesgos tratados"
+
+#: templates/standards.html.twig:129
 msgid "No linked risks"
 msgstr "Sin riesgos vinculados"
 
-#: templates/standards.html.twig:129 tests/Integration/StandardsScreenTest.php:140
+#: templates/standards.html.twig:142 tests/Integration/StandardsScreenTest.php:140
 #: tests/Integration/StandardsScreenTest.php:147
 msgid "No standard is active for this entity."
 msgstr "No hay ninguna norma activa para esta entidad."
 
-#: templates/standards.html.twig:130
+#: templates/standards.html.twig:143
 msgid ""
 "Standards start switched off in every entity. Activate the ones your organisation follows (ISO 9001, 37001, 37301, "
 "26000 or your own) and this screen will show which of their areas are covered by treated risks."
@@ -5176,12 +5209,12 @@ msgstr ""
 "Las normas arrancan desactivadas en cada entidad. Active las que sigue su organización (ISO 9001, 37001, 37301, 26000"
 " o propias) y esta pantalla mostrará cuáles de sus áreas están cubiertas por riesgos tratados."
 
-#: templates/standards.html.twig:132 tests/Integration/StandardsScreenTest.php:141
+#: templates/standards.html.twig:145 tests/Integration/StandardsScreenTest.php:141
 #: tests/Integration/StandardsScreenTest.php:149
 msgid "Activate standards"
 msgstr "Activar normas"
 
-#: templates/standards.html.twig:134 tests/Integration/StandardsScreenTest.php:143
+#: templates/standards.html.twig:147 tests/Integration/StandardsScreenTest.php:143
 #: tests/Integration/StandardsScreenTest.php:148
 msgid "Ask someone with the ERM configuration right on this entity to activate them."
 msgstr "Pida a alguien con el derecho de configuración de ERM en esta entidad que las active."
@@ -5235,9 +5268,9 @@ msgstr ""
 msgid "Active entity"
 msgstr "Entidad activa"
 
-#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:249
-#: tests/Integration/StandardsScreenTest.php:260 tests/Integration/StandardsScreenTest.php:296
-#: tests/Integration/StandardsScreenTest.php:307
+#: templates/standards.html.twig:55 tests/Integration/StandardsScreenTest.php:330
+#: tests/Integration/StandardsScreenTest.php:341 tests/Integration/StandardsScreenTest.php:377
+#: tests/Integration/StandardsScreenTest.php:388
 msgid "Managed in GRC Manager"
 msgstr "Gestionada en GRC Manager"
 
@@ -5282,7 +5315,7 @@ msgid_plural "(%d controls)"
 msgstr[0] "(%d control)"
 msgstr[1] "(%d controles)"
 
-#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:289
+#: templates/standards.html.twig:86 tests/Integration/StandardsScreenTest.php:370
 msgid "Other controls (code outside A.5 to A.8): %1$d. Total controls: %2$d."
 msgstr "Otros controles (código fuera de A.5 a A.8): %1$d. Total de controles: %2$d."
 
@@ -5314,7 +5347,7 @@ msgstr "Clave"
 msgid "Lowercase letters, digits, \"_\" or \"-\". It cannot be changed afterwards."
 msgstr "Letras minúsculas, dígitos, \"_\" o \"-\". No se puede cambiar después."
 
-#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:581
+#: templates/standards_config.html.twig:19 tests/Integration/StandardsScreenTest.php:662
 msgid "Standards of the catalogue"
 msgstr "Normas del catálogo"
 
@@ -5398,11 +5431,11 @@ msgstr "Norma"
 msgid "Actions"
 msgstr "Acciones"
 
-#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:507
+#: templates/standards_tab.html.twig:30 tests/Integration/StandardsScreenTest.php:588
 msgid "standard not active for this entity"
 msgstr "norma no activa para esta entidad"
 
-#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:506
+#: templates/standards_tab.html.twig:31 tests/Integration/StandardsScreenTest.php:587
 msgid "area no longer in the catalog"
 msgstr "el área ya no está en el catálogo"
 

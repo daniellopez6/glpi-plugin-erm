@@ -342,6 +342,23 @@ personas, A.7 físicos, A.8 tecnológicos) en la pantalla Normas y en el tablero
 leerlo) la fila de 27001 no aparece en el tablero ni en la API y ERM muestra sólo sus propias normas; la pantalla Normas
 conserva la tarjeta "Gestionada en GRC Manager" sin cifras. ERM no escribe nada en GRC.
 
+**Indicador de evidencia (2.12.0).** En la pantalla Normas, cada área que ya está **Cubierta** muestra además si esa
+cobertura se puede demostrar ante quien audita:
+
+- **Demostrable**: todos los riesgos tratados del área tienen respaldo. Un riesgo cerrado, o aceptado con una
+  aceptación vigente, cuenta como respaldado (el cierre o la aceptación con fecha ya es el registro). Un riesgo en
+  tratamiento solo tiene respaldo si tiene una **revisión registrada cuya próxima fecha no pasó** (una próxima fecha
+  completada automáticamente en un riesgo que nunca se revisó no cuenta) y **trabajo registrado**: al menos una acción
+  no cancelada con un ticket o una tarea de proyecto vinculados, iniciados o cerrados (un ticket sin iniciar, o
+  eliminado, no cuenta).
+- **Sin respaldo**: al menos un riesgo tratado no lo tiene. Debajo de ese riesgo la pantalla indica qué falta:
+  **Falta revisión** o **Falta trabajo registrado**. Un área cubierta solo por riesgos todavía pendientes (ninguno
+  tratado) también queda Sin respaldo, porque no hay nada que demostrar.
+
+Las áreas parciales o sin cubrir no muestran indicador. La línea sobre la tabla suma las áreas demostrables y las
+que no tienen respaldo. El indicador **no cambia** los estados de cobertura ni las cifras de 2.11.0, **no es una medida
+de cumplimiento**, y ISO 27001 (gestionada en GRC Manager) no muestra nada nuevo.
+
 **Límites que conviene conocer.**
 - "Por pruebas de efectividad" **no es una medida de cumplimiento ni de implementación**: dice qué controles tienen una
   prueba y cómo salió la última, nada más.

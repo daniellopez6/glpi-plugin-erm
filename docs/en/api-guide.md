@@ -288,6 +288,14 @@ version.**
 standard managed in GRC Manager has no areas. An unknown or inactive standard is `not_found` (404). Filter:
 `entities_id` (the entity and its children). The rules are those of the screen (user manual, 5.3).
 
+Since 2.12.0 each area also carries `evidence` and each risk `gaps`, and the response adds `evidence_summary`.
+`evidence` is `proven` or `unproven` for **covered** areas and `null` for partial or uncovered ones. `gaps` is `null`
+for a risk that is not treated, and for a treated one the list of what is missing: `review` (no recorded review whose next
+date has not passed) and/or `work` (no non-cancelled action with a started or closed linked ticket or project task); an
+empty list means supported (a closed or accepted risk always has an empty list). `evidence_summary` is
+`{"proven": n, "unproven": n}` over the covered areas. `summary`, `state` and `counts` do not change, and the same read
+rights apply. It is not a compliance measure (user manual, 5.3).
+
 **`GET /Standards/Overview`** (2.11.0) returns `standards`: one row per active standard with `key`, `number`, `title`,
 `basis` (`areas`: from areas linked to risks; `grc`: from GRC Manager effectiveness tests), `full`, `partial`, `none`
 and `total`. Only the `grc` row (ISO 27001) also carries `themes` (`A.5` to `A.8`, each with `full`, `partial`, `none`,
