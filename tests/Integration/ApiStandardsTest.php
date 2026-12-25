@@ -265,11 +265,12 @@ final class ApiStandardsTest extends ApiTestCase
     public function testCoverageExposesEvidence(): void
     {
         [$a, $b] = $this->areas;
-        $this->activate(0, ['iso9001' => true]);
-        $closed = $this->insertErmRisk(['status' => 'closed']);
+        $e = $this->entity('ev');
+        $this->activate($e, ['iso9001' => true]);
+        $closed = $this->insertErmRisk(['status' => 'closed', 'entities_id' => $e]);
         $this->linkStandardArea($closed, 'iso9001', $b);
         $this->loginAsSuperAdmin();
-        $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage');
+        $r = $this->call('GET', '/ERM/Standards/iso9001/Coverage', [], ['entities_id' => (string) $e]);
         $this->assertSame(200, $r['status'], json_encode($r['body']));
         $areas = array_column($r['body']['areas'], null, 'key');
         $this->assertSame('proven', $areas[$b]['evidence']);

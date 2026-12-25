@@ -1118,5 +1118,6 @@ ES = {
  "Without support": "Sin respaldo",
  "Missing review": "Falta revisión",
  "Missing registered work": "Falta trabajo registrado",
- "An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.": "Un área figura como demostrable cuando los riesgos tratados en ella tienen una revisión vigente y trabajo registrado. Es una guía para la auditoría, no una medida de cumplimiento.",
+ "An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.": "Un área figura como demostrable cuando cada riesgo tratado en ella está cerrado, aceptado, o en tratamiento con una revisión registrada cuya próxima fecha no pasó y al menos una acción no cancelada con un ticket o una tarea de proyecto vinculados, iniciados o cerrados. Es una guía para la auditoría, no una medida de cumplimiento.",
+ "No treated risks yet": "Todavía no hay riesgos tratados",
 }

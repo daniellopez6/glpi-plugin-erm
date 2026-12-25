@@ -290,8 +290,9 @@ standard managed in GRC Manager has no areas. An unknown or inactive standard is
 
 Since 2.12.0 each area also carries `evidence` and each risk `gaps`, and the response adds `evidence_summary`.
 `evidence` is `proven` or `unproven` for **covered** areas and `null` for partial or uncovered ones. `gaps` is `null`
-for a risk that is not treated, and for a treated one the list of what is missing: `review` (no current review) and/or
-`work` (no registered work on a non-cancelled action); an empty list means supported. `evidence_summary` is
+for a risk that is not treated, and for a treated one the list of what is missing: `review` (no recorded review whose next
+date has not passed) and/or `work` (no non-cancelled action with a started or closed linked ticket or project task); an
+empty list means supported (a closed or accepted risk always has an empty list). `evidence_summary` is
 `{"proven": n, "unproven": n}` over the covered areas. `summary`, `state` and `counts` do not change, and the same read
 rights apply. It is not a compliance measure (user manual, 5.3).
 

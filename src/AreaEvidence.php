@@ -27,8 +27,9 @@ final class AreaEvidence
      * Evidence gaps of a risk.
      *
      * Only treated risks are assessed (null otherwise). Closed and accepted risks already have a dated record, so they
-     * have no gaps. A risk in treatment lacks a current review ('review') and/or registered work on a non-cancelled
-     * action ('work'), in that order.
+     * have no gaps. A risk in treatment lacks a recorded review whose next date has not passed ('review') and/or
+     * registered work ('work': a non-cancelled action with a started or closed linked ticket or project task), in that
+     * order. The reader computes both booleans.
      *
      * @return list<string>|null null when the risk is not treated, else the missing items (review, work)
      */

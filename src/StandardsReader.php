@@ -61,12 +61,12 @@ final class StandardsReader
      * Coverage of an active standard. The entity that decides which standards are active is the filter's entity or,
      * without it, the active entity of the session; the filter also limits the risks to that entity and its
      * sub-entities. An inactive or unknown standard gives []. A standard managed in GRC gives only that flag.
-     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Queries do not grow with the number of risks: links, risks, action counts (cancelled actions do not count) and, only when some risk in treatment counts as treated, its actions plus the work of those actions (ActionExecution, batched). Each risk gets gaps (AreaEvidence) and each covered area an evidence value.
+     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Queries do not grow with the number of risks: links, risks, action counts (cancelled actions do not count) and, only when some risk in treatment counts as treated, its actions plus the work of those actions (ActionExecution, batched). Each risk gets gaps (AreaEvidence) and each covered area an evidence value; $withEvidence false leaves all of that (and the actions and work it needs) out, for callers that only need the states.
      *
      * @param array{entities_id?:int} $filters
      * @return array<string,mixed> ['standard'=>..., 'summary'=>..., 'areas'=>[...]] or ['standard'=>..., 'managed_in_grc'=>true] or []
      */
-    public static function coverage(string $standardKey, array $filters = [], ?string $today = null, ?string $glpiLanguage = null): array
+    public static function coverage(string $standardKey, array $filters = [], ?string $today = null, ?string $glpiLanguage = null, bool $withEvidence = true): array
     {
         global $DB;
         self::$queryCount = 0;
@@ -127,7 +127,7 @@ final class StandardsReader
         }
         // Work evidence: only risks in treatment that count as treated need their actions
         $treatedIds = [];
-        foreach ($risks as $id => $risk) {
+        foreach ($withEvidence ? $risks : [] as $id => $risk) {
             if ((string) $risk['status'] === 'in_treatment' && StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today) === 'treated') {
                 $treatedIds[] = $id;
             }
@@ -148,7 +148,8 @@ final class StandardsReader
                 $executions = ActionExecution::forActions(array_keys($actionsOf), ActionExecution::now());
                 self::$queryCount += ActionExecution::lastQueryCount();
                 foreach ($executions as $actionId => $execution) {
-                    if (($execution['status'] ?? 'no_work') !== 'no_work') {
+                    // Work evidence: at least one started or closed valid link (a not-started or empty ticket does not count)
+                    if (((int) ($execution['counts']['started'] ?? 0)) + ((int) ($execution['counts']['closed'] ?? 0)) > 0) {
                         $hasWork[$actionsOf[$actionId]] = true;
                     }
                 }
@@ -165,15 +166,17 @@ final class StandardsReader
                 continue;
             }
             $state = StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today);
-            $gaps = AreaEvidence::riskGaps(
+            // A recorded review (last_review_date) whose next date has not passed; a next date filled from the policy
+            // on a risk never reviewed does not count
+            $gaps = $withEvidence ? AreaEvidence::riskGaps(
                 $state,
                 (string) $risk['status'],
-                ReviewCompliance::isCurrent($risk['review_date'] ?? null, $today),
+                trim((string) ($risk['last_review_date'] ?? '')) !== '' && ReviewCompliance::isCurrent($risk['review_date'] ?? null, $today),
                 isset($hasWork[$id])
-            );
+            ) : null;
             foreach ($links[$id] as $areaKey) {
                 if (isset($perArea[$areaKey])) {
-                    $perArea[$areaKey][] = ['id' => $id, 'name' => (string) $risk['name'], 'state' => $state, 'gaps' => $gaps];
+                    $perArea[$areaKey][] = ['id' => $id, 'name' => (string) $risk['name'], 'state' => $state] + ($withEvidence ? ['gaps' => $gaps] : []);
                 }
             }
         }
@@ -186,7 +189,7 @@ final class StandardsReader
             $states[$area['key']] = $riskStates;
             $counts = array_count_values($riskStates) + ['treated' => 0, 'untreated' => 0, 'pending' => 0];
             $areaState = StandardsCoverage::areaState($riskStates);
-            $evidence[$area['key']] = AreaEvidence::areaEvidence($areaState, array_column($list, 'gaps'));
+            $evidence[$area['key']] = $withEvidence ? AreaEvidence::areaEvidence($areaState, array_column($list, 'gaps')) : null;
             $areas[] = [
                 'key'     => $area['key'],
                 'name'    => $area['name'],
@@ -194,11 +197,10 @@ final class StandardsReader
                 'state'   => $areaState,
                 'risks'   => $list,
                 'counts'  => ['treated' => $counts['treated'], 'untreated' => $counts['untreated'], 'pending' => $counts['pending']],
-                'evidence' => $evidence[$area['key']],
-            ];
+            ] + ($withEvidence ? ['evidence' => $evidence[$area['key']]] : []);
         }
-        return ['standard' => $head, 'summary' => StandardsCoverage::summary($states), 'areas' => $areas,
-            'evidence_summary' => AreaEvidence::summarize($evidence)];
+        return ['standard' => $head, 'summary' => StandardsCoverage::summary($states), 'areas' => $areas]
+            + ($withEvidence ? ['evidence_summary' => AreaEvidence::summarize($evidence)] : []);
     }
 
     /**
@@ -253,7 +255,7 @@ final class StandardsReader
                     'none' => $grc['none'], 'total' => $grc['total']] + ($withThemes ? ['themes' => $grc['themes']] : []);
                 continue;
             }
-            $cov = self::coverage($std['key'], ['entities_id' => $entityId], $today, $glpiLanguage);
+            $cov = self::coverage($std['key'], ['entities_id' => $entityId], $today, $glpiLanguage, false);
             if (!isset($cov['summary'])) {
                 continue;
             }

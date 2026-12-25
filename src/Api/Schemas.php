@@ -260,14 +260,14 @@ final class Schemas
             'name' => self::string(true),
             'state' => self::string(true) + ['enum' => ['treated', 'untreated', 'pending'], 'description' => 'Treatment state of the risk'],
             'gaps' => ['type' => Schema::TYPE_ARRAY, 'readOnly' => true, 'nullable' => true, 'items' => self::string(true) + ['enum' => ['review', 'work']],
-                'description' => 'What keeps this risk from being proven: review (not reviewed in time), work (treatment actions not done). Empty when nothing is missing; null when it does not apply'],
+                'description' => 'What keeps a treated risk from being demonstrable: review (no recorded review whose next date has not passed), work (no non-cancelled action with a started or closed linked ticket or project task). Closed and accepted risks have none. Empty when nothing is missing; null when the risk is not treated'],
         ]];
         $area = ['type' => Schema::TYPE_OBJECT, 'properties' => [
             'key' => self::string(true),
             'name' => self::string(true),
             'summary' => self::string(true),
             'state' => $state + ['description' => 'uncovered: no readable risk linked; at_risk: some linked risk is untreated; covered: otherwise'],
-            'evidence' => self::string(true) + ['nullable' => true, 'enum' => ['proven', 'unproven'], 'description' => 'proven: the covered state is backed by reviewed and worked risks; unproven: it is not; null when the area is not covered'],
+            'evidence' => self::string(true) + ['nullable' => true, 'enum' => ['proven', 'unproven'], 'description' => 'proven: every treated risk of the area is closed, accepted, or in treatment with a recorded review whose next date has not passed and a non-cancelled action with a started or closed linked ticket or project task; unproven: some is not, or none is treated; null when the area is not covered'],
             'counts' => ['type' => Schema::TYPE_OBJECT, 'readOnly' => true, 'properties' => [
                 'treated' => self::integer(true), 'untreated' => self::integer(true), 'pending' => self::integer(true),
             ]],

@@ -106,7 +106,7 @@
                <li class="list-inline-item me-3"><i class="{{ e.icon }} me-1" aria-hidden="true"></i>{{ e.label }}: <b>{{ e.count }}</b></li>
             {% endfor %}
             </ul>
-            <p class="small text-muted mb-0">{{ __('An area is shown as demonstrable when the risks treated in it have a current review and registered work. It is a guide for the audit, not a compliance measure.', 'erm') }}</p>
+            <p class="small text-muted mb-0">{{ __('An area is shown as demonstrable when each risk treated in it is closed, accepted, or in treatment with a recorded review whose next date has not passed and at least one non-cancelled action with a started or closed linked ticket or project task. It is a guide for the audit, not a compliance measure.', 'erm') }}</p>
          </div>
          {% endif %}
          <div class="table-responsive"><table class="table card-table table-vcenter">
@@ -119,7 +119,7 @@
                <tr>
                   <td><b>{{ area.name }}</b><div class="small text-muted">{{ area.summary }}</div></td>
                   <td class="text-nowrap"><i class="{{ area.state_icon }} me-1" aria-hidden="true"></i>{{ area.state_label }}
-                     {% if area.evidence_label %}<div class="small erm-area-evidence"><i class="{{ area.evidence_icon }} me-1" aria-hidden="true"></i>{{ area.evidence_label }}</div>{% endif %}
+                     {% if area.evidence_label %}<div class="small erm-area-evidence"><i class="{{ area.evidence_icon }} me-1" aria-hidden="true"></i>{{ area.evidence_label }}{% if area.no_treated %}: {{ __('No treated risks yet', 'erm') }}{% endif %}</div>{% endif %}
                   </td>
                   <td>
                      <ul class="list-unstyled mb-0">

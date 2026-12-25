@@ -228,6 +228,8 @@ class Standards extends CommonGLPI
                 $evidence = $area['evidence'] ?? null;
                 $area['evidence_label'] = $evidence === null ? '' : ($evidenceLabels[$evidence] ?? $evidence);
                 $area['evidence_icon'] = $evidence === null ? '' : ($evidenceIcons[$evidence] ?? 'ti ti-circle');
+                // Covered with no treated risk (only pending ones): nothing to demonstrate yet
+                $area['no_treated'] = $evidence === 'unproven' && (int) ($area['counts']['treated'] ?? 0) === 0;
                 foreach ($area['risks'] as &$risk) {
                     $risk['state_label'] = $riskStates[$risk['state']] ?? $risk['state'];
                     $risk['gap_labels'] = array_map(static fn($gap) => $gapLabels[$gap] ?? $gap, $risk['gaps'] ?? []);

@@ -27,8 +27,10 @@ datos que ERM ya guarda (revisiones y trabajo registrado en las acciones), sin c
 Evidencia de un riesgo tratado (`StandardsCoverage::riskState() = treated`):
 - `closed`: con evidencia (el cierre queda registrado).
 - `accepted` con aceptación vigente: con evidencia (la aceptación con fecha ya es el registro).
-- `in_treatment`: con evidencia solo si (a) su fecha de revisión está vigente (`ReviewCompliance::isCurrent`) y
-  (b) tiene al menos una acción no cancelada cuya ejecución (`ActionExecution`) no sea `no_work`.
+- `in_treatment`: con evidencia solo si (a) tiene una revisión registrada (`last_review_date`) cuya próxima fecha no
+  pasó (`ReviewCompliance::isCurrent`) y (b) tiene al menos una acción no cancelada con al menos un vínculo (ticket o
+  tarea de proyecto) iniciado o cerrado (`ActionExecution`: `counts.started + counts.closed > 0`). Una fecha de
+  próxima revisión completada por la política en un riesgo nunca revisado, o un ticket sin iniciar, no cuentan.
 Evidencia de un área: solo se calcula si el estado del área es `covered`.
 - `proven`: todos sus riesgos tratados tienen evidencia.
 - `unproven`: al menos uno no la tiene (se lista cuál y qué le falta: `review` o `work`).
@@ -43,12 +45,14 @@ El resumen de la norma suma `evidence: {proven, unproven}` sobre las áreas cubi
 
 ## Decisiones mías (a revisar)
 - Cierre y aceptación vigente cuentan como evidencia sin pedir más (ya son registros fechados).
-- "Revisión vigente" reutiliza la regla de `ReviewCompliance` en lugar de inventar un plazo nuevo.
+- "Revisión vigente" reutiliza la regla de `ReviewCompliance` en lugar de inventar un plazo nuevo, pero exige además una
+  revisión registrada (decisión de la revisión final: el indicador responde a un auditor).
 - Se mide el trabajo con `ActionExecution::forActions` en lote (sin consultas por acción); el implementador debe
   verificar que respete la misma visibilidad que el conteo de acciones actual.
 
 - Un área cubierta solo con riesgos `pending` (ninguno tratado) es `unproven`: no hay nada que demostrar. Los riesgos
   `pending` junto a riesgos tratados no cuentan en contra ni a favor.
+- Las listas de resumen del tablero y de `Overview` no calculan evidencia (`coverage()` con `withEvidence` en falso).
 - La API devuelve los totales de evidencia en un objeto hermano `evidence_summary`; `summary` no cambia de forma.
 
 ## Queda para el implementador

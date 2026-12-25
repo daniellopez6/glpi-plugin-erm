@@ -296,8 +296,9 @@ leer. Una norma gestionada en GRC Manager no tiene áreas. Una norma desconocida
 
 Desde 2.12.0 cada área trae además `evidence` y cada riesgo `gaps`, y la respuesta agrega `evidence_summary`.
 `evidence` es `proven` o `unproven` en las áreas **cubiertas** y `null` en las parciales o sin cubrir. `gaps` es `null`
-en un riesgo no tratado y, en uno tratado, la lista de lo que falta: `review` (sin revisión vigente) y/o `work` (sin
-trabajo registrado en una acción no cancelada); una lista vacía significa con respaldo. `evidence_summary` es
+en un riesgo no tratado y, en uno tratado, la lista de lo que falta: `review` (sin revisión registrada cuya próxima
+fecha no pasó) y/o `work` (sin acción no cancelada con un ticket o una tarea de proyecto vinculados, iniciados o
+cerrados); una lista vacía significa con respaldo (un riesgo cerrado o aceptado siempre la tiene vacía). `evidence_summary` es
 `{"proven": n, "unproven": n}` sobre las áreas cubiertas. `summary`, `state` y `counts` no cambian y rigen los mismos
 derechos de lectura. No es una medida de cumplimiento (manual de usuario, 5.3).
 
