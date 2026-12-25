@@ -47,6 +47,10 @@ El resumen de la norma suma `evidence: {proven, unproven}` sobre las áreas cubi
 - Se mide el trabajo con `ActionExecution::forActions` en lote (sin consultas por acción); el implementador debe
   verificar que respete la misma visibilidad que el conteo de acciones actual.
 
+- Un área cubierta solo con riesgos `pending` (ninguno tratado) es `unproven`: no hay nada que demostrar. Los riesgos
+  `pending` junto a riesgos tratados no cuentan en contra ni a favor.
+- La API devuelve los totales de evidencia en un objeto hermano `evidence_summary`; `summary` no cambia de forma.
+
 ## Queda para el implementador
 Nombres internos, forma exacta del texto de las insignias (inglés como msgid, traducción es/pt_BR) y las pruebas
 (unitarias de la regla pura; integración de extremo a extremo con una área cubierta con y sin respaldo).
