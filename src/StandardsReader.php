@@ -61,7 +61,7 @@ final class StandardsReader
      * Coverage of an active standard. The entity that decides which standards are active is the filter's entity or,
      * without it, the active entity of the session; the filter also limits the risks to that entity and its
      * sub-entities. An inactive or unknown standard gives []. A standard managed in GRC gives only that flag.
-     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Three queries whatever the number of risks: links, risks, action counts (cancelled actions do not count).
+     * Only risks of the entity tree below that entity, and of entities where the standard is active, count. Queries do not grow with the number of risks: links, risks, action counts (cancelled actions do not count) and, only when some risk in treatment counts as treated, its actions plus the work of those actions (ActionExecution, batched). Each risk gets gaps (AreaEvidence) and each covered area an evidence value.
      *
      * @param array{entities_id?:int} $filters
      * @return array<string,mixed> ['standard'=>..., 'summary'=>..., 'areas'=>[...]] or ['standard'=>..., 'managed_in_grc'=>true] or []
@@ -99,6 +99,7 @@ final class StandardsReader
         }
         $risks = [];
         $actions = [];
+        $actionsOf = [];
         if ($links !== []) {
             // Only the entity tree that decided the activation (the filter's entity or the active one)
             $where = [
@@ -124,6 +125,35 @@ final class StandardsReader
                 }
             }
         }
+        // Work evidence: only risks in treatment that count as treated need their actions
+        $treatedIds = [];
+        foreach ($risks as $id => $risk) {
+            if ((string) $risk['status'] === 'in_treatment' && StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today) === 'treated') {
+                $treatedIds[] = $id;
+            }
+        }
+        $hasWork = [];
+        if ($treatedIds !== []) {
+            self::$queryCount++;
+            foreach (
+                $DB->request([
+                    'SELECT' => ['id', 'plugin_erm_risks_id'],
+                    'FROM'   => Action::getTable(),
+                    'WHERE'  => ['plugin_erm_risks_id' => $treatedIds, 'NOT' => ['status' => 'cancelled']],
+                ]) as $row
+            ) {
+                $actionsOf[(int) $row['id']] = (int) $row['plugin_erm_risks_id'];
+            }
+            if ($actionsOf !== []) {
+                $executions = ActionExecution::forActions(array_keys($actionsOf), ActionExecution::now());
+                self::$queryCount += ActionExecution::lastQueryCount();
+                foreach ($executions as $actionId => $execution) {
+                    if (($execution['status'] ?? 'no_work') !== 'no_work') {
+                        $hasWork[$actionsOf[$actionId]] = true;
+                    }
+                }
+            }
+        }
 
         $perArea = array_fill_keys(array_column($standard['areas'], 'key'), []);
         $activeIn = [];
@@ -135,29 +165,40 @@ final class StandardsReader
                 continue;
             }
             $state = StandardsCoverage::riskState($risk, $actions[$id] ?? 0, $today);
+            $gaps = AreaEvidence::riskGaps(
+                $state,
+                (string) $risk['status'],
+                ReviewCompliance::isCurrent($risk['review_date'] ?? null, $today),
+                isset($hasWork[$id])
+            );
             foreach ($links[$id] as $areaKey) {
                 if (isset($perArea[$areaKey])) {
-                    $perArea[$areaKey][] = ['id' => $id, 'name' => (string) $risk['name'], 'state' => $state];
+                    $perArea[$areaKey][] = ['id' => $id, 'name' => (string) $risk['name'], 'state' => $state, 'gaps' => $gaps];
                 }
             }
         }
         $areas = [];
         $states = [];
+        $evidence = [];
         foreach ($standard['areas'] as $area) {
             $list = $perArea[$area['key']];
             $riskStates = array_column($list, 'state');
             $states[$area['key']] = $riskStates;
             $counts = array_count_values($riskStates) + ['treated' => 0, 'untreated' => 0, 'pending' => 0];
+            $areaState = StandardsCoverage::areaState($riskStates);
+            $evidence[$area['key']] = AreaEvidence::areaEvidence($areaState, array_column($list, 'gaps'));
             $areas[] = [
                 'key'     => $area['key'],
                 'name'    => $area['name'],
                 'summary' => $area['summary'],
-                'state'   => StandardsCoverage::areaState($riskStates),
+                'state'   => $areaState,
                 'risks'   => $list,
                 'counts'  => ['treated' => $counts['treated'], 'untreated' => $counts['untreated'], 'pending' => $counts['pending']],
+                'evidence' => $evidence[$area['key']],
             ];
         }
-        return ['standard' => $head, 'summary' => StandardsCoverage::summary($states), 'areas' => $areas];
+        return ['standard' => $head, 'summary' => StandardsCoverage::summary($states), 'areas' => $areas,
+            'evidence_summary' => AreaEvidence::summarize($evidence)];
     }
 
     /**

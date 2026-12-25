@@ -227,7 +227,8 @@ final class StandardsReaderTest extends IntegrationTestCase
         $this->assertCount(25, array_merge(...array_column($cov['areas'], 'risks')));
         $this->assertSame($five, StandardsReader::lastQueryCount());
         $this->assertGreaterThan(0, $five);
-        $this->assertLessThanOrEqual(3, $five);
+        // links, risks, action counts, actions of treated risks, work of those actions
+        $this->assertLessThanOrEqual(5, $five);
     }
 
     // ---- standards of a risk ----
